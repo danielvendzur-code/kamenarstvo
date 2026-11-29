@@ -190,8 +190,10 @@ export function personalizuj(monument,state,selection,model,aniso,resolution,sto
       const dates=datesOf(person);
       lettering.push([person.first,.30,.15,center,span],[person.last,.47,.16,center,span],[dates,.64,.082,center,span]);
     });
-    if(onLeaf(verseAt,index,1)&&(!separate||!double||index===1)){
-      const soloLeaf=book&&!double;
+    // A single grave with a twin stele keeps the verse under the name on the wide leaf.
+    const verseLeaf=separate&&!double?0:1;
+    if(onLeaf(verseAt,index,verseLeaf)&&(!separate||!double||index===1)){
+      const soloLeaf=book&&!double&&!separate;
       state.epitaph.split(/\r?\n/).slice(0,2).forEach((line,i)=>lettering.push(
         [line,soloLeaf&&!onLeaf(nameAt,index,0)?.44+i*.14:.78+i*.10,soloLeaf?.12:.084,soloLeaf?.5:sharedCenter,soloLeaf?1:sharedSpan]));
     }

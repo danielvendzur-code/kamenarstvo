@@ -233,7 +233,7 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
         const width=sw*.494,leaf=bookLeaf(width,h,sign);
         const mesh=profileFace(leaf,depth,-.03,0);
         mesh.geometry=bookSurface(mesh.geometry,width,sign);mesh.userData.face.curveWidth=width;
-        mesh.position.x=sign*.005;mesh.rotation.y=-sign*.095;pivot.add(mesh);
+        mesh.position.x=sign*.005;mesh.rotation.y=-sign*.15;pivot.add(mesh);
       }
       const spine=block(.024,h*.85,depth*.88,0,0,polished);
       pivot.add(spine);
@@ -521,7 +521,9 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
     face.userData.coverField={left:cx-fieldWidth/2,right:cx+fieldWidth/2,height:fieldHeight,bottom:cy-fieldHeight/2};
   face.rotation.x=-Math.PI/2;face.position.y=top;group.add(face);
   const z=-d/2+.195,baseHeight=model.vyskaPodstavca;
-  block(w*(assembly?.podstavec??.89),baseHeight,assembly?.hlbkaPodstavca??.32,top,z,signature?.tmavyPodstavec?tabletFaces:faces);
+  // The plinth always reaches past the stone on both sides, as on every photographed grave.
+  const plinth=assembly?.podstavec!=null?w*assembly.podstavec:Math.min(w*.985,Math.max(w*.89,tabletSize(model,type,shape).width+.07));
+  block(plinth,baseHeight,assembly?.hlbkaPodstavca??.32,top,z,signature?.tmavyPodstavec?tabletFaces:faces);
   if(coverAssembly?.stredovaDoska && cover==='cela'){
     const inset=rectangle(-w*.37,-d*.325,w*.37,d*.325);
     const panel=add(sheet(inset,.028,.003),faces,0,top+.003,d*.045);
@@ -576,7 +578,7 @@ function catalogueCross(stela,sw,h,standing){
 function catalogueOrnaments(stela,sw,h,spec){
   const face=stela.userData.face,X=v=>v*sw/2,Y=v=>v*h,mats=stela.material;
   face.left=X(spec.textLeft??-.4);
-  const bronze=new T.MeshStandardMaterial({color:0x6d5035,metalness:.62,roughness:.42});
+  const bronze=new T.MeshStandardMaterial({color:0x4f3720,metalness:.78,roughness:.34});
   const gold=new T.MeshStandardMaterial({color:0xc8a45c,metalness:.85,roughness:.28});
   const c=spec.cross;
   if(c){
@@ -599,17 +601,26 @@ function catalogueOrnaments(stela,sw,h,spec){
   }
   // Roses: layered petals around a bud, in bronze.
   for(const [x,y,r] of spec.roses??[]){
+    // A cast bronze rose: five broad outer petals, a petal swirl rising to the bud, two leaves.
     const rose=new T.Group(),R=X(r);
-    for(let ring=0;ring<3;ring++){
-      const n=5+ring*2,rad=R*(.25+ring*.3);
-      for(let i=0;i<n;i++){
-        const a=i/n*Math.PI*2+ring*.4;
-        const petal=new T.Mesh(new T.SphereGeometry(1,10,8),bronze);
-        petal.scale.set(R*.38,R*.30,R*.16);petal.position.set(Math.cos(a)*rad,Math.sin(a)*rad,R*(.35-ring*.12));
-        petal.rotation.z=a;rose.add(petal);
-      }
+    for(let i=0;i<5;i++){
+      const a=i/5*Math.PI*2+.3,petal=new T.Mesh(new T.SphereGeometry(1,14,10),bronze);
+      petal.scale.set(R*.52,R*.40,R*.16);petal.position.set(Math.cos(a)*R*.5,Math.sin(a)*R*.5,R*.08);
+      petal.rotation.z=a;petal.castShadow=true;rose.add(petal);
     }
-    const bud=new T.Mesh(new T.SphereGeometry(R*.22,12,10),bronze);bud.position.z=R*.42;rose.add(bud);
+    const swirl=[];
+    for(let k=0;k<=60;k++){
+      const t=k/60,ang=t*Math.PI*2*2.6,rad=R*(.62-.56*t);
+      swirl.push(new T.Vector3(Math.cos(ang)*rad,Math.sin(ang)*rad,R*(.16+.30*t)));
+    }
+    const ribbon=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(swirl),120,R*.075,6,false),bronze);
+    ribbon.scale.z=1.6;ribbon.castShadow=true;rose.add(ribbon);
+    const bud=new T.Mesh(new T.SphereGeometry(R*.14,12,10),bronze);bud.position.z=R*.46;rose.add(bud);
+    for(const side of [-1,1]){
+      const leaf=new T.Mesh(new T.SphereGeometry(1,12,8),bronze);
+      leaf.scale.set(R*.62,R*.24,R*.07);leaf.position.set(side*R*.95,-R*.55,0);leaf.rotation.z=side*.55;rose.add(leaf);
+      const vein=new T.Mesh(new T.BoxGeometry(R*.9,R*.035,R*.03),bronze);vein.position.set(side*R*.95,-R*.55,R*.07);vein.rotation.z=side*.55;rose.add(vein);
+    }
     rose.position.set(X(x),Y(y),face.z+.03);stela.add(rose);
   }
   const g=spec.gold;

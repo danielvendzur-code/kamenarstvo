@@ -7,7 +7,7 @@ const catalogueProportions={
   priezor:[.79,.84,1.14,.90],monolit:[.79,.89,1.26,.97],
   ruza:[.77,.83,1.13,.90],portal:[.78,.88,1.17,.98],
   sukno:[.73,.91,1.04,1.00],anjel:[.80,.83,1.16,.94],
-  kridlo:[.75,.90,1.00,.98],kniha:[.86,.70,1.38,.73],
+  kridlo:[.75,.90,1.00,.98],kniha:[.92,.62,1.38,.73],
   plamen:[.71,.89,1.03,1.02],lomeny:[.80,.84,1.24,.91],srdce:[.85,.80,1.25,.89]
 };
 
@@ -20,7 +20,8 @@ export function tabletSize(model,type,shape){
     const height=Math.min(model.vyskaStely*1.15,model.sirka*.92/traced.aspect);
     return {width:height*traced.aspect,height};
   }
-  const proportions=model.tvarPodlaVyhotovenia&&catalogueProportions[shape];
+  // An open book is always wider than tall; on the narrow default it read as two pillars.
+  const proportions=(model.tvarPodlaVyhotovenia||shape==='kniha')&&catalogueProportions[shape];
   if(proportions){
     const offset=type==='dvojhrob'?2:0;
     const factor=type==='urnovy'?.77:type==='detsky'?.67:1;

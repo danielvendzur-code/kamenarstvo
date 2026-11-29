@@ -31,12 +31,9 @@
       "pamatna"
     ],
     "tvary": [
-      "dvojkamen",
       "vlna-prierez",
       "kniha-podstavec",
       "srdce-dvoch",
-      "kriz-kamenny",
-      "stupne",
       "balvan",
       "mussla",
       "cibula",
@@ -55,8 +52,8 @@
       "vlna",
       "obluk",
       "kniha",
-      "goticky",
-      "lomeny"
+      "goticky"
+      
     ],
     "kamene": [
       "impala",
