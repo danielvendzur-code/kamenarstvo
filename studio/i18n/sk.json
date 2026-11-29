@@ -196,7 +196,7 @@
   "zahon-kvapka": "Záhon v tvare kvapky",
   "privateAccess": "Táto ukážka vyžaduje úplný súkromný odkaz.",
   "privateLabel": "Súkromná ukážka",
-  "privateFor": "Súkromná ukážka iba pre {firma}",
+  "privateFor": "Pripravili sme ju s úctou k vašej práci – iba pre {firma}.",
   "urnovy": "Urnový hrob",
   "detsky": "Detský hrob",
   "srdce": "Srdce",
@@ -279,6 +279,5 @@
   "firmWeb": "{web} →",
   "interest": "Mám záujem →",
   "interestLabel": "Mám záujem – prejsť na zhrnutie a nezáväzný dopyt",
-  "introTitle": "Pomník, ktorý ponesie spomienku",
-  "introText": "Vyberte tvar, kameň aj nápis a uvidíte ho v 3D – presne tak, ako bude stáť."
+  "introKicker": "Ukážka na mieru pre vaše kamenárstvo"
 }

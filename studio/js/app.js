@@ -97,6 +97,8 @@ async function start(){
     document.title=firma.nazov+' · '+t.title;
     el('private-intro').textContent=t.privateFor.replace('{firma}',firma.nazov);
     el('private-intro').hidden=false;
+    const kicker=document.createElement('p');kicker.className='load-kicker';kicker.textContent=t.introKicker;
+    el('private-intro').before(kicker);
   }
   const types=[...katalog.pomniky,...(katalog.dosky??[])];
   const featuredType=ukazka?.dalsieProfily?(ukazka.navrh?.type??'jednohrob'):'jednohrob';
@@ -526,18 +528,12 @@ async function start(){
   if(restored){history.replaceState(null,'',designLink(state()));plus?goV(6):go(5);}
   window.addEventListener('hashchange',()=>location.reload());
   progress.value=4;await document.fonts.ready;
+  // The loading screen fades away; then the camera glides in from beside the lettering.
+  const loader=el('loader');
   if(plus&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
-    // The opening: the firm's mark, a line of welcome and a gold rule, while the camera glides to the stone.
-    const intro=document.createElement('div');intro.className='intro';intro.setAttribute('aria-hidden','true');
-    if(firma.logo&&!el('logo').hidden){const mark=document.createElement('img');mark.src=el('logo').src;mark.alt='';intro.append(mark);}
-    const title=document.createElement('h2');title.textContent=t.introTitle;
-    const rule=document.createElement('span');rule.className='rule';
-    const text=document.createElement('p');text.textContent=t.introText;
-    intro.append(title,rule,text);document.querySelector('.viewer').append(intro);
-    intro.addEventListener('animationend',event=>{if(event.animationName==='intro-out')intro.remove();});
-    // Start only when the page is painted, so a slow first frame cannot swallow the opening.
-    el('loader').hidden=true;
-    requestAnimationFrame(()=>requestAnimationFrame(()=>{intro.classList.add('play');if(!restored)viewer.opening();}));
+    loader.classList.add('leaving');
+    await new Promise(done=>setTimeout(done,560));
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!restored)viewer.opening();}));
   }
   el('loader').hidden=true;
   mark(restored?'front':'angle');
