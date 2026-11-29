@@ -249,8 +249,11 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
       // Layered catalogue shapes: the polished front slab, with stepped slabs of the same outline behind.
       const fan=!signature?.vrstvy&&shape!=='vrstveny'&&layered[shape]||0;
       const path=outline(sw-.008,h-.008,shape);
-      const stela=profileFace(path,crafted?depth*1.2:depth,bottom+course,crafted?z+depth*.1:z);
+      // Layered stones are thinner at the face: the depth is carried by the slabs behind.
+      const faceDepth=fan?depth*.7:depth;
+      const stela=profileFace(path,crafted?faceDepth*1.2:faceDepth,bottom+course,crafted?z+depth*.1:z+(depth-faceDepth)/2);
       sculptTablet(stela,sw,h,depth);
+      if(shape==='zvon'||shape==='kvapka')catalogueCross(stela,sw,h,shape==='kvapka');
       if(shape==='anjel'){
         const engraving=new T.MeshStandardMaterial({color:0xa8a39a,roughness:.92,transparent:true,opacity:.63});
         const faceZ=stela.userData.face.z+.0006;
@@ -281,10 +284,10 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
       if(fan){
         // Catalogue layering: slabs of the same outline step out as in the photograph,
         // each with its own polished arris and a narrow joint behind.
-        const slab=depth*.5;
+        const slab=.025,front=z-depth/2+(depth-faceDepth);
         for(let i=1;i<=fan;i++){
           const back=layerOutline(sw-.008,h-.008,shape,i);
-          const layer=add(sheet(back,slab,.009),faces,0,(crafted?bottom+course:bottom)+.004,z-depth/2-(slab+.006)*i+.004);
+          const layer=add(sheet(back,slab,.01),faces,0,(crafted?bottom+course:bottom)+.004,front-(slab+.002)*i);
           layer.userData.part='stone';
         }
       }
@@ -527,3 +530,49 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
   return group;
 }
 
+// The crosses of the P3M photographs: an engraved outline cross on the bell, and a standing
+// stone cross with a marble drapery on the drop. Coordinates are read off the photographs.
+function catalogueCross(stela,sw,h,standing){
+  const face=stela.userData.face,X=v=>v*sw/2,Y=v=>v*h,mats=stela.material;
+  face.left=X(-.4);
+  if(!standing){
+    const cx=X(-.66),a=X(.05),b=Y(.028),barY=Y(.72),l=X(-.84),r=X(-.48),top=Y(.9),bottom=Y(.12);
+    const crossShape=(inset)=>{
+      const s=new T.Shape(),i=inset;
+      s.moveTo(cx-a+i,bottom+i);s.lineTo(cx+a-i,bottom+i);s.lineTo(cx+a-i,barY-b+i);s.lineTo(r-i,barY-b+i);
+      s.lineTo(r-i,barY+b-i);s.lineTo(cx+a-i,barY+b-i);s.lineTo(cx+a-i,top-i);s.lineTo(cx-a+i,top-i);
+      s.lineTo(cx-a+i,barY+b-i);s.lineTo(l+i,barY+b-i);s.lineTo(l+i,barY-b+i);s.lineTo(cx-a+i,barY-b+i);s.closePath();return s;
+    };
+    const ring=crossShape(0);ring.holes.push(crossShape(.0055));
+    const line=new T.Mesh(new T.ShapeGeometry(ring),new T.MeshStandardMaterial({color:0xd8d3c7,roughness:.5,metalness:.08}));
+    line.position.z=face.z+.0008;stela.add(line);return;
+  }
+  const d=.05,stone=Array.isArray(mats)?mats:[mats];
+  const bar=(x0,x1,y0,y1)=>{
+    const m=new T.Mesh(blockGeometry(x1-x0,y1-y0,d,.005,false),stone);
+    m.position.set((x0+x1)/2,(y0+y1)/2,face.z+d/2);m.castShadow=m.receiveShadow=true;stela.add(m);
+  };
+  bar(X(-.813),X(-.697),Y(.3),Y(.99));
+  bar(X(-.99),X(-.48),Y(.752),Y(.828));
+  // Drapery thrown over the arm, sculpted in white marble: one cloth that rolls over the arm
+  // and falls in front of it in rounded folds, the right fall longer than the left.
+  const cloth=new T.MeshStandardMaterial({color:0xe6e2da,roughness:.5,side:T.DoubleSide});
+  const fall=(x0,x1,length,folds,phase)=>{
+    const geo=new T.PlaneGeometry(1,1,90,48),pos=geo.attributes.position;
+    for(let i=0;i<pos.count;i++){
+      const u=pos.getX(i)+.5,v=.5-pos.getY(i);
+      const wave=Math.cos(u*Math.PI*2*folds+phase);
+      const gather=1-.18*v;                                    // the cloth gathers as it falls
+      const x=X(x0+(x1-x0)*(.5+(u-.5)*gather));
+      const hem=length*(1-.035*(1-wave)-.05*Math.abs(u-.5));
+      const over=Math.min(1,v/.1);                             // the roll over the top of the arm
+      const y=Y(.83)-Y(hem)*Math.max(0,v-.1)/.9+Y(.035)*(1-over)*Math.cos((1-over)*Math.PI/2);
+      const z=face.z+d*(over<1?.5+.5*Math.sin(over*Math.PI/2):1)+.006+(.007+.007*v)*(1+wave)*over;
+      pos.setXYZ(i,x,y,z);
+    }
+    geo.computeVertexNormals();
+    const m=new T.Mesh(geo,cloth);m.castShadow=true;stela.add(m);
+  };
+  fall(-.94,-.71,.30,2.5,.6);
+  fall(-.72,-.47,.45,3,0);
+}

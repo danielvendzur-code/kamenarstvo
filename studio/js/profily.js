@@ -1,4 +1,4 @@
-import {Shape,Vector2} from 'three';
+import {Shape,Vector2,SplineCurve} from 'three';
 import {obrysy} from './obrysy.js';
 
 // Cross section before the 4 mm edge bevel, in the tablet's own XY plane.
@@ -70,24 +70,29 @@ export const retiredProfiles=['tulipan','luna','kalich','stupnovity','stit','zre
 // Profiles whose layered backing is built in the model, not in the outline.
 export const layered={vrstveny:2,...Object.fromEntries(Object.entries(obrysy).filter(([,v])=>v.layers).map(([k,v])=>[k,v.layers]))};
 
-// Smooth runs between sharp corners; `step` moves the stepped backing slab number `step`.
-function tracedOutline(shape,half,h,traced,step=0){
-  const l=traced.layer??{},dx=l.dx??0,sx=l.sx??0,bx=l.bx??0,dy=l.dy??0,sy=l.sy??1;
-  // Backing slabs rise only above the waist, so the foot stays hidden behind the face.
-  const lift=y=>{const t=Math.min(1,Math.max(0,(y-.2)/.4));return t*t*(3-2*t);};
-  const at=([x,y])=>new Vector2((x+step*(dx*lift(y)+sx*y+bx*Math.sin(Math.PI*Math.min(1,y))))*half,(y+step*dy*lift(y))*sy**step*h);
+// Smooth runs between sharp corners. Backing slab `step` of `count` steps out by its share of the
+// photographed reveal (ox,oy), so it shows only where the catalogue photo shows it.
+function tracedOutline(shape,half,h,traced,step=0,count=1){
+  const share=step/count;
+  const at=([x,y,,ox=0,oy=0])=>new Vector2((x+ox*share)*half,Math.max(0,y+oy*share)*h);
   const pts=traced.points,first=at(pts[0]),last=at(pts.at(-1));
   shape.moveTo(last.x,0);shape.lineTo(first.x,0);shape.lineTo(first.x,first.y);
   let run=[];
   pts.slice(1).forEach((p,i,rest)=>{
     run.push(at(p));
-    if(p[2]||i===rest.length-1){run.length>1?shape.splineThru(run):shape.lineTo(run[0].x,run[0].y);run=[];}
+    if(p[2]||i===rest.length-1){
+      // Dense points are sampled here so the extrusion does not multiply them again.
+      const line=run.length>2?new SplineCurve([shape.currentPoint.clone(),...run]).getPoints(run.length*3).slice(1):run;
+      for(const q of line)shape.lineTo(q.x,q.y);
+      run=[];
+    }
   });
   shape.closePath();return shape;
 }
 
 export function layerOutline(width,height,profile,step){
-  return tracedOutline(new Shape(),width/2,height,obrysy[profile],step);
+  const traced=obrysy[profile];
+  return tracedOutline(new Shape(),width/2,height,traced,step,traced.layers);
 }
 
 export function outline(width,height,profile){
