@@ -183,7 +183,7 @@ async function start(){
       // Own models first, then the shared exclusive five and the best classic outlines.
       // Plain outlines are retired; layered catalogue shapes complete the collection.
       // Shared shapes in the order the studio chose; the frame stela stays a firm's own option.
-      const curated=['zvon','kvapka','vlna-prierez','cibula','kniha','dvojkamen','kniha-podstavec','srdce-dvoch','kriz-kamenny','stupne','balvan','lalia','vlnovka','plachta','vaza','mussla','ovalna-mussla','vlna','obluk','goticky','lomeny'];
+      const curated=['zvon','kvapka','vlna-prierez','cibula','kniha','okno','srdce-polmesiac','srdce-zlate','stit-kriz','kala','dvojkamen','kniha-podstavec','srdce-dvoch','kriz-kamenny','stupne','balvan','lalia','vlnovka','plachta','vaza','mussla','ovalna-mussla','vlna','obluk','goticky','lomeny'];
       sculpted=[...new Set([...own,...curated])];
       const savedIsAvailable=available.includes(savedShape)||
         (variants&&[...retiredProfiles,...universal].includes(savedShape));

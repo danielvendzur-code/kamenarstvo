@@ -1,4 +1,4 @@
-import {Shape,Vector2,SplineCurve} from 'three';
+import {Shape,Path,Vector2,SplineCurve} from 'three';
 import {obrysy} from './obrysy.js';
 
 // Cross section before the 4 mm edge bevel, in the tablet's own XY plane.
@@ -75,19 +75,30 @@ export const layered={vrstveny:2,...Object.fromEntries(Object.entries(obrysy).fi
 function tracedOutline(shape,half,h,traced,step=0,count=1){
   const share=step/count;
   const at=([x,y,,ox=0,oy=0])=>new Vector2((x+ox*share)*half,Math.max(0,y+oy*share)*h);
+  // Follows points from the path's current position: smooth runs, broken at sharp corners.
+  const trace=(path,pts)=>{
+    let run=[];
+    pts.forEach((p,i)=>{
+      run.push(at(p));
+      if(p[2]||i===pts.length-1){
+        // Dense points are sampled here so the extrusion does not multiply them again.
+        const line=run.length>2?new SplineCurve([path.currentPoint.clone(),...run]).getPoints(run.length*3).slice(1):run;
+        for(const q of line)path.lineTo(q.x,q.y);
+        run=[];
+      }
+    });
+  };
   const pts=traced.points,first=at(pts[0]),last=at(pts.at(-1));
   shape.moveTo(last.x,0);shape.lineTo(first.x,0);shape.lineTo(first.x,first.y);
-  let run=[];
-  pts.slice(1).forEach((p,i,rest)=>{
-    run.push(at(p));
-    if(p[2]||i===rest.length-1){
-      // Dense points are sampled here so the extrusion does not multiply them again.
-      const line=run.length>2?new SplineCurve([shape.currentPoint.clone(),...run]).getPoints(run.length*3).slice(1):run;
-      for(const q of line)shape.lineTo(q.x,q.y);
-      run=[];
-    }
-  });
-  shape.closePath();return shape;
+  trace(shape,pts.slice(1));
+  shape.closePath();
+  // Openings through the stone, such as the drop-shaped window of the catalogue's TV04.
+  if(!step)for(const hole of traced.holes??[]){
+    const path=new Path(),start=at(hole[0]);
+    path.moveTo(start.x,start.y);trace(path,[...hole.slice(1),hole[0]]);
+    shape.holes.push(path);
+  }
+  return shape;
 }
 
 export function layerOutline(width,height,profile,step){

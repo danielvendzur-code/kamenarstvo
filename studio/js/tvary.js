@@ -2,6 +2,7 @@ import * as T from 'three';
 import {vytvorZulu} from './kamen.js';
 import {exclusiveMonument} from './exkluzivne.js';
 import {outline,layerOutline,tabletSize,bookLeaf,layered,isStudioProfile,twinLeaves} from './profily.js';
+import {obrysy} from './obrysy.js';
 
 // A single closed perimeter avoids coincident end faces and seams at the corners.
 export function blockGeometry(w, h, d, bevel, openTop) {
@@ -254,6 +255,7 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
       const stela=profileFace(path,crafted?faceDepth*1.2:faceDepth,bottom+course,crafted?z+depth*.1:z+(depth-faceDepth)/2);
       sculptTablet(stela,sw,h,depth);
       if(shape==='zvon'||shape==='kvapka')catalogueCross(stela,sw,h,shape==='kvapka');
+      else if(obrysy[shape]?.cross||obrysy[shape]?.gold)catalogueOrnaments(stela,sw,h,obrysy[shape]);
       if(shape==='anjel'){
         const engraving=new T.MeshStandardMaterial({color:0xa8a39a,roughness:.92,transparent:true,opacity:.63});
         const faceZ=stela.userData.face.z+.0006;
@@ -567,4 +569,64 @@ function catalogueCross(stela,sw,h,standing){
   };
   bar(X(-.813),X(-.697),Y(.3),Y(.99));
   bar(X(-.99),X(-.48),Y(.752),Y(.828));
+}
+
+// Crosses and ornaments of the ISPA exclusive tablets, placed from the catalogue drawing:
+// a bronze cross with roses, a stone cross standing before the stone, or a gilded engraved cross.
+function catalogueOrnaments(stela,sw,h,spec){
+  const face=stela.userData.face,X=v=>v*sw/2,Y=v=>v*h,mats=stela.material;
+  face.left=X(spec.textLeft??-.4);
+  const bronze=new T.MeshStandardMaterial({color:0x6d5035,metalness:.62,roughness:.42});
+  const gold=new T.MeshStandardMaterial({color:0xc8a45c,metalness:.85,roughness:.28});
+  const c=spec.cross;
+  if(c){
+    const stone=c.style==='stone',d=stone?.05:.038,mat=stone?(Array.isArray(mats)?mats:[mats]):bronze;
+    const bar=(x0,x1,y0,y1,grain)=>{
+      const m=new T.Mesh(blockGeometry(x1-x0,y1-y0,d,stone?.005:.004,false),mat);
+      m.position.set((x0+x1)/2,(y0+y1)/2,face.z+d/2+.002);m.castShadow=m.receiveShadow=true;stela.add(m);
+      if(!stone&&grain){
+        // Wood grain cast in the bronze: fine grooves along the beam.
+        const groove=new T.MeshStandardMaterial({color:0x3f2d1c,metalness:.5,roughness:.6});
+        const vertical=grain==='v',len=vertical?y1-y0:x1-x0,across=vertical?x1-x0:y1-y0;
+        for(let i=1;i<4;i++){
+          const g=new T.Mesh(new T.BoxGeometry(vertical?.0016:len*.92,vertical?len*.92:.0016,.0012),groove);
+          g.position.set(vertical?x0+across*i/4:(x0+x1)/2,vertical?(y0+y1)/2:y0+across*i/4,face.z+d+.0026);stela.add(g);
+        }
+      }
+    };
+    bar(X(c.x[0]),X(c.x[1]),Y(Math.max(0,c.y[0])),Y(c.y[1]),'v');
+    bar(X(c.ax[0]),X(c.ax[1]),Y(c.ay[0]),Y(c.ay[1]),'h');
+  }
+  // Roses: layered petals around a bud, in bronze.
+  for(const [x,y,r] of spec.roses??[]){
+    const rose=new T.Group(),R=X(r);
+    for(let ring=0;ring<3;ring++){
+      const n=5+ring*2,rad=R*(.25+ring*.3);
+      for(let i=0;i<n;i++){
+        const a=i/n*Math.PI*2+ring*.4;
+        const petal=new T.Mesh(new T.SphereGeometry(1,10,8),bronze);
+        petal.scale.set(R*.38,R*.30,R*.16);petal.position.set(Math.cos(a)*rad,Math.sin(a)*rad,R*(.35-ring*.12));
+        petal.rotation.z=a;rose.add(petal);
+      }
+    }
+    const bud=new T.Mesh(new T.SphereGeometry(R*.22,12,10),bronze);bud.position.z=R*.42;rose.add(bud);
+    rose.position.set(X(x),Y(y),face.z+.03);stela.add(rose);
+  }
+  const g=spec.gold;
+  if(g){
+    // A gilded cross engraved as a double line, with two sweeping ears of grass.
+    const k=g.cross,line=.006;
+    const crossShape=inset=>{
+      const s=new T.Shape(),i=inset,[x0,x1]=k.x.map(X),[y0,y1]=k.y.map(Y),[a0,a1]=k.ax.map(X),[b0,b1]=k.ay.map(Y);
+      s.moveTo(x0+i,y0+i);s.lineTo(x1-i,y0+i);s.lineTo(x1-i,b0+i);s.lineTo(a1-i,b0+i);s.lineTo(a1-i,b1-i);s.lineTo(x1-i,b1-i);
+      s.lineTo(x1-i,y1-i);s.lineTo(x0+i,y1-i);s.lineTo(x0+i,b1-i);s.lineTo(a0+i,b1-i);s.lineTo(a0+i,b0+i);s.lineTo(x0+i,b0+i);s.closePath();return s;
+    };
+    const ring=crossShape(0);ring.holes.push(crossShape(line));
+    const engraved=new T.Mesh(new T.ShapeGeometry(ring),gold);engraved.position.z=face.z+.0008;stela.add(engraved);
+    for(const leaf of g.leaves){
+      const curve=new T.CatmullRomCurve3(leaf.map(([x,y])=>new T.Vector3(X(x),Y(y),face.z+.0012)));
+      const blade=new T.Mesh(new T.TubeGeometry(curve,40,.0045,6,false),gold);blade.scale.z=.25;
+      blade.position.z=face.z*.75;stela.add(blade);
+    }
+  }
 }

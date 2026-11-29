@@ -138,11 +138,11 @@ export function exclusiveMonument(shape,c){
   }
 
   if(shape==='kniha-podstavec'){
-    // A massive open book of polished granite resting at an angle on a split-stone base.
-    const baseH=h*.42,base=splitBlock(sw*.58,baseH,depth*2.7,{relief:.02,crown:.018,seed:7.3});
+    // A large open book of polished granite resting at an angle on a low split-stone base.
+    const baseH=h*.2,base=splitBlock(sw*.44,baseH,depth*2.2,{relief:.014,crown:.012,seed:7.3});
     mesh(base,second[1],0,bottom+baseH/2,z+.02);
     const pivot=new T.Group();pivot.position.set(0,bottom+baseH+.004,z+.05);pivot.rotation.x=-.82;group.add(pivot);
-    const leafW=sw*.5,leafH=h*.74,lift=new T.Group();lift.position.y=-leafH*.08;pivot.add(lift);
+    const leafW=sw*.54,leafH=h*.84,lift=new T.Group();lift.position.y=-leafH*.08;pivot.add(lift);
     const pages=faces[1].clone();
     pages.customProgramCacheKey=faces[1].customProgramCacheKey;
     pages.onBeforeCompile=(shader,renderer)=>{faces[1].onBeforeCompile(shader,renderer);shader.uniforms.stoneLift.value+=.22;};
@@ -182,16 +182,17 @@ export function exclusiveMonument(shape,c){
     return true;
   }
   if(shape==='kriz-kamenny'){
-    // A chamfered stone cross rises behind a low polished tablet carrying the names.
-    const cw=sw*.62,ch=h*1.18,bar=cw*.24,arm=ch*.70,cross=new T.Shape();
+    // A slender stone cross rises behind an arched polished tablet carrying the names.
+    const cw=sw*.5,ch=h*1.22,bar=sw*.085,arm=ch*.74,cross=new T.Shape();
     cross.moveTo(-bar/2,0);cross.lineTo(bar/2,0);cross.lineTo(bar/2,arm-bar/2);cross.lineTo(cw/2,arm-bar/2);
     cross.lineTo(cw/2,arm+bar/2);cross.lineTo(bar/2,arm+bar/2);cross.lineTo(bar/2,ch);cross.lineTo(-bar/2,ch);
     cross.lineTo(-bar/2,arm+bar/2);cross.lineTo(-cw/2,arm+bar/2);cross.lineTo(-cw/2,arm-bar/2);cross.lineTo(-bar/2,arm-bar/2);cross.closePath();
     const cd=depth*1.2;
     mesh(extrude(cross,cd,.012,24),faces,0,bottom,z-.06-cd/2);
-    const tw=sw*.92,th=h*.52,r=th*.18,plate=new T.Shape();
-    plate.moveTo(-tw/2,0);plate.lineTo(tw/2,0);plate.lineTo(tw/2,th-r);plate.quadraticCurveTo(tw/2,th,tw/2-r,th);
-    plate.lineTo(-tw/2+r,th);plate.quadraticCurveTo(-tw/2,th,-tw/2,th-r);plate.closePath();
+    // The tablet rises in a soft arch towards the cross.
+    const tw=sw*.94,th=h*.62,plate=new T.Shape();
+    plate.moveTo(-tw/2,0);plate.lineTo(tw/2,0);plate.lineTo(tw/2,th*.78);
+    plate.bezierCurveTo(tw*.3,th*.86,tw*.16,th,0,th);plate.bezierCurveTo(-tw*.16,th,-tw*.3,th*.86,-tw/2,th*.78);plate.closePath();
     tablet(plate,depth*.8,0,bottom,z+.06,faces);
     return true;
   }
