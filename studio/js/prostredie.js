@@ -137,6 +137,64 @@ function grassBlades(random,mobile,grass){
   return lod;
 }
 
+// Neighbouring graves turn the garden into a cemetery row. They are quieter than
+// the designed monument: simple outlines, varied granites, a few lights and flowers.
+function neighbours(random){
+  const group=new T.Group();
+  const granites=[0x1b1c1e,0x3d3f41,0x5a5c5c,0x6b3f35,0x2a2724,0x8b8a86,0x4a3a33];
+  const materials=granites.map(color=>[
+    new T.MeshPhysicalMaterial({color,roughness:.16,clearcoat:.5,clearcoatRoughness:.12}),
+    new T.MeshStandardMaterial({color:new T.Color(color).offsetHSL(0,0,.06),roughness:.82})]);
+  const bronze=new T.MeshStandardMaterial({color:0x7d6340,metalness:.7,roughness:.35});
+  const glows=[0xb3202b,0xd4882a,0xe9d8b4].map(color=>new T.MeshStandardMaterial({color,emissive:color,emissiveIntensity:.35,roughness:.3}));
+  const blooms=[0xb21f33,0xf3efe6,0xd9709a,0xe7b53c].map(color=>new T.MeshStandardMaterial({color,roughness:.6}));
+  const leaves=new T.MeshStandardMaterial({color:0x3f5a2f,roughness:.8});
+  function box(w,h,d,mat,x,y,z,parent){
+    const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;parent.add(m);return m;
+  }
+  function stele(kind,w,h){
+    const s=new T.Shape();s.moveTo(-w/2,0);s.lineTo(w/2,0);
+    if(kind===0){s.lineTo(w/2,h);s.lineTo(-w/2,h);}
+    else if(kind===1){s.lineTo(w/2,h*.84);s.bezierCurveTo(w*.26,h*1.04,-w*.26,h*1.04,-w/2,h*.84);}
+    else if(kind===2){s.lineTo(w/2,h*.78);s.bezierCurveTo(w*.1,h*.7,-w*.1,h*1.06,-w/2,h*.95);}
+    else{s.lineTo(w/2,h*.72);s.lineTo(w*.18,h);s.lineTo(-w/2,h);}
+    s.closePath();
+    return new T.ExtrudeGeometry(s,{depth:.07,bevelEnabled:true,bevelSize:.004,bevelThickness:.004,bevelSegments:1,curveSegments:24});
+  }
+  function grave(x,z,width,parent){
+    const [polished,satin]=materials[Math.floor(random()*materials.length)];
+    const g=new T.Group();g.position.set(x,0,z);g.rotation.y=(random()-.5)*.03;parent.add(g);
+    const d=width>1.5?2:1.9+random()*.15,rail=.11;
+    box(width,.15,rail,satin,0,.075,d/2-rail/2,g);box(width,.15,rail,satin,0,.075,-d/2+rail/2,g);
+    box(rail,.15,d,satin,-width/2+rail/2,.075,0,g);box(rail,.15,d,satin,width/2-rail/2,.075,0,g);
+    if(random()<.7)box(width+.01,.035,d+.01,polished,0,.17,0,g);
+    else{
+      const bed=box(width-rail*2,.03,d-rail*2-.35,new T.MeshStandardMaterial({color:0xb9b4aa,roughness:.95}),0,.13,.17,g);bed.castShadow=false;
+      box(width-.04,.035,.42,polished,0,.17,-d/2+.21,g);
+    }
+    const pedestal=box(width*.86,.11,.28,polished,0,.24,-d/2+.2,g);
+    const sw=width*(.62+random()*.18),sh=.62+random()*.32+(width>1.5?.08:0);
+    const st=new T.Mesh(stele(Math.floor(random()*4),sw,sh),polished);
+    st.position.set(0,.295,-d/2+.15);st.castShadow=st.receiveShadow=true;g.add(st);
+    if(random()<.65){
+      const side=random()<.5?-1:1,glass=glows[Math.floor(random()*glows.length)];
+      const candle=new T.Mesh(new T.CylinderGeometry(.03,.03,.11,14),glass);candle.position.set(side*width*.3,.245,.05+random()*.4);g.add(candle);
+    }
+    if(random()<.55){
+      const vase=new T.Mesh(new T.CylinderGeometry(.045,.035,.2,16),bronze);vase.position.set(-width*.32,.39,-d/2+.2);vase.castShadow=true;g.add(vase);
+      const bunch=new T.Mesh(new T.IcosahedronGeometry(.075,1),blooms[Math.floor(random()*blooms.length)]);bunch.position.set(-width*.32,.53,-d/2+.2);bunch.scale.set(1,.8,1);g.add(bunch);
+    }
+    if(random()<.35){
+      const plants=new T.Mesh(new T.IcosahedronGeometry(.12,1),leaves);plants.scale.set(1.6,.45,1);plants.position.set(0,.2,.25);g.add(plants);
+    }
+    pedestal.userData.neighbour=true;
+  }
+  // Front row beside the designed grave, a second row behind it.
+  for(const x of [-4.4,-3.05,-1.85,1.85,3.05,4.4])grave(x,0,x===-4.4||x===4.4?1.6:.95+random()*.1,group);
+  for(let x=-4.6;x<=4.6;x+=1.3+random()*.25)grave(x,-2.75,.9+random()*.25,group);
+  return group;
+}
+
 export async function garden(mobile){
   const random=randomSource();
   const [grass,gravel,cedar,crowns,limestone]=await Promise.all(['travnik','strk','tuja','koruny','mur'].map(texture));
@@ -208,11 +266,12 @@ export async function garden(mobile){
     map:cedar,bumpMap:cedar,bumpScale:.016,roughness:1,vertexColors:true,side:T.DoubleSide
   });
   const hedge=instanced(hedgeGeometry(8.7,random),hedgeMat,[
-    {position:[-.6,0,-3.85],scale:[1,1,1],angle:.045},
+    {position:[-.6,0,-4.6],scale:[1.3,1,1],angle:.045},
     {position:[-1.8,0,7],scale:[.68,1.25,1],angle:-.16},
     {position:[4.7,0,-5.8],scale:[.45,.88,.90],angle:-.64}
   ]);
   hedge.castShadow=hedge.receiveShadow=true;group.add(hedge);
+  group.add(neighbours(random));
   // Three photographic crown silhouettes at different depths. The hedge conceals
   // their lower edges; yaw stays fixed so reflected parallax matches the view.
   const trees=[
