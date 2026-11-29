@@ -1,5 +1,5 @@
 import {openConfig} from './sukromna-ukazka.js';
-import {setStudioProfile,tabletSize} from './profily.js';
+import {setStudioProfiles,isStudioProfile,tabletSize} from './profily.js';
 import {choiceSet} from './volby.js';
 import {loadStone,vzorka} from './kamen.js';
 import {readDesign,designLink,resultPanel} from './vysledok.js';
@@ -65,13 +65,17 @@ async function start(){
     // On phones the header sits above the scene; on wider screens it floats over a blurred strip.
     if(matchMedia('(max-width:760px)').matches)document.querySelector('.layout').before(document.querySelector('.scene-header'));
   }
+  const custom=ukazka?Object.fromEntries([
+    ['atelierovy',ukazka.profil],
+    ...Object.entries(ukazka.dalsieProfily??{})
+  ]):{};
   if(ukazka){
     if(!plus){
       document.documentElement.dataset.controls=ukazka.ovladanie;
       if(ukazka.vzhlad==='galeria')document.documentElement.classList.add('gallery-ui');
     }
-    setStudioProfile(ukazka.profil);
-    t.atelierovy=ukazka.profil.nazov;
+    setStudioProfiles(custom);
+    for(const [id,variant] of Object.entries(custom))t[id]=variant.nazov;
     document.documentElement.classList.add('client-preview');
   }
   const catalog=await json('./katalog/'+encodeURIComponent(katalog.zaklad)+'.json');
@@ -105,15 +109,28 @@ async function start(){
     el('private-intro').hidden=false;
   }
   const types=[...katalog.pomniky,...(katalog.dosky??[])];
-  const definition=id=>catalog.pomniky[id]??catalog.dosky[id];
-  if(ukazka?.materialy)Object.assign(catalog.kamene,ukazka.materialy);
-  if(ukazka?.zostava){
-    definition('jednohrob').zostava=ukazka.zostava;
-    const accent=catalog.kamene[ukazka.zostava.kamenStely];
-    if(accent){await loadStone(accent);definition('jednohrob').kamenStely=accent;}
+  const featuredType=ukazka?.dalsieProfily?(ukazka.navrh?.type??'jednohrob'):'jednohrob';
+  const featuredImage=ukazka?.nahladTypu;
+  const featuredName=ukazka?.nazovZostavy;
+  const variants=ukazka?.dalsieProfily;
+  const typeLabels=featuredName?{...t,[featuredType]:featuredName}:t;
+  if(featuredImage&&types.includes(featuredType)){
+    types.splice(types.indexOf(featuredType),1);
+    types.unshift(featuredType);
   }
-  if(ukazka)Object.assign(definition('jednohrob'),ukazka.rozmery,{detailStely:ukazka.detailStely});
-  const product=choiceSet(el('product'),types,t,'profiles');
+  if(ukazka?.materialy)Object.assign(catalog.kamene,ukazka.materialy);
+  function definition(id,shape='atelierovy'){
+    const baseModel=catalog.pomniky[id]??catalog.dosky[id];
+    if(!ukazka||id!==featuredType)return baseModel;
+    const variant=shape==='atelierovy'?ukazka:variants?.[shape];
+    const assembly=variants?variant?.zostava:ukazka.zostava;
+    return {...baseModel,...ukazka.rozmery,...variant?.rozmery,
+      zostava:assembly,kamenStely:catalog.kamene[assembly?.kamenStely],detailStely:variant?.detailStely};
+  }
+  const accented=[ukazka?.zostava,...Object.values(variants??{}).map(v=>v.zostava)];
+  await Promise.all([...new Set(accented.map(a=>catalog.kamene[a?.kamenStely]).filter(Boolean))].map(loadStone));
+  const product=choiceSet(el('product'),types,typeLabels,'profiles',featuredImage?{[featuredType]:featuredImage}:{});
+
   for(const label of product.container.children){
     const model=definition(label.querySelector('input').value),dim=document.createElement('small');
     if(ukazka?.vzhlad==='galeria'&&['jednohrob','dvojhrob','urna','pamatna'].includes(label.querySelector('input').value)){
@@ -123,11 +140,16 @@ async function start(){
     dim.textContent=[model.sirka,label.querySelector('input').value==='pamatna'?model.vyskaStely:model.dlzka].map(v=>Math.round(v*100)).join(' × ')+' '+t.unit;label.append(dim);
   }
   // One stone and one framing for every thumbnail in the second generation.
-  if(plus)for(const label of product.container.children)label.querySelector('img').src='./assets/typy/'+label.querySelector('input').value+'.webp';
+  if(plus)for(const label of product.container.children){
+    const type=label.querySelector('input').value;
+    if(type!==featuredType||!featuredImage)label.querySelector('img').src='./assets/typy/'+type+'.webp';
+  }
   if(ukazka?.nahlad&&!plus){
-    const initialCard=product.container.querySelector('input[value="jednohrob"]').closest('label');
-    initialCard.querySelector('img').src=ukazka.nahlad;
-    if(ukazka.zostava)initialCard.querySelector('span').textContent=ukazka.profil.nazov;
+    const initialCard=product.container.querySelector('input[value="jednohrob"]')?.closest('label');
+    if(initialCard){
+      initialCard.querySelector('img').src=ukazka.nahlad;
+      if(ukazka.zostava)initialCard.querySelector('span').textContent=ukazka.profil.nazov;
+    }
   }
   let profileThumb=null;
   const profile=choiceSet(el('profile'),[],t,'profiles');
@@ -146,27 +168,37 @@ async function start(){
   }
   function showShapePart(part){
     el('profile-field').hidden=part!=='profile';el('cover-field').hidden=part!=='cover';
+    const customCover=cover.container.querySelector('input[value="kvety"]')?.parentElement;
+    if(part==='cover'&&customCover&&ukazka?.nazovVyrez){
+      const signature=definition(product.value,profile.value).zostava?.dvojityZahon;
+      customCover.querySelector('span').textContent=signature?ukazka.nazovVyrez:t.kvety;
+      if(featuredImage)customCover.querySelector('img').src=signature?featuredImage:'./assets/dosky/kvety.webp';
+    }
     if(!el('shape-tools').closest('[data-step]').hidden)shapeHeading();
     for(const button of el('shape-tools').children)button.setAttribute('aria-pressed',String(button.dataset.shapePart===part));
   }
   for(const button of el('shape-tools').children)button.onclick=()=>{showShapePart(button.dataset.shapePart);};
   function profiles(savedShape){
-    const available=ukazka?.zostava && product.value!=='jednohrob'?katalog.tvary.filter(id=>id!=='atelierovy'):katalog.tvary;
+    const available=product.value===featuredType?katalog.tvary:katalog.tvary.filter(id=>!isStudioProfile(id));
     const featured = ukazka?.profily ?? ['atelierovy', 'kniha', 'slza', 'ramena', 'stupnovity', 'vlna'];
     let sculpted = ukazka ? available.filter(id => featured.includes(id) || id === savedShape) : available;
     if(plus&&ukazka){
       // The firm's own profiles lead; a universal set completes at least ten.
-      const universal=['rovny','obluk','srdce','dvojity-obluk','vlna','kniha','goticky','ramena','zaobleny','vrstveny','slza','lomeny'];
-      const own=[...available.filter(id=>id==='atelierovy'),...featured.filter(id=>id!=='atelierovy'&&available.includes(id))];
-      sculpted=[...new Set([...own,...universal,...(savedShape&&savedShape!=='atelierovy'?[savedShape]:[])])];
-      if(own.length+universal.length>12)sculpted=sculpted.slice(0,Math.max(12,own.length+6));
+      const universal=variants?['dvojity-obluk','vlna','kniha','goticky','ramena','vrstveny','slza','lomeny','stupnovity','stit','zrezane-rohy','srdce']:['rovny','obluk','srdce','dvojity-obluk','vlna','kniha','goticky','ramena','zaobleny','vrstveny','slza','lomeny'];
+      const own=available.filter(isStudioProfile);
+      const preferred=featured.filter(id=>available.includes(id)&&(!variants||!['rovny','obluk'].includes(id)));
+      sculpted=[...new Set([...own,...preferred,...universal])].slice(0,12);
+      if(savedShape&&available.includes(savedShape)&&!sculpted.includes(savedShape))sculpted.push(savedShape);
     }
     profile.fill(sculpted.length ? sculpted : available,tabletSize(definition(product.value),product.value));
     showShapePart('profile');
     if(plus)for(const label of profile.container.children){
       const id=label.querySelector('input').value,image=document.createElement('img');image.alt='';
-      image.src=id==='atelierovy'?ukazka?.nahladProfilu??profileThumb??'./assets/profily/rovny.webp':'./assets/profily/'+id+'.webp';
-      label.querySelector('svg')?.replaceWith(image);
+      const ownImage=id==='atelierovy'?ukazka?.nahladProfilu??profileThumb:custom[id]?.nahlad;
+      if(ownImage||!isStudioProfile(id)){
+        image.src=ownImage??'./assets/profily/'+id+'.webp';
+        label.querySelector('svg')?.replaceWith(image);
+      }
     }
     if(ukazka?.nahladyDosiek&&!plus){
       for(const label of cover.container.children){
@@ -181,7 +213,7 @@ async function start(){
   if(katalog.krycieDosky?.includes(start?.cover))cover.select(start.cover);
   function describe(){
     if(ukazka)document.querySelector('.studio').textContent=catalog.kamene[stoneId].nazov;
-    const m=definition(product.value);
+    const m=definition(product.value,profile.value);
 
     const dims=product.value==='pamatna'?[m.sirka,m.vyskaStely,m.dlzka]:[m.sirka,m.dlzka];
     el('size').textContent=dims.map(x=>Math.round(x*100)).join(' × ')+' '+t.unit;
@@ -191,7 +223,8 @@ async function start(){
   }
   const layout=document.querySelector('.layout');
   await loadStone(catalog.kamene[stoneId]);
-  const viewer=scena(el('viewport'),definition(product.value),catalog.kamene[stoneId],()=>mark(null));
+  const selection=()=>({type:product.value,shape:profile.value,cover:cover.value});
+  const viewer=scena(el('viewport'),definition(product.value,profile.value),catalog.kamene[stoneId],()=>mark(null),selection());
   if(plus&&ukazka&&!ukazka.nahladProfilu&&katalog.tvary.includes('atelierovy')&&catalog.kamene.impala){
     // Older previews carry no photo of their own profile: render it once off screen, in the shared stone and framing.
     setTimeout(async()=>{
@@ -232,7 +265,7 @@ async function start(){
     const visible=selector=>[...panels[i].querySelectorAll(selector)].find(node=>node.getClientRects().length);
     const target=visible('[aria-pressed="true"],input:checked')??visible('button,input')??el('step-title');
     target.focus({preventScroll:true});
-  });
+  },state=>isStudioProfile(state.shape)?definition(state.type,state.shape).kamenStely?.nazov:null);
   function state(){
     const inscription=syncEditor.state();
     if(product.value!=='dvojhrob')inscription.people=inscription.people.slice(0,1);
@@ -259,17 +292,21 @@ async function start(){
     group.append(button);
   }
   function apply(){
-    viewer.change({type:product.value,shape:profile.value,cover:cover.value},definition(product.value),catalog.kamene[stoneId]);
+    viewer.change(selection(),definition(product.value,profile.value),catalog.kamene[stoneId]);
     describe();persist();
   }
   function recommendedInk(){
-    const material=profile.value==='atelierovy' && syncEditor.state().nameAt!=='slab' && definition(product.value).kamenStely;
+    const material=isStudioProfile(profile.value) && syncEditor.state().nameAt!=='slab' && definition(product.value,profile.value).kamenStely;
     return (material||catalog.kamene[stoneId]).odporucanePismo;
   }
   const syncEditor=editor(katalog,t,product,viewer,detail,persist,()=>profile.value,()=>viewer.hasCoverField());
 
   product.container.onchange=()=>{profiles();syncEditor();syncEditor.recommend(recommendedInk());apply();syncEditor();syncEditor.flush();mark('angle');};
-  profile.container.onchange=()=>{syncEditor();syncEditor.recommend(recommendedInk());apply();syncEditor.flush();};
+  profile.container.onchange=()=>{
+    const suggested=profile.value==='atelierovy'?ukazka?.navrh?.cover:variants?.[profile.value]?.kryciaDoska;
+    if(suggested&&coverIds.includes(suggested))cover.select(suggested);
+    syncEditor();syncEditor.recommend(recommendedInk());apply();syncEditor.flush();
+  };
   el('letters').addEventListener('change',event=>{
     if(event.target.matches('[data-placement=nameAt]'))syncEditor.recommend(recommendedInk());
   });
@@ -417,7 +454,6 @@ async function start(){
   try{await choose(allowed.includes(restored?.environment)?restored.environment:initial);}catch{
     await choose('atelier');el('error').textContent=t.retryEnv;el('error').hidden=false;
   }
-  if(product.value!=='jednohrob'||profile.value!=='rovny'||cover.value!=='cela')apply();
   if(restored)await syncEditor.restore(restored);
   else if(preset)await syncEditor.preset(preset);
   ready=true;

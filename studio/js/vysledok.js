@@ -30,7 +30,7 @@ export function designLink(state){
   return url.href;
 }
 
-export function resultPanel(t,settings,catalog,edit){
+export function resultPanel(t,settings,catalog,edit,tabletStone){
   const summary=byId('summary'),link=byId('design-link'),form=byId('inquiry');
   const confirmation=byId('confirmation'),copy=byId('copy'),policy=byId('policy');
   // Labels may sit in a span next to other content.
@@ -44,7 +44,7 @@ export function resultPanel(t,settings,catalog,edit){
   function show(state,url){
     const people=state.type==='dvojhrob'?state.people:state.people.slice(0,1);
     const stone=catalog.kamene[state.stone].nazov;
-    const tablet=state.shape==='atelierovy' && catalog.pomniky[state.type]?.kamenStely?.nazov;
+    const tablet=tabletStone(state);
     const materials=tablet && tablet!==stone ? stone+' · '+t.face+' '+tablet : stone;
     const rows=[[t.product,t[state.type]],[t.profile,t[state.shape]]];
     if(state.cover)rows.push([t.cover,t[state.cover]]);

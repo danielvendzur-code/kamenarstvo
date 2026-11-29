@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {vytvorZulu} from './kamen.js';
-import {outline,tabletSize,bookLeaf,layered} from './profily.js';
+import {outline,tabletSize,bookLeaf,layered,isStudioProfile} from './profily.js';
 
 // A single closed perimeter avoids coincident end faces and seams at the corners.
 export function blockGeometry(w, h, d, bevel, openTop) {
@@ -104,8 +104,8 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
   const {sirka:w,dlzka:d,vyskaStely:h}=model;
   const {type='jednohrob',shape='rovny',cover='cela'}=selection;
   const group=new T.Group(),faces=[polished,satin];
-  const assembly=type==='jednohrob'?model.zostava:null;
-  const signature=shape==='atelierovy'?assembly:null;
+  const assembly=model.zostava;
+  const signature=isStudioProfile(shape)?assembly:null;
   const tabletFaces=signature && model.kamenStely
     ? [vytvorZulu(model.kamenStely),vytvorZulu(model.kamenStely,{satin:true})] : faces;
   function add(geo,mat,x,y,z){
@@ -265,7 +265,22 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
     path.absellipse(w*.24,-d*.055,w*.145+grow,d*.31+grow,0,2*Math.PI,false,0);
     return path;
   }
-  if(cover==='kvety'||sideBed){
+  const twinBed=cover==='kvety'&&signature?.dvojityZahon;
+  if(twinBed){
+    const soil=new T.MeshStandardMaterial({color:0x40342a,roughness:1});
+    for(const side of [-1,1]){
+      const path=new T.Shape();
+      const x=offset=>side*w*offset;
+      path.moveTo(x(.43),-d*.31);
+      path.bezierCurveTo(x(.19),-d*.18,x(.15),d*.12,x(.27),d*.25);
+      path.bezierCurveTo(x(.39),d*.30,x(.46),d*.24,x(.45),d*.16);
+      path.bezierCurveTo(x(.37),0,x(.40),-d*.17,x(.43),-d*.31);
+      path.closePath();
+      covers[0].holes.push(path);
+      const bed=add(new T.ShapeGeometry(path),soil,0,shoulder-.022,0);
+      bed.rotation.x=-Math.PI/2;
+    }
+  }else if(cover==='kvety'||sideBed){
     covers[0].holes.push(opening(bevel));
     const lip=opening(.022);
     lip.holes.push(opening(-bevel));
@@ -331,7 +346,7 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
   const face=makeCoverFace(markSlabs(cap));
   face.userData.part='cover';
   // Reserve a continuous engraving field away from the split, flower bed and footing.
-  const fieldWidth=w*(cover==='delena'?.44:sideBed?.49:.82),cx=cover==='delena'?-w*.25:sideBed?-w*.20:0;
+  const fieldWidth=w*(twinBed?.26:cover==='delena'?.44:sideBed?.49:.82),cx=cover==='delena'?-w*.25:sideBed?-w*.20:0;
   let fieldHeight=d*(cover==='kvety'?.31:.50),cy=cover==='kvety'?d*.12:cover==='priecne-delena'?-d*.20:0;
   if(gravelBed){
     // Only the part of the head slab in front of the pedestal can carry lettering.
@@ -350,7 +365,7 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
     panel.userData.coverField={left:-w*.31,right:w*.31,height:d*.47,bottom:-d*.235};
     delete face.userData.coverField;
   }
-  if(shape==='atelierovy' && model.detailStely){
+  if(isStudioProfile(shape) && model.detailStely){
     const detail=model.detailStely;
     // The narrow reveal separates the writing tablet from its recessed backing.
     const depth=model.hrubkaStely*.60;

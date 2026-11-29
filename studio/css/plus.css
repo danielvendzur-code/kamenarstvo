@@ -242,12 +242,13 @@ html.plus:root #environments button[aria-pressed=true]{background:var(--d-fill);
 /* ---------- Jednotný štýl pre všetky firmy ---------- */
 /* Header floats over the scene on a blurred strip; the panel keeps the full height. */
 @media(min-width:761px){
-  html.plus .scene-header{position:absolute;inset:0 0 auto;height:80px;padding:0 32px;background:transparent;border:0;isolation:isolate}
-  html.plus .scene-header::before{content:"";position:absolute;z-index:-1;inset:0 0 -28px;pointer-events:none;
-    -webkit-backdrop-filter:blur(14px) saturate(1.1);backdrop-filter:blur(14px) saturate(1.1);
-    background:linear-gradient(180deg,color-mix(in srgb,var(--d-paper) 22%,transparent),transparent);
-    -webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}
-  html.plus .site-menu a{color:var(--ink);text-shadow:0 0 12px color-mix(in srgb,var(--d-paper) 70%,transparent)}
+  html.plus .scene-header{position:absolute;inset:0 0 auto;height:80px;padding:0 32px;background:transparent;border:0}
+  html.plus .scene-header::before{content:"";position:absolute;inset:-24px 0 -84px;pointer-events:none;
+    -webkit-backdrop-filter:blur(28px) saturate(.86);backdrop-filter:blur(28px) saturate(.86);
+    background:color-mix(in srgb,var(--d-paper) 67%,transparent);
+    -webkit-mask-image:linear-gradient(#000 42%,transparent);mask-image:linear-gradient(#000 42%,transparent)}
+  html.plus .scene-header>:is(.brand,.site-menu){position:relative}
+  html.plus .site-menu a{color:var(--ink);text-shadow:none}
   html.plus .camera .tools{top:104px}
 }
 html.plus #shape-tools{display:none!important}
@@ -283,3 +284,8 @@ html.plus #summary dd{-webkit-line-clamp:2}
 html.plus .result-actions{margin-top:20px}
 @media(min-width:761px){html.plus .site-menu{flex:0 1 auto;min-width:0;margin-left:auto;justify-content:flex-start;overflow:hidden;gap:24px}html.plus .site-menu a[hidden]{display:none}}
 html.plus:not(.client-preview) .brand img{width:42px;height:42px;padding:8px;background:var(--accent);border-radius:var(--d-r)}
+
+/* The custom renders share the same framing and baseline as the catalogue cards. */
+html.plus #profile{grid-auto-rows:1fr}
+html.plus #profile.cards label{justify-content:flex-start}
+html.plus #profile.cards label img{aspect-ratio:1.15!important;object-fit:cover;flex:none}
