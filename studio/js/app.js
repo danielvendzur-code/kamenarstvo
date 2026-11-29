@@ -38,10 +38,11 @@ async function start(){
   const plus=(ukazka?.dizajn??config.dizajn??(ukazka?'plus':''))==='plus';
   if(plus){
     document.documentElement.classList.add('plus');
-    // A single quiet link back to the firm's own website instead of its full menu.
-    if(firma.web){
-      const link=document.createElement('a');link.className='site-link';link.href=firma.web;link.target='_blank';link.rel='noopener';
-      link.textContent=t.firmWeb.replace('{web}',new URL(firma.web).hostname.replace(/^www\./,''));
+    // One call to action in the header: straight to the summary with the enquiry.
+    {
+      const link=document.createElement('button');link.type='button';link.className='site-link interest';
+      link.textContent=t.interest;link.setAttribute('aria-label',t.interestLabel);
+      link.onclick=()=>{goV(6);requestAnimationFrame(()=>document.querySelector('#result form, #result button, #result a')?.focus({preventScroll:false}));};
       document.querySelector('.scene-header').append(link);
     }
     // The workshop layout: header across the page, sharp or softened corners after the firm's website.
@@ -149,7 +150,7 @@ async function start(){
   const profileThumbs={};
   const profile=choiceSet(el('profile'),[],t,'profiles');
   // At least five covers: the firm's own first, then the universal ones.
-  const coverIds=plus?[...new Set([...(katalog.krycieDosky??[]),'cela','delena','priecne-delena','polovicna','strk','kvety'])]:katalog.krycieDosky??['cela'];
+  const coverIds=plus?[...new Set([...(katalog.krycieDosky??[]),'cela','delena','vlnita-skara','sikma-skara','dvojfarebna','zahon-kvapka','priecne-delena','polovicna','strk','kvety'])]:katalog.krycieDosky??['cela'];
   const cover=choiceSet(el('cover'),coverIds,t,'profiles');
   const restored=readDesign();
   // A firm may open on its own typical build instead of the bare default.
@@ -157,6 +158,9 @@ async function start(){
   const start=restored??preset;
   if(types.includes(start?.type))product.select(start.type);
   let stoneId=katalog.kamene.includes(start?.stone)?start.stone:katalog.kamene[0];
+  // The accent stone: the second granite of two-stone models and the strip of the two-tone cover.
+  let accentId=katalog.kamene.includes(start?.accent)&&catalog.kamene?.[start.accent]?start.accent:null;
+  const accentShapes=['srdce-dvoch','kniha-podstavec','dvojkamen','kriz-kamenny','ramova'];
   function shapeHeading(){
     const isCover=el('profile-field').hidden;
     el('step-title').textContent=isCover?t.cover:t.stepTitles[1];
@@ -222,6 +226,12 @@ async function start(){
     el('edge').parentElement.hidden=m.zrazenie==null;
     el('edge').textContent=Math.round((m.zrazenie??0)*1000)+' '+t.unitEdge;
     for(const b of el('samples').children)b.setAttribute('aria-pressed',String(b.value===stoneId));
+    el('accent-field').hidden=!usesAccent();
+    for(const b of el('accent').children)b.setAttribute('aria-pressed',String(b.value===(accentId??'')));
+  }
+  function usesAccent(){
+    return cover.value==='dvojfarebna'||accentShapes.includes(profile.value)||
+      Boolean(isStudioProfile(profile.value)&&definition(product.value,profile.value).kamenStely);
   }
   const layout=document.querySelector('.layout');
   await loadStone(catalog.kamene[stoneId]);
@@ -230,11 +240,17 @@ async function start(){
   const companions=['viscont-white','absolute-black'].filter(id=>catalog.kamene[id]);
   await Promise.all(companions.map(id=>loadStone(catalog.kamene[id])));
   function companion(){
+    if(accentId)return catalog.kamene[accentId];
     const hex=parseInt((catalog.kamene[stoneId].farba??'#555555').slice(1),16);
     const light=((hex>>16&255)*.2126+(hex>>8&255)*.7152+(hex&255)*.0722)/255>.42;
     return catalog.kamene[light?'absolute-black':'viscont-white']??catalog.kamene[stoneId];
   }
-  const modelFor=()=>({...definition(product.value,profile.value),druhyKamen:companion(),remeslo:plus});
+  const modelFor=()=>{
+    const model={...definition(product.value,profile.value),druhyKamen:companion(),remeslo:plus};
+    // A firm's two-stone model takes the chosen accent for its stele.
+    if(accentId&&model.kamenStely)model.kamenStely=catalog.kamene[accentId];
+    return model;
+  };
   const viewer=scena(el('viewport'),modelFor(),catalog.kamene[stoneId],()=>mark(null),selection());
   if(plus&&ukazka&&catalog.kamene.impala){
     // Firm profiles are photographed here, off screen, in the same grey stone and framing as the catalogue.
@@ -290,12 +306,19 @@ async function start(){
     const visible=selector=>[...panels[i].querySelectorAll(selector)].find(node=>node.getClientRects().length);
     const target=visible('[aria-pressed="true"],input:checked')??visible('button,input')??el('step-title');
     target.focus({preventScroll:true});
-  },state=>isStudioProfile(state.shape)?definition(state.type,state.shape).kamenStely?.nazov:null);
+  },state=>{
+    // The second stone, when the design has one: the firm's stele or the chosen accent.
+    const own=isStudioProfile(state.shape)?definition(state.type,state.shape).kamenStely:null;
+    const chosen=state.accent&&catalog.kamene[state.accent];
+    if(own){const name=(chosen||own).nazov;return name===catalog.kamene[state.stone].nazov?null:t.face+' '+name;}
+    if(chosen&&(state.cover==='dvojfarebna'||accentShapes.includes(state.shape)))return t.accent+' '+chosen.nazov;
+    return null;
+  });
   function state(){
     const inscription=syncEditor.state();
     if(product.value!=='dvojhrob')inscription.people=inscription.people.slice(0,1);
     return {v:1,type:product.value,shape:profile.value,cover:katalog.dosky?.includes(product.value)?null:cover.value,
-      stone:stoneId,environment:environmentId,...inscription};
+      stone:stoneId,accent:accentId,environment:environmentId,...inscription};
   }
   let saveTimer;
   function persist(){
@@ -321,7 +344,8 @@ async function start(){
     describe();persist();
   }
   function recommendedInk(){
-    const material=isStudioProfile(profile.value) && syncEditor.state().nameAt!=='slab' && definition(product.value,profile.value).kamenStely;
+    const twoStone=isStudioProfile(profile.value) && syncEditor.state().nameAt!=='slab' && definition(product.value,profile.value).kamenStely;
+    const material=twoStone&&(accentId?catalog.kamene[accentId]:twoStone);
     const stone=material||catalog.kamene[stoneId];
     // A pale stone always takes dark lettering, whatever else is suggested.
     const hex=parseInt((stone.farba??'#000000').slice(1),16);
@@ -353,6 +377,22 @@ async function start(){
     }
     button.onclick=()=>pendingStone=selectStone();
   }
+  let accentRequest=0;
+  for(const id of ['',...katalog.kamene]){
+    const button=document.createElement('button'),swatch=document.createElement('span'),name=document.createElement('span');
+    button.type='button';button.value=id;swatch.className='swatch';name.textContent=id?catalog.kamene[id].nazov:t.accentAuto;
+    if(id)swatch.style.backgroundImage='url('+vzorka(catalog.kamene[id])+')';else swatch.classList.add('auto');
+    button.title=name.textContent;button.setAttribute('aria-label',t.accent+': '+name.textContent);
+    button.append(swatch,name);el('accent').append(button);
+    button.onclick=async()=>{
+      const job=++accentRequest;
+      try{if(id)await loadStone(catalog.kamene[id]);}
+      catch(error){console.error(error);el('error').hidden=false;return;}
+      if(job!==accentRequest)return;
+      accentId=id||null;syncEditor.recommend(recommendedInk());apply();
+    };
+  }
+  if(accentId)await loadStone(catalog.kamene[accentId]);
   let step=0,resultVersion=0;
   for(const [group,options] of [[el('profile'),profile],[el('cover'),cover],[el('samples'),null]]){
     let start,swiped=false;
@@ -485,7 +525,21 @@ async function start(){
   ready=true;
   if(restored){history.replaceState(null,'',designLink(state()));plus?goV(6):go(5);}
   window.addEventListener('hashchange',()=>location.reload());
-  progress.value=4;await document.fonts.ready;el('loader').hidden=true;
+  progress.value=4;await document.fonts.ready;
+  if(plus&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
+    // The opening: the firm's mark, a line of welcome and a gold rule, while the camera glides to the stone.
+    const intro=document.createElement('div');intro.className='intro';intro.setAttribute('aria-hidden','true');
+    if(firma.logo&&!el('logo').hidden){const mark=document.createElement('img');mark.src=el('logo').src;mark.alt='';intro.append(mark);}
+    const title=document.createElement('h2');title.textContent=t.introTitle;
+    const rule=document.createElement('span');rule.className='rule';
+    const text=document.createElement('p');text.textContent=t.introText;
+    intro.append(title,rule,text);document.querySelector('.viewer').append(intro);
+    intro.addEventListener('animationend',event=>{if(event.animationName==='intro-out')intro.remove();});
+    // Start only when the page is painted, so a slow first frame cannot swallow the opening.
+    el('loader').hidden=true;
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{intro.classList.add('play');if(!restored)viewer.opening();}));
+  }
+  el('loader').hidden=true;
   mark(restored?'front':'angle');
 }
 start().catch(error=>{console.error(error);el('error').hidden=false;});

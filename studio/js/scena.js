@@ -148,7 +148,7 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     return Math.max(4.72,4.74/camera.aspect)*fit;
   }
   let flight=0;
-  function view(key,duration=640){
+  function view(key,duration=640,easing='out'){
     let fieldFound=false;
     monument.traverse(mesh=>{if(mesh.userData.coverField)fieldFound=true;});
     if(key==='slab'&&!fieldFound)key='detail';
@@ -170,7 +170,7 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     if(matchMedia('(prefers-reduced-motion:reduce)').matches)duration=0;
     const start=performance.now();
     function step(now){
-      const t=duration?Math.min(1,(now-start)/duration):1, u=1-(1-t)**3;
+      const t=duration?Math.min(1,(now-start)/duration):1, u=easing==='inOut'?(t<.5?4*t**3:1-(-2*t+2)**3/2):1-(1-t)**3;
       const spherical=new T.Spherical(T.MathUtils.lerp(from.radius,to.radius,u),
         T.MathUtils.lerp(from.phi,to.phi,u),from.theta+delta*u);
       controls.target.lerpVectors(fromFocus,focus,u);
@@ -331,7 +331,7 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     monument.traverse(mesh=>{
       if(mesh.userData.face)mesh.material[0].envMapIntensity=studio?1:1.24;
     });
-    if(first){camera.position.set(3,2.05,4.4);controls.target.copy(target);controls.update();view('angle',1600);}
+    if(first){camera.position.set(3,2.05,4.4);controls.target.copy(target);controls.update();view('angle',0);}
     draw();
     renderer.domElement.style.visibility='visible';
     reveal();
@@ -425,5 +425,19 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
   function hasCoverField(){
     let found=false;monument.traverse(mesh=>{if(mesh.userData.coverField)found=true;});return found;
   }
-  return {view,zoom,canvas,environment,change,decorate,frontImage,hasCoverField};
+  // Opening shot, played once the page is shown: low and close beside the lettering, then a slow rise
+  // to the three-quarter view, while a warm light passes across the polished face like a ray of sun.
+  function opening(){
+    if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+    camera.position.copy(controls.target).add(new T.Vector3().setFromSpherical(new T.Spherical(distance()*.62,1.36,-.62)));
+    controls.update();view('angle',3600,'inOut');
+    const glint=new T.PointLight(0xfff1dc,0,3.2,1.6);scene.add(glint);
+    const began=performance.now();
+    (function sweep(now){
+      const k=Math.min(1,Math.max(0,(now-began)/2800));
+      glint.position.set(-1.4+2.8*k,.95,-.22);glint.intensity=9*Math.sin(Math.PI*k);invalidate();
+      if(k<1)requestAnimationFrame(sweep);else{scene.remove(glint);glint.dispose();invalidate();}
+    })(began);
+  }
+  return {view,zoom,canvas,environment,change,decorate,frontImage,hasCoverField,opening};
 }

@@ -9,14 +9,14 @@ export function readDesign(){
     if(d?.v===1)return d;
     if(d?.v!==2)return null;
     return {type:d.t,shape:d.s,cover:d.c,stone:d.k,environment:d.e,font:d.f,
-      finish:d.i,customFinish:d.u===1,people:d.p,epitaph:d.n,extras:d.x,nameAt:d.a,verseAt:d.b};
+      finish:d.i,customFinish:d.u===1,people:d.p,epitaph:d.n,extras:d.x,nameAt:d.a,verseAt:d.b,accent:d.m};
   }catch{return null;}
 }
 
 export function designLink(state){
   const people=state.people.map(person=>Object.fromEntries(
     ['first','last','birth','death'].filter(key=>person[key]).map(key=>[key,person[key]])));
-  const payload={v:2,t:state.type,s:state.shape,c:state.cover||undefined,k:state.stone,
+  const payload={v:2,t:state.type,s:state.shape,c:state.cover||undefined,k:state.stone,m:state.accent||undefined,
     e:state.environment,f:state.font,i:state.finish,u:state.customFinish?1:undefined,
     p:people.some(person=>Object.keys(person).length)?people:undefined,
     a:state.nameAt,b:state.verseAt,n:state.epitaph||undefined,x:state.extras.length?state.extras:undefined};
@@ -45,7 +45,7 @@ export function resultPanel(t,settings,catalog,edit,tabletStone){
     const people=state.type==='dvojhrob'?state.people:state.people.slice(0,1);
     const stone=catalog.kamene[state.stone].nazov;
     const tablet=tabletStone(state);
-    const materials=tablet && tablet!==stone ? stone+' · '+t.face+' '+tablet : stone;
+    const materials=tablet ? stone+' · '+tablet : stone;
     const rows=[[t.product,t[state.type]],[t.profile,t[state.shape]]];
     if(state.cover)rows.push([t.cover,t[state.cover]]);
     rows.push([t.stone,materials],[t.font,t[state.font]],[t.finish,t[state.finish]]);

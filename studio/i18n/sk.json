@@ -8,6 +8,9 @@
   "shape": "Tvar stely",
   "size": "Pôdorys",
   "stone": "Materiál",
+  "accent": "Farba akcentu",
+  "accentHint": "Druhý kameň pomníka – svetlý alebo tmavý doplnok k hlavnému materiálu.",
+  "accentAuto": "Podľa návrhu",
   "finish": "Zobraziť návrh",
   "views": "Pohľad",
   "angle": "Perspektíva",
@@ -187,6 +190,10 @@
   "fazetove-celo": "Čelo s dvojitou fazetou",
   "skosene-celo": "So skoseným čelom",
   "bocny-zahon": "S bočným záhonom",
+  "vlnita-skara": "Vlnitá škára",
+  "sikma-skara": "Šikmá škára",
+  "dvojfarebna": "Dvojfarebná s pásom",
+  "zahon-kvapka": "Záhon v tvare kvapky",
   "privateAccess": "Táto ukážka vyžaduje úplný súkromný odkaz.",
   "privateLabel": "Súkromná ukážka",
   "privateFor": "Súkromná ukážka iba pre {firma}",
@@ -269,5 +276,9 @@
   "vlnovka": "Vlnovka",
   "plachta": "Plachta",
   "vaza": "Váza",
-  "firmWeb": "{web} →"
+  "firmWeb": "{web} →",
+  "interest": "Mám záujem →",
+  "interestLabel": "Mám záujem – prejsť na zhrnutie a nezáväzný dopyt",
+  "introTitle": "Pomník, ktorý ponesie spomienku",
+  "introText": "Vyberte tvar, kameň aj nápis a uvidíte ho v 3D – presne tak, ako bude stáť."
 }

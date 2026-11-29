@@ -504,3 +504,14 @@ html.gallery-ui .step-actions #next {border-radius:5px;font:700 14px/1 Manrope,s
  html.gallery-ui #profile .silhouette {height:28px}
  html.gallery-ui #profile.cards label span {font-size:11px}
 }
+
+/* Accent stone: a row of round swatches under the main material. */
+#accent-field{margin-top:22px;padding-top:18px;border-top:1px solid var(--line,rgba(0,0,0,.12))}
+#accent-field .accent-title{margin:0 0 4px;font-size:16px;font-weight:600}
+#accent-field .accent-hint{margin:0 0 12px;font-size:13px;line-height:18px;opacity:.75}
+#accent{display:flex;flex-wrap:wrap;gap:10px}
+#accent button{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 12px 4px 4px;border:1px solid var(--line,rgba(0,0,0,.18));border-radius:999px;background:transparent;color:inherit;font:inherit;font-size:13px;cursor:pointer}
+#accent button[aria-pressed=true]{border-color:var(--d-accent,var(--accent,#8a6d3b));box-shadow:inset 0 0 0 1px var(--d-accent,var(--accent,#8a6d3b))}
+#accent button:focus-visible{outline:2px solid var(--d-accent,var(--accent,#8a6d3b));outline-offset:2px}
+#accent .swatch{width:34px;height:34px;border-radius:50%;background-size:cover;background-position:center;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+#accent .swatch.auto{background:linear-gradient(135deg,#1c1c1c 50%,#e9e6e0 50%)}

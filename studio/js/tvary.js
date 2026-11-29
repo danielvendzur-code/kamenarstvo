@@ -422,8 +422,43 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
   }else if(cover==='priecne-delena'){
     covers=[rectangle(-halfW,-halfD,halfW,crossSeam-gap),rectangle(-halfW,crossSeam+gap,halfW,halfD)];
   }
-  const sideBed=cover==='bocny-zahon';
+  // Asymmetric covers: a seam that waves or runs on the diagonal, a contrasting strip, a drop-shaped bed.
+  const seamAt=cover==='vlnita-skara'?y=>w*(.05+.19*Math.sin((y/halfD)*Math.PI*1.05+.35))
+    :cover==='sikma-skara'?y=>w*(-.06+.17*(y/halfD)):null;
+  if(seamAt){
+    const steps=48,open=gap+.002,edge=side=>Array.from({length:steps+1},(_,i)=>{const y=-halfD+2*halfD*i/steps;return new T.Vector2(seamAt(y)+side*open,y);});
+    const left=new T.Shape([new T.Vector2(-halfW,-halfD),...edge(-1),new T.Vector2(-halfW,halfD)]);
+    const right=new T.Shape([new T.Vector2(halfW,halfD),...edge(1).reverse(),new T.Vector2(halfW,-halfD)]);
+    covers=[left,right];
+  }
+  if(covers.length>1||cover==='dvojfarebna'){
+    // The joint between slabs reads as a dark line, as the bedding shows through on a real grave.
+    const joint=add(new T.PlaneGeometry(2*halfW-.02,2*halfD-.02),new T.MeshStandardMaterial({color:0x14110e,roughness:1}),0,shoulder+bevel+.003,0);
+    joint.rotation.x=-Math.PI/2;joint.castShadow=false;
+  }
+  const strip=cover==='dvojfarebna'?w*.27:0;
+  if(strip){
+    covers=[rectangle(-halfW,-halfD,halfW-strip-gap,halfD)];
+    const accent=model.druhyKamen?[vytvorZulu(model.druhyKamen,{satin:true}),vytvorZulu(model.druhyKamen)]:[satin,polished];
+    const band=add(sheet(rectangle(halfW-strip+gap,-halfD,halfW,halfD),model.hrubkaDosky,bevel),[accent[1],accent[0]],0,shoulder+bevel,0);
+    band.rotation.x=-Math.PI/2;band.userData.part='cover';
+  }
+  const dropBed=cover==='zahon-kvapka';
+  const sideBed=cover==='bocny-zahon'||dropBed;
+  function dropPath(grow){
+    // A drop lying along the grave, its round end towards the foot, set off the centre line.
+    // Grown or shrunk about its centre so the rim, the lip and the bed never cross.
+    const base=new T.Shape(),cx=-w*.17,tip=d*.30,foot=-d*.33,r=w*.16,cy=(tip+foot)/2;
+    base.moveTo(cx+w*.02,tip);
+    base.bezierCurveTo(cx+r*.55,d*.12,cx+r*1.05,-d*.08,cx+r,-d*.2);
+    base.bezierCurveTo(cx+r*.95,foot+d*.02,cx+r*.35,foot,cx,foot);
+    base.bezierCurveTo(cx-r*.6,foot,cx-r,foot+d*.06,cx-r,-d*.2);
+    base.bezierCurveTo(cx-r*.95,-d*.06,cx-r*.25,d*.14,cx+w*.02,tip);
+    const sx=1+grow/r,sy=1+grow/((tip-foot)/2);
+    return new T.Shape(base.getPoints(24).slice(0,-1).map(p=>new T.Vector2(cx+(p.x-cx)*sx,cy+(p.y-cy)*sy)));
+  }
   function opening(grow){
+    if(dropBed)return dropPath(grow);
     if(!sideBed)return recess(w,d,grow);
     const path=new T.Shape();
     path.absellipse(w*.24,-d*.055,w*.145+grow,d*.31+grow,0,2*Math.PI,false,0);
@@ -454,12 +489,18 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
     bed.rotation.x=-Math.PI/2;
     const gravel=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),
       new T.MeshStandardMaterial({roughness:.95}),Math.round(1100*w));
-    const pebble=new T.Object3D(),tone=new T.Color();
+    const pebble=new T.Object3D(),tone=new T.Color(),dropPoints=dropBed?dropPath(-.012).getPoints(40):null;
+    const inside=(poly,x,y)=>{let c=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];
+      if((a.y>y)!==(b.y>y)&&x<(b.x-a.x)*(y-a.y)/(b.y-a.y)+a.x)c=!c;}return c;};
     let seed=4711;
     const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
     for(let i=0;i<gravel.count;i++){
       const r=.004+random()*.007;
-      if(sideBed){
+      if(dropBed){
+        let px,py,tries=0;
+        do{px=-w*.17+(random()*2-1)*w*.155;py=-d*.33+random()*d*.62;tries++;}while(tries<20&&!inside(dropPoints,px,py));
+        pebble.position.set(px,bed.position.y+.001,-py);
+      }else if(sideBed){
         const angle=random()*Math.PI*2,radius=Math.sqrt(random())*.98;
         pebble.position.set(w*(.24+.145*radius*Math.cos(angle)),bed.position.y+.001,d*(.055+.31*radius*Math.sin(angle)));
       }else pebble.position.set((random()-.5)*w*.58,bed.position.y+.001,d*(.08+random()*.27));
@@ -470,7 +511,11 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
     gravel.receiveShadow=true;group.add(gravel);
   }
   function markSlabs(geometry){
-    if(cover==='delena'||cover==='priecne-delena'){
+    if(seamAt){
+      const pos=geometry.attributes.position;
+      geometry.setAttribute('slabCut',new T.Float32BufferAttribute(
+        Float32Array.from({length:pos.count},(_,i)=>Number(pos.getX(i)>seamAt(pos.getY(i)))),1));
+    }else if(cover==='delena'||cover==='priecne-delena'){
       const pos=geometry.attributes.position;
       geometry.setAttribute('slabCut',new T.Float32BufferAttribute(
         Float32Array.from({length:pos.count},(_,i)=>Number(cover==='delena'?pos.getX(i)>0:pos.getY(i)>crossSeam)),1));
@@ -510,7 +555,8 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
   const face=makeCoverFace(markSlabs(cap));
   face.userData.part='cover';
   // Reserve a continuous engraving field away from the split, flower bed and footing.
-  const fieldWidth=w*(twinBed?.26:cover==='delena'?.44:sideBed?.49:.82),cx=cover==='delena'?-w*.25:sideBed?-w*.20:0;
+  const fieldWidth=w*(twinBed?.26:cover==='delena'?.44:dropBed?.40:sideBed?.49:seamAt?.36:strip?.56:.82),
+    cx=cover==='delena'?-w*.25:dropBed?w*.22:sideBed?-w*.20:seamAt?-w*.27:strip?-w*.13:0;
   let fieldHeight=d*(cover==='kvety'?.31:.50),cy=cover==='kvety'?d*.12:cover==='priecne-delena'?-d*.20:0;
   if(gravelBed){
     // Only the part of the head slab in front of the pedestal can carry lettering.
@@ -543,6 +589,7 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
   group.userData.surface={top,pedestalFront:z+(assembly?.hlbkaPodstavca??.32)/2,
     gravelFrom:gravelBed?-halfD+slabDepth:null,gravelTop:shoulder+.004,
     recess:cover==='kvety'?{x0:-w*.29,x1:w*.29,z0:d*.08,z1:d*.35}
+      :dropBed?{x0:-w*.30,x1:-w*.04,z0:-d*.12,z1:d*.30}
       :sideBed?{x0:w*.095,x1:w*.385,z0:-d*.255,z1:d*.365}:null};
   return group;
 }
