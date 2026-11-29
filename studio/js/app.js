@@ -183,7 +183,7 @@ async function start(){
       const universal=['rovny','obluk','srdce','dvojity-obluk','vlna','kniha','goticky','ramena','zaobleny','vrstveny','slza','lomeny'];
       // Own models first, then the shared exclusive five and the best classic outlines.
       // Plain outlines are retired; layered catalogue shapes complete the collection.
-      const curated=[...exclusiveProfiles,'mussla','cibula','zvon','vlna-vrstvy','ovalna-mussla','krivka','list-vrstvy','kvapka','srdce','dvojity-obluk','vlna','obluk','kniha','goticky','vrstveny','lomeny'];
+      const curated=[...exclusiveProfiles,'zvon','lalia','vlnovka','plachta','vaza','kvapka','mussla','ovalna-mussla','cibula','srdce','dvojity-obluk','vlna','obluk','kniha','goticky','lomeny'];
       sculpted=[...new Set([...own,...curated])];
       const savedIsAvailable=available.includes(savedShape)||
         (variants&&[...retiredProfiles,...universal].includes(savedShape));

@@ -149,6 +149,7 @@ function neighbours(random){
     new T.MeshStandardMaterial({color:new T.Color(color).offsetHSL(0,0,.06),roughness:.82})]);
   const bronze=new T.MeshStandardMaterial({color:0x7d6340,metalness:.7,roughness:.35});
   const leaves=new T.MeshStandardMaterial({color:0x34492a,roughness:.9});
+  const paving=new T.MeshStandardMaterial({color:0x96928a,roughness:.94});
   function box(w,h,d,mat,x,y,z,parent){
     const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;parent.add(m);return m;
   }
@@ -165,6 +166,16 @@ function neighbours(random){
     const [polished,satin]=materials[Math.floor(random()*materials.length)];
     const g=new T.Group();g.position.set(x,0,z);g.rotation.y=(random()-.5)*.03;parent.add(g);
     const d=width>1.5?2:1.9+random()*.15,rail=.11;
+    // Each grave sits in its own paved surround of concrete tiles.
+    const band=.24,lift=random()*.005;
+    for(const [w,dd,x0,z0] of [[width+2*band,band,0,-d/2-band/2],[width+2*band,band,0,d/2+band/2],[band,d,-width/2-band/2,0],[band,d,width/2+band/2,0]]){
+      const n=Math.max(1,Math.round(Math.max(w,dd)/.5));
+      for(let i=0;i<n;i++){
+        const along=w>dd,len=(along?w:dd)/n,c=-(along?w:dd)/2+len*(i+.5);
+        const t=box(along?len-.006:w-.006,.04,along?dd-.006:len-.006,paving,along?x0+c:x0,lift,along?z0:z0+c,g);
+        t.castShadow=false;
+      }
+    }
     box(width,.15,rail,satin,0,.075,d/2-rail/2,g);box(width,.15,rail,satin,0,.075,-d/2+rail/2,g);
     box(rail,.15,d,satin,-width/2+rail/2,.075,0,g);box(rail,.15,d,satin,width/2-rail/2,.075,0,g);
     if(random()<.7)box(width+.01,.035,d+.01,polished,0,.17,0,g);

@@ -5,7 +5,6 @@ import {OrbitControls} from '../vendor/OrbitControls.js';
 import {vytvorZulu} from './kamen.js';
 import {personalizuj,odstran} from './pismo.js';
 import {pomnik} from './tvary.js';
-import {hlbkaOstrosti} from './hlbka.js';
 
 function surface(w,h){
   const canvas=document.createElement('canvas');
@@ -228,14 +227,8 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     if(sharp){sharp=false;renderer.setPixelRatio(fullDpr);}
     sharpTimer=setTimeout(()=>{if(moving)return;sharp=true;renderer.setPixelRatio(restDpr);draw();},350);
   }
-  // Outdoors on a desktop the cemetery behind the monument is drawn out of focus.
-  let depthOfField=null;
   function draw(){
-    // Only the resting frame is drawn out of focus, so orbiting and switching stay fluid.
-    if(!mobile&&sharp&&active&&active!=='atelier'){
-      depthOfField??=hlbkaOstrosti(renderer,scene,camera);
-      depthOfField.render(camera.position.distanceTo(controls.target));
-    }else renderer.render(scene,camera);
+    renderer.render(scene,camera);
   }
   function invalidate(){
     rest();
@@ -281,6 +274,7 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
       fade?.cancel();old?.remove();host.append(overlay);
     }
   }
+  function paving(){monument.traverse(m=>{if(m.userData.apron)m.visible=!!active&&active!=='atelier';});}
   async function environment(name){
     const request=++revision;
     if(name===active)return;
@@ -333,6 +327,7 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     }
     renderer.shadowMap.needsUpdate=true;
     active=name;
+    paving();
     monument.traverse(mesh=>{
       if(mesh.userData.face)mesh.material[0].envMapIntensity=studio?1:1.24;
     });
@@ -364,7 +359,7 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     odstran(decoration);decoration=null;
     const previous=monument;
     monument=pomnik(model,vytvorZulu(stone),vytvorZulu(stone,{satin:true}),coverFace,selection);
-    scene.remove(previous);scene.add(monument);
+    scene.remove(previous);scene.add(monument);paving();
     const oldMaterials=new Set();
     previous.traverse(mesh=>{
       if(!mesh.isMesh)return;

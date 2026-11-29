@@ -17,7 +17,7 @@ export function tabletSize(model,type,shape){
   // Traced catalogue shapes keep the proportions of their photograph.
   const traced=obrysy[shape];
   if(traced){
-    const height=Math.min(model.vyskaStely*1.04,model.sirka*.8/traced.aspect);
+    const height=Math.min(model.vyskaStely*1.15,model.sirka*.92/traced.aspect);
     return {width:height*traced.aspect,height};
   }
   const proportions=model.tvarPodlaVyhotovenia&&catalogueProportions[shape];

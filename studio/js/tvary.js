@@ -287,7 +287,7 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
         const slab=.025,front=z-depth/2+(depth-faceDepth);
         for(let i=1;i<=fan;i++){
           const back=layerOutline(sw-.008,h-.008,shape,i);
-          const layer=add(sheet(back,slab,.01),faces,0,(crafted?bottom+course:bottom)+.004,front-(slab+.002)*i);
+          const layer=add(sheet(back,slab,.005),[satin,polished],0,(crafted?bottom+course:bottom)+.004,front-(slab+.002)*i);
           layer.userData.part='stone';
         }
       }
@@ -327,6 +327,19 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
 
     }
     return group;
+  }
+  // Outdoors the grave stands in a paved surround of concrete tiles, as on a real cemetery.
+  {
+    const paving=new T.MeshStandardMaterial({color:0x99958c,roughness:.93});
+    const apron=new T.Group();apron.userData.apron=true;group.add(apron);
+    const band=.26,joint=.006,x0=-w/2-band,x1=w/2+band,z0=-d/2-band,z1=d/2+band;
+    const tile=(a,b,c,e2)=>{
+      const m=new T.Mesh(new T.BoxGeometry(b-a-joint,.04,e2-c-joint),paving);
+      m.position.set((a+b)/2,.0,(c+e2)/2);m.receiveShadow=true;apron.add(m);
+    };
+    const run=(a,b,fn)=>{const n=Math.max(1,Math.round((b-a)/.5));for(let i=0;i<n;i++)fn(a+(b-a)*i/n,a+(b-a)*(i+1)/n);};
+    run(x0,x1,(a,b)=>{tile(a,b,z0,z0+band);tile(a,b,z1-band,z1);});
+    run(z0+band,z1-band,(c,e2)=>{tile(x0,x0+band,c,e2);tile(x1-band,x1,c,e2);});
   }
   const bevel=model.zrazenie, footing=.035, shoulder=footing+model.vyskaObruby;
   const top=shoulder+model.hrubkaDosky;
@@ -531,7 +544,7 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
 }
 
 // The crosses of the P3M photographs: an engraved outline cross on the bell, and a standing
-// stone cross with a marble drapery on the drop. Coordinates are read off the photographs.
+// stone cross beside the drop. Coordinates are read off the photographs.
 function catalogueCross(stela,sw,h,standing){
   const face=stela.userData.face,X=v=>v*sw/2,Y=v=>v*h,mats=stela.material;
   face.left=X(-.4);
@@ -554,25 +567,4 @@ function catalogueCross(stela,sw,h,standing){
   };
   bar(X(-.813),X(-.697),Y(.3),Y(.99));
   bar(X(-.99),X(-.48),Y(.752),Y(.828));
-  // Drapery thrown over the arm, sculpted in white marble: one cloth that rolls over the arm
-  // and falls in front of it in rounded folds, the right fall longer than the left.
-  const cloth=new T.MeshStandardMaterial({color:0xe6e2da,roughness:.5,side:T.DoubleSide});
-  const fall=(x0,x1,length,folds,phase)=>{
-    const geo=new T.PlaneGeometry(1,1,90,48),pos=geo.attributes.position;
-    for(let i=0;i<pos.count;i++){
-      const u=pos.getX(i)+.5,v=.5-pos.getY(i);
-      const wave=Math.cos(u*Math.PI*2*folds+phase);
-      const gather=1-.18*v;                                    // the cloth gathers as it falls
-      const x=X(x0+(x1-x0)*(.5+(u-.5)*gather));
-      const hem=length*(1-.035*(1-wave)-.05*Math.abs(u-.5));
-      const over=Math.min(1,v/.1);                             // the roll over the top of the arm
-      const y=Y(.83)-Y(hem)*Math.max(0,v-.1)/.9+Y(.035)*(1-over)*Math.cos((1-over)*Math.PI/2);
-      const z=face.z+d*(over<1?.5+.5*Math.sin(over*Math.PI/2):1)+.006+(.007+.007*v)*(1+wave)*over;
-      pos.setXYZ(i,x,y,z);
-    }
-    geo.computeVertexNormals();
-    const m=new T.Mesh(geo,cloth);m.castShadow=true;stela.add(m);
-  };
-  fall(-.94,-.71,.30,2.5,.6);
-  fall(-.72,-.47,.45,3,0);
 }
