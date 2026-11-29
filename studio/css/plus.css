@@ -295,3 +295,6 @@ html.plus .site-link{margin-left:auto;padding:8px 14px;border:1px solid color-mi
   color:var(--ink);font:500 13px/1 var(--d-text);text-decoration:none;background:color-mix(in srgb,var(--d-paper) 70%,transparent)}
 @media(hover:hover){html.plus .site-link:hover{border-color:var(--d-accent);color:var(--d-accent)}}
 @media(max-width:760px){html.plus .site-link{padding:8px 10px;font-size:12px}}
+
+/* Type step: two large cards per row, wide pictures of the whole grave. */
+html.plus #product[data-cols] img{aspect-ratio:2.1!important}

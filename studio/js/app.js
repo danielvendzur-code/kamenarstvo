@@ -183,7 +183,8 @@ async function start(){
       const universal=['rovny','obluk','srdce','dvojity-obluk','vlna','kniha','goticky','ramena','zaobleny','vrstveny','slza','lomeny'];
       // Own models first, then the shared exclusive five and the best classic outlines.
       // Plain outlines are retired; layered catalogue shapes complete the collection.
-      const curated=[...exclusiveProfiles,'zvon','lalia','vlnovka','plachta','vaza','kvapka','mussla','ovalna-mussla','cibula','srdce','dvojity-obluk','vlna','obluk','kniha','goticky','lomeny'];
+      // The frame stela stays a firm's own option only.
+      const curated=[...exclusiveProfiles.filter(id=>id!=='ramova'),'zvon','kvapka','lalia','vlnovka','plachta','vaza','mussla','ovalna-mussla','cibula','vlna','obluk','kniha','goticky','lomeny'];
       sculpted=[...new Set([...own,...curated])];
       const savedIsAvailable=available.includes(savedShape)||
         (variants&&[...retiredProfiles,...universal].includes(savedShape));
@@ -431,12 +432,13 @@ async function start(){
     const grids=[...box.querySelectorAll('#product,#profile,#samples,#cover')].filter(g=>g.getClientRects().length);
     for(const g of grids){
       const n=[...g.children].filter(c=>!c.hidden).length;
-      const cols=phone?Math.min(n,2):n<=3?n:n===4?2:3;g.dataset.cols=cols;
+      // The type step keeps two large cards per row; the others spread by count.
+      const cols=phone||g.id==='product'?Math.min(n,2):n<=3?n:n===4?2:3;g.dataset.cols=cols;
     }
     if(phone)return;
     for(let round=0;round<2&&box.scrollHeight>box.clientHeight+1;round++)for(const g of grids){
       const n=[...g.children].filter(c=>!c.hidden).length,cols=Number(g.dataset.cols);
-      if(n<=8&&cols<4&&cols<n)g.dataset.cols=cols+1;
+      if(g.id!=='product'&&n<=8&&cols<4&&cols<n)g.dataset.cols=cols+1;
     }
   }
   if(plus)new ResizeObserver(()=>{cancelAnimationFrame(cardsFrame);cardsFrame=requestAnimationFrame(fitCards);}).observe(el('step-scroll'));
