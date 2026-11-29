@@ -170,7 +170,9 @@ export function editor(config,t,product,viewer,detail,changed,shape,slabOk=()=>t
   finish.container.addEventListener('change',()=>{chosen=true;});
   const recommendation=document.createElement('small');
   finish.container.after(recommendation);
+  let recommended='';
   sync.recommend=id=>{
+    recommended=id;
     recommendation.textContent=config.farbyPisma?.includes(id)?t.recommended+' · '+t[id]:'';
     for(const input of finish.container.querySelectorAll('input')){
       input.parentElement.title=t[input.value]+(input.value===id?' · '+t.recommended:'');
@@ -180,7 +182,8 @@ export function editor(config,t,product,viewer,detail,changed,shape,slabOk=()=>t
   };
   sync.preset=async p=>{
     if(config.pisma.includes(p.font))font.select(p.font);
-    if(config.farbyPisma.includes(p.finish))finish.select(p.finish);
+    // On a pale stone the dark lettering stays, even if the firm's sample design is gilded.
+    if(config.farbyPisma.includes(p.finish)&&recommended!=='cierna')finish.select(p.finish);
     for(const check of extras.querySelectorAll('input[type=checkbox]'))if(p.extras?.includes(check.value)){
       check.checked=true;selected.add(check.value);
     }
