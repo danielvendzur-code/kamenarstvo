@@ -126,6 +126,75 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
     mesh.userData.face={left:Math.min(...xs),right:Math.max(...xs),height:Math.max(...ys),z:depth-.004};
     return mesh;
   }
+  function sculptTablet(stela,sw,h,depth){
+    const {face}=stela.userData;
+    const faceZ=face.z+.001;
+    if(shape==='priezor'){face.height*=.66;return;}
+    if(shape==='monolit'){
+      const pier=new T.Shape();
+      pier.moveTo(-sw*.49,0);pier.lineTo(-sw*.29,0);
+      pier.lineTo(-sw*.31,h*.58);pier.lineTo(-sw*.27,h*.77);
+      pier.lineTo(-sw*.35,h*1.015);pier.lineTo(-sw*.47,h*.91);pier.closePath();
+      const companion=new T.Mesh(sheet(pier,depth*.69,.005),faces.slice().reverse());
+      companion.position.z=-depth*.30;
+      companion.castShadow=companion.receiveShadow=true;
+      stela.add(companion);
+      return;
+    }
+    if(shape==='ruza'){
+      const rose=new T.Group(),petal=new T.SphereGeometry(1,18,12);
+      const carved=satin.clone();
+      carved.customProgramCacheKey=satin.customProgramCacheKey;
+      carved.onBeforeCompile=(shader,renderer)=>{
+        satin.onBeforeCompile(shader,renderer);
+        shader.uniforms.stoneLift.value+=.18;
+      };
+      rose.position.set(-sw*.265,h*.785,faceZ);
+      for(let tier=0;tier<3;tier++){
+        const count=7-tier*2,r=.065-tier*.019;
+        for(let i=0;i<count;i++){
+          const angle=i/count*Math.PI*2+tier*.53;
+          const leaf=new T.Mesh(petal,carved);
+          leaf.position.set(Math.cos(angle)*r,Math.sin(angle)*r,.006+tier*.006);
+          leaf.scale.set(.025-tier*.004,.038-tier*.007,.016-tier*.002);
+          leaf.castShadow=leaf.receiveShadow=true;
+          leaf.rotation.z=angle+.52;
+          rose.add(leaf);
+        }
+      }
+      stela.add(rose);
+      face.height*=.73;
+      return;
+    }
+    if(shape==='portal'){
+      const frame=new T.Shape(),hole=new T.Path();
+      function arch(path,inset){
+        const x=sw*.46-inset,bottom=h*.035+inset,shoulder=h*.66-inset*.4,tip=h*.954-inset;
+        path.moveTo(-x,bottom);path.lineTo(x,bottom);path.lineTo(x,shoulder);
+        path.quadraticCurveTo(x*.82,tip*.89,0,tip);
+        path.quadraticCurveTo(-x*.82,tip*.89,-x,shoulder);
+        path.lineTo(-x,bottom);path.closePath();
+      }
+      arch(frame,0);arch(hole,Math.min(.028,sw*.065));frame.holes.push(hole);
+      const trim=new T.Mesh(sheet(frame,.018,.0025),[satin,polished]);
+      trim.position.z=faceZ-.002;trim.castShadow=true;stela.add(trim);
+      face.left+=.032;face.right-=.032;
+      return;
+    }
+    if(shape==='sukno'){
+      for(let i=0;i<3;i++){
+        const x=-sw*(.39-i*.045),y=h*(.835-i*.052);
+        const fold=new T.Shape();
+        fold.moveTo(x,y);
+        fold.bezierCurveTo(x+sw*.10,y-h*.21,x+sw*.105,h*.28,x+sw*.026,h*.12);
+        fold.bezierCurveTo(x+sw*.12,h*.19,x+sw*.15,h*.39,x+sw*.093,y-h*.17);
+        fold.quadraticCurveTo(x+sw*.04,y-h*.063,x,y);fold.closePath();
+        const rib=new T.Mesh(sheet(fold,.020-i*.003,.002),[satin,polished]);
+        rib.position.z=faceZ-.0015;rib.castShadow=true;stela.add(rib);
+      }
+      face.left=-sw*.20;
+    }
+  }
   function addTablet(depth,bottom,z,tilt){
     const {width:sw,height:h}=tabletSize(model,type);
     if(shape==='kniha'){
@@ -142,6 +211,7 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
     }else{
       const path=outline(sw-.008,h-.008,shape);
       const stela=profileFace(path,depth,bottom,z);
+      sculptTablet(stela,sw,h,depth);
       if(shape==='anjel'){
         const engraving=new T.MeshStandardMaterial({color:0xa8a39a,roughness:.92,transparent:true,opacity:.63});
         const faceZ=stela.userData.face.z+.0006;

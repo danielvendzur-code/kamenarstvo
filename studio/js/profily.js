@@ -14,7 +14,9 @@ export function isStudioProfile(id){return Object.hasOwn(studioProfiles,id);}
 // Narrow feet for profiles that do not rest on the full pedestal width.
 const feet={oval:.64,obelisk:.5,krizova:.4,srdce:.6,anjel:.72,kridlo:.78,plamen:.77,
   tulipan:.7,luna:.82,kalich:.74};
-export const sculpturalProfiles=['anjel','kridlo','plamen','tulipan','luna','kalich'];
+export const sculpturalProfiles=['priezor','monolit','ruza','portal','sukno','anjel','kridlo','kniha',
+  'plamen','lomeny','srdce'];
+export const retiredProfiles=['tulipan','luna','kalich','stupnovity','stit','zrezane-rohy'];
 // Profiles whose layered backing is built in the model, not in the outline.
 export const layered={vrstveny:2};
 
@@ -22,7 +24,7 @@ export function outline(width,height,profile){
   const shape=new Shape(),half=width/2,h=height;
   const custom=studioProfiles[profile];
   const foot=custom?.foot??feet[profile]??1;
-  shape.moveTo(-half*foot,0);shape.lineTo(half*foot,0);
+  shape.moveTo(-half*(profile==='monolit'?.46:foot),0);shape.lineTo(half*foot,0);
   function line(x,y){shape.lineTo(x*half,y*h);}
   function quad(x1,y1,x,y){shape.quadraticCurveTo(x1*half,y1*h,x*half,y*h);}
   function curve(x1,y1,x2,y2,x,y){shape.bezierCurveTo(x1*half,y1*h,x2*half,y2*h,x*half,y*h);}
@@ -35,6 +37,45 @@ export function outline(width,height,profile){
     return shape;
   }
   switch(profile){
+    case 'priezor': {
+      line(.99,.48);
+      curve(.99,.79,.80,1.03,.42,1);
+      curve(.15,.98,-.06,.83,-.49,.86);
+      curve(-.80,.89,-1,.72,-1,.46);
+      line(-1,0);
+      const heart=new Shape(),x=.35*half,y=.725*h,a=.31*half,b=.14*h;
+      heart.moveTo(x,y-b);
+      heart.bezierCurveTo(x-a*.68,y-b*.24,x-a*1.54,y+b*.60,x-a*.70,y+b*.86);
+      heart.bezierCurveTo(x-a*.37,y+b,x-a*.12,y+b*.75,x,y+b*.47);
+      heart.bezierCurveTo(x+a*.16,y+b*.88,x+a*.57,y+b,x+a*.81,y+b*.77);
+      heart.bezierCurveTo(x+a*1.45,y+b*.32,x+a*.55,y-b*.41,x,y-b);
+      heart.closePath();
+      shape.holes.push(heart);
+      break;
+    }
+    case 'monolit':
+      // The right-hand polished tablet leaves a real gap to the chisel-cut pier.
+      line(1,.78);line(.74,.86);line(-.29,.76);line(-.46,.66);
+      break;
+    case 'ruza':
+      line(1,.60);
+      curve(.98,.78,.86,.86,.60,.84);
+      curve(.30,.80,.21,.82,.03,.92);
+      curve(-.22,1.02,-.57,1.04,-.77,.91);
+      curve(-.94,.80,-1,.61,-1,.34);
+      line(-1,0);break;
+    case 'portal':
+      line(1,.59);line(.96,.72);
+      curve(.75,.89,.40,.96,0,1);
+      curve(-.40,.96,-.75,.89,-.96,.72);
+      line(-1,.59);line(-1,0);break;
+    case 'sukno':
+      line(1,.71);
+      curve(.96,.87,.82,.96,.58,.98);
+      curve(.21,.95,-.02,.83,-.24,.85);
+      curve(-.58,.87,-.81,1.03,-.96,.94);
+      curve(-1,.86,-.71,.56,-.65,.37);
+      curve(-.60,.23,-.64,.10,-.78,0);break;
     case 'anjel':
       // A low central writing panel carries the wings and the rounded head.
       curve(.79,.12,.85,.20,.90,.30);

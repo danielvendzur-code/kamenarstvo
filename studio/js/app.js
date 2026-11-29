@@ -1,5 +1,5 @@
 import {openConfig} from './sukromna-ukazka.js';
-import {setStudioProfiles,isStudioProfile,tabletSize,sculpturalProfiles} from './profily.js';
+import {setStudioProfiles,isStudioProfile,tabletSize,sculpturalProfiles,retiredProfiles} from './profily.js';
 import {choiceSet} from './volby.js';
 import {loadStone,vzorka} from './kamen.js';
 import {readDesign,designLink,resultPanel} from './vysledok.js';
@@ -187,12 +187,13 @@ async function start(){
     const featured = ukazka?.profily ?? ['atelierovy', 'kniha', 'slza', 'ramena', 'stupnovity', 'vlna'];
     let sculpted = ukazka ? available.filter(id => featured.includes(id) || id === savedShape) : available;
     if(plus&&ukazka){
-      // The firm's own profiles lead; a universal set completes at least ten.
-      const universal=variants?['dvojity-obluk','vlna','kniha','goticky','ramena','vrstveny','slza','lomeny','stupnovity','stit','zrezane-rohy','srdce']:['rovny','obluk','srdce','dvojity-obluk','vlna','kniha','goticky','ramena','zaobleny','vrstveny','slza','lomeny'];
       const own=available.filter(isStudioProfile);
-      const preferred=featured.filter(id=>available.includes(id)&&(!variants||!['rovny','obluk'].includes(id)));
-      sculpted=[...new Set([...own,...(variants?sculpturalProfiles:[]),...preferred,...universal])].slice(0,variants?16:12);
-      if(savedShape&&available.includes(savedShape)&&!sculpted.includes(savedShape))sculpted.push(savedShape);
+      const universal=['rovny','obluk','srdce','dvojity-obluk','vlna','kniha','goticky','ramena','zaobleny','vrstveny','slza','lomeny'];
+      sculpted=variants?[...own,...sculpturalProfiles]:
+        [...new Set([...own,...featured.filter(id=>available.includes(id)),...universal])].slice(0,12);
+      const savedIsAvailable=available.includes(savedShape)||
+        (variants&&[...retiredProfiles,...universal].includes(savedShape));
+      if(savedIsAvailable&&!sculpted.includes(savedShape))sculpted.push(savedShape);
     }
     profile.fill(sculpted.length ? sculpted : available,tabletSize(definition(product.value),product.value));
     showShapePart('profile');
