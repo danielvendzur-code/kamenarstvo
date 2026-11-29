@@ -19,8 +19,8 @@ const shader={
     void main(){
       float c=coc(viewZ(vUv));vec4 sum=texture2D(tDiffuse,vUv);float weight=1.;
       if(c>.01){
-        for(int i=0;i<24;i++){
-          float n=float(i)+.5;float r=sqrt(n/24.);float a=n*2.39996;
+        for(int i=0;i<16;i++){
+          float n=float(i)+.5;float r=sqrt(n/16.);float a=n*2.39996;
           vec2 uv=vUv+vec2(cos(a),sin(a))*r*c*radius*texel;
           float w=smoothstep(0.,.25,coc(viewZ(uv)));
           sum+=texture2D(tDiffuse,uv)*w;weight+=w;
@@ -55,7 +55,7 @@ export function hlbkaOstrosti(renderer,scene,camera){
       }
       const u=blur.material.uniforms;
       u.near.value=camera.near;u.far.value=camera.far;u.focus.value=focus;
-      u.texel.value.set(1/(width*ratio),1/(height*ratio));u.radius.value=13*ratio;
+      u.texel.value.set(1/(width*ratio),1/(height*ratio));u.radius.value=7*ratio;
       composer.render();
     }
   };

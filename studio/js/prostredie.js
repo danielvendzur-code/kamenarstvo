@@ -1,4 +1,6 @@
 import * as T from 'three';
+import {standingAccessory} from './pismo.js';
+import {kahance,zardiniera} from './doplnky.js';
 
 const root=new URL('../assets/prostredie/',import.meta.url);
 const loader=new T.TextureLoader();
@@ -174,11 +176,15 @@ function neighbours(random){
     const sw=width*(.62+random()*.18),sh=.62+random()*.32+(width>1.5?.08:0);
     const st=new T.Mesh(stele(Math.floor(random()*4),sw,sh),polished);
     st.position.set(0,.295,-d/2+.15);st.castShadow=st.receiveShadow=true;g.add(st);
-    if(random()<.4){
-      // A low clipped evergreen at the head of some graves.
-      const shrub=new T.Mesh(new T.SphereGeometry(.13,20,14),leaves);
-      shrub.scale.set(1.25,.62,1);shrub.position.set((random()<.5?-1:1)*width*.3,.29,-d/2+.42);shrub.castShadow=true;g.add(shrub);
+    // The same finished accessories as the configurator, placed as families leave them.
+    const head=-d/2+.42,top=.19;
+    const pick=random();
+    if(pick<.55){
+      const vase=standingAccessory('vaza');vase.position.set(-width*.32,top,head);g.add(vase);
     }
+    if(random()<.6){const lamp=standingAccessory('lampas');lamp.position.set(width*.32,top,head);g.add(lamp);}
+    if(random()<.5){const lights=kahance();lights.position.set((random()-.5)*width*.4,top,.15+random()*.45);g.add(lights);}
+    if(random()<.3){const bed=zardiniera([polished,satin]);bed.position.set(0,top,.35);g.add(bed);}
     pedestal.userData.neighbour=true;
   }
   // Front row beside the designed grave, a second row behind it.

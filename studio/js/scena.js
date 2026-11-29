@@ -231,7 +231,8 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
   // Outdoors on a desktop the cemetery behind the monument is drawn out of focus.
   let depthOfField=null;
   function draw(){
-    if(!mobile&&active&&active!=='atelier'){
+    // Only the resting frame is drawn out of focus, so orbiting and switching stay fluid.
+    if(!mobile&&sharp&&active&&active!=='atelier'){
       depthOfField??=hlbkaOstrosti(renderer,scene,camera);
       depthOfField.render(camera.position.distanceTo(controls.target));
     }else renderer.render(scene,camera);

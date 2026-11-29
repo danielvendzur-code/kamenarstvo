@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {vytvorZulu} from './kamen.js';
 import {exclusiveMonument} from './exkluzivne.js';
-import {outline,tabletSize,bookLeaf,layered,isStudioProfile,twinLeaves} from './profily.js';
+import {outline,layerOutline,tabletSize,bookLeaf,layered,isStudioProfile,twinLeaves} from './profily.js';
 
 // A single closed perimeter avoids coincident end faces and seams at the corners.
 export function blockGeometry(w, h, d, bevel, openTop) {
@@ -44,7 +44,7 @@ export function blockGeometry(w, h, d, bevel, openTop) {
 
 function sheet(shape,depth,b){
   return new T.ExtrudeGeometry(shape,{depth:depth-2*b,bevelSize:b,bevelThickness:b,
-    bevelSegments:3,steps:1,curveSegments:72});
+    bevelSegments:b>.006?7:3,steps:1,curveSegments:96});
 }
 
 function rectangle(x0,y0,x1,y1){
@@ -123,10 +123,12 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
     return mesh;
   }
   function profileFace(path,depth,base,z){
-    const mesh=add(sheet(path,depth,.004),tabletFaces,0,base+.004,z-depth/2+.004);
+    // A generous rounded arris keeps the stele soft in profile, as hand-finished stone is.
+    const edge=.011;
+    const mesh=add(sheet(path,depth,edge),tabletFaces,0,base+edge,z-depth/2+edge);
     const bounds=path.getPoints(64);
     const xs=bounds.map(p=>p.x),ys=bounds.map(p=>p.y);
-    mesh.userData.face={left:Math.min(...xs),right:Math.max(...xs),height:Math.max(...ys),z:depth-.004};
+    mesh.userData.face={left:Math.min(...xs),right:Math.max(...xs),height:Math.max(...ys),z:depth-edge};
     return mesh;
   }
   function sculptTablet(stela,sw,h,depth){
@@ -244,6 +246,8 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
         const back=outline(sw*1.075,h*1.035,shape);
         add(sheet(back,depth*.7,.004),[satin,satin],0,bottom+course+.004,z-depth*1.05);
       }
+      // Layered catalogue shapes: the polished front slab, with stepped slabs of the same outline behind.
+      const fan=!signature?.vrstvy&&shape!=='vrstveny'&&layered[shape]||0;
       const path=outline(sw-.008,h-.008,shape);
       const stela=profileFace(path,crafted?depth*1.2:depth,bottom+course,crafted?z+depth*.1:z);
       sculptTablet(stela,sw,h,depth);
@@ -274,17 +278,13 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
         const jamb=block(w*pillar.sirka,h*pillar.vyska,depth+.012,bottom,z,faces);
         jamb.position.x=w*pillar.x;
       }
-      const fan=!signature?.vrstvy&&layered[shape];
       if(fan){
-        // Catalogue layering: full-thickness slabs of the same outline step out to the left
-        // and a little higher, each with its own polished arris and a narrow joint behind.
+        // Catalogue layering: slabs of the same outline step out as in the photograph,
+        // each with its own polished arris and a narrow joint behind.
         const slab=depth*.5;
-        // Centre the whole stepped composition over the pedestal.
-        stela.position.x+=sw*.085*fan/4;
         for(let i=1;i<=fan;i++){
-          const grow=.085*i,lift=.012*i;
-          const back=outline(sw*(1+grow)-.008,h*(1+lift)-.008,shape);
-          const layer=add(sheet(back,slab,.004),faces,-sw*grow/2+sw*.085*fan/4,(crafted?bottom+course:bottom)+.004,z-depth/2-(slab+.006)*i+.004);
+          const back=layerOutline(sw-.008,h-.008,shape,i);
+          const layer=add(sheet(back,slab,.009),faces,0,(crafted?bottom+course:bottom)+.004,z-depth/2-(slab+.006)*i+.004);
           layer.userData.part='stone';
         }
       }

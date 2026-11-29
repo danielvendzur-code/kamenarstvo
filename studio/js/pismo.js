@@ -119,7 +119,7 @@ function ovalPortrait(source){
   rim.scale.z=.05;oval.add(rim);return oval;
 }
 
-function standingAccessory(id){
+export function standingAccessory(id){
   const g=new T.Group();
   const bronze=new T.MeshStandardMaterial({color:0x785b39,metalness:.68,roughness:.34});
   function part(geo,mat,x,y,z){
