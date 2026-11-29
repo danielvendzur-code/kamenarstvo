@@ -1,29 +1,73 @@
 import {Shape} from 'three';
 
 // Cross section before the 4 mm edge bevel, in the tablet's own XY plane.
-export function tabletSize(model,type){
+const catalogueProportions={
+  duet:[.86,.84,1.36,.91],list:[.72,.93,.98,1.02],hrana:[.79,.86,1.26,.92],
+  priezor:[.79,.84,1.14,.90],monolit:[.79,.89,1.26,.97],
+  ruza:[.77,.83,1.13,.90],portal:[.78,.88,1.17,.98],
+  sukno:[.73,.91,1.04,1.00],anjel:[.80,.83,1.16,.94],
+  kridlo:[.75,.90,1.00,.98],kniha:[.86,.70,1.38,.73],
+  plamen:[.71,.89,1.03,1.02],lomeny:[.80,.84,1.24,.91],srdce:[.85,.80,1.25,.89]
+};
+
+export function tabletSize(model,type,shape){
   if(type==='urna')return {width:model.sirka,height:model.dlzka};
   if(type==='pamatna')return {width:model.sirka,height:model.vyskaStely};
+  const proportions=model.tvarPodlaVyhotovenia&&catalogueProportions[shape];
+  if(proportions){
+    const offset=type==='dvojhrob'?2:0;
+    const factor=type==='urnovy'?.77:type==='detsky'?.67:1;
+    return {width:Math.min(proportions[offset]*factor,model.sirka*.93),height:proportions[offset+1]*factor};
+  }
   return {width:model.sirka*(model.zostava?.sirkaStely??.78),height:model.vyskaStely};
 }
 
-const studioProfiles=new Map();
-export function setStudioProfile(profile,variants=[]){
-  studioProfiles.clear();
-  studioProfiles.set('atelierovy',profile);
-  for(const variant of variants)studioProfiles.set(variant.id,variant);
+export function twinLeaves(width,height,sweeping=false){
+  const gap=Math.min(.055,width*.061);
+  const proportions=sweeping?[[.63,.86],[.37,1.04]]:[[.53,1],[.47,.86]];
+  return proportions.map(([part,level],index)=>{
+    const w=(width-gap)*part,h=height*level,half=w/2,leaf=new Shape();
+    leaf.moveTo(-half,0);leaf.lineTo(half,0);
+    if(sweeping&&index===0){
+      leaf.lineTo(half,h*.91);
+      leaf.bezierCurveTo(half*.46,h*1.02,-half*.21,h*.96,-half*.77,h*.74);
+      leaf.quadraticCurveTo(-half,h*.67,-half,h*.56);
+    }else if(sweeping){
+      leaf.lineTo(half,h*.94);
+      leaf.quadraticCurveTo(half*.94,h*1.02,half*.55,h);
+      leaf.bezierCurveTo(0,h*.94,-half*.44,h*.84,-half,h*.69);
+    }else if(index===0){
+      leaf.lineTo(half,h*.66);
+      leaf.bezierCurveTo(half*.61,h*.81,half*.44,h*.97,0,h);
+      leaf.bezierCurveTo(-half*.53,h*.98,-half,h*.88,-half,h*.72);
+    }else{
+      leaf.lineTo(half,h*.73);
+      leaf.bezierCurveTo(half,h*.91,half*.34,h,-half*.11,h*.965);
+      leaf.bezierCurveTo(-half*.63,h*.89,-half*.88,h*.84,-half,h*.68);
+    }
+    leaf.lineTo(-half,0);leaf.closePath();
+    return {leaf,x:index===0?(w-width)/2:(width-w)/2};
+  });
 }
 
+let studioProfiles={};
+export function setStudioProfiles(profiles){studioProfiles=profiles;}
+export function isStudioProfile(id){return Object.hasOwn(studioProfiles,id);}
+
 // Narrow feet for profiles that do not rest on the full pedestal width.
-const feet={oval:.64,obelisk:.5,krizova:.4,srdce:.6};
+const feet={oval:.64,obelisk:.5,krizova:.4,srdce:.6,anjel:.72,kridlo:.78,plamen:.77,
+  tulipan:.7,luna:.82,kalich:.74};
+export const sculpturalProfiles=['duet','list','hrana','priezor','monolit','ruza','portal','sukno','anjel','kridlo','kniha',
+  'plamen','lomeny','srdce'];
+export const retiredProfiles=['tulipan','luna','kalich','stupnovity','stit','zrezane-rohy'];
 // Profiles whose layered backing is built in the model, not in the outline.
 export const layered={vrstveny:2};
 
 export function outline(width,height,profile){
   const shape=new Shape(),half=width/2,h=height;
-  const custom=studioProfiles.get(profile);
+  const custom=studioProfiles[profile];
   const foot=custom?.foot??feet[profile]??1;
-  shape.moveTo(-half*foot,0);shape.lineTo(half*foot,0);
+  shape.moveTo(-half*(profile==='monolit'?.46:foot),0);shape.lineTo(half*foot,0);
   function line(x,y){shape.lineTo(x*half,y*h);}
   function quad(x1,y1,x,y){shape.quadraticCurveTo(x1*half,y1*h,x*half,y*h);}
   function curve(x1,y1,x2,y2,x,y){shape.bezierCurveTo(x1*half,y1*h,x2*half,y2*h,x*half,y*h);}
@@ -32,7 +76,125 @@ export function outline(width,height,profile){
       if(segment.length===2)line(...segment);
       else curve(...segment);
     }
-  }else switch(profile){
+    shape.closePath();
+    return shape;
+  }
+  switch(profile){
+    case 'list': {
+      line(.83,.34);
+      curve(.96,.60,.95,.91,.70,1);
+      curve(.48,.99,.40,.79,.18,.71);
+      curve(-.10,.62,-.64,.81,-.91,.72);
+      curve(-1,.57,-.88,.32,-.80,.18);
+      const opening=new Shape();
+      opening.moveTo(.30*half,.61*h);
+      opening.bezierCurveTo(.41*half,.73*h,.70*half,.79*h,.72*half,.885*h);
+      opening.bezierCurveTo(.85*half,.76*h,.61*half,.647*h,.30*half,.61*h);
+      opening.closePath();shape.holes.push(opening);
+      break;
+    }
+    case 'hrana':
+      line(.91,.79);line(.67,.91);line(-.27,.85);line(-.58,.68);line(-.65,.42);line(-.60,0);
+      break;
+    case 'priezor': {
+      line(.99,.48);
+      curve(.99,.79,.80,1.03,.42,1);
+      curve(.15,.98,-.06,.83,-.49,.86);
+      curve(-.80,.89,-1,.72,-1,.46);
+      line(-1,0);
+      const heart=new Shape(),x=.35*half,y=.725*h,a=.31*half,b=.14*h;
+      heart.moveTo(x,y-b);
+      heart.bezierCurveTo(x-a*.68,y-b*.24,x-a*1.54,y+b*.60,x-a*.70,y+b*.86);
+      heart.bezierCurveTo(x-a*.37,y+b,x-a*.12,y+b*.75,x,y+b*.47);
+      heart.bezierCurveTo(x+a*.16,y+b*.88,x+a*.57,y+b,x+a*.81,y+b*.77);
+      heart.bezierCurveTo(x+a*1.45,y+b*.32,x+a*.55,y-b*.41,x,y-b);
+      heart.closePath();
+      shape.holes.push(heart);
+      break;
+    }
+    case 'monolit':
+      // The right-hand polished tablet leaves a real gap to the chisel-cut pier.
+      line(1,.78);line(.74,.86);line(-.29,.76);line(-.46,.66);
+      break;
+    case 'ruza':
+      line(1,.60);
+      curve(.98,.78,.86,.86,.60,.84);
+      curve(.30,.80,.21,.82,.03,.92);
+      curve(-.22,1.02,-.57,1.04,-.77,.91);
+      curve(-.94,.80,-1,.61,-1,.34);
+      line(-1,0);break;
+    case 'portal':
+      line(1,.59);line(.96,.72);
+      curve(.75,.89,.40,.96,0,1);
+      curve(-.40,.96,-.75,.89,-.96,.72);
+      line(-1,.59);line(-1,0);break;
+    case 'sukno':
+      line(1,.71);
+      curve(.96,.87,.82,.96,.58,.98);
+      curve(.21,.95,-.02,.83,-.24,.85);
+      curve(-.58,.87,-.81,1.03,-.96,.94);
+      curve(-1,.86,-.71,.56,-.65,.37);
+      curve(-.60,.23,-.64,.10,-.78,0);break;
+    case 'anjel':
+      // A low central writing panel carries the wings and the rounded head.
+      curve(.79,.12,.85,.20,.90,.30);
+      curve(.98,.48,1.04,.71,.96,.91);
+      curve(.90,.99,.73,.91,.54,.74);
+      curve(.37,.62,.28,.63,.20,.72);
+      curve(.30,.90,.175,1.03,0,1.03);
+      curve(-.175,1.03,-.30,.90,-.20,.72);
+      curve(-.28,.63,-.37,.62,-.54,.74);
+      curve(-.73,.91,-.90,.99,-.96,.91);
+      curve(-1.04,.71,-.98,.48,-.90,.30);
+      curve(-.85,.20,-.79,.12,-.72,0);
+      break;
+    case 'kridlo':
+      curve(.91,.24,1,.49,.98,.75);
+      curve(.96,.88,.89,.99,.81,1);
+      curve(.74,.90,.59,.86,.49,.84);
+      curve(.54,.80,.62,.79,.66,.785);
+      curve(.55,.72,.35,.71,.21,.68);
+      curve(.29,.65,.36,.64,.42,.632);
+      curve(.16,.53,-.15,.64,-.61,.71);
+      curve(-.87,.75,-1,.60,-.99,.43);
+      curve(-.96,.27,-.87,.14,-.78,0);
+      break;
+    case 'plamen':
+      curve(.92,.14,1,.29,.98,.48);
+      curve(.96,.69,.52,.73,.43,1);
+      curve(.19,.88,.15,.73,.26,.64);
+      curve(.01,.67,-.36,.82,-.57,.88);
+      curve(-.52,.68,-.99,.59,-1,.34);
+      curve(-1,.20,-.90,.08,-.77,0);
+      break;
+    case 'tulipan':
+      curve(.94,.14,1.02,.35,.98,.66);
+      curve(.95,.78,.86,.86,.77,.90);
+      curve(.62,.83,.52,.81,.43,.83);
+      curve(.29,.88,.17,.96,0,1);
+      curve(-.17,.96,-.29,.88,-.43,.83);
+      curve(-.52,.81,-.62,.83,-.77,.90);
+      curve(-.86,.86,-.95,.78,-.98,.66);
+      curve(-1.02,.35,-.94,.14,-.70,0);
+      break;
+    case 'luna':
+      curve(.97,.18,1,.41,.93,.62);
+      curve(.87,.80,.73,.93,.56,1);
+      curve(.57,.86,.50,.76,.32,.73);
+      curve(.05,.675,-.18,.94,-.47,.92);
+      curve(-.76,.91,-1,.73,-1,.53);
+      curve(-1,.33,-.93,.12,-.82,0);
+      break;
+    case 'kalich':
+      curve(.77,.16,.75,.26,.79,.39);
+      curve(.87,.51,1,.65,1,.81);
+      curve(1,.90,.90,.98,.73,1);
+      curve(.53,.91,.35,.88,0,.90);
+      curve(-.35,.88,-.53,.91,-.73,1);
+      curve(-.90,.98,-1,.90,-1,.81);
+      curve(-1,.65,-.87,.51,-.79,.39);
+      curve(-.75,.26,-.77,.16,-.74,0);
+      break;
     case 'obluk':
       line(1,.86);curve(.52,1.045,-.52,1.045,-1,.86);break;
     case 'ramena':

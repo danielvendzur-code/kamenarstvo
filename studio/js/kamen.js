@@ -25,11 +25,12 @@ export function vytvorZulu(stone,{satin=false,mirror=null}={}){
   material.customProgramCacheKey=()=>mirror?'granite-planar':satin?'granite-satin':'granite-polished';
   material.onBeforeCompile=shader=>{
     shader.uniforms.stoneLift={value:stone.zosvetlenie??0};
+    shader.uniforms.stoneScale={value:stone.mierkaZrna??1};
     shader.uniforms.slab={value:stone.maps[0]};shader.uniforms.grit={value:stone.maps[1]};
-    shader.vertexShader='attribute float slabCut; varying vec3 vStone,cutPos,cutNormal; varying vec2 slabAxis;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
+    shader.vertexShader='uniform float stoneScale; attribute float slabCut; varying vec3 vStone,cutPos,cutNormal; varying vec2 slabAxis;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
       #include <begin_vertex>
       vStone=position;
-      cutPos=position/1.65+modelMatrix[3].xyz*vec3(1.732,2.914,3.176);
+      cutPos=position*(stoneScale/1.65)+modelMatrix[3].xyz*vec3(1.732,2.914,3.176);
       float angle=dot(modelMatrix[3].xyz,vec3(3.79,8.73,4.11));
       angle+=slabCut*.74;
       cutPos+=slabCut*vec3(.41,.63,.28);

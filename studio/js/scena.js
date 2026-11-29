@@ -26,8 +26,8 @@ function studioReflection(){
   map.colorSpace=T.SRGBColorSpace;map.mapping=T.EquirectangularReflectionMapping;return map;
 }
 
-export function scena(host,model,stone,onOrbit){
-  let selection={type:'jednohrob',shape:'rovny',cover:'cela'};
+export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob',shape:'rovny',cover:'cela'}){
+  let selection={...initialSelection};
   const mobile=matchMedia('(max-width:760px)').matches;
   const renderer=new T.WebGLRenderer({antialias:true,powerPreference:mobile?'low-power':'high-performance'});
   renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?1.5:2));
@@ -70,7 +70,7 @@ export function scena(host,model,stone,onOrbit){
     face.receiveShadow=true;
     return face;
   }
-  let monument=pomnik(model,vytvorZulu(stone),vytvorZulu(stone,{satin:true}),coverFace);
+  let monument=pomnik(model,vytvorZulu(stone),vytvorZulu(stone,{satin:true}),coverFace,selection);
   scene.add(monument);
   const ground=new T.Mesh(new T.PlaneGeometry(140,140),new T.MeshStandardMaterial({
     color:0xe5dece,roughness:.94
@@ -139,7 +139,8 @@ export function scena(host,model,stone,onOrbit){
   const controls=new OrbitControls(camera,host);
   controls.enablePan=false;controls.minDistance=1.65;controls.maxDistance=7;
   controls.minPolarAngle=0.14;controls.maxPolarAngle=Math.PI*.49;
-  const target=new T.Vector3(0,0.39,0.03);
+  const target=new T.Vector3(0,selection.type==='urna'?.13:selection.type==='pamatna'?.99:.39,
+    ['urna','pamatna'].includes(selection.type)?0:.03);
   const directions={angle:[1.65,1.13,2.22],front:[0,0.48,3],side:[3,0.8,0]};
   function distance(){
     const plaque=selection.type==='urna'||selection.type==='pamatna';
