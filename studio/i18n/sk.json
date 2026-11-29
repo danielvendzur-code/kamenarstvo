@@ -183,8 +183,8 @@
   "stupnovity": "Stupňovitý profil",
   "slza": "Asymetrická slza",
   "priecne-delena": "Priečne delená",
-  "makke-celo":"Zaoblené čelo",
-  "fazetove-celo":"Čelo s dvojitou fazetou",
+  "makke-celo": "Zaoblené čelo",
+  "fazetove-celo": "Čelo s dvojitou fazetou",
   "skosene-celo": "So skoseným čelom",
   "bocny-zahon": "S bočným záhonom",
   "privateAccess": "Táto ukážka vyžaduje úplný súkromný odkaz.",
@@ -243,5 +243,10 @@
     "Kameň",
     "Nápis",
     "Doplnky"
-  ]
+  ],
+  "dvojkamen": "Dvojkameň",
+  "ramova": "Rámová stela",
+  "vlna-prierez": "Vlna s prierezom",
+  "kniha-podstavec": "Kniha na podstavci",
+  "srdce-dvoch": "Srdce dvoch kameňov"
 }

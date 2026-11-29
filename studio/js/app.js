@@ -5,6 +5,7 @@ import {loadStone,vzorka} from './kamen.js';
 import {readDesign,designLink,resultPanel} from './vysledok.js';
 import {editor} from './editor.js';
 import {scena} from './scena.js';
+import {exclusiveProfiles} from './exkluzivne.js';
 
 async function json(path){
   const response=await fetch(path);
@@ -112,7 +113,8 @@ async function start(){
   }
   const types=[...katalog.pomniky,...(katalog.dosky??[])];
   const featuredType=ukazka?.dalsieProfily?(ukazka.navrh?.type??'jednohrob'):'jednohrob';
-  const featuredImage=ukazka?.nahladTypu;
+  // The second generation shows every type in the same grey render; firm renders stay in the classic look.
+  const featuredImage=plus?null:ukazka?.nahladTypu;
   const featuredName=ukazka?.nazovZostavy;
   const variants=ukazka?.dalsieProfily;
   const typeLabels=featuredName?{...t,[featuredType]:featuredName}:t;
@@ -131,7 +133,8 @@ async function start(){
       ...(vyskaStely==null?{}:{vyskaStely}),
       ...(hrubkaStely==null?{}:{hrubkaStely}),
       zostava:assembly,kryciaZostava:ukazka.zostava,tvarPodlaVyhotovenia:Boolean(variants),
-      kamenStely:catalog.kamene[assembly?.kamenStely],detailStely:variant?.detailStely};
+      // The second generation keeps the stele in the stone chosen for the whole grave.
+      kamenStely:plus?undefined:catalog.kamene[assembly?.kamenStely],detailStely:variant?.detailStely};
   }
   const accented=[ukazka?.zostava,...Object.values(variants??{}).map(v=>v.zostava)];
   await Promise.all([...new Set(accented.map(a=>catalog.kamene[a?.kamenStely]).filter(Boolean))].map(loadStone));
@@ -157,7 +160,7 @@ async function start(){
       if(ukazka.zostava)initialCard.querySelector('span').textContent=ukazka.profil.nazov;
     }
   }
-  let profileThumb=null;
+  const profileThumbs={};
   const profile=choiceSet(el('profile'),[],t,'profiles');
   // At least five covers: the firm's own first, then the universal ones.
   const coverIds=plus?[...new Set([...(katalog.krycieDosky??[]),'cela','delena','priecne-delena','polovicna','strk','kvety'])]:katalog.krycieDosky??['cela'];
@@ -191,8 +194,9 @@ async function start(){
     if(plus&&ukazka){
       const own=available.filter(isStudioProfile);
       const universal=['rovny','obluk','srdce','dvojity-obluk','vlna','kniha','goticky','ramena','zaobleny','vrstveny','slza','lomeny'];
-      sculpted=variants?[...own,...sculpturalProfiles]:
-        [...new Set([...own,...featured.filter(id=>available.includes(id)),...universal])].slice(0,12);
+      // Own models first, then the shared exclusive five and the best classic outlines.
+      const curated=[...exclusiveProfiles,'srdce','dvojity-obluk','vlna','obluk','kniha','goticky','vrstveny','lomeny','ramena','zaobleny','rovny'];
+      sculpted=[...new Set([...own,...curated])].slice(0,own.length+16);
       const savedIsAvailable=available.includes(savedShape)||
         (variants&&[...retiredProfiles,...universal].includes(savedShape));
       if(savedIsAvailable&&!sculpted.includes(savedShape))sculpted.push(savedShape);
@@ -201,7 +205,7 @@ async function start(){
     showShapePart('profile');
     if(plus)for(const label of profile.container.children){
       const id=label.querySelector('input').value,image=document.createElement('img');image.alt='';
-      const ownImage=id==='atelierovy'?ukazka?.nahladProfilu??profileThumb:custom[id]?.nahlad;
+      const ownImage=isStudioProfile(id)?profileThumbs[id]??'./assets/profily/prazdny.webp':null;
       if(ownImage||!isStudioProfile(id)){
         const catalogueImage='./assets/profily/'+id+'.webp';
         if(!ownImage&&variants&&sculpturalProfiles.includes(id)&&product.value==='dvojhrob'){
@@ -234,23 +238,40 @@ async function start(){
   const layout=document.querySelector('.layout');
   await loadStone(catalog.kamene[stoneId]);
   const selection=()=>({type:product.value,shape:profile.value,cover:cover.value});
-  const viewer=scena(el('viewport'),definition(product.value,profile.value),catalog.kamene[stoneId],()=>mark(null),selection());
-  if(plus&&ukazka&&!ukazka.nahladProfilu&&katalog.tvary.includes('atelierovy')&&catalog.kamene.impala){
-    // Older previews carry no photo of their own profile: render it once off screen, in the shared stone and framing.
+  // Exclusive two-stone models pair the chosen granite with a contrasting one.
+  const companions=['viscont-white','absolute-black'].filter(id=>catalog.kamene[id]);
+  await Promise.all(companions.map(id=>loadStone(catalog.kamene[id])));
+  function companion(){
+    const hex=parseInt((catalog.kamene[stoneId].farba??'#555555').slice(1),16);
+    const light=((hex>>16&255)*.2126+(hex>>8&255)*.7152+(hex&255)*.0722)/255>.42;
+    return catalog.kamene[light?'absolute-black':'viscont-white']??catalog.kamene[stoneId];
+  }
+  const modelFor=()=>({...definition(product.value,profile.value),druhyKamen:companion()});
+  const viewer=scena(el('viewport'),modelFor(),catalog.kamene[stoneId],()=>mark(null),selection());
+  if(plus&&ukazka&&catalog.kamene.impala){
+    // Firm profiles are photographed here, off screen, in the same grey stone and framing as the catalogue.
     setTimeout(async()=>{
       try{
         const frame=document.createElement('div'),host=document.createElement('div');
         frame.style.cssText='position:fixed;left:-4000px;top:0;width:360px;height:310px';host.style.cssText='width:100%;height:100%';
         frame.append(host);document.body.append(frame);
         const stone=catalog.kamene.impala;await loadStone(stone);
-        const model=definition('jednohrob'),mini=scena(host,model,stone,()=>{});
-        await mini.environment('atelier');
-        mini.change({type:'jednohrob',shape:'atelierovy',cover:'cela'},model,stone);
-        profileThumb=mini.frontImage();frame.remove();
-        const card=profile.container.querySelector('input[value=atelierovy]')?.closest('label')?.querySelector('img');
-        if(card)card.src=profileThumb;
+        let mini=null;
+        for(const id of Object.keys(custom)){
+          const model={...definition(featuredType,id),druhyKamen:catalog.kamene['viscont-white']};
+          if(!mini){mini=scena(host,model,stone,()=>{});await mini.environment('atelier');}
+          mini.change({type:featuredType,shape:id,cover:'cela'},model,stone);
+          const shot=new Image();shot.src=mini.frontImage();await shot.decode();
+          const small=document.createElement('canvas');small.width=540;small.height=Math.round(540*shot.height/shot.width);
+          small.getContext('2d').drawImage(shot,0,0,small.width,small.height);
+          profileThumbs[id]=small.toDataURL('image/jpeg',.86);
+          const card=profile.container.querySelector(`input[value="${id}"]`)?.closest('label')?.querySelector('img');
+          if(card)card.src=profileThumbs[id];
+          await new Promise(requestAnimationFrame);
+        }
+        frame.remove();
       }catch(error){console.error(error);}
-    },1200);
+    },900);
   }
   viewer.canvas.setAttribute('aria-label',t.canvas);
   let typed=false;
@@ -302,7 +323,7 @@ async function start(){
     group.append(button);
   }
   function apply(){
-    viewer.change(selection(),definition(product.value,profile.value),catalog.kamene[stoneId]);
+    viewer.change(selection(),modelFor(),catalog.kamene[stoneId]);
     describe();persist();
   }
   function recommendedInk(){

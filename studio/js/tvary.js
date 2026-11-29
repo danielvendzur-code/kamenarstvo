@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {vytvorZulu} from './kamen.js';
+import {exclusiveMonument} from './exkluzivne.js';
 import {outline,tabletSize,bookLeaf,layered,isStudioProfile,twinLeaves} from './profily.js';
 
 // A single closed perimeter avoids coincident end faces and seams at the corners.
@@ -209,6 +210,8 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
   }
   function addTablet(depth,bottom,z,tilt){
     const {width:sw,height:h}=tabletSize(model,type,shape);
+    const second=model.druhyKamen?[vytvorZulu(model.druhyKamen),vytvorZulu(model.druhyKamen,{satin:true})]:faces;
+    if(!tilt&&type!=='pamatna'&&exclusiveMonument(shape,{sw,h,depth,bottom,z,faces,second,group,type}))return;
     if(shape==='duet'||signature?.dvojstela){
       for(const [i,{leaf,x}] of twinLeaves(sw-.008,h-.008,Boolean(signature?.dvojstela)).entries()){
         const panel=profileFace(leaf,depth,bottom,z+(i===0?.025:-.014));
