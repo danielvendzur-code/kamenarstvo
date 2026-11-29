@@ -12,7 +12,9 @@ export function setStudioProfiles(profiles){studioProfiles=profiles;}
 export function isStudioProfile(id){return Object.hasOwn(studioProfiles,id);}
 
 // Narrow feet for profiles that do not rest on the full pedestal width.
-const feet={oval:.64,obelisk:.5,krizova:.4,srdce:.6};
+const feet={oval:.64,obelisk:.5,krizova:.4,srdce:.6,anjel:.72,kridlo:.78,plamen:.77,
+  tulipan:.7,luna:.82,kalich:.74};
+export const sculpturalProfiles=['anjel','kridlo','plamen','tulipan','luna','kalich'];
 // Profiles whose layered backing is built in the model, not in the outline.
 export const layered={vrstveny:2};
 
@@ -33,6 +35,66 @@ export function outline(width,height,profile){
     return shape;
   }
   switch(profile){
+    case 'anjel':
+      // A low central writing panel carries the wings and the rounded head.
+      curve(.79,.12,.85,.20,.90,.30);
+      curve(.98,.48,1.04,.71,.96,.91);
+      curve(.90,.99,.73,.91,.54,.74);
+      curve(.37,.62,.28,.63,.20,.72);
+      curve(.30,.90,.175,1.03,0,1.03);
+      curve(-.175,1.03,-.30,.90,-.20,.72);
+      curve(-.28,.63,-.37,.62,-.54,.74);
+      curve(-.73,.91,-.90,.99,-.96,.91);
+      curve(-1.04,.71,-.98,.48,-.90,.30);
+      curve(-.85,.20,-.79,.12,-.72,0);
+      break;
+    case 'kridlo':
+      curve(.91,.24,1,.49,.98,.75);
+      curve(.96,.88,.89,.99,.81,1);
+      curve(.74,.90,.59,.86,.49,.84);
+      curve(.54,.80,.62,.79,.66,.785);
+      curve(.55,.72,.35,.71,.21,.68);
+      curve(.29,.65,.36,.64,.42,.632);
+      curve(.16,.53,-.15,.64,-.61,.71);
+      curve(-.87,.75,-1,.60,-.99,.43);
+      curve(-.96,.27,-.87,.14,-.78,0);
+      break;
+    case 'plamen':
+      curve(.92,.14,1,.29,.98,.48);
+      curve(.96,.69,.52,.73,.43,1);
+      curve(.19,.88,.15,.73,.26,.64);
+      curve(.01,.67,-.36,.82,-.57,.88);
+      curve(-.52,.68,-.99,.59,-1,.34);
+      curve(-1,.20,-.90,.08,-.77,0);
+      break;
+    case 'tulipan':
+      curve(.94,.14,1.02,.35,.98,.66);
+      curve(.95,.78,.86,.86,.77,.90);
+      curve(.62,.83,.52,.81,.43,.83);
+      curve(.29,.88,.17,.96,0,1);
+      curve(-.17,.96,-.29,.88,-.43,.83);
+      curve(-.52,.81,-.62,.83,-.77,.90);
+      curve(-.86,.86,-.95,.78,-.98,.66);
+      curve(-1.02,.35,-.94,.14,-.70,0);
+      break;
+    case 'luna':
+      curve(.97,.18,1,.41,.93,.62);
+      curve(.87,.80,.73,.93,.56,1);
+      curve(.57,.86,.50,.76,.32,.73);
+      curve(.05,.675,-.18,.94,-.47,.92);
+      curve(-.76,.91,-1,.73,-1,.53);
+      curve(-1,.33,-.93,.12,-.82,0);
+      break;
+    case 'kalich':
+      curve(.77,.16,.75,.26,.79,.39);
+      curve(.87,.51,1,.65,1,.81);
+      curve(1,.90,.90,.98,.73,1);
+      curve(.53,.91,.35,.88,0,.90);
+      curve(-.35,.88,-.53,.91,-.73,1);
+      curve(-.90,.98,-1,.90,-1,.81);
+      curve(-1,.65,-.87,.51,-.79,.39);
+      curve(-.75,.26,-.77,.16,-.74,0);
+      break;
     case 'obluk':
       line(1,.86);curve(.52,1.045,-.52,1.045,-1,.86);break;
     case 'ramena':

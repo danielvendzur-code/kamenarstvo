@@ -1,5 +1,5 @@
 import {openConfig} from './sukromna-ukazka.js';
-import {setStudioProfiles,isStudioProfile,tabletSize} from './profily.js';
+import {setStudioProfiles,isStudioProfile,tabletSize,sculpturalProfiles} from './profily.js';
 import {choiceSet} from './volby.js';
 import {loadStone,vzorka} from './kamen.js';
 import {readDesign,designLink,resultPanel} from './vysledok.js';
@@ -124,8 +124,12 @@ async function start(){
     if(!ukazka||id!==featuredType)return baseModel;
     const variant=shape==='atelierovy'?ukazka:variants?.[shape];
     const assembly=variants?variant?.zostava:ukazka.zostava;
-    return {...baseModel,...ukazka.rozmery,...variant?.rozmery,
-      zostava:assembly,kamenStely:catalog.kamene[assembly?.kamenStely],detailStely:variant?.detailStely};
+    const {vyskaStely,hrubkaStely}=variant?.rozmery??{};
+    return {...baseModel,...ukazka.rozmery,
+      ...(vyskaStely==null?{}:{vyskaStely}),
+      ...(hrubkaStely==null?{}:{hrubkaStely}),
+      zostava:assembly,kryciaZostava:ukazka.zostava,
+      kamenStely:catalog.kamene[assembly?.kamenStely],detailStely:variant?.detailStely};
   }
   const accented=[ukazka?.zostava,...Object.values(variants??{}).map(v=>v.zostava)];
   await Promise.all([...new Set(accented.map(a=>catalog.kamene[a?.kamenStely]).filter(Boolean))].map(loadStone));
@@ -170,7 +174,7 @@ async function start(){
     el('profile-field').hidden=part!=='profile';el('cover-field').hidden=part!=='cover';
     const customCover=cover.container.querySelector('input[value="kvety"]')?.parentElement;
     if(part==='cover'&&customCover&&ukazka?.nazovVyrez){
-      const signature=definition(product.value,profile.value).zostava?.dvojityZahon;
+      const signature=definition(product.value).kryciaZostava?.dvojityZahon;
       customCover.querySelector('span').textContent=signature?ukazka.nazovVyrez:t.kvety;
       if(featuredImage)customCover.querySelector('img').src=signature?featuredImage:'./assets/dosky/kvety.webp';
     }
@@ -187,7 +191,7 @@ async function start(){
       const universal=variants?['dvojity-obluk','vlna','kniha','goticky','ramena','vrstveny','slza','lomeny','stupnovity','stit','zrezane-rohy','srdce']:['rovny','obluk','srdce','dvojity-obluk','vlna','kniha','goticky','ramena','zaobleny','vrstveny','slza','lomeny'];
       const own=available.filter(isStudioProfile);
       const preferred=featured.filter(id=>available.includes(id)&&(!variants||!['rovny','obluk'].includes(id)));
-      sculpted=[...new Set([...own,...preferred,...universal])].slice(0,12);
+      sculpted=[...new Set([...own,...(variants?sculpturalProfiles:[]),...preferred,...universal])].slice(0,variants?16:12);
       if(savedShape&&available.includes(savedShape)&&!sculpted.includes(savedShape))sculpted.push(savedShape);
     }
     profile.fill(sculpted.length ? sculpted : available,tabletSize(definition(product.value),product.value));
@@ -210,7 +214,7 @@ async function start(){
   }
   profiles(start?.shape);
   if([...profile.container.querySelectorAll('input')].some(input=>input.value===start?.shape))profile.select(start.shape);
-  if(katalog.krycieDosky?.includes(start?.cover))cover.select(start.cover);
+  if(coverIds.includes(start?.cover))cover.select(start.cover);
   function describe(){
     if(ukazka)document.querySelector('.studio').textContent=catalog.kamene[stoneId].nazov;
     const m=definition(product.value,profile.value);
@@ -302,11 +306,7 @@ async function start(){
   const syncEditor=editor(katalog,t,product,viewer,detail,persist,()=>profile.value,()=>viewer.hasCoverField());
 
   product.container.onchange=()=>{profiles();syncEditor();syncEditor.recommend(recommendedInk());apply();syncEditor();syncEditor.flush();mark('angle');};
-  profile.container.onchange=()=>{
-    const suggested=profile.value==='atelierovy'?ukazka?.navrh?.cover:variants?.[profile.value]?.kryciaDoska;
-    if(suggested&&coverIds.includes(suggested))cover.select(suggested);
-    syncEditor();syncEditor.recommend(recommendedInk());apply();syncEditor.flush();
-  };
+  profile.container.onchange=()=>{apply();syncEditor();syncEditor.recommend(recommendedInk());syncEditor.flush();};
   el('letters').addEventListener('change',event=>{
     if(event.target.matches('[data-placement=nameAt]'))syncEditor.recommend(recommendedInk());
   });

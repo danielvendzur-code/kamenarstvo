@@ -105,6 +105,7 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
   const {type='jednohrob',shape='rovny',cover='cela'}=selection;
   const group=new T.Group(),faces=[polished,satin];
   const assembly=model.zostava;
+  const coverAssembly=model.kryciaZostava??assembly;
   const signature=isStudioProfile(shape)?assembly:null;
   const tabletFaces=signature && model.kamenStely
     ? [vytvorZulu(model.kamenStely),vytvorZulu(model.kamenStely,{satin:true})] : faces;
@@ -141,6 +142,19 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
     }else{
       const path=outline(sw-.008,h-.008,shape);
       const stela=profileFace(path,depth,bottom,z);
+      if(shape==='anjel'){
+        const engraving=new T.MeshStandardMaterial({color:0xa8a39a,roughness:.92,transparent:true,opacity:.63});
+        const faceZ=stela.userData.face.z+.0006;
+        for(const side of [-1,1]){
+          for(let feather=0;feather<3;feather++){
+            const y=.88-feather*.09,x=.81+feather*.052;
+            const point=(px,py)=>new T.Vector3(side*sw*.5*px,h*py,faceZ);
+            const line=new T.CubicBezierCurve3(point(x,y),point(x-.10,y-.11),
+              point(.69,y-.16),point(.55+feather*.042,y-.225));
+            stela.add(new T.Mesh(new T.TubeGeometry(line,18,.0013,5,false),engraving));
+          }
+        }
+      }
       if(signature?.intarzia){
         const cross=new T.MeshStandardMaterial({color:0xb6b8b4,roughness:.48,metalness:.28});
         const stem=add(new T.BoxGeometry(.032,h-.012,.002),cross,0,bottom+h/2,z+depth/2+.001);
@@ -196,8 +210,8 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
   const top=shoulder+model.hrubkaDosky;
   // Mitre the plinth, border and lid together so no square corners protrude.
   function perimeter(x,z,inset=0){
-    if(assembly?.oblukCela && cover==='cela'){
-      const bow=assembly.oblukCela;
+    if(coverAssembly?.oblukCela && cover==='cela'){
+      const bow=coverAssembly.oblukCela;
       const path=new T.Shape();
       path.moveTo(-x,z);path.lineTo(x,z);path.lineTo(x,-z+bow);
       path.quadraticCurveTo(0,-z-bow,-x,-z+bow);path.closePath();
@@ -210,14 +224,14 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
     path.lineTo(x,z);path.lineTo(-x,z);path.lineTo(-x,-z+cut);path.closePath();
     return path;
   }
-  if(assembly?.listovanie && cover==='cela'){
-    const course=assembly.listovanie;
+  if(coverAssembly?.listovanie && cover==='cela'){
+    const course=coverAssembly.listovanie;
     block(w+.012,course,d+.012,shoulder-course,0,faces);
   }
   if(cover==='skosene-celo'){
     add(sheet(perimeter(w/2-.029,d/2-.029,.029),footing,.004),satin,0,.004,0).rotation.x=-Math.PI/2;
-  }else if(assembly?.sokel){
-    const lip=assembly.sokel;
+  }else if(coverAssembly?.sokel){
+    const lip=coverAssembly.sokel;
     block(w+lip,footing,d+lip,0,0,faces);
   }else block(w-.05,footing,d-.05,0,0,satin);
   const ring=perimeter(w/2-bevel,d/2-bevel,bevel);
@@ -225,13 +239,13 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
   ring.holes.push(perimeter(w/2-rail,d/2-rail,rail));
   const railMesh=add(sheet(ring,model.vyskaObruby,bevel),satin,0,footing+bevel,0);
   railMesh.rotation.x=-Math.PI/2;railMesh.userData.part='stone';
-  const overhang=assembly?.presah??.005;
+  const overhang=coverAssembly?.presah??.005;
   const halfW=w/2+overhang,halfD=d/2+overhang,gap=.0025+bevel;
   const crossSeam=d*.09;
   let covers=[perimeter(halfW,halfD)];
   // Gravel covers keep a head slab under the pedestal and fill the rest with chippings.
   const gravelBed=cover==='strk'||cover==='polovicna';
-  const pedestalReach=overhang+.195+(assembly?.hlbkaPodstavca??.32)/2;
+  const pedestalReach=overhang+.195+(coverAssembly?.hlbkaPodstavca??.32)/2;
   const slabDepth=cover==='strk'?pedestalReach+.07:Math.max(pedestalReach+.07,halfD);
   if(gravelBed){
     covers=[rectangle(-halfW,halfD-slabDepth,halfW,halfD)];
@@ -265,7 +279,7 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
     path.absellipse(w*.24,-d*.055,w*.145+grow,d*.31+grow,0,2*Math.PI,false,0);
     return path;
   }
-  const twinBed=cover==='kvety'&&signature?.dvojityZahon;
+  const twinBed=cover==='kvety'&&coverAssembly?.dvojityZahon;
   if(twinBed){
     const soil=new T.MeshStandardMaterial({color:0x40342a,roughness:1});
     for(const side of [-1,1]){
@@ -358,7 +372,7 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
   face.rotation.x=-Math.PI/2;face.position.y=top;group.add(face);
   const z=-d/2+.195,baseHeight=model.vyskaPodstavca;
   block(w*(assembly?.podstavec??.89),baseHeight,assembly?.hlbkaPodstavca??.32,top,z,signature?.tmavyPodstavec?tabletFaces:faces);
-  if(assembly?.stredovaDoska && cover==='cela'){
+  if(coverAssembly?.stredovaDoska && cover==='cela'){
     const inset=rectangle(-w*.37,-d*.325,w*.37,d*.325);
     const panel=add(sheet(inset,.028,.003),faces,0,top+.003,d*.045);
     panel.rotation.x=-Math.PI/2;
