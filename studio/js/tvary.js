@@ -522,7 +522,7 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
   face.rotation.x=-Math.PI/2;face.position.y=top;group.add(face);
   const z=-d/2+.195,baseHeight=model.vyskaPodstavca;
   // The plinth always reaches past the stone on both sides, as on every photographed grave.
-  const plinth=assembly?.podstavec!=null?w*assembly.podstavec:Math.min(w*.985,Math.max(w*.89,tabletSize(model,type,shape).width+.07));
+  const plinth=assembly?.podstavec!=null?w*assembly.podstavec:Math.min(w*.985,Math.max(w*.89,tabletSize(model,type,shape).width*1.14));
   block(plinth,baseHeight,assembly?.hlbkaPodstavca??.32,top,z,signature?.tmavyPodstavec?tabletFaces:faces);
   if(coverAssembly?.stredovaDoska && cover==='cela'){
     const inset=rectangle(-w*.37,-d*.325,w*.37,d*.325);
@@ -535,7 +535,7 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
     const detail=model.detailStely;
     // The narrow reveal separates the writing tablet from its recessed backing.
     const depth=model.hrubkaStely*.60;
-    const back=block(w*detail.sirka,h*detail.vyska,depth,top+baseHeight,z-model.hrubkaStely/2-depth/2,satin);
+    const back=block(w*detail.sirka,h*detail.vyska,depth,top+baseHeight,z-model.hrubkaStely/2-depth/2,tabletFaces===faces?satin:tabletFaces[1]);
     back.position.x=w*detail.posun;
   }
   addTablet(model.hrubkaStely,top+baseHeight,z,shape==='kniha'?-.018:0);

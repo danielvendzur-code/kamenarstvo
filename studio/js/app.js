@@ -119,8 +119,8 @@ async function start(){
       ...(vyskaStely==null?{}:{vyskaStely}),
       ...(hrubkaStely==null?{}:{hrubkaStely}),
       zostava:assembly,kryciaZostava:ukazka.zostava,tvarPodlaVyhotovenia:Boolean(variants),
-      // The second generation keeps the stele in the stone chosen for the whole grave.
-      kamenStely:plus?undefined:catalog.kamene[assembly?.kamenStely],detailStely:variant?.detailStely};
+      // The firm's own models keep the two-stone pairing of their photographs (a black stele on a coloured grave).
+      kamenStely:catalog.kamene[assembly?.kamenStely??(assembly?.tmavyPodstavec?ukazka.zostava?.kamenStely:undefined)],detailStely:variant?.detailStely};
   }
   const accented=[ukazka?.zostava,...Object.values(variants??{}).map(v=>v.zostava)];
   await Promise.all([...new Set(accented.map(a=>catalog.kamene[a?.kamenStely]).filter(Boolean))].map(loadStone));

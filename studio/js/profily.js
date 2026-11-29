@@ -17,7 +17,8 @@ export function tabletSize(model,type,shape){
   // Traced catalogue shapes keep the proportions of their photograph.
   const traced=obrysy[shape];
   if(traced){
-    const height=Math.min(model.vyskaStely*1.15,model.sirka*.92/traced.aspect);
+    // The photographed stones stand on a plinth about 7% wider on each side: leave room for it.
+    const height=Math.min(model.vyskaStely*1.15,model.sirka*.86/traced.aspect);
     return {width:height*traced.aspect,height};
   }
   // An open book is always wider than tall; on the narrow default it read as two pillars.
