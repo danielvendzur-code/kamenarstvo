@@ -55,7 +55,7 @@ export function editor(config,t,product,viewer,detail,changed,shape,slabOk=()=>t
   placement(first,'nameAt');placement(parts.epitaph,'verseAt');
   function syncPlacements(){
     const grave=!['urna','pamatna'].includes(product.value);
-    const leaves=shape()==='kniha'&&product.value!=='dvojhrob';
+    const leaves=['kniha','duet'].includes(shape())&&product.value!=='dvojhrob';
     for(const [key,{select,label}] of Object.entries(locations)){
       const ids=leaves?['leftPage','rightPage']:['face'];
       if(grave&&slabOk())ids.push('slab');

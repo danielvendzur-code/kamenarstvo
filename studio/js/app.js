@@ -121,14 +121,14 @@ async function start(){
   if(ukazka?.materialy)Object.assign(catalog.kamene,ukazka.materialy);
   function definition(id,shape='atelierovy'){
     const baseModel=catalog.pomniky[id]??catalog.dosky[id];
-    if(!ukazka||id!==featuredType)return baseModel;
+    if(!ukazka||id!==featuredType)return variants?{...baseModel,tvarPodlaVyhotovenia:true}:baseModel;
     const variant=shape==='atelierovy'?ukazka:variants?.[shape];
     const assembly=variants?variant?.zostava:ukazka.zostava;
     const {vyskaStely,hrubkaStely}=variant?.rozmery??{};
     return {...baseModel,...ukazka.rozmery,
       ...(vyskaStely==null?{}:{vyskaStely}),
       ...(hrubkaStely==null?{}:{hrubkaStely}),
-      zostava:assembly,kryciaZostava:ukazka.zostava,
+      zostava:assembly,kryciaZostava:ukazka.zostava,tvarPodlaVyhotovenia:Boolean(variants),
       kamenStely:catalog.kamene[assembly?.kamenStely],detailStely:variant?.detailStely};
   }
   const accented=[ukazka?.zostava,...Object.values(variants??{}).map(v=>v.zostava)];
@@ -201,7 +201,10 @@ async function start(){
       const id=label.querySelector('input').value,image=document.createElement('img');image.alt='';
       const ownImage=id==='atelierovy'?ukazka?.nahladProfilu??profileThumb:custom[id]?.nahlad;
       if(ownImage||!isStudioProfile(id)){
-        image.src=ownImage??'./assets/profily/'+id+'.webp';
+        const catalogueImage='./assets/profily/'+id+'.webp';
+        if(!ownImage&&variants&&sculpturalProfiles.includes(id)&&product.value==='dvojhrob'){
+          image.src='./assets/profily/dvojhrob/'+id+'.webp';
+        }else image.src=ownImage??catalogueImage;
         label.querySelector('svg')?.replaceWith(image);
       }
     }

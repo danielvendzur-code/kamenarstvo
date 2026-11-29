@@ -1,10 +1,53 @@
 import {Shape} from 'three';
 
 // Cross section before the 4 mm edge bevel, in the tablet's own XY plane.
-export function tabletSize(model,type){
+const catalogueProportions={
+  duet:[.86,.84,1.36,.91],list:[.72,.93,.98,1.02],hrana:[.79,.86,1.26,.92],
+  priezor:[.79,.84,1.14,.90],monolit:[.79,.89,1.26,.97],
+  ruza:[.77,.83,1.13,.90],portal:[.78,.88,1.17,.98],
+  sukno:[.73,.91,1.04,1.00],anjel:[.80,.83,1.16,.94],
+  kridlo:[.75,.90,1.00,.98],kniha:[.86,.70,1.38,.73],
+  plamen:[.71,.89,1.03,1.02],lomeny:[.80,.84,1.24,.91],srdce:[.85,.80,1.25,.89]
+};
+
+export function tabletSize(model,type,shape){
   if(type==='urna')return {width:model.sirka,height:model.dlzka};
   if(type==='pamatna')return {width:model.sirka,height:model.vyskaStely};
+  const proportions=model.tvarPodlaVyhotovenia&&catalogueProportions[shape];
+  if(proportions){
+    const offset=type==='dvojhrob'?2:0;
+    const factor=type==='urnovy'?.77:type==='detsky'?.67:1;
+    return {width:Math.min(proportions[offset]*factor,model.sirka*.93),height:proportions[offset+1]*factor};
+  }
   return {width:model.sirka*(model.zostava?.sirkaStely??.78),height:model.vyskaStely};
+}
+
+export function twinLeaves(width,height,sweeping=false){
+  const gap=Math.min(.055,width*.061);
+  const proportions=sweeping?[[.63,.86],[.37,1.04]]:[[.53,1],[.47,.86]];
+  return proportions.map(([part,level],index)=>{
+    const w=(width-gap)*part,h=height*level,half=w/2,leaf=new Shape();
+    leaf.moveTo(-half,0);leaf.lineTo(half,0);
+    if(sweeping&&index===0){
+      leaf.lineTo(half,h*.91);
+      leaf.bezierCurveTo(half*.46,h*1.02,-half*.21,h*.96,-half*.77,h*.74);
+      leaf.quadraticCurveTo(-half,h*.67,-half,h*.56);
+    }else if(sweeping){
+      leaf.lineTo(half,h*.94);
+      leaf.quadraticCurveTo(half*.94,h*1.02,half*.55,h);
+      leaf.bezierCurveTo(0,h*.94,-half*.44,h*.84,-half,h*.69);
+    }else if(index===0){
+      leaf.lineTo(half,h*.66);
+      leaf.bezierCurveTo(half*.61,h*.81,half*.44,h*.97,0,h);
+      leaf.bezierCurveTo(-half*.53,h*.98,-half,h*.88,-half,h*.72);
+    }else{
+      leaf.lineTo(half,h*.73);
+      leaf.bezierCurveTo(half,h*.91,half*.34,h,-half*.11,h*.965);
+      leaf.bezierCurveTo(-half*.63,h*.89,-half*.88,h*.84,-half,h*.68);
+    }
+    leaf.lineTo(-half,0);leaf.closePath();
+    return {leaf,x:index===0?(w-width)/2:(width-w)/2};
+  });
 }
 
 let studioProfiles={};
@@ -14,7 +57,7 @@ export function isStudioProfile(id){return Object.hasOwn(studioProfiles,id);}
 // Narrow feet for profiles that do not rest on the full pedestal width.
 const feet={oval:.64,obelisk:.5,krizova:.4,srdce:.6,anjel:.72,kridlo:.78,plamen:.77,
   tulipan:.7,luna:.82,kalich:.74};
-export const sculpturalProfiles=['priezor','monolit','ruza','portal','sukno','anjel','kridlo','kniha',
+export const sculpturalProfiles=['duet','list','hrana','priezor','monolit','ruza','portal','sukno','anjel','kridlo','kniha',
   'plamen','lomeny','srdce'];
 export const retiredProfiles=['tulipan','luna','kalich','stupnovity','stit','zrezane-rohy'];
 // Profiles whose layered backing is built in the model, not in the outline.
@@ -37,6 +80,22 @@ export function outline(width,height,profile){
     return shape;
   }
   switch(profile){
+    case 'list': {
+      line(.83,.34);
+      curve(.96,.60,.95,.91,.70,1);
+      curve(.48,.99,.40,.79,.18,.71);
+      curve(-.10,.62,-.64,.81,-.91,.72);
+      curve(-1,.57,-.88,.32,-.80,.18);
+      const opening=new Shape();
+      opening.moveTo(.30*half,.61*h);
+      opening.bezierCurveTo(.41*half,.73*h,.70*half,.79*h,.72*half,.885*h);
+      opening.bezierCurveTo(.85*half,.76*h,.61*half,.647*h,.30*half,.61*h);
+      opening.closePath();shape.holes.push(opening);
+      break;
+    }
+    case 'hrana':
+      line(.91,.79);line(.67,.91);line(-.27,.85);line(-.58,.68);line(-.65,.42);line(-.60,0);
+      break;
     case 'priezor': {
       line(.99,.48);
       curve(.99,.79,.80,1.03,.42,1);

@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {vytvorZulu} from './kamen.js';
-import {outline,tabletSize,bookLeaf,layered,isStudioProfile} from './profily.js';
+import {outline,tabletSize,bookLeaf,layered,isStudioProfile,twinLeaves} from './profily.js';
 
 // A single closed perimeter avoids coincident end faces and seams at the corners.
 export function blockGeometry(w, h, d, bevel, openTop) {
@@ -130,6 +130,18 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
     const {face}=stela.userData;
     const faceZ=face.z+.001;
     if(shape==='priezor'){face.height*=.66;return;}
+    if(shape==='list'){face.height*=.76;return;}
+    if(shape==='hrana'){
+      const split=new T.Shape();
+      split.moveTo(-sw*.48,0);split.lineTo(sw*.47,0);split.lineTo(sw*.48,h*.73);
+      split.lineTo(sw*.40,h*.91);split.lineTo(sw*.32,h*.89);split.lineTo(sw*.17,h);
+      split.lineTo(-sw*.02,h*.958);split.lineTo(-sw*.13,h*.98);split.lineTo(-sw*.28,h*.93);
+      split.lineTo(-sw*.40,h*.79);split.lineTo(-sw*.48,h*.57);split.closePath();
+      const backing=new T.Mesh(sheet(split,depth*.71,.006),[satin,satin]);
+      backing.position.z=-depth*.33;backing.castShadow=backing.receiveShadow=true;
+      stela.add(backing);
+      return;
+    }
     if(shape==='monolit'){
       const pier=new T.Shape();
       pier.moveTo(-sw*.49,0);pier.lineTo(-sw*.29,0);
@@ -196,8 +208,17 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
     }
   }
   function addTablet(depth,bottom,z,tilt){
-    const {width:sw,height:h}=tabletSize(model,type);
-    if(shape==='kniha'){
+    const {width:sw,height:h}=tabletSize(model,type,shape);
+    if(shape==='duet'||signature?.dvojstela){
+      for(const [i,{leaf,x}] of twinLeaves(sw-.008,h-.008,Boolean(signature?.dvojstela)).entries()){
+        const panel=profileFace(leaf,depth,bottom,z+(i===0?.025:-.014));
+        panel.position.x=x;
+        panel.rotation.x=tilt;
+        panel.rotation.y=i===0?.047:-.040;
+        panel.userData.face.contour=leaf.getPoints(48);
+        panel.userData.face.separate=true;
+      }
+    }else if(shape==='kniha'){
       // Two carved leaves meet at the recessed spine. Their faces have distinct normals.
       const pivot=new T.Group();pivot.position.set(0,bottom,z);pivot.rotation.x=tilt;group.add(pivot);
       for(const sign of [-1,1]){

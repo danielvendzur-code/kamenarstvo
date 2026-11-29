@@ -157,6 +157,7 @@ export function personalizuj(monument,state,selection,model,aniso,resolution,sto
   monument.updateMatrixWorld(true);
   const group=new T.Group();group.userData.release=[];monument.add(group);
   const double=selection.type==='dvojhrob',book=faces.length===2;
+  const separate=book&&faces[0].userData.face.separate;
   let cover;monument.traverse(mesh=>{if(mesh.userData.coverField)cover=mesh;});
   const nameAt=state.nameAt??'face',verseAt=state.verseAt??'face';
   function onLeaf(place,index,defaultIndex){
@@ -180,16 +181,16 @@ export function personalizuj(monument,state,selection,model,aniso,resolution,sto
     const surface=new T.Group();surface.applyMatrix4(monument.matrixWorld.clone().invert().multiply(mesh.matrixWorld));group.add(surface);
     const lettering=[];
     // A shared line on a carved book spans two adjacent engraving canvases.
-    const sharedCenter=book?1-index:.5,sharedSpan=book?2:1;
+    const sharedCenter=book&&!separate?1-index:.5,sharedSpan=book&&!separate?2:1;
     people.forEach((person,i)=>{
-      if(!onLeaf(nameAt,index,0)||(book&&people.length===2&&i!==index))return;
+      if(!onLeaf(nameAt,index,0)||(book&&people.length===2&&i!==index)||(separate&&double&&people.length===1&&index!==0))return;
       const shared=double&&people.length===1;
       const center=shared?sharedCenter:book?.5:(i+.5)/people.length;
       const span=shared?sharedSpan:book?1:1/people.length;
       const dates=datesOf(person);
       lettering.push([person.first,.30,.15,center,span],[person.last,.47,.16,center,span],[dates,.64,.082,center,span]);
     });
-    if(onLeaf(verseAt,index,1)){
+    if(onLeaf(verseAt,index,1)&&(!separate||!double||index===1)){
       const soloLeaf=book&&!double;
       state.epitaph.split(/\r?\n/).slice(0,2).forEach((line,i)=>lettering.push(
         [line,soloLeaf&&!onLeaf(nameAt,index,0)?.44+i*.14:.78+i*.10,soloLeaf?.12:.084,soloLeaf?.5:sharedCenter,soloLeaf?1:sharedSpan]));
