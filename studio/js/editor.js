@@ -148,13 +148,22 @@ export function editor(config,t,product,viewer,detail,changed,shape,slabOk=()=>t
     const sample=person?[person.first.value,person.last.value].filter(Boolean).join(' '):epitaph.value.trim()||dates.join(' – ')||t.sampleName;
     for(const demo of font.container.querySelectorAll('i')){demo.textContent=sample;demo.title=sample;}
   }
+  const showSample=document.documentElement.classList.contains('plus');
+  if(showSample&&config.vzorNapisu){
+    people.forEach((person,i)=>{for(const [key,input] of Object.entries(person))input.placeholder=config.vzorNapisu.osoby?.[i]?.[key]??'';});
+    epitaph.placeholder=config.vzorNapisu.epitaf??'';
+  }
   async function update(){
     refreshPreview();
     const id=++version,family=fonts[font.value]??'Playfair';
     await document.fonts.load('24px '+family);
     await new Promise(requestAnimationFrame);if(id!==version)return;
-    viewer.decorate({nameAt:locations.nameAt.select.value,verseAt:locations.verseAt.select.value,font:family,finish:finish.value,extras:selected,photo,epitaph:epitaph.value.normalize('NFC'),
-      people:people.map(person=>Object.fromEntries(Object.entries(person).map(([k,input])=>[k,input.value.trim().normalize('NFC')])))});
+    // Until the customer writes anything, the stone shows the sample lettering; the first keystroke replaces it.
+    const typed=people.some(p=>Object.values(p).some(input=>input.value.trim()))||Boolean(epitaph.value.trim());
+    const sample=showSample&&!typed&&config.vzorNapisu;
+    viewer.decorate({nameAt:locations.nameAt.select.value,verseAt:locations.verseAt.select.value,font:family,finish:finish.value,extras:selected,photo,
+      epitaph:(sample?config.vzorNapisu.epitaf??'':epitaph.value).normalize('NFC'),
+      people:sample?people.map((_,i)=>({...{first:'',last:'',birth:'',death:''},...config.vzorNapisu.osoby?.[i]})):people.map(person=>Object.fromEntries(Object.entries(person).map(([k,input])=>[k,input.value.trim().normalize('NFC')])))});
     changed();
   }
   let chosen=false;
@@ -202,6 +211,6 @@ export function editor(config,t,product,viewer,detail,changed,shape,slabOk=()=>t
     await update();
   };
   sync.focus=()=>locations[active==='epitaph'?'verseAt':'nameAt'].select.value;
-  tabs.style.disabled=true;sync();return sync;
+  tabs.style.disabled=true;sync();if(showSample)update();return sync;
 }
 

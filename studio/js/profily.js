@@ -55,13 +55,13 @@ export function setStudioProfiles(profiles){studioProfiles=profiles;}
 export function isStudioProfile(id){return Object.hasOwn(studioProfiles,id);}
 
 // Narrow feet for profiles that do not rest on the full pedestal width.
-const feet={oval:.64,obelisk:.5,krizova:.4,srdce:.6,anjel:.72,kridlo:.78,plamen:.77,
+const feet={mussla:.8,cibula:.8,'ovalna-mussla':.56,kvapka:.74,oval:.64,obelisk:.5,krizova:.4,srdce:.6,anjel:.72,kridlo:.78,plamen:.77,
   tulipan:.7,luna:.82,kalich:.74};
 export const sculpturalProfiles=['duet','list','hrana','priezor','monolit','ruza','portal','sukno','anjel','kridlo','kniha',
   'plamen','lomeny','srdce'];
 export const retiredProfiles=['tulipan','luna','kalich','stupnovity','stit','zrezane-rohy'];
 // Profiles whose layered backing is built in the model, not in the outline.
-export const layered={vrstveny:2};
+export const layered={vrstveny:2,mussla:3,cibula:2,zvon:2,'vlna-vrstvy':3,'ovalna-mussla':2,krivka:2,'list-vrstvy':3,kvapka:2};
 
 export function outline(width,height,profile){
   const shape=new Shape(),half=width/2,h=height;
@@ -238,6 +238,25 @@ export function outline(width,height,profile){
     case 'krizova':
       line(.4,.60);line(1,.60);line(1,.79);line(.4,.79);line(.4,1);
       line(-.4,1);line(-.4,.79);line(-1,.79);line(-1,.60);line(-.4,.60);break;
+    // Layered catalogue outlines: a polished face over offset backing layers.
+    case 'mussla':
+      curve(.84,.12,1,.30,1,.55);curve(1,.86,.68,1,0,1);curve(-.68,1,-1,.86,-1,.55);curve(-1,.30,-.84,.12,-.8,0);break;
+    case 'cibula':
+      curve(.86,.12,1,.32,1,.55);curve(1,.80,.58,.86,.14,.93);curve(.06,.96,.02,.99,0,1.03);
+      curve(-.02,.99,-.06,.96,-.14,.93);curve(-.58,.86,-1,.80,-1,.55);curve(-1,.32,-.86,.12,-.8,0);break;
+    case 'zvon':
+      line(1,.62);curve(1,.80,.88,.85,.68,.86);curve(.42,.87,.28,1,0,1);
+      curve(-.28,1,-.42,.87,-.68,.86);curve(-.88,.85,-1,.80,-1,.62);break;
+    case 'vlna-vrstvy':
+      curve(.93,.32,.90,.62,1,.93);curve(.62,1.02,.22,.82,-.28,.88);curve(-.62,.94,-.90,.95,-1,.84);break;
+    case 'ovalna-mussla':
+      curve(.80,.10,1,.26,1,.52);curve(1,.84,.60,1,0,1);curve(-.60,1,-1,.84,-1,.52);curve(-1,.26,-.80,.10,-.56,0);break;
+    case 'krivka':
+      curve(.96,.35,.93,.70,1,1);curve(.55,.90,-.45,.90,-.88,.97);curve(-.97,.95,-1,.88,-1,.80);break;
+    case 'list-vrstvy':
+      line(1,.86);curve(.70,.98,.30,.86,-.10,.94);curve(-.50,1.02,-.85,1,-1,.95);break;
+    case 'kvapka':
+      curve(.86,.10,1,.30,1,.55);curve(1,.86,.75,1,.35,1);curve(-.10,1,-.52,.90,-.78,.62);curve(-.92,.42,-.86,.14,-.74,0);break;
     case 'vrstveny':
       line(1,.84);curve(.62,.98,.22,.80,-.30,.95);curve(-.62,1.04,-.90,1,-1,.92);break;
     default:

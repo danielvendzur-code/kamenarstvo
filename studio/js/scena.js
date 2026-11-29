@@ -5,6 +5,7 @@ import {OrbitControls} from '../vendor/OrbitControls.js';
 import {vytvorZulu} from './kamen.js';
 import {personalizuj,odstran} from './pismo.js';
 import {pomnik} from './tvary.js';
+import {hlbkaOstrosti} from './hlbka.js';
 
 function surface(w,h){
   const canvas=document.createElement('canvas');
@@ -225,11 +226,19 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     if(mobile||restDpr<=fullDpr)return;
     clearTimeout(sharpTimer);
     if(sharp){sharp=false;renderer.setPixelRatio(fullDpr);}
-    sharpTimer=setTimeout(()=>{if(moving)return;sharp=true;renderer.setPixelRatio(restDpr);renderer.render(scene,camera);},350);
+    sharpTimer=setTimeout(()=>{if(moving)return;sharp=true;renderer.setPixelRatio(restDpr);draw();},350);
+  }
+  // Outdoors on a desktop the cemetery behind the monument is drawn out of focus.
+  let depthOfField=null;
+  function draw(){
+    if(!mobile&&active&&active!=='atelier'){
+      depthOfField??=hlbkaOstrosti(renderer,scene,camera);
+      depthOfField.render(camera.position.distanceTo(controls.target));
+    }else renderer.render(scene,camera);
   }
   function invalidate(){
     rest();
-    if(!frame)frame=requestAnimationFrame(()=>{frame=0;renderer.render(scene,camera);});
+    if(!frame)frame=requestAnimationFrame(()=>{frame=0;draw();});
   }
   controls.addEventListener('change',()=>{motion();invalidate();});
   controls.addEventListener('start',()=>{orbiting=true;lastMove=0;slowFrames=0;cancelAnimationFrame(flight);onOrbit();});
@@ -262,7 +271,7 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
   function snapshot(){
     const old=host.querySelector('.scene-fade');
     if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
-      renderer.render(scene,camera);
+      draw();
       const overlay=document.createElement('canvas');
       overlay.width=renderer.domElement.width;overlay.height=renderer.domElement.height;
       overlay.className='scene-fade';overlay.setAttribute('aria-hidden','true');
@@ -327,7 +336,7 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
       if(mesh.userData.face)mesh.material[0].envMapIntensity=studio?1:1.24;
     });
     if(first){camera.position.set(3,2.05,4.4);controls.target.copy(target);controls.update();view('angle',1600);}
-    renderer.render(scene,camera);
+    draw();
     renderer.domElement.style.visibility='visible';
     reveal();
   }
@@ -376,7 +385,7 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     renderer.shadowMap.needsUpdate=true;
     if(typeChanged)view('angle');
     if(design)decorate(design);
-    renderer.render(scene,camera);reveal();invalidate();
+    draw();reveal();invalidate();
   }
   resize();view('angle',0);
   new ResizeObserver(resize).observe(host);

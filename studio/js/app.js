@@ -39,24 +39,11 @@ async function start(){
   const plus=(ukazka?.dizajn??config.dizajn??(ukazka?'plus':''))==='plus';
   if(plus){
     document.documentElement.classList.add('plus');
-    // The firm's own menu sits next to its logo and leads back to its website.
-    const items=config.web?.menu??[];
-    if(items.length&&firma.web){
-      const nav=document.createElement('nav');nav.className='site-menu';nav.setAttribute('aria-label',firma.nazov);
-      for(const label of items){
-        const link=document.createElement('a');link.textContent=label;link.href=firma.web;link.target='_blank';link.rel='noopener';nav.append(link);
-      }
-      document.querySelector('.scene-header').append(nav);
-      const toggle=document.createElement('button');toggle.type='button';toggle.className='menu-toggle';toggle.textContent=t.menu;
-      toggle.setAttribute('aria-expanded','false');
-      toggle.onclick=()=>toggle.setAttribute('aria-expanded',String(nav.classList.toggle('open')));
-      document.querySelector('.scene-header').append(toggle);
-      // Keep the first and last item; drop middle items that do not fit beside the logo.
-      const fitMenu=()=>{
-        const links=[...nav.children];links.forEach(link=>link.hidden=false);
-        for(let i=links.length-2;i>0&&nav.scrollWidth>nav.clientWidth+1;i--)links[i].hidden=true;
-      };
-      new ResizeObserver(fitMenu).observe(nav);
+    // A single quiet link back to the firm's own website instead of its full menu.
+    if(firma.web){
+      const link=document.createElement('a');link.className='site-link';link.href=firma.web;link.target='_blank';link.rel='noopener';
+      link.textContent=t.firmWeb.replace('{web}',new URL(firma.web).hostname.replace(/^www\./,''));
+      document.querySelector('.scene-header').append(link);
     }
     // The workshop layout: header across the page, sharp or softened corners after the firm's website.
     const root=document.documentElement.style,round=Number(tema.zaoblenie)||0,r=round<=4?0:Math.min(Math.round(round*.7),10);
@@ -195,8 +182,9 @@ async function start(){
       const own=available.filter(isStudioProfile);
       const universal=['rovny','obluk','srdce','dvojity-obluk','vlna','kniha','goticky','ramena','zaobleny','vrstveny','slza','lomeny'];
       // Own models first, then the shared exclusive five and the best classic outlines.
-      const curated=[...exclusiveProfiles,'srdce','dvojity-obluk','vlna','obluk','kniha','goticky','vrstveny','lomeny','ramena','zaobleny','rovny'];
-      sculpted=[...new Set([...own,...curated])].slice(0,own.length+16);
+      // Plain outlines are retired; layered catalogue shapes complete the collection.
+      const curated=[...exclusiveProfiles,'mussla','cibula','zvon','vlna-vrstvy','ovalna-mussla','krivka','list-vrstvy','kvapka','srdce','dvojity-obluk','vlna','obluk','kniha','goticky','vrstveny','lomeny'];
+      sculpted=[...new Set([...own,...curated])];
       const savedIsAvailable=available.includes(savedShape)||
         (variants&&[...retiredProfiles,...universal].includes(savedShape));
       if(savedIsAvailable&&!sculpted.includes(savedShape))sculpted.push(savedShape);
@@ -246,7 +234,7 @@ async function start(){
     const light=((hex>>16&255)*.2126+(hex>>8&255)*.7152+(hex&255)*.0722)/255>.42;
     return catalog.kamene[light?'absolute-black':'viscont-white']??catalog.kamene[stoneId];
   }
-  const modelFor=()=>({...definition(product.value,profile.value),druhyKamen:companion()});
+  const modelFor=()=>({...definition(product.value,profile.value),druhyKamen:companion(),remeslo:plus});
   const viewer=scena(el('viewport'),modelFor(),catalog.kamene[stoneId],()=>mark(null),selection());
   if(plus&&ukazka&&catalog.kamene.impala){
     // Firm profiles are photographed here, off screen, in the same grey stone and framing as the catalogue.
@@ -261,6 +249,12 @@ async function start(){
           const model={...definition(featuredType,id),druhyKamen:catalog.kamene['viscont-white']};
           if(!mini){mini=scena(host,model,stone,()=>{});await mini.environment('atelier');}
           mini.change({type:featuredType,shape:id,cover:'cela'},model,stone);
+          // The catalogue photographs carry the sample lettering; so do the firm's own.
+          if(katalog.vzorNapisu){
+            await document.fonts.load('24px Cinzel');
+            mini.decorate({nameAt:'face',verseAt:'face',font:'Cinzel',finish:'zlata',extras:new Set(),photo:null,
+              epitaph:katalog.vzorNapisu.epitaf??'',people:[0,1].map(i=>({first:'',last:'',birth:'',death:'',...katalog.vzorNapisu.osoby?.[i]}))});
+          }
           const shot=new Image();shot.src=mini.frontImage();await shot.decode();
           const small=document.createElement('canvas');small.width=540;small.height=Math.round(540*shot.height/shot.width);
           small.getContext('2d').drawImage(shot,0,0,small.width,small.height);

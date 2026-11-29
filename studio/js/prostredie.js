@@ -141,14 +141,12 @@ function grassBlades(random,mobile,grass){
 // the designed monument: simple outlines, varied granites, a few lights and flowers.
 function neighbours(random){
   const group=new T.Group();
-  const granites=[0x1b1c1e,0x3d3f41,0x5a5c5c,0x6b3f35,0x2a2724,0x8b8a86,0x4a3a33];
+  const granites=[0x18191a,0x262729,0x343537,0x3b2924,0x221f1d,0x48484a];
   const materials=granites.map(color=>[
-    new T.MeshPhysicalMaterial({color,roughness:.16,clearcoat:.5,clearcoatRoughness:.12}),
+    new T.MeshPhysicalMaterial({color,roughness:.22,clearcoat:.35,clearcoatRoughness:.15,envMapIntensity:.45}),
     new T.MeshStandardMaterial({color:new T.Color(color).offsetHSL(0,0,.06),roughness:.82})]);
   const bronze=new T.MeshStandardMaterial({color:0x7d6340,metalness:.7,roughness:.35});
-  const glows=[0xb3202b,0xd4882a,0xe9d8b4].map(color=>new T.MeshStandardMaterial({color,emissive:color,emissiveIntensity:.35,roughness:.3}));
-  const blooms=[0xb21f33,0xf3efe6,0xd9709a,0xe7b53c].map(color=>new T.MeshStandardMaterial({color,roughness:.6}));
-  const leaves=new T.MeshStandardMaterial({color:0x3f5a2f,roughness:.8});
+  const leaves=new T.MeshStandardMaterial({color:0x34492a,roughness:.9});
   function box(w,h,d,mat,x,y,z,parent){
     const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;parent.add(m);return m;
   }
@@ -176,21 +174,15 @@ function neighbours(random){
     const sw=width*(.62+random()*.18),sh=.62+random()*.32+(width>1.5?.08:0);
     const st=new T.Mesh(stele(Math.floor(random()*4),sw,sh),polished);
     st.position.set(0,.295,-d/2+.15);st.castShadow=st.receiveShadow=true;g.add(st);
-    if(random()<.65){
-      const side=random()<.5?-1:1,glass=glows[Math.floor(random()*glows.length)];
-      const candle=new T.Mesh(new T.CylinderGeometry(.03,.03,.11,14),glass);candle.position.set(side*width*.3,.245,.05+random()*.4);g.add(candle);
-    }
-    if(random()<.55){
-      const vase=new T.Mesh(new T.CylinderGeometry(.045,.035,.2,16),bronze);vase.position.set(-width*.32,.39,-d/2+.2);vase.castShadow=true;g.add(vase);
-      const bunch=new T.Mesh(new T.IcosahedronGeometry(.075,1),blooms[Math.floor(random()*blooms.length)]);bunch.position.set(-width*.32,.53,-d/2+.2);bunch.scale.set(1,.8,1);g.add(bunch);
-    }
-    if(random()<.35){
-      const plants=new T.Mesh(new T.IcosahedronGeometry(.12,1),leaves);plants.scale.set(1.6,.45,1);plants.position.set(0,.2,.25);g.add(plants);
+    if(random()<.4){
+      // A low clipped evergreen at the head of some graves.
+      const shrub=new T.Mesh(new T.SphereGeometry(.13,20,14),leaves);
+      shrub.scale.set(1.25,.62,1);shrub.position.set((random()<.5?-1:1)*width*.3,.29,-d/2+.42);shrub.castShadow=true;g.add(shrub);
     }
     pedestal.userData.neighbour=true;
   }
   // Front row beside the designed grave, a second row behind it.
-  for(const x of [-4.4,-3.05,-1.85,1.85,3.05,4.4])grave(x,0,x===-4.4||x===4.4?1.6:.95+random()*.1,group);
+  for(const x of [-4.7,-3.35,-2.15,2.15,3.35,4.7])grave(x,-.35,x===-4.7||x===4.7?1.6:.95+random()*.1,group);
   for(let x=-4.6;x<=4.6;x+=1.3+random()*.25)grave(x,-2.75,.9+random()*.25,group);
   return group;
 }

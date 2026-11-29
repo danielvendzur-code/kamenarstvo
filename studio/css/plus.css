@@ -289,3 +289,9 @@ html.plus:not(.client-preview) .brand img{width:42px;height:42px;padding:8px;bac
 html.plus #profile{grid-auto-rows:1fr}
 html.plus #profile.cards label{justify-content:flex-start}
 html.plus #profile.cards label img{aspect-ratio:1.15!important;object-fit:cover;flex:none}
+
+/* Link back to the firm's website, in place of its menu. */
+html.plus .site-link{margin-left:auto;padding:8px 14px;border:1px solid color-mix(in srgb,var(--ink) 22%,transparent);border-radius:var(--d-br);
+  color:var(--ink);font:500 13px/1 var(--d-text);text-decoration:none;background:color-mix(in srgb,var(--d-paper) 70%,transparent)}
+@media(hover:hover){html.plus .site-link:hover{border-color:var(--d-accent);color:var(--d-accent)}}
+@media(max-width:760px){html.plus .site-link{padding:8px 10px;font-size:12px}}

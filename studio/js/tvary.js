@@ -101,6 +101,8 @@ function bookSurface(geometry,width,sign){
   groups.forEach(g=>result.addGroup(...g));geometry.dispose();return result;
 }
 
+const crafts=new Set(['rovny','obluk','srdce','dvojity-obluk','vlna','goticky','vrstveny','lomeny','ramena','zaobleny','slza','oval','zrezane-rohy','sikmy']);
+
 export function pomnik(model,polished,satin,makeCoverFace,selection={}){
   const {sirka:w,dlzka:d,vyskaStely:h}=model;
   const {type='jednohrob',shape='rovny',cover='cela'}=selection;
@@ -233,8 +235,17 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
       const spine=block(.024,h*.85,depth*.88,0,0,polished);
       pivot.add(spine);
     }else{
+      // Crafted classics: a polished course under a thicker tablet and a matt backing
+      // a little larger than the outline, which leaves a shadow reveal all round.
+      const crafted=model.remeslo&&crafts.has(shape)&&!signature&&!tilt;
+      const course=crafted?.04:0;
+      if(crafted){
+        block(sw*1.06,course,depth*1.9,bottom,z-depth*.25,faces);
+        const back=outline(sw*1.075,h*1.035,shape);
+        add(sheet(back,depth*.7,.004),[satin,satin],0,bottom+course+.004,z-depth*1.05);
+      }
       const path=outline(sw-.008,h-.008,shape);
-      const stela=profileFace(path,depth,bottom,z);
+      const stela=profileFace(path,crafted?depth*1.2:depth,bottom+course,crafted?z+depth*.1:z);
       sculptTablet(stela,sw,h,depth);
       if(shape==='anjel'){
         const engraving=new T.MeshStandardMaterial({color:0xa8a39a,roughness:.92,transparent:true,opacity:.63});
@@ -263,7 +274,21 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
         const jamb=block(w*pillar.sirka,h*pillar.vyska,depth+.012,bottom,z,faces);
         jamb.position.x=w*pillar.x;
       }
-      const layers=signature?.vrstvy??layered[shape];
+      const fan=!signature?.vrstvy&&layered[shape];
+      if(fan){
+        // Catalogue layering: full-thickness slabs of the same outline step out to the left
+        // and a little higher, each with its own polished arris and a narrow joint behind.
+        const slab=depth*.5;
+        // Centre the whole stepped composition over the pedestal.
+        stela.position.x+=sw*.085*fan/4;
+        for(let i=1;i<=fan;i++){
+          const grow=.085*i,lift=.012*i;
+          const back=outline(sw*(1+grow)-.008,h*(1+lift)-.008,shape);
+          const layer=add(sheet(back,slab,.004),faces,-sw*grow/2+sw*.085*fan/4,(crafted?bottom+course:bottom)+.004,z-depth/2-(slab+.006)*i+.004);
+          layer.userData.part='stone';
+        }
+      }
+      const layers=fan?0:signature?.vrstvy??layered[shape];
       if(layers){
         for(let i=1;i<=layers;i++){
           const layer=add(sheet(path,.024,.004),tabletFaces,-i*.022,bottom+.004+i*.018,z-depth/2-i*.026+.004);

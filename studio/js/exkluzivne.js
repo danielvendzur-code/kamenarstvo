@@ -3,7 +3,7 @@ import {bookLeaf} from './profily.js';
 
 // Five multi-part monuments shared by every firm. Each is built from several
 // stones: polished tablets, real split-face relief, a second granite, a glazed opening.
-export const exclusiveProfiles=['dvojkamen','ramova','vlna-prierez','kniha-podstavec','srdce-dvoch'];
+export const exclusiveProfiles=['dvojkamen','ramova','vlna-prierez','kniha-podstavec','srdce-dvoch','kriz-kamenny','stupne','balvan'];
 export const needsSecondStone=new Set(['dvojkamen','ramova','srdce-dvoch']);
 
 function hash(x,y,z){
@@ -179,6 +179,55 @@ export function exclusiveMonument(shape,c){
       // A single grave keeps all lettering on the main half, where the ink was chosen for.
       if(index===1&&type!=='dvojhrob')delete m.userData.face;else m.userData.face.separate=true;
     }
+    return true;
+  }
+  if(shape==='kriz-kamenny'){
+    // A chamfered stone cross rises behind a low polished tablet carrying the names.
+    const cw=sw*.62,ch=h*1.18,bar=cw*.24,arm=ch*.70,cross=new T.Shape();
+    cross.moveTo(-bar/2,0);cross.lineTo(bar/2,0);cross.lineTo(bar/2,arm-bar/2);cross.lineTo(cw/2,arm-bar/2);
+    cross.lineTo(cw/2,arm+bar/2);cross.lineTo(bar/2,arm+bar/2);cross.lineTo(bar/2,ch);cross.lineTo(-bar/2,ch);
+    cross.lineTo(-bar/2,arm+bar/2);cross.lineTo(-cw/2,arm+bar/2);cross.lineTo(-cw/2,arm-bar/2);cross.lineTo(-bar/2,arm-bar/2);cross.closePath();
+    const cd=depth*1.2;
+    mesh(extrude(cross,cd,.012,24),faces,0,bottom,z-.06-cd/2);
+    const tw=sw*.92,th=h*.52,r=th*.18,plate=new T.Shape();
+    plate.moveTo(-tw/2,0);plate.lineTo(tw/2,0);plate.lineTo(tw/2,th-r);plate.quadraticCurveTo(tw/2,th,tw/2-r,th);
+    plate.lineTo(-tw/2+r,th);plate.quadraticCurveTo(-tw/2,th,-tw/2,th-r);plate.closePath();
+    tablet(plate,depth*.8,0,bottom,z+.06,faces);
+    return true;
+  }
+
+  if(shape==='stupne'){
+    // Three stones of falling height: a split pier, the polished tablet and a low polished block.
+    const pierW=sw*.24,tabW=sw*.54,lowW=sw*.2;
+    mesh(splitBlock(pierW,h*1.06,depth*1.6,{relief:.016,crown:.04,seed:11.2}),faces[1],-sw/2+pierW/2,bottom+h*.53,z-.03);
+    const th=h*.86,r=tabW*.22,p=new T.Shape(),x=tabW/2;
+    p.moveTo(-x,0);p.lineTo(x,0);p.lineTo(x,th-r);p.quadraticCurveTo(x,th,x-r,th);p.lineTo(-x,th);p.closePath();
+    tablet(p,depth,-sw/2+pierW+tabW/2+.006,bottom,z+.015,faces);
+    const lowH=h*.44,low=new T.Shape();
+    low.moveTo(-lowW/2,0);low.lineTo(lowW/2,0);low.lineTo(lowW/2,lowH*.86);low.quadraticCurveTo(lowW/2,lowH,lowW/2-lowW*.3,lowH);low.lineTo(-lowW/2,lowH);low.closePath();
+    mesh(extrude(low,depth*1.3,.006,24),faces,sw/2-lowW/2,bottom,z+.03-depth*.65);
+    return true;
+  }
+
+  if(shape==='balvan'){
+    // A natural boulder with a polished oval shield set into its front.
+    const bw=sw*.62,bh=h*.9,bd=depth*2.6,geometry=new T.SphereGeometry(1,96,64),p=geometry.attributes.position,v=new T.Vector3();
+    for(let i=0;i<p.count;i++){
+      v.fromBufferAttribute(p,i);
+      const n=cleft(v.x*.35+2,v.y*.35,v.z*.35)*.55+cleft(v.x*1.4,v.y*1.4+5,v.z*1.4)*.25;
+      v.multiplyScalar(.82+n*.42);
+      if(v.y<-.25)v.y=-.25-(v.y+.25)*.05;
+      p.setXYZ(i,v.x*bw,(v.y+.25)*bh*.82,v.z*bd/2);
+    }
+    geometry.computeVertexNormals();
+    mesh(geometry,faces[1],0,bottom,z-.02);
+    const ow=bw*1.05,oh=bh*.62,oval=new T.Shape();
+    oval.absellipse(0,oh/2,ow/2,oh/2,0,Math.PI*2,false,0);
+    // Polishing deepens the colour, so the shield reads against the cleft boulder.
+    const shield=faces[0].clone();
+    shield.customProgramCacheKey=()=>faces[0].customProgramCacheKey()+'-shield';
+    shield.onBeforeCompile=(shader,renderer)=>{faces[0].onBeforeCompile(shader,renderer);shader.uniforms.stoneLift.value-=.13;};
+    tablet(oval,.04,0,bottom+bh*.18,z+bd*.5,[shield,faces[1]]);
     return true;
   }
   return false;
