@@ -240,7 +240,7 @@ async function start(){
   const selection=()=>({type:product.value,shape:profile.value,cover:cover.value});
   // Exclusive two-stone models pair the chosen granite with a contrasting one.
   const companions=['viscont-white','absolute-black'].filter(id=>catalog.kamene[id]);
-  await Promise.all(companions.map(id=>loadStone(catalog.kamene[id])));
+  await Promise.all([...new Set([...companions,accentId].filter(Boolean))].map(id=>loadStone(catalog.kamene[id])));
   function companion(){
     if(accentId)return catalog.kamene[accentId];
     const hex=parseInt((catalog.kamene[stoneId].farba??'#555555').slice(1),16);
@@ -318,6 +318,12 @@ async function start(){
   });
   function state(){
     const inscription=syncEditor.state();
+    if(product.value==='dvojhrob'&&profile.value==='srdce-dvoch'&&!inscription.customFinish){
+      const twoNames=inscription.people.every(person=>Object.values(person).some(Boolean));
+      const onAccent=(twoNames&&inscription.nameAt!=='slab')||(inscription.epitaph&&inscription.verseAt!=='slab');
+      const ink=companion().odporucanePismo;
+      if(onAccent&&katalog.farbyPisma?.includes(ink))inscription.accentFinish=ink;
+    }
     if(product.value!=='dvojhrob')inscription.people=inscription.people.slice(0,1);
     return {v:1,type:product.value,shape:profile.value,cover:katalog.dosky?.includes(product.value)?null:cover.value,
       stone:stoneId,accent:accentId,environment:environmentId,...inscription};
@@ -379,22 +385,23 @@ async function start(){
     }
     button.onclick=()=>pendingStone=selectStone();
   }
-  let accentRequest=0;
+  let accentRequest=0,pendingAccent;
   for(const id of ['',...katalog.kamene]){
     const button=document.createElement('button'),swatch=document.createElement('span'),name=document.createElement('span');
     button.type='button';button.value=id;swatch.className='swatch';name.textContent=id?catalog.kamene[id].nazov:t.accentAuto;
     if(id)swatch.style.backgroundImage='url('+vzorka(catalog.kamene[id])+')';else swatch.classList.add('auto');
     button.title=name.textContent;button.setAttribute('aria-label',t.accent+': '+name.textContent);
     button.append(swatch,name);el('accent').append(button);
-    button.onclick=async()=>{
+    async function selectAccent(){
       const job=++accentRequest;
       try{if(id)await loadStone(catalog.kamene[id]);}
       catch(error){console.error(error);el('error').hidden=false;return;}
       if(job!==accentRequest)return;
       accentId=id||null;syncEditor.recommend(recommendedInk());apply();
-    };
+    }
+    button.onclick=()=>pendingAccent=selectAccent();
   }
-  if(accentId)await loadStone(catalog.kamene[accentId]);
+
   let step=0,resultVersion=0;
   for(const [group,options] of [[el('profile'),profile],[el('cover'),cover],[el('samples'),null]]){
     let start,swiped=false;
@@ -425,7 +432,7 @@ async function start(){
   }).observe(frame.parentElement);
   async function renderResult(){
     const revision=++resultVersion;
-    await Promise.all([pendingStone,pendingEnvironment]);
+    await Promise.all([pendingStone,pendingAccent,pendingEnvironment]);
     await syncEditor.flush();
     if(step!==5||revision!==resultVersion)return;
     const design=state();showResult(design,designLink(design));
@@ -448,7 +455,7 @@ async function start(){
     stepKicker=document.createElement('p');stepKicker.id='step-kicker';el('step-title').before(stepKicker);
     nextHint=document.createElement('span');nextHint.id='next-hint';el('next').before(nextHint);
   }
-  el('review').onclick=()=>go(5);
+  el('review').onclick=()=>plus?goV(6):go(5);
   el('next').onclick=()=>plus?goV(vstep+1):go(step+1);el('back').onclick=()=>plus?goV(vstep-1,true,-1):go(step-1);
   const noCover=()=>Boolean(katalog.dosky?.includes(product.value));
   function goV(v,move=true,direction=1){

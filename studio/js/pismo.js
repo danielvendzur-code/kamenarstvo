@@ -197,40 +197,53 @@ export function personalizuj(monument,state,selection,model,aniso,resolution,sto
       state.epitaph.split(/\r?\n/).slice(0,2).forEach((line,i)=>lettering.push(
         [line,soloLeaf&&!onLeaf(nameAt,index,0)?.44+i*.14:.78+i*.10,soloLeaf?.12:.084,soloLeaf?.5:sharedCenter,soloLeaf?1:sharedSpan]));
     }
-    if(lettering.some(([value])=>value))group.userData.release.push(engraving(mesh,lettering,state.font,state.finish,aniso,resolution));
+    const accentInk=selection.shape==='srdce-dvoch'&&index===1&&model.druhyKamen?.odporucanePismo;
+    const finish=!state.customFinish&&state.allowedFinishes?.includes(accentInk)?accentInk:state.finish;
+    if(lettering.some(([value])=>value))group.userData.release.push(engraving(mesh,lettering,state.font,finish,aniso,resolution));
     if(index===0){
       const contour=mesh.userData.face.contour;
       const [decorLeft,decorRight]=contour?fitColumn(contour,height*.67,height*.85,left,right):[left,right];
       const decorWidth=decorRight-decorLeft;
-      if(state.extras.has('fotokeramika')){
-        const photo=ovalPortrait(state.photo);photo.scale.set(height*.063,height*.083,1);
-        photo.position.set(decorLeft+decorWidth*.5,height*.76,z+.0008+(mesh.userData.face.curveWidth?.014:0));surface.add(photo);
-      }
-      const sign=state.extras.has('kriz'),rose=state.extras.has('ornament-ruza');
-      if(sign||rose){
-        const bronze=new T.MeshStandardMaterial({color:0xb29a65,metalness:.65,roughness:.35});
-        function wire(points,r){
-          const curve=new T.CatmullRomCurve3(points.map(([x,y])=>new T.Vector3(x*height,y*height,0)));
-          const line=new T.Mesh(new T.TubeGeometry(curve,Math.max(10,points.length*2),r*height,6,false),bronze);
-          line.position.set(decorLeft+decorWidth*(sign&&rose?.26:sign?.28:.72),height*.77,z+.002+(mesh.userData.face.curveWidth?.014:0));surface.add(line);return line;
-        }
-        if(sign){wire([[0,-.052],[0,.055]],.004);wire([[-.031,.014],[.031,.014]],.004);}
-        if(rose){
-          const offset=sign?decorWidth*.48:0;
-          const twig=pts=>{wire(pts,.0023).position.x+=offset;};
-          twig([[-.018,-.052],[0,-.02],[.011,.016]]);twig([[-.005,-.029],[-.028,-.010],[-.012,-.013],[-.005,-.029]]);
-          const petals=[];for(let i=0;i<=96;i++){const a=i/96*Math.PI*4,r=.004+.017*i/96+.003*Math.sin(5*a);petals.push([.012+r*Math.cos(a),.030+r*Math.sin(a)]);}twig(petals);
-        }
-      }
+      // Reserve each ornament's actual width, including its rim or stem.
+      // Several pieces share one setting rail, with an equal gap between them.
+      const crown=[['kriz',.074,.28],['fotokeramika',.134,.5],['ornament-ruza',.080,.72],['holubica',.216,.73]]
+        .filter(([id])=>state.extras.has(id)&&decorWidth>0);
+      const total=crown.reduce((sum,[,width])=>sum+width*height,0);
+      const scale=Math.min(1,decorWidth/(total+height*.025*(crown.length+1)));
+      const gap=(decorWidth-total*scale)/(crown.length+1);
+      let edge=decorLeft+gap;
       const lift=z+.002+(mesh.userData.face.curveWidth?.014:0);
-      if(state.extras.has('holubica')){
-        // The dove takes the first free place in the crown band and faces the centre.
-        const photo=state.extras.has('fotokeramika');
-        const at=!rose?.73:!sign?.27:!photo?.5:.73;
-        const dove=holubica(height*.21);
-        dove.position.set(decorLeft+decorWidth*at,height*(at===.5?.79:.74),lift);
-        if(at<.5)dove.scale.x=-1;
-        surface.add(dove);
+      for(const [id,width,anchor] of crown){
+        const half=width*height*scale/2;
+        const x=crown.length===1?T.MathUtils.clamp(decorLeft+decorWidth*anchor,decorLeft+half,decorRight-half):edge+half;
+        edge+=2*half+gap;
+        const mount=new T.Group();mount.position.set(x,height*.76,lift);
+        mount.scale.setScalar(height*scale);surface.add(mount);
+        if(id==='fotokeramika'){
+          const photo=ovalPortrait(state.photo);photo.scale.set(.063,.083,1);mount.add(photo);
+        }else if(id==='holubica'){
+          const dove=holubica(.21);
+          if(x<(decorLeft+decorRight)/2)dove.scale.x=-1;
+          mount.add(dove);
+        }else{
+          const bronze=new T.MeshStandardMaterial({color:0xb29a65,metalness:.65,roughness:.35});
+          function wire(points,r){
+            const curve=new T.CatmullRomCurve3(points.map(([px,py])=>new T.Vector3(px,py,0)));
+            mount.add(new T.Mesh(new T.TubeGeometry(curve,Math.max(10,points.length*2),r,6,false),bronze));
+          }
+          if(id==='kriz'){
+            wire([[0,-.052],[0,.055]],.004);wire([[-.031,.014],[.031,.014]],.004);
+          }else{
+            wire([[-.018,-.052],[0,-.02],[.011,.016]],.0023);
+            wire([[-.005,-.029],[-.028,-.010],[-.012,-.013],[-.005,-.029]],.0023);
+            const petals=[];
+            for(let i=0;i<=96;i++){
+              const a=i/96*Math.PI*4,r=.004+.017*i/96+.003*Math.sin(5*a);
+              petals.push([.012+r*Math.cos(a),.030+r*Math.sin(a)]);
+            }
+            wire(petals,.0023);
+          }
+        }
       }
       if(state.extras.has('klasy')){
         const contourBase=contour?fitColumn(contour,height*.05,height*.30,left,right):[left,right];
@@ -245,10 +258,18 @@ export function personalizuj(monument,state,selection,model,aniso,resolution,sto
   }
   const grave=!['urna','pamatna'].includes(selection.type),bed=monument.userData.surface;
   // Small graves bring the pedestal forward; keep the vase and lantern in front of it.
-  const headZ=grave?Math.max(-model.dlzka*.23,(bed?.pedestalFront??-Infinity)+.09):.075;
+  let headZ=grave?Math.max(-model.dlzka*.23,(bed?.pedestalFront??-Infinity)+.09):.075;
+  let headX=grave?model.sirka*.365:model.sirka*.50+.038;
+  let headY=bed?.top??.058;
+  // Both castings have a foot under 13 cm wide. Keep it wholly on one surface.
+  if(bed?.gravelFrom!=null&&headZ+.065>bed.gravelFrom){
+    headZ=Math.max(headZ,bed.gravelFrom+.07);
+    headX=Math.min(headX,model.sirka/2-model.sirkaObruby-.065);
+    headY=bed.gravelTop;
+  }
   for(const [id,side] of [['vaza',-1],['lampas',1]])if(state.extras.has(id)){
     const obj=standingAccessory(id);
-    obj.position.set(side*(grave?model.sirka*.365:model.sirka*.50+.038),grave?.035+model.vyskaObruby+model.hrubkaDosky:.058,headZ);
+    obj.position.set(side*headX,headY,headZ);
     if(selection.type==='pamatna')obj.position.y=.755;
     if(!grave)obj.scale.setScalar(.58);group.add(obj);
   }
@@ -263,8 +284,8 @@ export function personalizuj(monument,state,selection,model,aniso,resolution,sto
     if(bed.recess)blocked.push([bed.recess.x0-.02,bed.recess.x1+.02,bed.recess.z0-.02,bed.recess.z1+.02]);
     const slabText=cover&&((nameAt==='slab'&&people.length)||(verseAt==='slab'&&state.epitaph.trim()));
     if(slabText){const f=cover.userData.coverField;blocked.push([f.left,f.right,-(f.bottom+f.height),-f.bottom]);}
-    if(state.extras.has('vaza'))blocked.push(rect(-w*.365,headZ,.07,.07));
-    if(state.extras.has('lampas'))blocked.push(rect(w*.365,headZ,.07,.07));
+    if(state.extras.has('vaza'))blocked.push(rect(-headX,headZ,.07,.07));
+    if(state.extras.has('lampas'))blocked.push(rect(headX,headZ,.07,.07));
     const slots={F:[0,.40*d],FL:[-.28*w,.38*d],FR:[.28*w,.38*d],ML:[-.30*w,.10*d],MR:[.30*w,.10*d],HL:[-.365*w,headZ],HR:[.365*w,headZ]};
     for(const [,build,order] of loose){
       const obj=build(faces),[fx,fz]=obj.userData.footprint;
