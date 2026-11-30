@@ -19,8 +19,8 @@ export function loadStone(stone){
 }
 export function vytvorZulu(stone,{satin=false,mirror=null}={}){
   const material=new T.MeshPhysicalMaterial({
-    color:0xffffff,roughness:satin?.85:.065,ior:1.53,metalness:0,
-    clearcoat:satin?.02:.38,clearcoatRoughness:.055,fog:false
+    color:0xffffff,roughness:satin?.85:.19,ior:1.53,metalness:0,
+    clearcoat:satin?.02:.16,clearcoatRoughness:.055,fog:false
   });
   material.customProgramCacheKey=()=>mirror?'granite-planar':satin?'granite-satin':'granite-polished';
   material.onBeforeCompile=shader=>{
@@ -63,7 +63,7 @@ export function vytvorZulu(stone,{satin=false,mirror=null}={}){
         'vec4 envMapColor = textureCubeUV( envMap, reflectVec, roughness );',
         `vec4 envMapColor=textureCubeUV(envMap,reflectVec,roughness);
          float upright=1.0-abs(inverseTransformDirection(normal,viewMatrix).y);
-         envMapColor.rgb*=mix(.38,1.9,upright);`);
+         envMapColor.rgb*=mix(.38,1.25,upright);`);
       shader.fragmentShader=shader.fragmentShader.replace('#include <envmap_physical_pars_fragment>',ibl);
     }
     if(mirror){
@@ -76,7 +76,7 @@ export function vytvorZulu(stone,{satin=false,mirror=null}={}){
           '#include <begin_vertex>\nmirrorUV=mirrorMatrix*vec4(position,1.0);');
       const ibl=T.ShaderChunk.envmap_physical_pars_fragment.replace(
         'vec4 envMapColor = textureCubeUV( envMap, reflectVec, roughness );',
-        'vec4 envMapColor = texture2DProj(reflectedScene,mirrorUV) * 0.52;');
+        'vec4 envMapColor = texture2DProj(reflectedScene,mirrorUV) * 0.40;');
       shader.fragmentShader='uniform sampler2D reflectedScene; varying vec4 mirrorUV;\n'+
         shader.fragmentShader.replace('#include <envmap_physical_pars_fragment>',ibl);
     }

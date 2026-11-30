@@ -217,7 +217,10 @@ async function start(){
     el('shape-tools').hidden=katalog.dosky?.includes(product.value);
   }
   profiles(start?.shape);
-  if([...profile.container.querySelectorAll('input')].some(input=>input.value===start?.shape))profile.select(start.shape);
+  const offered=id=>[...profile.container.querySelectorAll('input')].some(input=>input.value===id);
+  if(offered(start?.shape))profile.select(start.shape);
+  // A first visit opens on the Bell, the studio's most convincing shape.
+  else if(!restored&&offered('zvon'))profile.select('zvon');
   if(coverIds.includes(start?.cover))cover.select(start.cover);
   function describe(){
     if(ukazka)document.querySelector('.studio').textContent=catalog.kamene[stoneId].nazov;

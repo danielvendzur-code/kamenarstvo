@@ -242,14 +242,14 @@ html.plus:root #environments button[aria-pressed=true]{background:var(--d-fill);
 /* ---------- Jednotný štýl pre všetky firmy ---------- */
 /* Header floats over the scene on a blurred strip; the panel keeps the full height. */
 @media(min-width:761px){
-  html.plus .scene-header{position:absolute;inset:0 0 auto;height:80px;padding:0 32px;background:transparent;border:0}
-  html.plus .scene-header::before{content:"";position:absolute;inset:-24px 0 -24px;pointer-events:none;
+  html.plus .scene-header{position:absolute;inset:0 0 auto;height:72px;padding:0 32px;background:transparent;border:0}
+  html.plus .scene-header::before{content:"";position:absolute;inset:-8px 0 -6px;pointer-events:none;
     -webkit-backdrop-filter:blur(22px) saturate(.91);backdrop-filter:blur(22px) saturate(.91);
     background:color-mix(in srgb,var(--d-paper) 67%,transparent);
-    -webkit-mask-image:linear-gradient(#000 52%,transparent 98%);mask-image:linear-gradient(#000 52%,transparent 98%)}
+    -webkit-mask-image:linear-gradient(#000 40%,transparent 100%);mask-image:linear-gradient(#000 40%,transparent 100%)}
   html.plus .scene-header>:is(.brand,.site-menu){position:relative}
   html.plus .site-menu a{color:var(--ink);text-shadow:none}
-  html.plus .camera .tools{top:104px}
+  html.plus .camera .tools{top:86px}
 }
 html.plus #shape-tools{display:none!important}
 

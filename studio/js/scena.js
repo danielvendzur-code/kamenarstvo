@@ -194,7 +194,7 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
   }
   function motion(){
     if(!mobile){
-      if(!orbiting||selection.type!=='pamatna')return;
+      if(!orbiting)return;
       const now=performance.now();
       if(lastMove&&now-lastMove>36)slowFrames++;
       else slowFrames=0;
@@ -220,7 +220,7 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     },200);
   }
   // When the view rests on a desktop, one extra frame is drawn supersampled for crisp edges and lettering.
-  const restDpr=Math.min(3,fullDpr*1.5);let sharpTimer,sharp=false;
+  const restDpr=Math.min(2,fullDpr*1.5);let sharpTimer,sharp=false;
   function rest(){
     if(mobile||restDpr<=fullDpr)return;
     clearTimeout(sharpTimer);
@@ -425,12 +425,13 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
   function hasCoverField(){
     let found=false;monument.traverse(mesh=>{if(mesh.userData.coverField)found=true;});return found;
   }
-  // Opening shot, played once the page is shown: low and close beside the lettering, then a slow rise
-  // to the three-quarter view. No extra light here: adding one recompiles every material and stutters.
+  // Opening shot, played once the page is shown: a calm quarter turn into the three-quarter view, never zoomed in.
+  // No extra light here: adding one recompiles every material and stutters.
   function opening(){
     if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
-    camera.position.copy(controls.target).add(new T.Vector3().setFromSpherical(new T.Spherical(distance()*.62,1.36,-.62)));
-    controls.update();view('angle',3600,'inOut');
+    const end=new T.Spherical().setFromVector3(camera.position.clone().sub(controls.target));
+    camera.position.copy(controls.target).add(new T.Vector3().setFromSpherical(new T.Spherical(end.radius*1.06,end.phi*.97,end.theta-.42)));
+    controls.update();view('angle',2600,'inOut');
 
   }
   return {view,zoom,canvas,environment,change,decorate,frontImage,hasCoverField,opening};
