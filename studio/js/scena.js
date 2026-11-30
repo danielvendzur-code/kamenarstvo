@@ -30,7 +30,7 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
   let selection={...initialSelection};
   const mobile=matchMedia('(max-width:760px)').matches;
   const renderer=new T.WebGLRenderer({antialias:true,powerPreference:mobile?'low-power':'high-performance'});
-  renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?1.5:2));
+  renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?1.3:2));
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
   renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
   renderer.toneMapping=T.ACESFilmicToneMapping;
@@ -425,14 +425,13 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
   function hasCoverField(){
     let found=false;monument.traverse(mesh=>{if(mesh.userData.coverField)found=true;});return found;
   }
-  // Opening shot, played once the page is shown: a calm quarter turn into the three-quarter view, never zoomed in.
-  // No extra light here: adding one recompiles every material and stutters.
-  function opening(){
-    if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
-    const end=new T.Spherical().setFromVector3(camera.position.clone().sub(controls.target));
-    camera.position.copy(controls.target).add(new T.Vector3().setFromSpherical(new T.Spherical(end.radius*1.06,end.phi*.97,end.theta-.42)));
-    controls.update();view('angle',2600,'inOut');
-
+  // Compile every material of the current scene ahead of time and draw one frame,
+  // so the first interaction never waits for a shader.
+  async function warm(){
+    try{if(renderer.compileAsync)await renderer.compileAsync(scene,camera);else renderer.compile(scene,camera);}
+    catch(error){console.warn(error);}
+    renderer.shadowMap.needsUpdate=true;draw();
+    await new Promise(done=>requestAnimationFrame(()=>done()));
   }
-  return {view,zoom,canvas,environment,change,decorate,frontImage,hasCoverField,opening};
+  return {view,zoom,canvas,environment,change,decorate,frontImage,hasCoverField,warm};
 }

@@ -531,12 +531,13 @@ async function start(){
   if(restored){history.replaceState(null,'',designLink(state()));plus?goV(6):go(5);}
   window.addEventListener('hashchange',()=>location.reload());
   progress.value=4;await document.fonts.ready;
-  // The loading screen fades away; then the camera glides in from beside the lettering.
+  // Every shader is compiled and the first frame drawn while the loading screen still shows,
+  // so the scene is smooth from its first moment. Then the loading screen fades; the camera stays still.
+  await viewer.warm();
   const loader=el('loader');
   if(plus&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
     loader.classList.add('leaving');
     await new Promise(done=>setTimeout(done,560));
-    requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!restored)viewer.opening();}));
   }
   el('loader').hidden=true;
   mark(restored?'front':'angle');
