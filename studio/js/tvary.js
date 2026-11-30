@@ -233,6 +233,7 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
         const width=sw*.494,leaf=bookLeaf(width,h,sign);
         const mesh=profileFace(leaf,depth,-.03,0);
         mesh.geometry=bookSurface(mesh.geometry,width,sign);mesh.userData.face.curveWidth=width;
+        mesh.userData.face.mountContour=leaf.getPoints(48);
         mesh.position.x=sign*.005;mesh.rotation.y=-sign*.15;pivot.add(mesh);
       }
       const spine=block(.024,h*.85,depth*.88,0,0,polished);
@@ -625,6 +626,12 @@ function castRose(){
       return [radius*Math.cos(angle),radius*Math.sin(angle),z,light];
     });
   }
+  // A solid receptacle connects the backs of all four whorls to the stalk.
+  const cup=[[-.12,.06],[-.06,.32],[.065,.51],[.24,.34],[.40,.21],[.52,.065],[.53,0]];
+  for(let j=1;j<cup.length;j++)patch(16,1,(u,v)=>{
+    const [z,r]=cup[j-1+v],a=u*2*Math.PI;
+    return [r*Math.cos(a),r*Math.sin(a),z,.62];
+  });
   for(const side of [-1,1])patch(6,10,(u,v)=>{
     const across=2*u-1,width=.25*Math.sin(Math.PI*v);
     return [side*(.38+v*.87)+across*width*.56,-.24-v*.72+side*across*width,
@@ -674,14 +681,14 @@ function catalogueOrnaments(stela,sw,h,spec){
     const stone=c.style==='stone',d=stone?.05:.038,mat=stone?(Array.isArray(mats)?mats:[mats]):bronze;
     const bar=(x0,x1,y0,y1,grain)=>{
       const m=new T.Mesh(blockGeometry(x1-x0,y1-y0,d,stone?.005:.004,false),mat);
-      m.position.set((x0+x1)/2,(y0+y1)/2,face.z+d/2+.002);m.castShadow=m.receiveShadow=true;stela.add(m);
+      m.position.set((x0+x1)/2,(y0+y1)/2,face.z+d/2-.0005);m.castShadow=m.receiveShadow=true;stela.add(m);
       if(!stone&&grain){
         // Wood grain cast in the bronze: fine grooves along the beam.
         const groove=new T.MeshStandardMaterial({color:0x3f2d1c,metalness:.5,roughness:.6});
         const vertical=grain==='v',len=vertical?y1-y0:x1-x0,across=vertical?x1-x0:y1-y0;
         for(let i=1;i<4;i++){
           const g=new T.Mesh(new T.BoxGeometry(vertical?.0016:len*.92,vertical?len*.92:.0016,.0012),groove);
-          g.position.set(vertical?x0+across*i/4:(x0+x1)/2,vertical?(y0+y1)/2:y0+across*i/4,face.z+d+.0026);stela.add(g);
+          g.position.set(vertical?x0+across*i/4:(x0+x1)/2,vertical?(y0+y1)/2:y0+across*i/4,face.z+d-.0001);stela.add(g);
         }
       }
     };
@@ -699,7 +706,7 @@ function catalogueOrnaments(stela,sw,h,spec){
       const stem=new T.CatmullRomCurve3([
         new T.Vector3(rootX,rootY,stemZ),
         new T.Vector3((rootX+X(x))/2,rootY+X(r)*.18,stemZ),
-        new T.Vector3(X(x),Y(y),stemZ+.004)
+        new T.Vector3(X(x),Y(y),face.z+.03)
       ]);
       const stalk=new T.Mesh(new T.TubeGeometry(stem,8,X(r)*.10,6,false),bronze);
       stalk.castShadow=true;stela.add(stalk);
