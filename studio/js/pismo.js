@@ -201,7 +201,7 @@ export function personalizuj(monument,state,selection,model,aniso,resolution,sto
     const finish=!state.customFinish&&state.allowedFinishes?.includes(accentInk)?accentInk:state.finish;
     if(lettering.some(([value])=>value))group.userData.release.push(engraving(mesh,lettering,state.font,finish,aniso,resolution));
     if(index===0){
-      const contour=mesh.userData.face.contour;
+      const contour=mesh.userData.face.mountContour??mesh.userData.face.contour;
       const [decorLeft,decorRight]=contour?fitColumn(contour,height*.67,height*.85,left,right):[left,right];
       const decorWidth=decorRight-decorLeft;
       // Reserve each ornament's actual width, including its rim or stem.
@@ -212,12 +212,25 @@ export function personalizuj(monument,state,selection,model,aniso,resolution,sto
       const scale=Math.min(1,decorWidth/(total+height*.025*(crown.length+1)));
       const gap=(decorWidth-total*scale)/(crown.length+1);
       let edge=decorLeft+gap;
-      const lift=z+.002+(mesh.userData.face.curveWidth?.014:0);
+      // Raycast the finished front, including its bevel and the bent book pages.
+      const ray=new T.Raycaster(),front=new T.Vector3(0,0,1);
+      ray.ray.direction.set(0,0,-1).transformDirection(mesh.matrixWorld);
+      function seat(mark,x,y){
+        if(!Number.isFinite(x)||!Number.isFinite(y))return false;
+        ray.ray.origin.set(x,y,z+.12).applyMatrix4(mesh.matrixWorld);
+        const hit=ray.intersectObject(mesh,false)[0];
+        if(!hit||hit.face.normal.z<.5)return false;
+        mark.position.copy(mesh.worldToLocal(hit.point));
+        mark.quaternion.setFromUnitVectors(front,hit.face.normal);
+        mark.translateZ(.0001);
+        return true;
+      }
       for(const [id,width,anchor] of crown){
         const half=width*height*scale/2;
         const x=crown.length===1?T.MathUtils.clamp(decorLeft+decorWidth*anchor,decorLeft+half,decorRight-half):edge+half;
         edge+=2*half+gap;
-        const mount=new T.Group();mount.position.set(x,height*.76,lift);
+        const mount=new T.Group();
+        if(!seat(mount,x,height*.76))continue;
         mount.scale.setScalar(height*scale);surface.add(mount);
         if(id==='fotokeramika'){
           const photo=ovalPortrait(state.photo);photo.scale.set(.063,.083,1);mount.add(photo);
@@ -246,12 +259,13 @@ export function personalizuj(monument,state,selection,model,aniso,resolution,sto
         }
       }
       if(state.extras.has('klasy')){
-        const contourBase=contour?fitColumn(contour,height*.05,height*.30,left,right):[left,right];
+        // A carved page may start above the bottom of the book near its spine.
+        const foot=contour?Math.max(height*.05,Math.min(...contour.map(p=>p.y))+height*.05):height*.05;
+        const contourBase=contour?fitColumn(contour,foot,foot+height*.25,left,right):[left,right];
         const span=contourBase[1]-contourBase[0];
         for(const side of [-1,1]){
-          const ear=klas(height*.27,-side);
-          ear.position.set(side<0?contourBase[0]+span*.085:contourBase[1]-span*.085,height*.05,lift);
-          surface.add(ear);
+          const mount=new T.Group(),x=side<0?contourBase[0]+span*.085:contourBase[1]-span*.085;
+          if(seat(mount,x,foot)){mount.add(klas(height*.27,-side));surface.add(mount);}
         }
       }
     }
