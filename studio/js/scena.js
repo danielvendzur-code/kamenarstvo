@@ -322,14 +322,16 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
       finally{monument.visible=true;target.dispose();pmrem.dispose();}
     }
     scene.environment=studio?studioEnv:probes.get(name).texture;
+    // The stone keeps the studio's soft, bright reflections in every scene, so it reads as pale and clear
+    // outdoors as in the studio; the garden itself is still lit and reflected in the cover's mirror.
     for(const material of receivers){
-      if(material.isMeshPhysicalMaterial)material.envMapIntensity=studio?1:1.24;
+      if(material.isMeshPhysicalMaterial){material.envMap=studioEnv;material.envMapIntensity=1;}
     }
     renderer.shadowMap.needsUpdate=true;
     active=name;
     paving();
     monument.traverse(mesh=>{
-      if(mesh.userData.face)mesh.material[0].envMapIntensity=studio?1:1.24;
+      if(mesh.userData.face){mesh.material[0].envMap=studioEnv;mesh.material[0].envMapIntensity=1;}
     });
     if(first){camera.position.set(3,2.05,4.4);controls.target.copy(target);controls.update();view('angle',0);}
     draw();
@@ -372,7 +374,7 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     softShadows(fresh);
     for(const mat of fresh){
       receivers.add(mat);
-      if(mat.isMeshPhysicalMaterial)mat.envMapIntensity=active==='atelier'?1:1.24;
+      if(mat.isMeshPhysicalMaterial){mat.envMap=studioEnv;mat.envMapIntensity=1;}
     }
     const plaque=['urna','pamatna'].includes(next.type);
     controls.minDistance=plaque?.65:1.65;
@@ -428,7 +430,8 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
   // Compile every material of the current scene ahead of time and draw one frame,
   // so the first interaction never waits for a shader.
   async function warm(){
-    try{if(renderer.compileAsync)await renderer.compileAsync(scene,camera);else renderer.compile(scene,camera);}
+    // compileAsync in three 0.160 can fail on a material it has not seen yet; the synchronous compile is safe here.
+    try{renderer.compile(scene,camera);}
     catch(error){console.warn(error);}
     renderer.shadowMap.needsUpdate=true;draw();
     await new Promise(done=>requestAnimationFrame(()=>done()));
