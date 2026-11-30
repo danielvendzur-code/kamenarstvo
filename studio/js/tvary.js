@@ -426,7 +426,7 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
   const seamAt=cover==='vlnita-skara'?y=>w*(.05+.19*Math.sin((y/halfD)*Math.PI*1.05+.35))
     :cover==='sikma-skara'?y=>w*(-.06+.17*(y/halfD)):null;
   if(seamAt){
-    const steps=48,open=gap+.002,edge=side=>Array.from({length:steps+1},(_,i)=>{const y=-halfD+2*halfD*i/steps;return new T.Vector2(seamAt(y)+side*open,y);});
+    const steps=cover==='sikma-skara'?1:48,open=gap,edge=side=>Array.from({length:steps+1},(_,i)=>{const y=-halfD+2*halfD*i/steps;return new T.Vector2(seamAt(y)+side*open,y);});
     const left=new T.Shape([new T.Vector2(-halfW,-halfD),...edge(-1),new T.Vector2(-halfW,halfD)]);
     const right=new T.Shape([new T.Vector2(halfW,halfD),...edge(1).reverse(),new T.Vector2(halfW,-halfD)]);
     covers=[left,right];
@@ -530,21 +530,25 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
   chamfer.roughness=.24;chamfer.clearcoatRoughness=.22;
   const capPositions=[];
   for(const path of covers){
-    const body=sheet(path,model.hrubkaDosky,bevel),normals=body.attributes.normal,indices=[];
+    const body=sheet(path,model.hrubkaDosky,bevel),normals=body.attributes.normal,polishedEdges=[],satinEdges=[];
     // Keep the vertical band in satin and its chamfer polished.
     const positions=body.attributes.position;
-    body.clearGroups();let slot=-1;
+    body.clearGroups();
     for(let i=0;i<normals.count;i+=3){
       const nz=normals.getZ(i);
       if(nz>.999 && normals.getZ(i+1)>.999 && normals.getZ(i+2)>.999){
         for(let j=i;j<i+3;j++)capPositions.push(positions.getX(j),positions.getY(j),0);
         continue;
       }
-      const next=Math.abs(nz)>.12?0:1;
-      if(next!==slot){body.addGroup(indices.length,0,next);slot=next;}
-      body.groups.at(-1).count+=3;indices.push(i,i+1,i+2);
+      const edgeIndices=Math.abs(nz)>.12?polishedEdges:satinEdges;
+      edgeIndices.push(i,i+1,i+2);
     }
-    body.setIndex(indices);const edge=add(markSlabs(body),[chamfer,satin],0,shoulder+bevel,0);
+    // Extrusion emits the vertical wall and chamfer interleaved. Batch by
+    // finish so each slab edge uses at most two draw calls in every pass.
+    body.setIndex(polishedEdges.concat(satinEdges));
+    if(polishedEdges.length)body.addGroup(0,polishedEdges.length,0);
+    if(satinEdges.length)body.addGroup(polishedEdges.length,satinEdges.length,1);
+    const edge=add(markSlabs(body),[chamfer,satin],0,shoulder+bevel,0);
     edge.rotation.x=-Math.PI/2;edge.userData.part='cover';
   }
   // Reuse the body's cap triangles so even the curved flower opening shares
@@ -592,6 +596,44 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
       :dropBed?{x0:-w*.30,x1:-w*.04,z0:-d*.12,z1:d*.30}
       :sideBed?{x0:w*.095,x1:w*.385,z0:-d*.255,z1:d*.365}:null};
   return group;
+}
+
+// One casting with overlapping, cupped petals. Each scalloped lip curls away
+// from the tight central bud. The lanceolate leaves fold along a raised midrib.
+function castRose(){
+  const positions=[],colors=[],indices=[];
+  function patch(columns,rows,point){
+    const first=positions.length/3;
+    for(let j=0;j<=rows;j++)for(let i=0;i<=columns;i++){
+      const [x,y,z,light]=point(i/columns,j/rows);
+      positions.push(x,y,z);colors.push(light,light*.96,light*.90);
+      if(i&&j){
+        const d=first+j*(columns+1)+i,c=d-1,b=d-columns-1,a=b-1;
+        indices.push(a,b,d,a,d,c);
+      }
+    }
+  }
+  for(const [count,outer,inner,lip,turn] of [[5,1,.25,.28,.3],[4,.73,.17,.47,.91],[3,.44,.09,.63,1.36],[2,.21,.025,.71,1.8]]){
+    for(let i=0;i<count;i++)patch(12,5,(u,v)=>{
+      const across=2*u-1,cup=1-across*across;
+      const angle=2*Math.PI*i/count+turn+across*3.65/count+.22*v;
+      const radius=inner+(outer-inner)*v*(.67+.33*cup);
+      // Successive whorls sit higher on the receptacle; the outer lip
+      // folds back while the last petals close over the central bud.
+      const rise=.58*(1-outer),z=rise+.03+v*(lip+.16*cup)-.22*v**4+.10*across*v;
+      const light=.46+.41*v+.24*v**5+.06*across;
+      return [radius*Math.cos(angle),radius*Math.sin(angle),z,light];
+    });
+  }
+  for(const side of [-1,1])patch(6,10,(u,v)=>{
+    const across=2*u-1,width=.25*Math.sin(Math.PI*v);
+    return [side*(.38+v*.87)+across*width*.56,-.24-v*.72+side*across*width,
+      .035+.11*Math.sin(Math.PI*v)*(1-Math.abs(across)),.68+.26*(1-Math.abs(across))];
+  });
+  const geometry=new T.BufferGeometry();
+  geometry.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+  geometry.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+  geometry.setIndex(indices);geometry.computeVertexNormals();return geometry;
 }
 
 // The crosses of the P3M photographs: an engraved outline cross on the bell, and a standing
@@ -646,29 +688,26 @@ function catalogueOrnaments(stela,sw,h,spec){
     bar(X(c.x[0]),X(c.x[1]),Y(Math.max(0,c.y[0])),Y(c.y[1]),'v');
     bar(X(c.ax[0]),X(c.ax[1]),Y(c.ay[0]),Y(c.ay[1]),'h');
   }
-  // Roses: layered petals around a bud, in bronze.
-  for(const [x,y,r] of spec.roses??[]){
-    // A cast bronze rose: five broad outer petals, a petal swirl rising to the bud, two leaves.
-    const rose=new T.Group(),R=X(r);
-    for(let i=0;i<5;i++){
-      const a=i/5*Math.PI*2+.3,petal=new T.Mesh(new T.SphereGeometry(1,14,10),bronze);
-      petal.scale.set(R*.52,R*.40,R*.16);petal.position.set(Math.cos(a)*R*.5,Math.sin(a)*R*.5,R*.08);
-      petal.rotation.z=a;petal.castShadow=true;rose.add(petal);
+  if(spec.roses?.length){
+    const casting=castRose(),patina=bronze.clone();
+    patina.side=T.DoubleSide;patina.vertexColors=true;patina.color.setHex(0x977149);patina.roughness=.37;
+    for(const [x,y,r] of spec.roses){
+      // The spray is brazed to the upright. Keep even the blooms beyond the
+      // stone silhouette attached when the cross is viewed from the side.
+      const stemZ=face.z+.027,rootX=X((c.x[0]+c.x[1])/2);
+      const rootY=Math.min(Y(y)-X(r)*.8,Y(c.ay[1]));
+      const stem=new T.CatmullRomCurve3([
+        new T.Vector3(rootX,rootY,stemZ),
+        new T.Vector3((rootX+X(x))/2,rootY+X(r)*.18,stemZ),
+        new T.Vector3(X(x),Y(y),stemZ+.004)
+      ]);
+      const stalk=new T.Mesh(new T.TubeGeometry(stem,8,X(r)*.10,6,false),bronze);
+      stalk.castShadow=true;stela.add(stalk);
+      const rose=new T.Mesh(casting,patina);
+      rose.scale.setScalar(X(r));rose.rotation.z=-.25+2*y;
+      rose.position.set(X(x),Y(y),face.z+.03);rose.castShadow=rose.receiveShadow=true;
+      stela.add(rose);
     }
-    const swirl=[];
-    for(let k=0;k<=60;k++){
-      const t=k/60,ang=t*Math.PI*2*2.6,rad=R*(.62-.56*t);
-      swirl.push(new T.Vector3(Math.cos(ang)*rad,Math.sin(ang)*rad,R*(.16+.30*t)));
-    }
-    const ribbon=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(swirl),120,R*.075,6,false),bronze);
-    ribbon.scale.z=1.6;ribbon.castShadow=true;rose.add(ribbon);
-    const bud=new T.Mesh(new T.SphereGeometry(R*.14,12,10),bronze);bud.position.z=R*.46;rose.add(bud);
-    for(const side of [-1,1]){
-      const leaf=new T.Mesh(new T.SphereGeometry(1,12,8),bronze);
-      leaf.scale.set(R*.62,R*.24,R*.07);leaf.position.set(side*R*.95,-R*.55,0);leaf.rotation.z=side*.55;rose.add(leaf);
-      const vein=new T.Mesh(new T.BoxGeometry(R*.9,R*.035,R*.03),bronze);vein.position.set(side*R*.95,-R*.55,R*.07);vein.rotation.z=side*.55;rose.add(vein);
-    }
-    rose.position.set(X(x),Y(y),face.z+.03);stela.add(rose);
   }
   const g=spec.gold;
   if(g){

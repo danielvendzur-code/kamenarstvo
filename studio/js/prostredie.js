@@ -143,13 +143,13 @@ function grassBlades(random,mobile,grass){
 // the designed monument: simple outlines, varied granites, a few lights and flowers.
 function neighbours(random){
   const group=new T.Group();
-  const granites=[0x18191a,0x262729,0x343537,0x3b2924,0x221f1d,0x48484a];
+  const granites=[0x393a3b,0x505050,0x575857,0x55463e,0x47433e,0x666662];
   const materials=granites.map(color=>[
-    new T.MeshPhysicalMaterial({color,roughness:.22,clearcoat:.35,clearcoatRoughness:.15,envMapIntensity:.45}),
+    new T.MeshPhysicalMaterial({color,roughness:.34,clearcoat:.16,clearcoatRoughness:.22,envMapIntensity:.45}),
     new T.MeshStandardMaterial({color:new T.Color(color).offsetHSL(0,0,.06),roughness:.82})]);
   const bronze=new T.MeshStandardMaterial({color:0x7d6340,metalness:.7,roughness:.35});
   const leaves=new T.MeshStandardMaterial({color:0x34492a,roughness:.9});
-  const paving=new T.MeshStandardMaterial({color:0x96928a,roughness:.94});
+  const paving=new T.MeshStandardMaterial({color:0x96928a,roughness:.94}),tiles=[];
   function box(w,h,d,mat,x,y,z,parent){
     const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;parent.add(m);return m;
   }
@@ -172,8 +172,8 @@ function neighbours(random){
       const n=Math.max(1,Math.round(Math.max(w,dd)/.5));
       for(let i=0;i<n;i++){
         const along=w>dd,len=(along?w:dd)/n,c=-(along?w:dd)/2+len*(i+.5);
-        const t=box(along?len-.006:w-.006,.04,along?dd-.006:len-.006,paving,along?x0+c:x0,lift,along?z0:z0+c,g);
-        t.castShadow=false;
+        const center=g.localToWorld(new T.Vector3(along?x0+c:x0,lift,along?z0:z0+c));
+        tiles.push({position:center.toArray(),scale:[along?len-.006:w-.006,.04,along?dd-.006:len-.006],angle:g.rotation.y});
       }
     }
     box(width,.15,rail,satin,0,.075,d/2-rail/2,g);box(width,.15,rail,satin,0,.075,-d/2+rail/2,g);
@@ -201,6 +201,8 @@ function neighbours(random){
   // Front row beside the designed grave, a second row behind it.
   for(const x of [-4.7,-3.35,-2.15,2.15,3.35,4.7])grave(x,-.35,x===-4.7||x===4.7?1.6:.95+random()*.1,group);
   for(let x=-4.6;x<=4.6;x+=1.3+random()*.25)grave(x,-2.75,.9+random()*.25,group);
+  const surrounds=instanced(new T.BoxGeometry(1,1,1),paving,tiles);
+  surrounds.receiveShadow=true;group.add(surrounds);
   return group;
 }
 
