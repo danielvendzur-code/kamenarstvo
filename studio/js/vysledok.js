@@ -48,8 +48,7 @@ export function resultPanel(t,settings,catalog,edit,tabletStone){
     const materials=tablet ? stone+' · '+tablet : stone;
     const rows=[[t.product,t[state.type]],[t.profile,t[state.shape]]];
     if(state.cover)rows.push([t.cover,t[state.cover]]);
-    const inks=[...new Set([state.finish,state.accentFinish].filter(Boolean))].map(id=>t[id]);
-    rows.push([t.stone,materials],[t.font,t[state.font]],[t.letterTabs.color,inks.join(' / ')]);
+    rows.push([t.stone,materials],[t.font,t[state.font]],[t.finish,t[state.finish]]);
     for(const p of people){
       const name=[p.first,p.last].filter(Boolean).join(' ');
       const dates=[p.birth&&'* '+p.birth,p.death&&'† '+p.death].filter(Boolean).join('   ');

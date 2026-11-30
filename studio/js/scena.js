@@ -194,7 +194,7 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
   }
   function motion(){
     if(!mobile){
-      if(!orbiting)return;
+      if(!orbiting||selection.type!=='pamatna')return;
       const now=performance.now();
       if(lastMove&&now-lastMove>36)slowFrames++;
       else slowFrames=0;
@@ -220,7 +220,7 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     },200);
   }
   // When the view rests on a desktop, one extra frame is drawn supersampled for crisp edges and lettering.
-  const restDpr=Math.min(2,fullDpr*1.5);let sharpTimer,sharp=false;
+  const restDpr=Math.min(3,fullDpr*1.5);let sharpTimer,sharp=false;
   function rest(){
     if(mobile||restDpr<=fullDpr)return;
     clearTimeout(sharpTimer);
