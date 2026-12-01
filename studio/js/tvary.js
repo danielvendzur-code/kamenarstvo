@@ -640,7 +640,9 @@ function catalogueCross(stela,sw,h,standing){
       s.lineTo(cx-a+i,barY+b-i);s.lineTo(l+i,barY+b-i);s.lineTo(l+i,barY-b+i);s.lineTo(cx-a+i,barY-b+i);s.closePath();return s;
     };
     const ring=crossShape(0);ring.holes.push(crossShape(.0055));
-    const line=new T.Mesh(new T.ShapeGeometry(ring),new T.MeshStandardMaterial({color:0xd8d3c7,roughness:.5,metalness:.08}));
+    // A sandblasted cut shows pale on dark granite and dark on pale granite, as in the workshop.
+    const pale=(Array.isArray(mats)?mats[0]:mats).userData?.luma>.42;
+    const line=new T.Mesh(new T.ShapeGeometry(ring),new T.MeshStandardMaterial({color:pale?0x3b3733:0xd8d3c7,roughness:.6,metalness:.04}));
     line.position.z=face.z+.0008;stela.add(line);return;
   }
   const d=.05,stone=Array.isArray(mats)?mats:[mats];

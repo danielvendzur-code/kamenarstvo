@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {standingAccessory} from './pismo.js';
 import {kahance,zardiniera} from './doplnky.js';
+import {vytvorZulu} from './kamen.js';
 
 const root=new URL('../assets/prostredie/',import.meta.url);
 const loader=new T.TextureLoader();
@@ -141,12 +142,15 @@ function grassBlades(random,mobile,grass){
 
 // Neighbouring graves turn the garden into a cemetery row. They are quieter than
 // the designed monument: simple outlines, varied granites, a few lights and flowers.
-function neighbours(random){
+function neighbours(random,stones=[]){
   const group=new T.Group();
   const granites=[0x18191a,0x262729,0x343537,0x3b2924,0x221f1d,0x48484a];
-  const materials=granites.map(color=>[
-    new T.MeshPhysicalMaterial({color,roughness:.22,clearcoat:.35,clearcoatRoughness:.15,envMapIntensity:.45}),
-    new T.MeshStandardMaterial({color:new T.Color(color).offsetHSL(0,0,.06),roughness:.82})]);
+  // Real granite on the neighbours (the configurator's own material, so no extra shaders),
+  // with a few plain dark stones left for variety.
+  const real=stones.map(stone=>{const p=vytvorZulu(stone),m=vytvorZulu(stone,{satin:true});p.envMapIntensity=.6;m.envMapIntensity=.6;return [p,m];});
+  const materials=[...real,...real,...granites.slice(0,real.length?2:6).map(color=>[
+    new T.MeshPhysicalMaterial({color,roughness:.3,clearcoat:.25,clearcoatRoughness:.32,envMapIntensity:.45}),
+    new T.MeshStandardMaterial({color:new T.Color(color).offsetHSL(0,0,.06),roughness:.82})])];
   const bronze=new T.MeshStandardMaterial({color:0x7d6340,metalness:.7,roughness:.35});
   const leaves=new T.MeshStandardMaterial({color:0x34492a,roughness:.9});
   const paving=new T.MeshStandardMaterial({color:0x96928a,roughness:.94});
@@ -204,7 +208,7 @@ function neighbours(random){
   return group;
 }
 
-export async function garden(mobile){
+export async function garden(mobile,stones=[]){
   const random=randomSource();
   const [grass,gravel,cedar,crowns,limestone]=await Promise.all(['travnik','strk','tuja','koruny','mur'].map(texture));
   for(const map of [grass,gravel,cedar]){
@@ -280,7 +284,7 @@ export async function garden(mobile){
     {position:[4.7,0,-5.8],scale:[.45,.88,.90],angle:-.64}
   ]);
   hedge.castShadow=hedge.receiveShadow=true;group.add(hedge);
-  group.add(neighbours(random));
+  group.add(neighbours(random,stones));
   // Three photographic crown silhouettes at different depths. The hedge conceals
   // their lower edges; yaw stays fixed so reflected parallax matches the view.
   const trees=[

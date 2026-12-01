@@ -18,10 +18,16 @@ export function loadStone(stone){
   return maps.get(id).then(pair=>{stone.maps=pair;});
 }
 export function vytvorZulu(stone,{satin=false,mirror=null}={}){
+  // Dark granites polish to a near mirror (their beauty is the reflection); lighter ones keep a softer
+  // polish so their grain and the lettering stay readable.
+  const hex=parseInt((stone.farba??'#555555').slice(1),16);
+  const luma=(.2126*(hex>>16&255)+.7152*(hex>>8&255)+.0722*(hex&255))/255;
+  const dark=luma<.09;
   const material=new T.MeshPhysicalMaterial({
-    color:0xffffff,roughness:satin?.85:.19,ior:1.53,metalness:0,
-    clearcoat:satin?.02:.16,clearcoatRoughness:.055,fog:false
+    color:0xffffff,roughness:satin?.85:dark?.075:.19,ior:1.53,metalness:0,
+    clearcoat:satin?.02:dark?.42:.16,clearcoatRoughness:.05,fog:false
   });
+  material.userData.mirrorsGarden=dark&&!satin;material.userData.luma=luma;
   material.customProgramCacheKey=()=>mirror?'granite-planar':satin?'granite-satin':'granite-polished';
   material.onBeforeCompile=shader=>{
     shader.uniforms.stoneLift={value:stone.zosvetlenie??0};

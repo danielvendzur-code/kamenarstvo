@@ -258,7 +258,10 @@ async function start(){
     if(accentId&&model.dvojfarebny)model.kamenStely=catalog.kamene[accentId];
     return model;
   };
-  const viewer=scena(el('viewport'),modelFor(),catalog.kamene[stoneId],()=>mark(null),selection());
+  // The neighbouring graves are cut from the two granites most seen on Slovak cemeteries.
+  const neighbourStones=['absolute-black','impala'].map(id=>catalog.kamene[id]).filter(Boolean);
+  await Promise.all(neighbourStones.map(loadStone));
+  const viewer=scena(el('viewport'),modelFor(),catalog.kamene[stoneId],()=>mark(null),selection(),neighbourStones);
   if(plus&&ukazka&&catalog.kamene.impala){
     // Firm profiles are photographed here, off screen, in the same grey stone and framing as the catalogue.
     setTimeout(async()=>{
@@ -538,6 +541,8 @@ async function start(){
   await viewer.warm();
   const loader=el('loader');
   if(plus&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
+    // The opening walk starts as the loading screen begins to fade, so the first thing seen is motion.
+    if(!restored)viewer.opening();
     loader.classList.add('leaving');
     await new Promise(done=>setTimeout(done,560));
   }
