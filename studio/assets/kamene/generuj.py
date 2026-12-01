@@ -192,7 +192,7 @@ def blue_pearl(rng):
     mafic, _ = cells(rng, 380)
     clot, = per_cell(rng, mafic, 1)
     clot = at(gaussian_filter(np.clip((clot-.972)*40,0,1)*np.clip(gaussian_filter(edge,3,mode='wrap')*4,0,1),.8,mode='wrap'), x, y)
-    rgb = blend(rgb, gaps*.62 + clot*.95, [21,23,26])
+    rgb = blend(rgb, gaps*.16 + clot*.85, [21,23,26])
     rgb += (rng.normal(0,1,(N,N)).astype('f')*1.5 + 2.5*at(mottle,x,y))[...,None]
     fine = crystals(rng,520,x,y,.9)
     rough = 94 + 18*(fine-.5) - 22*at(glow, x, y) + 10*gaps
@@ -334,7 +334,7 @@ def mineral_mosaic(rng, density, phases, sampling=(1,1), bands=0, grain_jitter=.
 
 def impala(rng):
     # Norite: grey-green plagioclase laths interlocked with black pyroxene, a fine salt and pepper.
-    rgb, rough = mineral_mosaic(rng, 230, [(.52,[50,54,53],[88,92,89]),(.04,[108,112,108],[132,136,132]),(.44,[13,14,14],[30,31,30])], (1,1.35))
+    rgb, rough = mineral_mosaic(rng, 230, [(.56,[46,50,48],[74,78,75]),(.03,[92,96,93],[112,116,112]),(.41,[14,15,15],[30,31,30])], (1,1.35))
     return rgb, rough, 84
 
 def aurora(rng):
