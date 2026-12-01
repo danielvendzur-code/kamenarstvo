@@ -541,6 +541,8 @@ async function start(){
   await viewer.warm();
   const loader=el('loader');
   if(plus&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
+    // The opening walk starts as the loading screen begins to fade, so the first thing seen is motion.
+    if(!restored)viewer.opening();
     loader.classList.add('leaving');
     await new Promise(done=>setTimeout(done,560));
   }

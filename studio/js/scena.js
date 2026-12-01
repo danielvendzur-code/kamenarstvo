@@ -162,12 +162,14 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     const bounds=new T.Box3();
     monument.traverse(mesh=>{if(slab?mesh.userData.coverField:mesh.userData.face)bounds.expandByObject(mesh);});
     const focus=detail?bounds.getCenter(new T.Vector3()):target;
+    // On a phone the view controls float over the foot of the scene: lift the face clear of them.
+    if(detail&&mobile)focus.y-=bounds.getSize(new T.Vector3()).y*.08;
     const size=bounds.getSize(new T.Vector3());
     const direction=slab?[0,2.5,1]:detail?(selection.type==='urna'?[0,2,.8]:[0,.025,1]):outside&&key==='angle'?[1.57,.54,2.55]:directions[key];
     const available=Math.max(1,host.clientWidth-24);
     const tangent=Math.tan(T.MathUtils.degToRad(camera.fov/2));
     const detailDistance=.5*1.26*Math.max(size.x/(available/host.clientHeight),size.y,size.z)/tangent+size.z*.4;
-    const end=new T.Vector3().fromArray(direction).normalize().multiplyScalar(detail?detailDistance:distance());
+    const end=new T.Vector3().fromArray(direction).normalize().multiplyScalar(detail?detailDistance*(mobile?1.24:1):distance());
     const fromFocus=controls.target.clone(), from=new T.Spherical().setFromVector3(camera.position.clone().sub(fromFocus));
     const to=new T.Spherical().setFromVector3(end);
     const delta=Math.atan2(Math.sin(to.theta-from.theta),Math.cos(to.theta-from.theta));
@@ -435,5 +437,37 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     renderer.shadowMap.needsUpdate=true;draw();
     await new Promise(done=>requestAnimationFrame(()=>done()));
   }
-  return {view,zoom,canvas,environment,change,decorate,frontImage,hasCoverField,warm};
+  // Opening: outdoors the camera walks in along the gravel path at eye height, turns its gaze to the grave
+  // and settles into the three-quarter view; in the studio it swings in calmly from a wider view.
+  // Every frame is a light moving frame (motion()), and a touch hands control over at once.
+  function opening(){
+    if(matchMedia('(prefers-reduced-motion:reduce)').matches||['urna','pamatna'].includes(selection.type))return;
+    const endPos=camera.position.clone(),endTarget=controls.target.clone();
+    let positions,targets,duration;
+    if(active&&active!=='atelier'){
+      const pathZ=1.9;
+      positions=[new T.Vector3(-7,1.55,pathZ),new T.Vector3(-4.3,1.53,pathZ+.04),new T.Vector3(-2,1.49,pathZ+.36),
+        new T.Vector3(.7,1.37,(pathZ+endPos.z)/2+.35),endPos];
+      targets=[new T.Vector3(-3.2,1.3,pathZ-.15),new T.Vector3(-1.3,1.02,1.05),new T.Vector3(-.25,.72,.35),
+        new T.Vector3().lerpVectors(new T.Vector3(0,.58,.2),endTarget,.7),endTarget];
+      duration=5600;
+    }else{
+      const s=new T.Spherical().setFromVector3(endPos.clone().sub(endTarget));
+      const from=endTarget.clone().add(new T.Vector3().setFromSpherical(new T.Spherical(s.radius*1.32,s.phi*.86,s.theta-.55)));
+      positions=[from,endTarget.clone().add(new T.Vector3().setFromSpherical(new T.Spherical(s.radius*1.12,s.phi*.93,s.theta-.22))),endPos];
+      targets=[endTarget,endTarget,endTarget];duration=3400;
+    }
+    const along=new T.CatmullRomCurve3(positions,false,'centripetal'),gaze=new T.CatmullRomCurve3(targets,false,'centripetal');
+    cancelAnimationFrame(flight);
+    const start=performance.now();
+    function step(now){
+      const t=Math.min(1,(now-start)/duration),u=t<.5?4*t**3:1-(-2*t+2)**3/2;
+      camera.position.copy(along.getPoint(u));controls.target.copy(gaze.getPoint(u));
+      camera.lookAt(controls.target);motion();invalidate();
+      if(t<1)flight=requestAnimationFrame(step);
+      else{camera.position.copy(endPos);controls.target.copy(endTarget);controls.update();invalidate();}
+    }
+    step(start);
+  }
+  return {view,zoom,canvas,environment,change,decorate,frontImage,hasCoverField,warm,opening};
 }
