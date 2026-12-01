@@ -139,6 +139,9 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
   const camera=new T.PerspectiveCamera(33,1,0.05,180);
   const controls=new OrbitControls(camera,host);
   controls.enablePan=false;controls.minDistance=1.65;controls.maxDistance=7;
+  // Damped orbit: the camera glides after the pointer and eases to rest instead of jumping per event.
+  controls.enableDamping=!matchMedia('(prefers-reduced-motion:reduce)').matches;controls.dampingFactor=.09;
+  controls.rotateSpeed=.75;controls.zoomSpeed=.8;
   controls.minPolarAngle=0.14;controls.maxPolarAngle=Math.PI*.49;
   const target=new T.Vector3(0,selection.type==='urna'?.13:selection.type==='pamatna'?.99:.39,
     ['urna','pamatna'].includes(selection.type)?0:.03);
@@ -195,7 +198,12 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
   }
   function motion(){
     if(!mobile){
-      // A desktop keeps one fixed resolution: resizing the canvas mid-drag reallocates the GPU buffers and jerks.
+      // A desktop keeps one fixed resolution (resizing mid-drag reallocates the GPU buffers and jerks).
+      // While the view moves, the cover's mirror reuses its last capture and the grass blades rest,
+      // so each moving frame draws the scene once; full detail returns as soon as the view settles.
+      if(!fastMotion)motionDetail(true);
+      clearTimeout(settleTimer);
+      settleTimer=setTimeout(()=>{motionDetail(false);invalidate();},220);
       return;
       const now=performance.now();
       if(lastMove&&now-lastMove>36)slowFrames++;
@@ -235,7 +243,13 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
   }
   function invalidate(){
     rest();
-    if(!frame)frame=requestAnimationFrame(()=>{frame=0;draw();});
+    if(!frame)frame=requestAnimationFrame(()=>{
+      frame=0;
+      // While damping carries the camera on, keep drawing; update() reports whether it still moved.
+      const gliding=controls.enableDamping&&controls.update();
+      draw();
+      if(gliding)invalidate();
+    });
   }
   controls.addEventListener('change',()=>{motion();invalidate();});
   controls.addEventListener('start',()=>{orbiting=true;lastMove=0;slowFrames=0;cancelAnimationFrame(flight);onOrbit();});
