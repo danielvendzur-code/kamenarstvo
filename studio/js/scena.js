@@ -153,7 +153,9 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     const plaque=selection.type==='urna'||selection.type==='pamatna';
     const fit=plaque?(selection.type==='urna'?.34:.43):model.kamera??1+.30*(model.sirka-1);
     // Phones frame the grave closer so the stone and its lettering fill the small view.
-    return Math.max(4.72,4.74/camera.aspect)*fit*(mobile?.84:1);
+    // The studio has nothing around the grave, so it frames it closer than the cemetery does.
+    const studioFrame=active==='atelier'?.84:1;
+    return Math.max(4.72,4.74/camera.aspect)*fit*(mobile?.84:1)*studioFrame;
   }
   let flight=0;
   function view(key,duration=640,easing='out'){

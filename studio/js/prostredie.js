@@ -149,7 +149,7 @@ function neighbours(random,stones=[]){
   // with a few plain dark stones left for variety.
   const real=stones.map(stone=>{const p=vytvorZulu(stone),m=vytvorZulu(stone,{satin:true});p.envMapIntensity=.6;m.envMapIntensity=.6;return [p,m];});
   const materials=[...real,...real,...granites.slice(0,real.length?2:6).map(color=>[
-    new T.MeshPhysicalMaterial({color,roughness:.22,clearcoat:.35,clearcoatRoughness:.15,envMapIntensity:.45}),
+    new T.MeshPhysicalMaterial({color,roughness:.3,clearcoat:.25,clearcoatRoughness:.32,envMapIntensity:.45}),
     new T.MeshStandardMaterial({color:new T.Color(color).offsetHSL(0,0,.06),roughness:.82})])];
   const bronze=new T.MeshStandardMaterial({color:0x7d6340,metalness:.7,roughness:.35});
   const leaves=new T.MeshStandardMaterial({color:0x34492a,roughness:.9});
