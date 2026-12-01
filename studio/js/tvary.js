@@ -104,6 +104,22 @@ function bookSurface(geometry,width,sign){
 
 const crafts=new Set(['rovny','obluk','srdce','dvojity-obluk','vlna','goticky','vrstveny','lomeny','ramena','zaobleny','slza','oval','zrezane-rohy','sikmy']);
 
+// Contact shading: a soft dark falloff where one block stands on another, the occlusion
+// a photograph always shows and a direct light alone never draws.
+let aoTexture;
+function contactShade(w,d,y,z,soft,strength){
+  if(!aoTexture){
+    const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
+    g.filter='blur(22px)';g.fillStyle='#000';g.fillRect(48,48,160,160);
+    aoTexture=new T.CanvasTexture(c);
+  }
+  const plane=new T.Mesh(new T.PlaneGeometry(w+2*soft,d+2*soft),new T.MeshBasicMaterial({color:0x000000,alphaMap:aoTexture,
+    transparent:true,opacity:strength,depthWrite:false,toneMapped:false,fog:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));
+  plane.rotation.x=-Math.PI/2;plane.position.set(0,y,z);plane.renderOrder=2;plane.castShadow=plane.receiveShadow=false;
+  plane.userData.shade=true;
+  return plane;
+}
+
 export function pomnik(model,polished,satin,makeCoverFace,selection={}){
   const {sirka:w,dlzka:d,vyskaStely:h}=model;
   const {type='jednohrob',shape='rovny',cover='cela'}=selection;
@@ -341,8 +357,9 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
   }
   // Outdoors the grave stands in a paved surround of concrete tiles, as on a real cemetery.
   {
-    const paving=new T.MeshStandardMaterial({color:0x99958c,roughness:.93});
+    const paving=new T.MeshStandardMaterial({color:0x99958c,roughness:.93,envMapIntensity:.55});
     const apron=new T.Group();apron.userData.apron=true;group.add(apron);
+    apron.add(contactShade(w*1.0,d*1.0,.0215,0,.14,.5));
     const band=.26,joint=.006,x0=-w/2-band,x1=w/2+band,z0=-d/2-band,z1=d/2+band;
     const tile=(a,b,c,e2)=>{
       const m=new T.Mesh(new T.BoxGeometry(b-a-joint,.04,e2-c-joint),paving);
@@ -579,6 +596,12 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
   // The plinth always reaches past the stone on both sides, as on every photographed grave.
   const plinth=assembly?.podstavec!=null?w*assembly.podstavec:Math.min(w*.985,Math.max(w*.89,tabletSize(model,type,shape).width*1.14));
   block(plinth,baseHeight,assembly?.hlbkaPodstavca??.32,top,z,signature?.tmavyPodstavec?tabletFaces:faces);
+  // Occlusion under the plinth on the cover and under the stele on the plinth.
+  group.add(contactShade(plinth*.98,(assembly?.hlbkaPodstavca??.32)*.96,top+.0009,z,.07,.42));
+  {
+    const {width:stoneWidth}=tabletSize(model,type,shape);
+    group.add(contactShade(Math.min(plinth,stoneWidth)*.96,model.hrubkaStely*1.5,top+baseHeight+.0009,z,.035,.48));
+  }
   if(coverAssembly?.stredovaDoska && cover==='cela'){
     const inset=rectangle(-w*.37,-d*.325,w*.37,d*.325);
     const panel=add(sheet(inset,.028,.003),faces,0,top+.003,d*.045);
