@@ -197,37 +197,13 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     }
   }
   function motion(){
-    if(!mobile){
-      // A desktop keeps one fixed resolution (resizing mid-drag reallocates the GPU buffers and jerks).
-      // While the view moves, the cover's mirror reuses its last capture and the grass blades rest,
-      // so each moving frame draws the scene once; full detail returns as soon as the view settles.
-      if(!fastMotion)motionDetail(true);
-      clearTimeout(settleTimer);
-      settleTimer=setTimeout(()=>{motionDetail(false);invalidate();},220);
-      return;
-      const now=performance.now();
-      if(lastMove&&now-lastMove>36)slowFrames++;
-      else slowFrames=0;
-      lastMove=now;
-      if(!moving&&slowFrames>=2){
-        moving=true;renderer.setPixelRatio(Math.min(1,fullDpr*.85));motionDetail(true);
-      }
-      return;
-    }
-    const now=performance.now(),elapsed=now-lastMove;
-    if(moving&&elapsed>32&&elapsed<250)slowFrames++;
-    lastMove=now;
-    if(slowFrames>=2&&motionDpr>.42){
-      motionDpr=Math.max(.42,motionDpr-.14);
-      renderer.setPixelRatio(motionDpr);motionDetail(true);slowFrames=0;
-    }
+    // Phones and desktops keep one fixed resolution: lowering it mid-drag blurred the stone into blocks
+    // and every change reallocated the GPU buffers. While the view moves, the cover's mirror reuses its last
+    // capture and the grass blades rest, so each moving frame draws the scene once; full detail returns
+    // as soon as the view settles.
+    if(!fastMotion)motionDetail(true);
     clearTimeout(settleTimer);
-    if(!moving){
-      moving=true;renderer.setPixelRatio(motionDpr);motionDetail(motionDpr<.75);
-    }
-    settleTimer=setTimeout(()=>{
-      moving=false;motionDetail(false);renderer.setPixelRatio(fullDpr);invalidate();
-    },200);
+    settleTimer=setTimeout(()=>{motionDetail(false);invalidate();},180);
   }
   // When the view rests on a desktop, one extra frame is drawn supersampled for crisp edges and lettering.
   const restDpr=Math.min(2,fullDpr*1.5);let sharpTimer,sharp=false;
