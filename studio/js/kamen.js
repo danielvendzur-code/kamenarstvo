@@ -27,7 +27,7 @@ export function vytvorZulu(stone,{satin=false,mirror=null}={}){
     color:0xffffff,roughness:satin?.85:dark?.075:.19,ior:1.53,metalness:0,
     clearcoat:satin?.02:dark?.42:.16,clearcoatRoughness:.05,fog:false
   });
-  material.userData.mirrorsGarden=dark&&!satin;
+  material.userData.mirrorsGarden=dark&&!satin;material.userData.luma=luma;
   material.customProgramCacheKey=()=>mirror?'granite-planar':satin?'granite-satin':'granite-polished';
   material.onBeforeCompile=shader=>{
     shader.uniforms.stoneLift={value:stone.zosvetlenie??0};

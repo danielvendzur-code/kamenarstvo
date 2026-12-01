@@ -213,14 +213,15 @@ def multicolor_red(rng):
     flakes, _ = cells(rng, 700)
     tone, pink = per_cell(rng, grains, 2)
     flake_tone, pepper = per_cell(rng, flakes, 2)
-    dark = seed_value(.75*streaks + .42*layers + .30*thin, flakes) > .56
-    grey = (seed_value(lens, grains) > .95) & ~dark
+    # Schlieren are clouds of biotite flakes, broken and frayed, not painted stripes.
+    dark = seed_value(.75*streaks + .42*layers + .30*thin, flakes) + .55*(pepper-.5) > .76
+    grey = (seed_value(lens, grains) + .3*(tone-.5) > 1.06) & ~dark
     shade = np.clip(.5 + .35*flow(rng,6,3,v,u), 0, 1)
     rgb = lerp([86,30,27], [148,60,46], .55*tone + .45*shade)
     rgb = blend(rgb, (pink > .93)*.75, [164,94,82])
     rgb = blend(rgb, ((pepper > .94) & ~grey)*.85, [34,28,27])
     rgb = blend(rgb, grey*1., 0) + grey[...,None]*lerp([108,104,103], [172,166,162], tone)
-    rgb = blend(rgb, dark*1., 0) + dark[...,None]*lerp([22,20,20], [78,72,70], flake_tone**1.6)
+    rgb = blend(rgb, dark*.9, 0) + (dark*.9)[...,None]*lerp([26,22,21], [84,74,70], flake_tone**1.4)
     rgb = at_rgb(rgb, x, y)
     rgb += rng.normal(0,1,(N,N)).astype('f')[...,None]*2.2
     fine = crystals(rng,460,x,y)
