@@ -87,7 +87,8 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
   scene.add(hemi);
   const sun=new T.DirectionalLight(0xffffff,1.35);
   sun.position.set(-2,7,-1.4);sun.castShadow=true;
-  sun.shadow.mapSize.setScalar(mobile?1024:4096);
+  // Phones: a 2048 map over the grave's near surroundings keeps shadow edges smooth (about 3.5 mm a texel).
+  sun.shadow.mapSize.setScalar(mobile?2048:4096);
   Object.assign(sun.shadow.camera,{left:-2,right:2,top:2,bottom:-2,near:1,far:12});
   sun.shadow.normalBias=0.0012;
   sun.shadow.bias=-0.00007;
@@ -305,7 +306,7 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     if(studio)sun.position.set(-3,6,3.5);
     else if(dusk)sun.position.set(-6.8,1.65,-4.6);
     else sun.position.set(-1.6,5.3,4.3);
-    const extent=studio?2:6.8;
+    const extent=studio?2:mobile?3.6:6.8;
     Object.assign(sun.shadow.camera,{left:-extent,right:extent,top:extent,bottom:-extent,far:studio?12:20});
     sun.shadow.camera.updateProjectionMatrix();
     if(!studio&&!probes.has(name)){
