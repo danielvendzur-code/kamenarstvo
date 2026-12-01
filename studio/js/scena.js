@@ -30,7 +30,9 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
   let selection={...initialSelection};
   const mobile=matchMedia('(max-width:760px)').matches;
   const renderer=new T.WebGLRenderer({antialias:true,powerPreference:mobile?'low-power':'high-performance'});
-  renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?1.3:2));
+  // Sharpness first: phones render at up to twice their CSS size, so lettering and grain stay crisp.
+  // Moving frames stay light (see motion()), so the higher resolution does not cost smoothness.
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
   renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
   renderer.toneMapping=T.ACESFilmicToneMapping;
@@ -46,7 +48,7 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
   let fastMotion=false;
   function coverFace(geometry){
     // The cover's mirror renders the whole cemetery again; on the matte polish 1024 is as sharp as 2048 and four times cheaper.
-    const size=mobile?512:1024;
+    const size=mobile?768:1024;
     const face=new Reflector(geometry,{
       textureWidth:size,textureHeight:size,clipBias:0,multisample:0
     });
@@ -150,7 +152,8 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
   function distance(){
     const plaque=selection.type==='urna'||selection.type==='pamatna';
     const fit=plaque?(selection.type==='urna'?.34:.43):model.kamera??1+.30*(model.sirka-1);
-    return Math.max(4.72,4.74/camera.aspect)*fit;
+    // Phones frame the grave closer so the stone and its lettering fill the small view.
+    return Math.max(4.72,4.74/camera.aspect)*fit*(mobile?.84:1);
   }
   let flight=0;
   function view(key,duration=640,easing='out'){
@@ -349,7 +352,7 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
   let design,decoration,shadowExtras;
   function decorate(next){
     design=next;odstran(decoration);
-    decoration=personalizuj(monument,design,selection,model,Math.min(8,renderer.capabilities.getMaxAnisotropy()),mobile?1024:2048,
+    decoration=personalizuj(monument,design,selection,model,Math.min(8,renderer.capabilities.getMaxAnisotropy()),2048,
       ()=>[vytvorZulu(stone),vytvorZulu(stone,{satin:true})]);
     const extras=[...next.extras].sort().join(',');
     if(extras!==shadowExtras)renderer.shadowMap.needsUpdate=true;
@@ -450,12 +453,12 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
         new T.Vector3(.7,1.37,(pathZ+endPos.z)/2+.35),endPos];
       targets=[new T.Vector3(-3.2,1.3,pathZ-.15),new T.Vector3(-1.3,1.02,1.05),new T.Vector3(-.25,.72,.35),
         new T.Vector3().lerpVectors(new T.Vector3(0,.58,.2),endTarget,.7),endTarget];
-      duration=5600;
+      duration=3900;
     }else{
       const s=new T.Spherical().setFromVector3(endPos.clone().sub(endTarget));
       const from=endTarget.clone().add(new T.Vector3().setFromSpherical(new T.Spherical(s.radius*1.32,s.phi*.86,s.theta-.55)));
       positions=[from,endTarget.clone().add(new T.Vector3().setFromSpherical(new T.Spherical(s.radius*1.12,s.phi*.93,s.theta-.22))),endPos];
-      targets=[endTarget,endTarget,endTarget];duration=3400;
+      targets=[endTarget,endTarget,endTarget];duration=2600;
     }
     const along=new T.CatmullRomCurve3(positions,false,'centripetal'),gaze=new T.CatmullRomCurve3(targets,false,'centripetal');
     cancelAnimationFrame(flight);
