@@ -329,13 +329,13 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     // The stone keeps the studio's soft, bright reflections in every scene, so it reads as pale and clear
     // outdoors as in the studio; the garden itself is still lit and reflected in the cover's mirror.
     for(const material of receivers){
-      if(material.isMeshPhysicalMaterial){material.envMap=studioEnv;material.envMapIntensity=1;}
+      if(material.isMeshPhysicalMaterial){material.envMap=!studio&&material.userData.mirrorsGarden?probes.get(name).texture:studioEnv;material.envMapIntensity=1;}
     }
     renderer.shadowMap.needsUpdate=true;
     active=name;
     paving();
     monument.traverse(mesh=>{
-      if(mesh.userData.face){mesh.material[0].envMap=studioEnv;mesh.material[0].envMapIntensity=1;}
+      if(mesh.userData.face){const m=mesh.material[0];m.envMap=!studio&&m.userData.mirrorsGarden?probes.get(name).texture:studioEnv;m.envMapIntensity=1;}
     });
     if(first){camera.position.set(3,2.05,4.4);controls.target.copy(target);controls.update();view('angle',0);}
     draw();
@@ -378,7 +378,7 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     softShadows(fresh);
     for(const mat of fresh){
       receivers.add(mat);
-      if(mat.isMeshPhysicalMaterial){mat.envMap=studioEnv;mat.envMapIntensity=1;}
+      if(mat.isMeshPhysicalMaterial){mat.envMap=active!=='atelier'&&mat.userData.mirrorsGarden?probes.get(active)?.texture??studioEnv:studioEnv;mat.envMapIntensity=1;}
     }
     const plaque=['urna','pamatna'].includes(next.type);
     controls.minDistance=plaque?.65:1.65;
