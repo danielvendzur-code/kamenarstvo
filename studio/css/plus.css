@@ -366,3 +366,8 @@ html.plus #summary dd{display:block;-webkit-line-clamp:unset;overflow:visible;wh
   html.plus:root .step-actions :is(#next,#back){min-height:44px}
 }
 html.plus body:has(#loader.leaving) :is(header,main){visibility:visible}
+
+/* The studio renders already include the margin around the entire stone. */
+html.plus.firm-photos #product.cards label img{aspect-ratio:558/360!important;object-fit:contain;background:#edeae4}
+html.plus.firm-photos #profile.cards label img{aspect-ratio:4/3!important;object-fit:contain;background:#edeae4}
+html.plus.firm-photos #cover.cards label img{aspect-ratio:384/246!important;object-fit:contain;background:#edeae4}

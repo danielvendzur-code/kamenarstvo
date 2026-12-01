@@ -103,7 +103,9 @@ async function start(){
   const types=[...katalog.pomniky,...(katalog.dosky??[])];
   const featuredType=ukazka?.dalsieProfily?(ukazka.navrh?.type??'jednohrob'):'jednohrob';
   // The second generation shows every type in the same grey render; firm renders stay in the classic look.
-  const featuredImage=plus?null:ukazka?.nahladTypu;
+  const workshopPhotos=plus?ukazka?.nahladyDielne:null;
+  if(workshopPhotos)document.documentElement.classList.add('firm-photos');
+  const featuredImage=plus?workshopPhotos?.typ:ukazka?.nahladTypu;
   const featuredName=ukazka?.nazovZostavy;
   const variants=ukazka?.dalsieProfily;
   const typeLabels=featuredName?{...t,[featuredType]:featuredName}:t;
@@ -149,7 +151,7 @@ async function start(){
       if(ukazka.zostava)initialCard.querySelector('span').textContent=ukazka.profil.nazov;
     }
   }
-  const profileThumbs={};
+  const profileThumbs={...workshopPhotos?.profily};
   const profile=choiceSet(el('profile'),[],t,'profiles');
   // At least five covers: the firm's own first, then the universal ones.
   const coverIds=plus?[...new Set([...(katalog.krycieDosky??[]),'cela','delena','vlnita-skara','sikma-skara','dvojfarebna','zahon-kvapka','priecne-delena','polovicna','strk','kvety'])]:katalog.krycieDosky??['cela'];
@@ -208,7 +210,12 @@ async function start(){
         label.querySelector('svg')?.replaceWith(image);
       }
     }
-    if(ukazka?.nahladyDosiek&&!plus){
+    if(workshopPhotos?.dosky){
+      for(const label of cover.container.children){
+        const id=label.querySelector('input').value;
+        label.querySelector('img').src=(product.value===featuredType && workshopPhotos.dosky[id])||'./assets/dosky/'+id+'.webp';
+      }
+    }else if(ukazka?.nahladyDosiek&&!plus){
       for(const label of cover.container.children){
         const id=label.querySelector('input').value;
         label.querySelector('img').src=(product.value==='jednohrob' && ukazka.nahladyDosiek[id]) || './assets/dosky/'+id+'.webp';
@@ -257,7 +264,8 @@ async function start(){
     return model;
   };
   const viewer=scena(el('viewport'),modelFor(),catalog.kamene[stoneId],()=>mark(null),selection());
-  if(plus&&ukazka&&catalog.kamene.impala){
+  const missingThumbs=Object.keys(custom).filter(id=>!profileThumbs[id]);
+  if(plus&&missingThumbs.length&&catalog.kamene.impala){
     // Firm profiles are photographed here, off screen, in the same grey stone and framing as the catalogue.
     setTimeout(async()=>{
       try{
@@ -266,7 +274,7 @@ async function start(){
         frame.append(host);document.body.append(frame);
         const stone=catalog.kamene.impala;await loadStone(stone);
         let mini=null;
-        for(const id of Object.keys(custom)){
+        for(const id of missingThumbs){
           const model={...definition(featuredType,id),druhyKamen:catalog.kamene['viscont-white']};
           if(!mini){mini=scena(host,model,stone,()=>{});await mini.environment('atelier');}
           mini.change({type:featuredType,shape:id,cover:'cela'},model,stone);
