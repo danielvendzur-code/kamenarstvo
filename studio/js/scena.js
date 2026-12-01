@@ -26,7 +26,7 @@ function studioReflection(){
   map.colorSpace=T.SRGBColorSpace;map.mapping=T.EquirectangularReflectionMapping;return map;
 }
 
-export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob',shape:'rovny',cover:'cela'}){
+export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob',shape:'rovny',cover:'cela'},neighbourStones=[]){
   let selection={...initialSelection};
   const mobile=matchMedia('(max-width:760px)').matches;
   const renderer=new T.WebGLRenderer({antialias:true,powerPreference:mobile?'low-power':'high-performance'});
@@ -272,7 +272,7 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     const request=++revision;
     if(name===active)return;
     if(name!=='atelier'){
-      groundsPending??=garden(mobile).catch(error=>{groundsPending=null;throw error;});
+      groundsPending??=garden(mobile,neighbourStones).catch(error=>{groundsPending=null;throw error;});
       if(!skies.has(name))skies.set(name,parkSky(name).catch(error=>{skies.delete(name);throw error;}));
       const [park,sky]=await Promise.all([groundsPending,skies.get(name)]);
       if(request!==revision)return;
