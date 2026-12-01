@@ -123,7 +123,9 @@ async function start(){
       ...(hrubkaStely==null?{}:{hrubkaStely}),
       zostava:assembly,kryciaZostava:ukazka.zostava,tvarPodlaVyhotovenia:Boolean(variants),
       // The firm's own models keep the two-stone pairing of their photographs (a black stele on a coloured grave).
-      kamenStely:catalog.kamene[assembly?.kamenStely??(assembly?.tmavyPodstavec?ukazka.zostava?.kamenStely:undefined)],detailStely:variant?.detailStely};
+      // The firm's models are built in the stone chosen for the whole grave; a second stone only on request (accent).
+      kamenStely:undefined,dvojfarebny:Boolean(assembly?.kamenStely??(assembly?.tmavyPodstavec?ukazka.zostava?.kamenStely:undefined)),
+      detailStely:variant?.detailStely};
   }
   const accented=[ukazka?.zostava,...Object.values(variants??{}).map(v=>v.zostava)];
   await Promise.all([...new Set(accented.map(a=>catalog.kamene[a?.kamenStely]).filter(Boolean))].map(loadStone));
@@ -236,7 +238,7 @@ async function start(){
   }
   function usesAccent(){
     return cover.value==='dvojfarebna'||accentShapes.includes(profile.value)||
-      Boolean(isStudioProfile(profile.value)&&definition(product.value,profile.value).kamenStely);
+      Boolean(isStudioProfile(profile.value)&&definition(product.value,profile.value).dvojfarebny);
   }
   const layout=document.querySelector('.layout');
   await loadStone(catalog.kamene[stoneId]);
@@ -253,7 +255,7 @@ async function start(){
   const modelFor=()=>{
     const model={...definition(product.value,profile.value),druhyKamen:companion(),remeslo:plus};
     // A firm's two-stone model takes the chosen accent for its stele.
-    if(accentId&&model.kamenStely)model.kamenStely=catalog.kamene[accentId];
+    if(accentId&&model.dvojfarebny)model.kamenStely=catalog.kamene[accentId];
     return model;
   };
   const viewer=scena(el('viewport'),modelFor(),catalog.kamene[stoneId],()=>mark(null),selection());
@@ -313,9 +315,9 @@ async function start(){
     target.focus({preventScroll:true});
   },state=>{
     // The second stone, when the design has one: the firm's stele or the chosen accent.
-    const own=isStudioProfile(state.shape)?definition(state.type,state.shape).kamenStely:null;
+    const own=isStudioProfile(state.shape)&&definition(state.type,state.shape).dvojfarebny;
     const chosen=state.accent&&catalog.kamene[state.accent];
-    if(own){const name=(chosen||own).nazov;return name===catalog.kamene[state.stone].nazov?null:t.face+' '+name;}
+    if(own){if(!chosen)return null;const name=chosen.nazov;return name===catalog.kamene[state.stone].nazov?null:t.face+' '+name;}
     if(chosen&&(state.cover==='dvojfarebna'||accentShapes.includes(state.shape)))return t.accent+' '+chosen.nazov;
     return null;
   });
@@ -349,8 +351,8 @@ async function start(){
     describe();persist();
   }
   function recommendedInk(){
-    const twoStone=isStudioProfile(profile.value) && syncEditor.state().nameAt!=='slab' && definition(product.value,profile.value).kamenStely;
-    const material=twoStone&&(accentId?catalog.kamene[accentId]:twoStone);
+    const twoStone=isStudioProfile(profile.value) && syncEditor.state().nameAt!=='slab' && definition(product.value,profile.value).dvojfarebny;
+    const material=twoStone&&accentId?catalog.kamene[accentId]:null;
     const stone=material||catalog.kamene[stoneId];
     // A pale stone always takes dark lettering, whatever else is suggested.
     const hex=parseInt((stone.farba??'#000000').slice(1),16);

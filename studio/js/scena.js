@@ -45,7 +45,8 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
   scene.fog=new T.FogExp2(0xeee8dc,.12);
   let fastMotion=false;
   function coverFace(geometry){
-    const size=mobile?512:2048;
+    // The cover's mirror renders the whole cemetery again; on the matte polish 1024 is as sharp as 2048 and four times cheaper.
+    const size=mobile?512:1024;
     const face=new Reflector(geometry,{
       textureWidth:size,textureHeight:size,clipBias:0,multisample:0
     });
@@ -194,7 +195,8 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
   }
   function motion(){
     if(!mobile){
-      if(!orbiting)return;
+      // A desktop keeps one fixed resolution: resizing the canvas mid-drag reallocates the GPU buffers and jerks.
+      return;
       const now=performance.now();
       if(lastMove&&now-lastMove>36)slowFrames++;
       else slowFrames=0;
@@ -222,7 +224,8 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
   // When the view rests on a desktop, one extra frame is drawn supersampled for crisp edges and lettering.
   const restDpr=Math.min(2,fullDpr*1.5);let sharpTimer,sharp=false;
   function rest(){
-    if(mobile||restDpr<=fullDpr)return;
+    // Disabled: the supersampled resting frame resized the canvas at every stop and start of a drag.
+    return;
     clearTimeout(sharpTimer);
     if(sharp){sharp=false;renderer.setPixelRatio(fullDpr);}
     sharpTimer=setTimeout(()=>{if(moving)return;sharp=true;renderer.setPixelRatio(restDpr);draw();},350);

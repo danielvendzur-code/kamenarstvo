@@ -124,8 +124,8 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
     return mesh;
   }
   function profileFace(path,depth,base,z){
-    // A generous rounded arris keeps the stele soft in profile, as hand-finished stone is.
-    const edge=.011;
+    // Polished granite has a crisp arris with a small eased chamfer, not a soft rounded edge.
+    const edge=.0045;
     const mesh=add(sheet(path,depth,edge),tabletFaces,0,base+edge,z-depth/2+edge);
     const bounds=path.getPoints(64);
     const xs=bounds.map(p=>p.x),ys=bounds.map(p=>p.y);
@@ -219,10 +219,11 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
     if(!tilt&&type!=='pamatna'&&exclusiveMonument(shape,{sw,h,depth,bottom,z,faces,second,group,type}))return;
     if(shape==='duet'||signature?.dvojstela){
       for(const [i,{leaf,x}] of twinLeaves(sw-.008,h-.008,Boolean(signature?.dvojstela)).entries()){
-        const panel=profileFace(leaf,depth,bottom,z+(i===0?.025:-.014));
+        // Two upright leaves side by side, the second set a little back: no lean, no V.
+        const panel=profileFace(leaf,depth,bottom,z+(i===0?.012:-.012));
         panel.position.x=x;
         panel.rotation.x=tilt;
-        panel.rotation.y=i===0?.047:-.040;
+        panel.rotation.y=i===0?.012:-.012;
         panel.userData.face.contour=leaf.getPoints(48);
         panel.userData.face.separate=true;
       }
@@ -250,10 +251,18 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
       // Layered catalogue shapes: the polished front slab, with stepped slabs of the same outline behind.
       const fan=!signature?.vrstvy&&shape!=='vrstveny'&&layered[shape]||0;
       const path=outline(sw-.008,h-.008,shape);
-      // Layered stones are thinner at the face: the depth is carried by the slabs behind.
-      const faceDepth=fan?depth*.7:depth;
+      // A layered stone is one block cut in steps: the face keeps its full thickness, the steps add to it.
+      const faceDepth=depth;
       const stela=profileFace(path,crafted?faceDepth*1.2:faceDepth,bottom+course,crafted?z+depth*.1:z+(depth-faceDepth)/2);
       sculptTablet(stela,sw,h,depth);
+      {
+        // The bedding joint: a dark hairline where the stele stands on its plinth, as on every real monument.
+        const foot=path.getPoints(96).filter(p=>p.y<.004),l=Math.min(...foot.map(p=>p.x)),r=Math.max(...foot.map(p=>p.x));
+        if(Number.isFinite(l)&&r-l>.05){
+          const joint=new T.Mesh(new T.BoxGeometry(r-l+.006,.003,depth+.006),new T.MeshStandardMaterial({color:0x17130f,roughness:1}));
+          joint.position.set((l+r)/2,bottom+course+.0012,crafted?z+depth*.1:z);joint.receiveShadow=true;group.add(joint);
+        }
+      }
       if(shape==='zvon'||shape==='kvapka')catalogueCross(stela,sw,h,shape==='kvapka');
       else if(obrysy[shape]?.cross||obrysy[shape]?.gold)catalogueOrnaments(stela,sw,h,obrysy[shape]);
       if(shape==='anjel'){
@@ -284,12 +293,12 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
         jamb.position.x=w*pillar.x;
       }
       if(fan){
-        // Catalogue layering: slabs of the same outline step out as in the photograph,
-        // each with its own polished arris and a narrow joint behind.
-        const slab=.025,front=z-depth/2+(depth-faceDepth);
+        // Catalogue layering: steps of the same outline grow out behind the face, as in the photograph.
+        // They touch, with no joint, so from the side the stone reads as one solid block cut in steps.
+        const step=.032,rear=z-depth/2;
         for(let i=1;i<=fan;i++){
           const back=layerOutline(sw-.008,h-.008,shape,i);
-          const layer=add(sheet(back,slab,.005),[satin,polished],0,(crafted?bottom+course:bottom)+.004,front-(slab+.002)*i);
+          const layer=add(sheet(back,step+.002,.005),[satin,polished],0,(crafted?bottom+course:bottom)+.002,rear-step*i+.005-.001);
           layer.userData.part='stone';
         }
       }
