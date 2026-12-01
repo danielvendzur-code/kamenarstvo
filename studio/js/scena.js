@@ -302,7 +302,7 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     scene.fog=studio?studioFog:new T.FogExp2(dusk?0xd9b99d:0xcbd5cd,dusk?.026:.020);
     hemi.color.set(studio?0xffffff:dusk?0xffe8d6:0xd7e7ff);
     hemi.groundColor.set(studio?0x909090:0x77786c);
-    // Morning: the sun stands at about 45 degrees to the camera, lighting the face and laying the grave's
+    // Morning: the sun comes low from the front-left, lighting the face and laying the grave's
     // shadow visibly to the side; less fill, so the shadows keep their depth.
     hemi.intensity=studio?1.16:dusk?1.05:.72;
     fill.intensity=studio||dusk?.55:.28;rim.intensity=studio||dusk?.64:.45;
@@ -310,7 +310,7 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     sun.intensity=studio?1.35:dusk?1.62:2.35;
     if(studio)sun.position.set(-3,6,3.5);
     else if(dusk)sun.position.set(-6.8,1.65,-4.6);
-    else sun.position.set(-1.6,5.3,4.3);
+    else sun.position.set(-5,3.4,1.4);
     const extent=studio?2:mobile?3.6:6.8;
     Object.assign(sun.shadow.camera,{left:-extent,right:extent,top:extent,bottom:-extent,far:studio?12:20});
     sun.shadow.camera.updateProjectionMatrix();
