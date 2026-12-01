@@ -21,6 +21,20 @@ Majiteľ musí do 10 sekúnd spoznať svoje výrobky. Radšej 5 dokonalých ako 
 - Kamene: iba tie, ktoré firma naozaj ponúka (z jej webu), z katalógu `katalog/zaklad.json`.
 - Spoločné tvary (Zvon, Kvapka, …) sa doplnia automaticky – nepridávaj ich.
 
+## Čo zadávateľ nechce (opakované pripomienky – dodrž bezpodmienečne)
+- **Žiadna čierna stéla na farebnom hrobe**, ak to firma na fotke výslovne nemá. Predvolene je celý pomník z jedného kameňa.
+- **Žiadne tenké platne s medzerami** pri vrstvených tvaroch: vrstvy sú jeden pevný blok rezaný do stupňov.
+- **Žiadne naklonené dvojstély do „V“**: dve stély stoja zvislo vedľa seba.
+- **Žiadne mäkké, plastové hrany**: leštená žula má ostrú hranu so zrazením 3–5 mm.
+- **Žiadne „AI“ tvary a ozdoby**, ktoré by kamenár nevyrezal. Ak si nie si istý tvarom, radšej jednoduchší a presný.
+- **Proporcie podľa reality**: jednohrob 100 × 200 cm, stéla 60–90 cm vysoká, 8–12 cm hrubá, podstavec o 5–8 % širší ako stéla.
+
+## Kontrola kvality pri každom modeli (pred PR)
+1. Fotka firmy vedľa nášho modelu spredu – obrys, šírka, výška a umiestnenie musia sedieť (rozdiel do 5 %).
+2. Ten istý model v perspektíve aj zboku – žiadne medzery, presahy, prepady nápisu.
+3. Kameň podľa fotky firmy (z katalógu; nové kryštalické textúry Tan Brown, Impala, Aurora, Viscont White, Indian Juparana).
+4. Ak niečo z toho nesedí, model oprav alebo ho nedávaj.
+
 ## Technika (rovnako ako predošlé ukážky, napr. PR #17)
 - `studio/klienti/<slug>/config.json` je **šifrovaný** formát `studio-aes-gcm-v1` (pozri `js/sukromna-ukazka.js`):
   náhodný 32-bajtový kľúč na firmu, IV 12 bajtov. Do repozitára **nikdy** nedávaj nešifrovaný config ani kľúč.

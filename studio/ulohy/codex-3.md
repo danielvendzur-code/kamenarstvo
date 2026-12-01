@@ -9,3 +9,6 @@ Si Codex číslo 3. Pracujú naraz traja Codexovia (1, 2, 3) a Claude na jadre k
    Ak ti v jadre niečo chýba, napíš to do zhrnutia, neopravuj to sám.
 4. Vetva `codex/ukazky-3` z aktuálnej `claude/wonderful-carson-k76v0a`; pred PR si ju znova stiahni a zlúč.
 5. Kvalita: majiteľ firmy musí svoje výrobky spoznať na prvý pohľad. Žiadny „AI slop“, radšej 5 dokonalých.
+
+6. **Druhé kolo (vetva `codex/ukazky-3-dalsie`):** ďalších aspoň 5 firiem z toho istého kraja (C). Prvých päť
+   (Čulík, Gatial, Helczman, Kamenárstvo Košice, Kredatus) je v PR #21 – nerob ich znova.
