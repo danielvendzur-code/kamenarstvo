@@ -278,7 +278,86 @@ def steel_grey(rng):
     rough = 96 + 26*(fine-.5) + 8*at(black,x,y)
     return rgb, rough, 68
 
+def tan_brown(rng):
+    # Charnockite: rounded brown-red orthoclase crystals, 1-2.5 cm, each wrapped in a near-black ground
+    # of small pyroxene and biotite grains with a little grey quartz. Paler cores, no cracks between crystals.
+    x, y = jittered(rng, .0011)
+    big, _ = cells(rng, 92, (1, 1.15), 160)
+    tone, kind, shape = per_cell(rng, big, 3)
+    rows, cols = np.indices((N,N))
+    dy = (rows - big[0] + N//2) % N - N//2
+    dx = (cols - big[1] + N//2) % N - N//2
+    radius = np.sqrt(dx*dx + dy*dy) / (N/92*.58)
+    mottle = flow(rng,44,44,Y,X)
+    edge_noise = flow(rng,180,180,Y,X)
+    # Each feldspar is an ovoid inside its cell, so the dark ground always separates neighbours.
+    feld = ((kind < .66) & (radius < .88 + .22*shape + .10*edge_noise))*1.
+    feld = gaussian_filter(feld, .6, mode='wrap')
+    core = np.clip(1.05 - radius, 0, 1)
+    feldspar = lerp([64,34,25], [124,70,49], .5*tone + .35*core + .15*mottle)
+    small, _ = cells(rng, 300)
+    s_tone, s_kind = per_cell(rng, small, 2)
+    ground = lerp([13,11,10], [36,29,26], s_tone)
+    ground = blend(ground, (s_kind > .9)*.8, [58,55,53])
+    ground = blend(ground, (s_kind < .06)*.6, [74,44,32])
+    rgb = ground*(1-feld[...,None]) + feldspar*feld[...,None]
+    rgb = at_rgb(rgb, x, y)
+    rgb += (rng.normal(0,1,(N,N)).astype('f')*1.4 + 1.6*at(mottle,x,y))[...,None]
+    fine = crystals(rng,600,x,y,.8)
+    f = at(feld, x, y)
+    rough = 90 + 16*(fine-.5) - 14*f + 8*(1-f)
+    return rgb, rough, 84
+
+def mineral_mosaic(rng, density, phases, sampling=(1,1), bands=0, grain_jitter=.0011):
+    """Interlocking crystals: each cell takes one mineral phase with its own tone.
+    phases: [(share, dark rgb, light rgb)], shares summing to 1. bands: strength of gneissic banding
+    that shifts the share of the last (dark) phase across the slab."""
+    x, y = jittered(rng, grain_jitter)
+    ids, edge = cells(rng, density, sampling, 160)
+    tone, kind = per_cell(rng, ids, 2)
+    if bands:
+        beds = seed_value(flow(rng, 5, 16, Y + .35*X, X), ids)
+        kind = np.clip(kind - bands*beds, 0, .9999)
+    mottle = flow(rng, 36, 36, Y, X)
+    rgb = np.zeros((N,N,3), 'f'); edges = np.cumsum([p[0] for p in phases]); start = 0
+    for (share, dark, light), stop in zip(phases, edges):
+        mask = ((kind >= start) & (kind < stop))[...,None]
+        rgb += mask * lerp(dark, light, .8*tone + .2*mottle)
+        start = stop
+    # Grain boundaries only faintly darker: crystals interlock, they are not tiles.
+    rgb = blend(rgb, gaussian_filter(edge, .6, mode='wrap')*.06, [20,20,20])
+    rgb = at_rgb(rgb, x, y)
+    rgb += (rng.normal(0,1,(N,N)).astype('f')*1.3 + 1.5*at(mottle,x,y))[...,None]
+    fine = crystals(rng, 700, x, y, .8)
+    rough = 92 + 18*(fine-.5)
+    return rgb, rough
+
+def impala(rng):
+    # Norite: grey-green plagioclase laths interlocked with black pyroxene, a fine salt and pepper.
+    rgb, rough = mineral_mosaic(rng, 230, [(.52,[50,54,53],[88,92,89]),(.04,[108,112,108],[132,136,132]),(.44,[13,14,14],[30,31,30])], (1,1.35))
+    return rgb, rough, 84
+
+def aurora(rng):
+    # Red granite: red-brown orthoclase, smoky grey quartz and clots of black biotite.
+    rgb, rough = mineral_mosaic(rng, 150, [(.56,[92,46,38],[138,74,60]),(.22,[60,53,51],[94,84,80]),(.22,[16,13,13],[38,30,28])])
+    return rgb, rough, 84
+
+def viscont_white(rng):
+    # Gneiss: white feldspar and translucent grey quartz, black biotite gathered in faint bands.
+    rgb, rough = mineral_mosaic(rng, 210, [(.58,[196,197,193],[222,223,219]),(.30,[146,149,148],[176,179,178]),(.12,[40,42,43],[78,80,80])], (1,1.6), bands=.10)
+    return rgb, rough, 88
+
+def indian_juparana(rng):
+    # Pink-beige migmatite: pink feldspar, grey quartz, black mica in loose bands.
+    rgb, rough = mineral_mosaic(rng, 200, [(.56,[190,148,128],[220,180,160]),(.30,[136,128,126],[168,160,158]),(.14,[52,44,44],[86,74,72])], (1,1.6), bands=.12)
+    return rgb, rough, 88
+
 RECIPES = {
+    'tan-brown': tan_brown,
+    'impala': impala,
+    'aurora': aurora,
+    'viscont-white': viscont_white,
+    'indian-juparana': indian_juparana,
     'star-galaxy': star_galaxy,
     'blue-pearl': blue_pearl,
     'multicolor-red': multicolor_red,
