@@ -120,6 +120,25 @@ function contactShade(w,d,y,z,soft,strength){
   return plane;
 }
 
+// Split (rock-pitched) stone: the honed material, lifted and roughened with a fine procedural relief.
+let pitchRelief;
+function pitched(satin){
+  if(!pitchRelief){
+    const n=256,data=new Uint8Array(n*n*4);let seed=7;
+    const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+    const g=new Float32Array(n*n).map(()=>rnd());
+    for(let pass=0;pass<2;pass++)for(let i=0;i<n*n;i++){
+      const x=i%n,y=(i/n)|0;g[i]=(g[i]*2+g[((y+1)%n)*n+x]+g[y*n+(x+1)%n]+g[((y+n-1)%n)*n+x]+g[y*n+(x+n-1)%n])/6;
+    }
+    for(let i=0;i<n*n;i++){const v=Math.max(0,Math.min(255,(g[i]-.5)*3*255+128));data.set([v,v,v,255],i*4);}
+    pitchRelief=new T.DataTexture(data,n,n);pitchRelief.wrapS=pitchRelief.wrapT=T.RepeatWrapping;
+    pitchRelief.repeat.set(5,5);pitchRelief.needsUpdate=true;
+  }
+  const m=satin.clone();m.customProgramCacheKey=()=>'granite-pitched';
+  m.onBeforeCompile=(shader,renderer)=>{satin.onBeforeCompile(shader,renderer);if(shader.uniforms.stoneLift)shader.uniforms.stoneLift.value+=.14;};
+  m.roughness=1;m.bumpMap=pitchRelief;m.bumpScale=3;return m;
+}
+
 export function pomnik(model,polished,satin,makeCoverFace,selection={}){
   const {sirka:w,dlzka:d,vyskaStely:h}=model;
   const {type='jednohrob',shape='rovny',cover='cela'}=selection;
@@ -339,9 +358,11 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
         // Catalogue layering: steps of the same outline grow out behind the face, as in the photograph.
         // They touch, with no joint, so from the side the stone reads as one solid block cut in steps.
         const step=.032,rear=z-depth/2;
+        // Some catalogue stones have their steps split (rock-pitched): lighter, matt and grainy, not honed.
+        const stepFace=model.stiepaneVrstvy?pitched(satin):satin;
         for(let i=1;i<=fan;i++){
           const back=layerOutline(sw-.008,h-.008,shape,i);
-          const layer=add(sheet(back,step+.002,.005),[satin,polished],0,(crafted?bottom+course:bottom)+.002,rear-step*i+.005-.001);
+          const layer=add(sheet(back,step+.002,.005),[stepFace,polished],0,(crafted?bottom+course:bottom)+.002,rear-step*i+.005-.001);
           layer.userData.part='stone';
         }
       }
