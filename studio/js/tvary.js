@@ -310,8 +310,26 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
       if(signature?.pilier){
         const pillar=signature.pilier;
         stela.position.x=w*pillar.posunStely;
-        const jamb=block(w*pillar.sirka,h*pillar.vyska,depth+.012,bottom,z,faces);
-        jamb.position.x=w*pillar.x;
+        const pw=w*pillar.sirka,ph=h*pillar.vyska,pd=depth+.012;
+        // The pillar is cut from the second stone when the firm pairs two (a pale pillar beside a black stele).
+        const pillarStone=pillar.druhyKamen?second:faces;
+        if(pillar.srdce){
+          // A heart cut clean through the pillar, as Líška's photographed monuments have it.
+          const body=new T.Shape();body.moveTo(-pw/2,0);body.lineTo(pw/2,0);body.lineTo(pw/2,ph);body.lineTo(-pw/2,ph);body.closePath();
+          const r=pw*.4,cx=0,cy=ph*pillar.srdce;
+          const heart=new T.Path();
+          heart.moveTo(cx,cy-r*1.05);
+          heart.bezierCurveTo(cx+r*.25,cy-r*.75,cx+r*1.1,cy-r*.15,cx+r*1.05,cy+r*.35);
+          heart.bezierCurveTo(cx+r*1.0,cy+r*.85,cx+r*.35,cy+r*.95,cx,cy+r*.55);
+          heart.bezierCurveTo(cx-r*.35,cy+r*.95,cx-r*1.0,cy+r*.85,cx-r*1.05,cy+r*.35);
+          heart.bezierCurveTo(cx-r*1.1,cy-r*.15,cx-r*.25,cy-r*.75,cx,cy-r*1.05);
+          body.holes.push(heart);
+          const jamb=add(sheet(body,pd,.0045),pillarStone,w*pillar.x,bottom,z-pd/2);
+          jamb.userData.part='stone';
+        }else{
+          const jamb=block(pw,ph,pd,bottom,z,pillarStone);
+          jamb.position.x=w*pillar.x;
+        }
       }
       if(fan){
         // Catalogue layering: steps of the same outline grow out behind the face, as in the photograph.
