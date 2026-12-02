@@ -313,7 +313,11 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
         const pw=w*pillar.sirka,ph=h*pillar.vyska,pd=depth+.012;
         // The pillar is cut from the second stone when the firm pairs two (a pale pillar beside a black stele).
         const pillarStone=pillar.druhyKamen?second:faces;
-        if(pillar.srdce){
+        if(pillar.obrys){
+          const body=new T.Shape(pillar.obrys.map(([x,y])=>new T.Vector2(x,y)));
+          const jamb=add(sheet(body,pd,.0045),pillarStone,w*pillar.x,bottom,z-pd/2);
+          jamb.userData.part='stone';
+        }else if(pillar.srdce){
           // A heart cut clean through the pillar, as Líška's photographed monuments have it.
           const body=new T.Shape();body.moveTo(-pw/2,0);body.lineTo(pw/2,0);body.lineTo(pw/2,ph);body.lineTo(-pw/2,ph);body.closePath();
           const r=pw*.4,cx=0,cy=ph*pillar.srdce;
@@ -392,7 +396,9 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
     run(x0,x1,(a,b)=>{tile(a,b,z0,z0+band);tile(a,b,z1-band,z1);});
     run(z0+band,z1-band,(c,e2)=>{tile(x0,x0+band,c,e2);tile(x1-band,x1,c,e2);});
   }
-  const bevel=model.zrazenie, footing=.035, shoulder=footing+model.vyskaObruby;
+  // A firm may stand the grave on a taller polished plinth (sokel) and build the body in its second stone.
+  const bevel=model.zrazenie, footing=coverAssembly?.sokelVyska??.035, shoulder=footing+model.vyskaObruby;
+  const bodyStone=coverAssembly?.teloDruhy&&model.druhyKamen?vytvorZulu(model.druhyKamen,{satin:true}):satin;
   const top=shoulder+model.hrubkaDosky;
   // Mitre the plinth, border and lid together so no square corners protrude.
   function perimeter(x,z,inset=0){
@@ -432,11 +438,11 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
   }else if(coverAssembly?.sokel){
     const lip=coverAssembly.sokel;
     block(w+lip,footing,d+lip,0,0,faces);
-  }else block(w-.05,footing,d-.05,0,0,satin);
+  }else block(w-.05,footing,d-.05,0,0,bodyStone);
   const ring=perimeter(w/2-bevel,d/2-bevel,bevel);
   const rail=model.sirkaObruby;
   ring.holes.push(perimeter(w/2-rail,d/2-rail,rail));
-  const railMesh=add(sheet(ring,model.vyskaObruby,bevel),satin,0,footing+bevel,0);
+  const railMesh=add(sheet(ring,model.vyskaObruby,bevel),bodyStone,0,footing+bevel,0);
   railMesh.rotation.x=-Math.PI/2;railMesh.userData.part='stone';
   // The cover is a separate slab that oversails the frame by about 2 cm, as on every photographed grave;
   // the soft shadow under its lip is what makes slab and frame read as two pieces of stone.
@@ -500,9 +506,12 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
   }
   const strip=cover==='dvojfarebna'?w*.27:0;
   if(strip){
-    covers=[rectangle(-halfW,-halfD,halfW-strip-gap,halfD)];
+    // The strip runs along the right edge, or where the firm places it (pas: [from, to] as fractions of the width).
+    const pas=coverAssembly?.pas,x0=pas?w*pas[0]:halfW-strip,x1=pas?w*pas[1]:halfW;
+    covers=[rectangle(-halfW,-halfD,x0-gap,halfD)];
+    if(x1<halfW-.01)covers.push(rectangle(x1+gap,-halfD,halfW,halfD));
     const accent=model.druhyKamen?[vytvorZulu(model.druhyKamen,{satin:true}),vytvorZulu(model.druhyKamen)]:[satin,polished];
-    const band=add(sheet(rectangle(halfW-strip+gap,-halfD,halfW,halfD),model.hrubkaDosky,bevel),[accent[1],accent[0]],0,shoulder+bevel,0);
+    const band=add(sheet(rectangle(x0+gap,-halfD,Math.min(x1,halfW),halfD),model.hrubkaDosky,bevel),[accent[1],accent[0]],0,shoulder+bevel,0);
     band.rotation.x=-Math.PI/2;band.userData.part='cover';
   }
   const dropBed=cover==='zahon-kvapka';
