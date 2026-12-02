@@ -48,7 +48,7 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
   let fastMotion=false;
   function coverFace(geometry){
     // The cover's mirror renders the whole cemetery again; on the matte polish 1024 is as sharp as 2048 and four times cheaper.
-    const size=mobile?768:1024;
+    const size=mobile?640:1024;
     const face=new Reflector(geometry,{
       textureWidth:size,textureHeight:size,clipBias:0,multisample:0
     });
@@ -56,19 +56,13 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     face.material=vytvorZulu(stone,{mirror:captureMaterial.uniforms});
     captureMaterial.dispose();
     const capture=face.onBeforeRender;
-    let lastCapture=0;
     face.onBeforeRender=(renderer,scene,camera)=>{
-      // Reuse the most recent planar capture during short low-tier drags.
-      // Its original projective matrix keeps it registered to the cover.
-      const now=performance.now();
-      if(fastMotion && now-lastCapture<180)return;
-      lastCapture=now;
-      const backgroundBlur=scene.backgroundBlurriness, originalSky=scene.background;
-      const baked=fastMotion && grounds?.visible && skies.get(active);
-      if(baked){grounds.visible=false;scene.background=baked;}
+      // The mirror is captured every frame, moving or not: a reused capture trailed behind the camera
+      // and the reflected stele seemed to lag. The grass blades rest while moving (motionDetail).
+      const backgroundBlur=scene.backgroundBlurriness;
       scene.backgroundBlurriness=0;
       try{capture(renderer,scene,camera);}
-      finally{scene.backgroundBlurriness=backgroundBlur;scene.background=originalSky;if(baked)grounds.visible=true;}
+      finally{scene.backgroundBlurriness=backgroundBlur;}
     };
     face.receiveShadow=true;
     return face;
@@ -199,10 +193,8 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
   let orbiting=false;
   function motionDetail(low){
     fastMotion=low;
-    if(grounds){
-      // Nearby blades disappear into the photographed turf at subpixel size.
-      grounds.children[1].visible=!low;
-    }
+    // Nothing is swapped out while moving any more: hiding the grass blades or reusing the mirror
+    // made the picture pop when the view stopped. Smoothness comes from one fixed resolution instead.
   }
   function motion(){
     // Phones and desktops keep one fixed resolution: lowering it mid-drag blurred the stone into blocks
