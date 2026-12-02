@@ -26,7 +26,7 @@ export function tabletSize(model,type,shape){
     // The photographed stones stand on a plinth about 7% wider on each side: leave room for it.
     // A standing stone cross beside the stele counts in the width the grave has to hold.
     const span=crossSpan(traced);
-    const height=Math.min(model.vyskaStely*1.15,model.sirka*.86/(traced.aspect*span));
+    const height=Math.min(model.vyskaStely*1.05,model.sirka*.92/(traced.aspect*span));
     return {width:height*traced.aspect,height};
   }
   // An open book is always wider than tall; on the narrow default it read as two pillars.

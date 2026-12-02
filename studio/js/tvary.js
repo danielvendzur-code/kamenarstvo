@@ -420,7 +420,20 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
   ring.holes.push(perimeter(w/2-rail,d/2-rail,rail));
   const railMesh=add(sheet(ring,model.vyskaObruby,bevel),satin,0,footing+bevel,0);
   railMesh.rotation.x=-Math.PI/2;railMesh.userData.part='stone';
-  const overhang=coverAssembly?.presah??.005;
+  // The cover is a separate slab that oversails the frame by about 2 cm, as on every photographed grave;
+  // the soft shadow under its lip is what makes slab and frame read as two pieces of stone.
+  const overhang=coverAssembly?.presah??.02;
+  {
+    let lipAlpha;
+    const c=document.createElement('canvas');c.width=4;c.height=64;const g=c.getContext('2d');
+    const grad=g.createLinearGradient(0,0,0,64);grad.addColorStop(0,'#fff');grad.addColorStop(.35,'#888');grad.addColorStop(1,'#000');
+    g.fillStyle=grad;g.fillRect(0,0,4,64);lipAlpha=new T.CanvasTexture(c);
+    const lip=new T.MeshBasicMaterial({color:0x000000,alphaMap:lipAlpha,transparent:true,opacity:.62,depthWrite:false,toneMapped:false,fog:false});
+    const band=.045,y=shoulder-band/2;
+    for(const [len,x,zz,ry] of [[w,0,d/2+.0008,0],[w,0,-d/2-.0008,Math.PI],[d,w/2+.0008,0,Math.PI/2],[d,-w/2-.0008,0,-Math.PI/2]]){
+      const m=new T.Mesh(new T.PlaneGeometry(len,band),lip);m.position.set(x,y,zz);m.rotation.y=ry;m.renderOrder=2;group.add(m);
+    }
+  }
   const halfW=w/2+overhang,halfD=d/2+overhang,gap=.0025+bevel;
   const crossSeam=d*.09;
   let covers=[perimeter(halfW,halfD)];
@@ -602,10 +615,11 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
   // A standing stone cross beside the stele stands on the same plinth, so the plinth reaches under it too.
   const standing=obrysy[shape]?.cross?.style==='stone'?obrysy[shape].cross:null;
   const reach=standing?tabletSize(model,type,shape).width*crossSpan(obrysy[shape])/2:0;
-  const plinth=assembly?.podstavec!=null?w*assembly.podstavec:Math.min(w*.985,Math.max(w*.89,tabletSize(model,type,shape).width*1.14,reach*2+.08));
-  block(plinth,baseHeight,assembly?.hlbkaPodstavca??.32,top,z,signature?.tmavyPodstavec?tabletFaces:faces);
+  // As on the photographed graves, the base is barely wider than the stele: 3 cm a side.
+  const plinth=assembly?.podstavec!=null?w*assembly.podstavec:Math.min(w*.985,Math.max(tabletSize(model,type,shape).width+.06,reach*2+.06));
+  block(plinth,baseHeight,assembly?.hlbkaPodstavca??.24,top,z,signature?.tmavyPodstavec?tabletFaces:faces);
   // Occlusion under the plinth on the cover and under the stele on the plinth.
-  group.add(contactShade(plinth*.98,(assembly?.hlbkaPodstavca??.32)*.96,top+.0009,z,.07,.42));
+  group.add(contactShade(plinth*.98,(assembly?.hlbkaPodstavca??.24)*.96,top+.0009,z,.07,.42));
   {
     const {width:stoneWidth}=tabletSize(model,type,shape);
     group.add(contactShade(Math.min(plinth,stoneWidth)*.96,model.hrubkaStely*1.5,top+baseHeight+.0009,z,.035,.48));
@@ -626,7 +640,7 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
   }
   addTablet(model.hrubkaStely,top+baseHeight,z,shape==='kniha'?-.018:0);
   // Decorations read the free surfaces of the grave from here.
-  group.userData.surface={top,pedestalFront:z+(assembly?.hlbkaPodstavca??.32)/2,
+  group.userData.surface={top,pedestalFront:z+(assembly?.hlbkaPodstavca??.24)/2,
     gravelFrom:gravelBed?-halfD+slabDepth:null,gravelTop:shoulder+.004,
     recess:cover==='kvety'?{x0:-w*.29,x1:w*.29,z0:d*.08,z1:d*.35}
       :dropBed?{x0:-w*.30,x1:-w*.04,z0:-d*.12,z1:d*.30}
