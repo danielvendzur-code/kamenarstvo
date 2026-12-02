@@ -121,6 +121,8 @@ async function start(){
     const assembly=variants?variant?.zostava:ukazka.zostava;
     const {vyskaStely,hrubkaStely}=variant?.rozmery??{};
     return {...baseModel,...ukazka.rozmery,
+      // Per-shape sizes from the firm's photos (e.g. a taller base under one catalogue stele).
+      ...(ukazka.rozmeryTvarov?.[shape]??{}),
       ...(vyskaStely==null?{}:{vyskaStely}),
       ...(hrubkaStely==null?{}:{hrubkaStely}),
       zostava:assembly,kryciaZostava:ukazka.zostava,tvarPodlaVyhotovenia:Boolean(variants),
