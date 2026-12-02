@@ -151,17 +151,8 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     const studioFrame=active==='atelier'?(mobile?1.0:.84):1;
     return Math.max(4.72,4.74/camera.aspect)*fit*(mobile?.84:1)*studioFrame;
   }
-  let flight=0,plan=null;
-  // Any explicit camera move ends a running opening and gives the controls back.
-  // Any explicit camera move ends a running opening at its final view, never part way along the path.
-  function endOpening(){
-    if(!plan)return;
-    cancelAnimationFrame(flight);
-    camera.position.copy(plan.endPos);controls.target.copy(plan.endTarget);camera.lookAt(controls.target);
-    finishOpening();
-  }
+  let flight=0;
   function view(key,duration=640,easing='out'){
-    endOpening();
     let fieldFound=false;
     monument.traverse(mesh=>{if(mesh.userData.coverField)fieldFound=true;});
     if(key==='slab'&&!fieldFound)key='detail';
@@ -246,7 +237,6 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     if(!mobile&&moving){moving=false;motionDetail(false);renderer.setPixelRatio(fullDpr);invalidate();}
   });
   function zoom(factor){
-    endOpening();
     cancelAnimationFrame(flight);
     const offset=camera.position.clone().sub(controls.target);
     camera.position.copy(offset.setLength(T.MathUtils.clamp(offset.length()*factor,controls.minDistance,controls.maxDistance))).add(controls.target);
@@ -447,72 +437,5 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     renderer.shadowMap.needsUpdate=true;draw();
     await new Promise(done=>requestAnimationFrame(()=>done()));
   }
-  // Opening: outdoors the camera walks in along the gravel path at eye height, turns its gaze to the grave
-  // and settles into the three-quarter view; in the studio it swings in calmly from a wider view.
-  // The start pose is set before the first frame is ever drawn, so the finished view never flashes.
-  // While it plays the controls rest; a touch, click, wheel or key glides to the end in under half a second
-  // and hands control over, so the orbit pivot is never left on the path.
-  function prepareOpening(){
-    if(matchMedia('(prefers-reduced-motion:reduce)').matches||['urna','pamatna'].includes(selection.type))return false;
-    const endPos=camera.position.clone(),endTarget=controls.target.clone();
-    let positions,targets,duration;
-    if(active&&active!=='atelier'){
-      const pathZ=1.9;
-      positions=[new T.Vector3(-7,1.55,pathZ),new T.Vector3(-4.3,1.53,pathZ+.04),new T.Vector3(-2,1.49,pathZ+.36),
-        new T.Vector3(.7,1.37,(pathZ+endPos.z)/2+.35),endPos];
-      targets=[new T.Vector3(-3.2,1.3,pathZ-.15),new T.Vector3(-1.3,1.02,1.05),new T.Vector3(-.25,.72,.35),
-        new T.Vector3().lerpVectors(new T.Vector3(0,.58,.2),endTarget,.7),endTarget];
-      duration=3900;
-    }else{
-      const s=new T.Spherical().setFromVector3(endPos.clone().sub(endTarget));
-      const from=endTarget.clone().add(new T.Vector3().setFromSpherical(new T.Spherical(s.radius*1.32,s.phi*.86,s.theta-.55)));
-      positions=[from,endTarget.clone().add(new T.Vector3().setFromSpherical(new T.Spherical(s.radius*1.12,s.phi*.93,s.theta-.22))),endPos];
-      targets=[endTarget,endTarget,endTarget];duration=2600;
-    }
-    plan={along:new T.CatmullRomCurve3(positions,false,'centripetal'),gaze:new T.CatmullRomCurve3(targets,false,'centripetal'),
-      endPos,endTarget,duration};
-    controls.enabled=false;
-    camera.position.copy(plan.along.getPoint(0));controls.target.copy(plan.gaze.getPoint(0));camera.lookAt(controls.target);
-    return true;
-  }
-  function finishOpening(){
-    controls.enabled=true;controls.update();invalidate();
-    for(const type of ['pointerdown','wheel','keydown'])host.removeEventListener(type,skip,true);
-    plan=null;
-  }
-  function skip(){
-    if(!plan)return;
-    cancelAnimationFrame(flight);
-    const fromPos=camera.position.clone(),fromTarget=controls.target.clone(),{endPos,endTarget}=plan,start=performance.now();
-    (function glide(now){
-      const t=Math.min(1,(now-start)/450),u=1-(1-t)**3;
-      camera.position.lerpVectors(fromPos,endPos,u);controls.target.lerpVectors(fromTarget,endTarget,u);
-      camera.lookAt(controls.target);invalidate();
-      if(t<1)flight=requestAnimationFrame(glide);else finishOpening();
-    })(start);
-  }
-  function opening(){
-    if(!plan)return;
-    for(const type of ['pointerdown','wheel','keydown'])host.addEventListener(type,skip,true);
-    cancelAnimationFrame(flight);
-    const current=plan,{along,gaze,endPos,endTarget,duration}=plan;
-    // Time runs from the first painted frame. A frame timestamp can precede the call (fast GPUs), and a
-    // negative curve parameter threw inside the curve, which left the camera standing on the path.
-    let start=null;
-    function step(now){
-      if(plan!==current)return;
-      if(start===null)start=now;
-      const t=Math.min(1,Math.max(0,(now-start)/duration)),u=t<.5?4*t**3:1-(-2*t+2)**3/2;
-      try{
-        camera.position.copy(along.getPoint(u));controls.target.copy(gaze.getPoint(u));camera.lookAt(controls.target);
-      }catch(error){console.warn(error);endOpening();return;}
-      invalidate();
-      if(t<1)flight=requestAnimationFrame(step);
-      else{camera.position.copy(endPos);controls.target.copy(endTarget);finishOpening();}
-    }
-    flight=requestAnimationFrame(step);
-    // Safety net: whatever happens to the frames, the opening never outlives its length by more than a second.
-    setTimeout(()=>{if(plan===current)endOpening();},duration+1200);
-  }
-  return {view,zoom,canvas,environment,change,decorate,frontImage,hasCoverField,warm,opening,prepareOpening};
+  return {view,zoom,canvas,environment,change,decorate,frontImage,hasCoverField,warm};
 }
