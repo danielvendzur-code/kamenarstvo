@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {vytvorZulu} from './kamen.js';
 import {exclusiveMonument} from './exkluzivne.js';
-import {outline,layerOutline,tabletSize,bookLeaf,layered,isStudioProfile,twinLeaves} from './profily.js';
+import {outline,layerOutline,tabletSize,bookLeaf,layered,isStudioProfile,twinLeaves,crossSpan} from './profily.js';
 import {obrysy} from './obrysy.js';
 
 // A single closed perimeter avoids coincident end faces and seams at the corners.
@@ -260,7 +260,10 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
       const crafted=model.remeslo&&crafts.has(shape)&&!signature&&!tilt;
       const course=crafted?.04:0;
       if(crafted){
-        block(sw*1.06,course,depth*1.9,bottom,z-depth*.25,faces);
+        // The polished course also carries a standing stone cross beside the stele.
+        const cross=obrysy[shape]?.cross?.style==='stone'?obrysy[shape].cross:null;
+        const courseWidth=cross?Math.max(sw*1.06,sw*Math.max(1,-Math.min(cross.x[0],cross.ax[0]))+.05):sw*1.06;
+        block(courseWidth,course,depth*1.9,bottom,z-depth*.25,faces);
         const back=outline(sw*1.075,h*1.035,shape);
         add(sheet(back,depth*.7,.004),[satin,satin],0,bottom+course+.004,z-depth*1.05);
       }
@@ -271,12 +274,14 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
       const faceDepth=depth;
       const stela=profileFace(path,crafted?faceDepth*1.2:faceDepth,bottom+course,crafted?z+depth*.1:z+(depth-faceDepth)/2);
       sculptTablet(stela,sw,h,depth);
+      // With a standing cross on its left, the stele moves right so the pair sits centred on the plinth.
+      if(crossSpan(obrysy[shape])>1)stela.position.x+=sw/2*(crossSpan(obrysy[shape])*2-2)/2;
       {
         // The bedding joint: a dark hairline where the stele stands on its plinth, as on every real monument.
         const foot=path.getPoints(96).filter(p=>p.y<.004),l=Math.min(...foot.map(p=>p.x)),r=Math.max(...foot.map(p=>p.x));
         if(Number.isFinite(l)&&r-l>.05){
           const joint=new T.Mesh(new T.BoxGeometry(r-l+.006,.003,depth+.006),new T.MeshStandardMaterial({color:0x17130f,roughness:1}));
-          joint.position.set((l+r)/2,bottom+course+.0012,crafted?z+depth*.1:z);joint.receiveShadow=true;group.add(joint);
+          joint.position.set((l+r)/2+stela.position.x,bottom+course+.0012,crafted?z+depth*.1:z);joint.receiveShadow=true;group.add(joint);
         }
       }
       if(shape==='zvon'||shape==='kvapka')catalogueCross(stela,sw,h,shape==='kvapka');
@@ -594,7 +599,10 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
   face.rotation.x=-Math.PI/2;face.position.y=top;group.add(face);
   const z=-d/2+.195,baseHeight=model.vyskaPodstavca;
   // The plinth always reaches past the stone on both sides, as on every photographed grave.
-  const plinth=assembly?.podstavec!=null?w*assembly.podstavec:Math.min(w*.985,Math.max(w*.89,tabletSize(model,type,shape).width*1.14));
+  // A standing stone cross beside the stele stands on the same plinth, so the plinth reaches under it too.
+  const standing=obrysy[shape]?.cross?.style==='stone'?obrysy[shape].cross:null;
+  const reach=standing?tabletSize(model,type,shape).width*crossSpan(obrysy[shape])/2:0;
+  const plinth=assembly?.podstavec!=null?w*assembly.podstavec:Math.min(w*.985,Math.max(w*.89,tabletSize(model,type,shape).width*1.14,reach*2+.08));
   block(plinth,baseHeight,assembly?.hlbkaPodstavca??.32,top,z,signature?.tmavyPodstavec?tabletFaces:faces);
   // Occlusion under the plinth on the cover and under the stele on the plinth.
   group.add(contactShade(plinth*.98,(assembly?.hlbkaPodstavca??.32)*.96,top+.0009,z,.07,.42));

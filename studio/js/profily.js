@@ -11,6 +11,12 @@ const catalogueProportions={
   plamen:[.71,.89,1.03,1.02],lomeny:[.80,.84,1.24,.91],srdce:[.85,.80,1.25,.89]
 };
 
+// Width of stele plus a standing stone cross, in stele widths (1 when there is none).
+export function crossSpan(traced){
+  const c=traced?.cross;
+  if(c?.style!=='stone')return 1;
+  return (1+Math.max(1,-Math.min(c.x[0],c.ax[0])))/2;
+}
 export function tabletSize(model,type,shape){
   if(type==='urna')return {width:model.sirka,height:model.dlzka};
   if(type==='pamatna')return {width:model.sirka,height:model.vyskaStely};
@@ -18,7 +24,9 @@ export function tabletSize(model,type,shape){
   const traced=obrysy[shape];
   if(traced){
     // The photographed stones stand on a plinth about 7% wider on each side: leave room for it.
-    const height=Math.min(model.vyskaStely*1.15,model.sirka*.86/traced.aspect);
+    // A standing stone cross beside the stele counts in the width the grave has to hold.
+    const span=crossSpan(traced);
+    const height=Math.min(model.vyskaStely*1.15,model.sirka*.86/(traced.aspect*span));
     return {width:height*traced.aspect,height};
   }
   // An open book is always wider than tall; on the narrow default it read as two pillars.
