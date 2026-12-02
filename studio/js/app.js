@@ -208,10 +208,11 @@ async function start(){
         label.querySelector('svg')?.replaceWith(image);
       }
     }
-    if(ukazka?.nahladyDosiek&&!plus){
+    const coverImages=plus?ukazka?.nahladyDosiekPlus:ukazka?.nahladyDosiek;
+    if(coverImages){
       for(const label of cover.container.children){
         const id=label.querySelector('input').value;
-        label.querySelector('img').src=(product.value==='jednohrob' && ukazka.nahladyDosiek[id]) || './assets/dosky/'+id+'.webp';
+        label.querySelector('img').src=(product.value===(plus?featuredType:'jednohrob') && coverImages[id]) || './assets/dosky/'+id+'.webp';
       }
     }
     el('shape-tools').hidden=katalog.dosky?.includes(product.value);
