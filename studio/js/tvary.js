@@ -120,6 +120,21 @@ function contactShade(w,d,y,z,soft,strength){
   return plane;
 }
 
+function splitRim(shape){
+  const pts=shape.getPoints(900);let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647-.5;
+  const n=pts.length,noise=Array.from({length:n},rnd);
+  // two scales of chipping: broad undulation and fine grain, a few millimetres deep
+  const smooth=(a,r)=>a.map((_,i)=>{let t=0;for(let k=-r;k<=r;k++)t+=a[(i+k+n)%n];return t/(2*r+1);});
+  const broad=smooth(noise,9),fine=smooth(noise.map(()=>rnd()),1);
+  const out=pts.map((p,i)=>{
+    if(p.y<.01)return p.clone();
+    const a=pts[(i+n-1)%n],b=pts[(i+1)%n],tx=b.x-a.x,ty=b.y-a.y,l=Math.hypot(tx,ty)||1;
+    const d=.002+broad[i]*.022+fine[i]*.007;              // mostly inward (shape is counter-clockwise), a few mm
+    return new T.Vector2(p.x-ty/l*d,p.y+tx/l*d);
+  });
+  return new T.Shape(out);
+}
+
 // Split (rock-pitched) stone: the honed material, lifted and roughened with a fine procedural relief.
 let pitchRelief;
 function pitched(satin){
@@ -159,8 +174,8 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
     return mesh;
   }
   function profileFace(path,depth,base,z){
-    // Polished granite has a crisp arris with a small eased chamfer, not a soft rounded edge.
-    const edge=.0045;
+    // The catalogue steles have a softly rounded polished edge (about 8 mm), which catches a thin line of light.
+    const edge=.008;
     const mesh=add(sheet(path,depth,edge),tabletFaces,0,base+edge,z-depth/2+edge);
     const bounds=path.getPoints(64);
     const xs=bounds.map(p=>p.x),ys=bounds.map(p=>p.y);
@@ -288,9 +303,11 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
       }
       // Layered catalogue shapes: the polished front slab, with stepped slabs of the same outline behind.
       const fan=!signature?.vrstvy&&shape!=='vrstveny'&&layered[shape]||0;
-      const path=outline(sw-.008,h-.008,shape);
-      // A layered stone is one block cut in steps: the face keeps its full thickness, the steps add to it.
-      const faceDepth=depth;
+      // The rounded edge (8 mm) grows the outline, so the drawn path is inset by it to keep the photographed size.
+      const path=outline(sw-.016,h-.016,shape);
+      // A layered stone is one block cut in even steps: the face slab and the steps behind it share the thickness,
+      // so from the side it reads as a stack of matching slabs, not one thick stone with thin plates behind.
+      const faceDepth=fan?depth*.62:depth;
       const stela=profileFace(path,crafted?faceDepth*1.2:faceDepth,bottom+course,crafted?z+depth*.1:z+(depth-faceDepth)/2);
       sculptTablet(stela,sw,h,depth);
       // With a standing cross on its left, the stele moves right so the pair sits centred on the plinth.
@@ -357,12 +374,15 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
       if(fan){
         // Catalogue layering: steps of the same outline grow out behind the face, as in the photograph.
         // They touch, with no joint, so from the side the stone reads as one solid block cut in steps.
-        const step=.032,rear=z-depth/2;
+        const step=depth*.34,rear=z+depth/2-faceDepth;
         // Some catalogue stones have their steps split (rock-pitched): lighter, matt and grainy, not honed.
         const stepFace=model.stiepaneVrstvy?pitched(satin):satin;
         for(let i=1;i<=fan;i++){
-          const back=layerOutline(sw-.008,h-.008,shape,i);
-          const layer=add(sheet(back,step+.002,.005),[stepFace,polished],0,(crafted?bottom+course:bottom)+.002,rear-step*i+.005-.001);
+          let back=layerOutline(sw-.016,h-.016,shape,i);
+          // A split outer step has a broken, irregular rim; the foot stays straight where it beds on the plinth.
+          if(model.stiepaneVrstvy&&i===fan)back=splitRim(back);
+          const split=model.stiepaneVrstvy&&i===fan;
+          const layer=add(sheet(back,step+.002,split?.004:.008),[stepFace,split?stepFace:polished],0,(crafted?bottom+course:bottom)+.002,rear-step*i+.008-.001);
           layer.userData.part='stone';
         }
       }
