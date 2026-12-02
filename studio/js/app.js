@@ -66,6 +66,8 @@ async function start(){
     }
     setStudioProfiles(custom);
     for(const [id,variant] of Object.entries(custom))t[id]=variant.nazov;
+    // A firm may present shared catalogue shapes that come from its own catalogue under its own names.
+    for(const [id,name] of Object.entries(ukazka.nazvy??{}))t[id]=name;
     document.documentElement.classList.add('client-preview');
   }
   const catalog=await json('./katalog/'+encodeURIComponent(katalog.zaklad)+'.json');
@@ -119,11 +121,15 @@ async function start(){
     const assembly=variants?variant?.zostava:ukazka.zostava;
     const {vyskaStely,hrubkaStely}=variant?.rozmery??{};
     return {...baseModel,...ukazka.rozmery,
+      // Per-shape sizes from the firm's photos (e.g. a taller base under one catalogue stele).
+      ...(ukazka.rozmeryTvarov?.[shape]??{}),
       ...(vyskaStely==null?{}:{vyskaStely}),
       ...(hrubkaStely==null?{}:{hrubkaStely}),
       zostava:assembly,kryciaZostava:ukazka.zostava,tvarPodlaVyhotovenia:Boolean(variants),
       // The firm's own models keep the two-stone pairing of their photographs (a black stele on a coloured grave).
-      kamenStely:catalog.kamene[assembly?.kamenStely??(assembly?.tmavyPodstavec?ukazka.zostava?.kamenStely:undefined)],detailStely:variant?.detailStely};
+      // The firm's models are built in the stone chosen for the whole grave; a second stone only on request (accent).
+      kamenStely:undefined,dvojfarebny:Boolean(assembly?.kamenStely??(assembly?.tmavyPodstavec?ukazka.zostava?.kamenStely:undefined)),
+      detailStely:variant?.detailStely};
   }
   const accented=[ukazka?.zostava,...Object.values(variants??{}).map(v=>v.zostava)];
   await Promise.all([...new Set(accented.map(a=>catalog.kamene[a?.kamenStely]).filter(Boolean))].map(loadStone));
@@ -189,8 +195,9 @@ async function start(){
       // Own models first, then the shared exclusive five and the best classic outlines.
       // Plain outlines are retired; layered catalogue shapes complete the collection.
       // Shared shapes in the order the studio chose; the frame stela stays a firm's own option.
-      const curated=['zvon','kvapka','vlna-prierez','cibula','kniha','okno','srdce-polmesiac','srdce-zlate','stit-kriz','kala','luk','dvojvlna','portal-obluk','kniha-podstavec','srdce-dvoch','balvan','lalia','vlnovka','plachta','vaza','mussla','ovalna-mussla','vlna','obluk','goticky'];
-      sculpted=[...new Set([...own,...curated])];
+      const curated=['zvon','kvapka','vlna-prierez','cibula','kniha','okno','srdce-polmesiac','srdce-zlate','stit-kriz','plachta-ruze','stela-kriz','priroda-kriz','kala','luk','dvojvlna','portal-obluk','kniha-podstavec','srdce-dvoch','lalia','vlnovka','plachta','mussla','ovalna-mussla'];
+      // A firm's own catalogue shapes lead, then its custom models, then the shared collection.
+      sculpted=[...new Set([...(ukazka.prve??[]).filter(id=>available.includes(id)),...own,...curated])];
       const savedIsAvailable=available.includes(savedShape)||
         (variants&&[...retiredProfiles,...universal].includes(savedShape));
       if(savedIsAvailable&&!sculpted.includes(savedShape))sculpted.push(savedShape);
@@ -208,11 +215,10 @@ async function start(){
         label.querySelector('svg')?.replaceWith(image);
       }
     }
-    const coverImages=plus?ukazka?.nahladyDosiekPlus:ukazka?.nahladyDosiek;
-    if(coverImages){
+    if(ukazka?.nahladyDosiek&&!plus){
       for(const label of cover.container.children){
         const id=label.querySelector('input').value;
-        label.querySelector('img').src=(product.value===(plus?featuredType:'jednohrob') && coverImages[id]) || './assets/dosky/'+id+'.webp';
+        label.querySelector('img').src=(product.value==='jednohrob' && ukazka.nahladyDosiek[id]) || './assets/dosky/'+id+'.webp';
       }
     }
     el('shape-tools').hidden=katalog.dosky?.includes(product.value);
@@ -237,7 +243,7 @@ async function start(){
   }
   function usesAccent(){
     return cover.value==='dvojfarebna'||accentShapes.includes(profile.value)||
-      Boolean(isStudioProfile(profile.value)&&definition(product.value,profile.value).kamenStely);
+      Boolean(isStudioProfile(profile.value)&&definition(product.value,profile.value).dvojfarebny);
   }
   const layout=document.querySelector('.layout');
   await loadStone(catalog.kamene[stoneId]);
@@ -254,10 +260,13 @@ async function start(){
   const modelFor=()=>{
     const model={...definition(product.value,profile.value),druhyKamen:companion(),remeslo:plus};
     // A firm's two-stone model takes the chosen accent for its stele.
-    if(accentId&&model.kamenStely)model.kamenStely=catalog.kamene[accentId];
+    if(accentId&&model.dvojfarebny)model.kamenStely=catalog.kamene[accentId];
     return model;
   };
-  const viewer=scena(el('viewport'),modelFor(),catalog.kamene[stoneId],()=>mark(null),selection());
+  // The neighbouring graves are cut from the two granites most seen on Slovak cemeteries.
+  const neighbourStones=['absolute-black','impala','viscont-white'].map(id=>catalog.kamene[id]).filter(Boolean);
+  await Promise.all(neighbourStones.map(loadStone));
+  const viewer=scena(el('viewport'),modelFor(),catalog.kamene[stoneId],()=>mark(null),selection(),neighbourStones);
   if(plus&&ukazka&&catalog.kamene.impala){
     // Firm profiles are photographed here, off screen, in the same grey stone and framing as the catalogue.
     setTimeout(async()=>{
@@ -304,7 +313,9 @@ async function start(){
   const allowed=[...new Set(prostredia?.povolene??['atelier'])].filter(id=>supported.includes(id));
   if(!allowed.length)allowed.push('atelier');
   const requested=new URLSearchParams(location.search).get('svetlo')??prostredia?.predvolene;
-  const initial=allowed.includes(requested)?requested:allowed[0];
+  // Every demo opens at the cemetery; the studio stays one click away (or ?svetlo=atelier).
+  const urlLight=new URLSearchParams(location.search).get('svetlo');
+  const initial=allowed.includes(urlLight)?urlLight:allowed.includes('rano')?'rano':allowed.includes(requested)?requested:allowed[0];
   const group=el('environments');
   let last=0,environmentId=initial,ready=false,pendingStone,pendingEnvironment;
   const showResult=resultPanel(t,dopyt,catalog,i=>{
@@ -314,9 +325,9 @@ async function start(){
     target.focus({preventScroll:true});
   },state=>{
     // The second stone, when the design has one: the firm's stele or the chosen accent.
-    const own=isStudioProfile(state.shape)?definition(state.type,state.shape).kamenStely:null;
+    const own=isStudioProfile(state.shape)&&definition(state.type,state.shape).dvojfarebny;
     const chosen=state.accent&&catalog.kamene[state.accent];
-    if(own){const name=(chosen||own).nazov;return name===catalog.kamene[state.stone].nazov?null:t.face+' '+name;}
+    if(own){if(!chosen)return null;const name=chosen.nazov;return name===catalog.kamene[state.stone].nazov?null:t.face+' '+name;}
     if(chosen&&(state.cover==='dvojfarebna'||accentShapes.includes(state.shape)))return t.accent+' '+chosen.nazov;
     return null;
   });
@@ -350,8 +361,8 @@ async function start(){
     describe();persist();
   }
   function recommendedInk(){
-    const twoStone=isStudioProfile(profile.value) && syncEditor.state().nameAt!=='slab' && definition(product.value,profile.value).kamenStely;
-    const material=twoStone&&(accentId?catalog.kamene[accentId]:twoStone);
+    const twoStone=isStudioProfile(profile.value) && syncEditor.state().nameAt!=='slab' && definition(product.value,profile.value).dvojfarebny;
+    const material=twoStone&&accentId?catalog.kamene[accentId]:null;
     const stone=material||catalog.kamene[stoneId];
     // A pale stone always takes dark lettering, whatever else is suggested.
     const hex=parseInt((stone.farba??'#000000').slice(1),16);

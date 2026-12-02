@@ -192,7 +192,7 @@ def blue_pearl(rng):
     mafic, _ = cells(rng, 380)
     clot, = per_cell(rng, mafic, 1)
     clot = at(gaussian_filter(np.clip((clot-.972)*40,0,1)*np.clip(gaussian_filter(edge,3,mode='wrap')*4,0,1),.8,mode='wrap'), x, y)
-    rgb = blend(rgb, gaps*.62 + clot*.95, [21,23,26])
+    rgb = blend(rgb, gaps*.16 + clot*.85, [21,23,26])
     rgb += (rng.normal(0,1,(N,N)).astype('f')*1.5 + 2.5*at(mottle,x,y))[...,None]
     fine = crystals(rng,520,x,y,.9)
     rough = 94 + 18*(fine-.5) - 22*at(glow, x, y) + 10*gaps
@@ -213,14 +213,15 @@ def multicolor_red(rng):
     flakes, _ = cells(rng, 700)
     tone, pink = per_cell(rng, grains, 2)
     flake_tone, pepper = per_cell(rng, flakes, 2)
-    dark = seed_value(.75*streaks + .42*layers + .30*thin, flakes) > .56
-    grey = (seed_value(lens, grains) > .95) & ~dark
+    # Schlieren are clouds of biotite flakes, broken and frayed, not painted stripes.
+    dark = seed_value(.75*streaks + .42*layers + .30*thin, flakes) + .55*(pepper-.5) > .76
+    grey = (seed_value(lens, grains) + .3*(tone-.5) > 1.06) & ~dark
     shade = np.clip(.5 + .35*flow(rng,6,3,v,u), 0, 1)
     rgb = lerp([86,30,27], [148,60,46], .55*tone + .45*shade)
     rgb = blend(rgb, (pink > .93)*.75, [164,94,82])
     rgb = blend(rgb, ((pepper > .94) & ~grey)*.85, [34,28,27])
     rgb = blend(rgb, grey*1., 0) + grey[...,None]*lerp([108,104,103], [172,166,162], tone)
-    rgb = blend(rgb, dark*1., 0) + dark[...,None]*lerp([22,20,20], [78,72,70], flake_tone**1.6)
+    rgb = blend(rgb, dark*.9, 0) + (dark*.9)[...,None]*lerp([26,22,21], [84,74,70], flake_tone**1.4)
     rgb = at_rgb(rgb, x, y)
     rgb += rng.normal(0,1,(N,N)).astype('f')[...,None]*2.2
     fine = crystals(rng,460,x,y)
@@ -230,7 +231,7 @@ def multicolor_red(rng):
 def paradiso(rng):
     # Paradiso: violet-grey gneiss with undulating lilac and dark plum layers and garnets.
     warp = flow(rng,2,2,Y,X)
-    v = Y + .07*warp + .03*flow(rng,4,3,Y,X)
+    v = Y + .13*warp + .05*flow(rng,4,3,Y,X)
     u = X + .09*flow(rng,3,2,Y,X)
     broad = flow(rng,9,2,v,u)
     streaks = flow(rng,22,3,v,u)
@@ -240,9 +241,10 @@ def paradiso(rng):
     flakes, _ = cells(rng, 720)
     tone, = per_cell(rng, grains, 1)
     flake_tone, = per_cell(rng, flakes, 1)
-    lilac = seed_value(broad, grains) > .62
-    plum = (seed_value(.8*streaks - .35*broad + .3*thin, flakes) > .95) & ~lilac
-    pale = (seed_value(thin + .25*broad, grains) > 1.22) & ~plum
+    # Layers fray at the crystal scale: each grain decides on its own near a layer's edge.
+    lilac = seed_value(broad, grains) + .45*(tone-.5) > .68
+    plum = (seed_value(.8*streaks - .35*broad + .3*thin, flakes) + .5*(flake_tone-.5) > 1.02) & ~lilac
+    pale = (seed_value(thin + .25*broad, grains) + .4*(tone-.5) > 1.32) & ~plum
     rgb = lerp([82,66,78], [126,110,121], .6*tone + .4*np.clip(.5 + .3*broad, 0, 1))
     rgb = blend(rgb, lilac*1., 0) + lilac[...,None]*lerp([128,113,126], [166,152,163], tone)
     rgb = blend(rgb, pale*1., 0) + pale[...,None]*lerp([172,162,171], [196,188,195], tone)
@@ -278,7 +280,86 @@ def steel_grey(rng):
     rough = 96 + 26*(fine-.5) + 8*at(black,x,y)
     return rgb, rough, 68
 
+def tan_brown(rng):
+    # Charnockite: rounded brown-red orthoclase crystals, 1-2.5 cm, each wrapped in a near-black ground
+    # of small pyroxene and biotite grains with a little grey quartz. Paler cores, no cracks between crystals.
+    x, y = jittered(rng, .0011)
+    big, _ = cells(rng, 92, (1, 1.15), 160)
+    tone, kind, shape = per_cell(rng, big, 3)
+    rows, cols = np.indices((N,N))
+    dy = (rows - big[0] + N//2) % N - N//2
+    dx = (cols - big[1] + N//2) % N - N//2
+    radius = np.sqrt(dx*dx + dy*dy) / (N/92*.58)
+    mottle = flow(rng,44,44,Y,X)
+    edge_noise = flow(rng,180,180,Y,X)
+    # Each feldspar is an ovoid inside its cell, so the dark ground always separates neighbours.
+    feld = ((kind < .66) & (radius < .88 + .22*shape + .10*edge_noise))*1.
+    feld = gaussian_filter(feld, .6, mode='wrap')
+    core = np.clip(1.05 - radius, 0, 1)
+    feldspar = lerp([64,34,25], [124,70,49], .5*tone + .35*core + .15*mottle)
+    small, _ = cells(rng, 300)
+    s_tone, s_kind = per_cell(rng, small, 2)
+    ground = lerp([13,11,10], [36,29,26], s_tone)
+    ground = blend(ground, (s_kind > .9)*.8, [58,55,53])
+    ground = blend(ground, (s_kind < .06)*.6, [74,44,32])
+    rgb = ground*(1-feld[...,None]) + feldspar*feld[...,None]
+    rgb = at_rgb(rgb, x, y)
+    rgb += (rng.normal(0,1,(N,N)).astype('f')*1.4 + 1.6*at(mottle,x,y))[...,None]
+    fine = crystals(rng,600,x,y,.8)
+    f = at(feld, x, y)
+    rough = 90 + 16*(fine-.5) - 14*f + 8*(1-f)
+    return rgb, rough, 84
+
+def mineral_mosaic(rng, density, phases, sampling=(1,1), bands=0, grain_jitter=.0011):
+    """Interlocking crystals: each cell takes one mineral phase with its own tone.
+    phases: [(share, dark rgb, light rgb)], shares summing to 1. bands: strength of gneissic banding
+    that shifts the share of the last (dark) phase across the slab."""
+    x, y = jittered(rng, grain_jitter)
+    ids, edge = cells(rng, density, sampling, 160)
+    tone, kind = per_cell(rng, ids, 2)
+    if bands:
+        beds = seed_value(flow(rng, 5, 16, Y + .35*X, X), ids)
+        kind = np.clip(kind - bands*beds, 0, .9999)
+    mottle = flow(rng, 36, 36, Y, X)
+    rgb = np.zeros((N,N,3), 'f'); edges = np.cumsum([p[0] for p in phases]); start = 0
+    for (share, dark, light), stop in zip(phases, edges):
+        mask = ((kind >= start) & (kind < stop))[...,None]
+        rgb += mask * lerp(dark, light, .8*tone + .2*mottle)
+        start = stop
+    # Grain boundaries only faintly darker: crystals interlock, they are not tiles.
+    rgb = blend(rgb, gaussian_filter(edge, .6, mode='wrap')*.06, [20,20,20])
+    rgb = at_rgb(rgb, x, y)
+    rgb += (rng.normal(0,1,(N,N)).astype('f')*1.3 + 1.5*at(mottle,x,y))[...,None]
+    fine = crystals(rng, 700, x, y, .8)
+    rough = 92 + 18*(fine-.5)
+    return rgb, rough
+
+def impala(rng):
+    # Norite: grey-green plagioclase laths interlocked with black pyroxene, a fine salt and pepper.
+    rgb, rough = mineral_mosaic(rng, 230, [(.56,[46,50,48],[74,78,75]),(.03,[92,96,93],[112,116,112]),(.41,[14,15,15],[30,31,30])], (1,1.35))
+    return rgb, rough, 84
+
+def aurora(rng):
+    # Red granite: red-brown orthoclase, smoky grey quartz and clots of black biotite.
+    rgb, rough = mineral_mosaic(rng, 150, [(.56,[92,46,38],[138,74,60]),(.22,[60,53,51],[94,84,80]),(.22,[16,13,13],[38,30,28])])
+    return rgb, rough, 84
+
+def viscont_white(rng):
+    # Gneiss: white feldspar and translucent grey quartz, black biotite gathered in faint bands.
+    rgb, rough = mineral_mosaic(rng, 210, [(.58,[196,197,193],[222,223,219]),(.30,[146,149,148],[176,179,178]),(.12,[40,42,43],[78,80,80])], (1,1.6), bands=.10)
+    return rgb, rough, 88
+
+def indian_juparana(rng):
+    # Pink-beige migmatite: pink feldspar, grey quartz, black mica in loose bands.
+    rgb, rough = mineral_mosaic(rng, 200, [(.56,[190,148,128],[220,180,160]),(.30,[136,128,126],[168,160,158]),(.14,[52,44,44],[86,74,72])], (1,1.6), bands=.12)
+    return rgb, rough, 88
+
 RECIPES = {
+    'tan-brown': tan_brown,
+    'impala': impala,
+    'aurora': aurora,
+    'viscont-white': viscont_white,
+    'indian-juparana': indian_juparana,
     'star-galaxy': star_galaxy,
     'blue-pearl': blue_pearl,
     'multicolor-red': multicolor_red,

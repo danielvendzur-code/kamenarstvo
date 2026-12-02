@@ -1,6 +1,8 @@
 import * as T from 'three';
 import {standingAccessory} from './pismo.js';
 import {kahance,zardiniera} from './doplnky.js';
+import {vytvorZulu} from './kamen.js';
+import {outline} from './profily.js';
 
 const root=new URL('../assets/prostredie/',import.meta.url);
 const loader=new T.TextureLoader();
@@ -139,35 +141,33 @@ function grassBlades(random,mobile,grass){
   return lod;
 }
 
-// Neighbouring graves turn the garden into a cemetery row. They are quieter than
-// the designed monument: simple outlines, varied granites, a few lights and flowers.
-function neighbours(random){
+// Neighbouring graves turn the garden into a cemetery row. They are built like the photographed graves:
+// a 30 cm body, a 4.5 cm cover oversailing the frame, a low base and a real stele outline from the catalogue,
+// in the real granites seen on Slovak cemeteries (black, grey Impala, pale grey), with lights and flowers.
+function neighbours(random,stones=[]){
   const group=new T.Group();
-  const granites=[0x18191a,0x262729,0x343537,0x3b2924,0x221f1d,0x48484a];
-  const materials=granites.map(color=>[
-    new T.MeshPhysicalMaterial({color,roughness:.22,clearcoat:.35,clearcoatRoughness:.15,envMapIntensity:.45}),
+  const real=stones.map(stone=>{const p=vytvorZulu(stone),m=vytvorZulu(stone,{satin:true});p.envMapIntensity=.6;m.envMapIntensity=.6;return [p,m];});
+  const fallback=[0x18191a,0x343537].map(color=>[
+    new T.MeshPhysicalMaterial({color,roughness:.3,clearcoat:.25,clearcoatRoughness:.32,envMapIntensity:.45}),
     new T.MeshStandardMaterial({color:new T.Color(color).offsetHSL(0,0,.06),roughness:.82})]);
-  const bronze=new T.MeshStandardMaterial({color:0x7d6340,metalness:.7,roughness:.35});
-  const leaves=new T.MeshStandardMaterial({color:0x34492a,roughness:.9});
+  const materials=real.length?real:fallback;
   const paving=new T.MeshStandardMaterial({color:0x96928a,roughness:.94});
+  const lipShadow=new T.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.38,depthWrite:false,toneMapped:false});
+  const outlines=['zvon','kvapka','luk','portal-obluk','dvojvlna','vlna','obluk','goticky','rovny','plachta'];
   function box(w,h,d,mat,x,y,z,parent){
     const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;parent.add(m);return m;
   }
-  function stele(kind,w,h){
-    const s=new T.Shape();s.moveTo(-w/2,0);s.lineTo(w/2,0);
-    if(kind===0){s.lineTo(w/2,h);s.lineTo(-w/2,h);}
-    else if(kind===1){s.lineTo(w/2,h*.84);s.bezierCurveTo(w*.26,h*1.04,-w*.26,h*1.04,-w/2,h*.84);}
-    else if(kind===2){s.lineTo(w/2,h*.78);s.bezierCurveTo(w*.1,h*.7,-w*.1,h*1.06,-w/2,h*.95);}
-    else{s.lineTo(w/2,h*.72);s.lineTo(w*.18,h);s.lineTo(-w/2,h);}
-    s.closePath();
-    return new T.ExtrudeGeometry(s,{depth:.07,bevelEnabled:true,bevelSize:.004,bevelThickness:.004,bevelSegments:1,curveSegments:24});
+  function stele(shape,w,h){
+    let s;try{s=outline(w,h,shape);}catch{s=null;}
+    if(!s){s=new T.Shape();s.moveTo(-w/2,0);s.lineTo(w/2,0);s.lineTo(w/2,h);s.lineTo(-w/2,h);s.closePath();}
+    return new T.ExtrudeGeometry(s,{depth:.09,bevelEnabled:true,bevelSize:.0045,bevelThickness:.0045,bevelSegments:1,curveSegments:28});
   }
   function grave(x,z,width,parent){
     const [polished,satin]=materials[Math.floor(random()*materials.length)];
-    const g=new T.Group();g.position.set(x,0,z);g.rotation.y=(random()-.5)*.03;parent.add(g);
-    const d=width>1.5?2:1.9+random()*.15,rail=.11;
+    const g=new T.Group();g.position.set(x,0,z);g.rotation.y=(random()-.5)*.02;parent.add(g);
+    const d=width>1.5?2:1.95+random()*.1,rail=.12,body=.205,foot=.035,cover=.045,lip=.02;
     // Each grave sits in its own paved surround of concrete tiles.
-    const band=.24,lift=random()*.005;
+    const band=.24,lift=random()*.004;
     for(const [w,dd,x0,z0] of [[width+2*band,band,0,-d/2-band/2],[width+2*band,band,0,d/2+band/2],[band,d,-width/2-band/2,0],[band,d,width/2+band/2,0]]){
       const n=Math.max(1,Math.round(Math.max(w,dd)/.5));
       for(let i=0;i<n;i++){
@@ -176,27 +176,35 @@ function neighbours(random){
         t.castShadow=false;
       }
     }
-    box(width,.15,rail,satin,0,.075,d/2-rail/2,g);box(width,.15,rail,satin,0,.075,-d/2+rail/2,g);
-    box(rail,.15,d,satin,-width/2+rail/2,.075,0,g);box(rail,.15,d,satin,width/2-rail/2,.075,0,g);
-    if(random()<.7)box(width+.01,.035,d+.01,polished,0,.17,0,g);
+    const top=foot+body;
+    box(width-.04,foot,d-.04,satin,0,foot/2,0,g);
+    box(width,body,rail,satin,0,foot+body/2,d/2-rail/2,g);box(width,body,rail,satin,0,foot+body/2,-d/2+rail/2,g);
+    box(rail,body,d,satin,-width/2+rail/2,foot+body/2,0,g);box(rail,body,d,satin,width/2-rail/2,foot+body/2,0,g);
+    if(random()<.75)box(width+2*lip,cover,d+2*lip,polished,0,top+cover/2,0,g);
     else{
-      const bed=box(width-rail*2,.03,d-rail*2-.35,new T.MeshStandardMaterial({color:0xb9b4aa,roughness:.95}),0,.13,.17,g);bed.castShadow=false;
-      box(width-.04,.035,.42,polished,0,.17,-d/2+.21,g);
+      const bed=box(width-rail*2,.03,d-rail*2-.4,new T.MeshStandardMaterial({color:0xb9b4aa,roughness:.95}),0,top-.02,.2,g);bed.castShadow=false;
+      box(width+2*lip,cover,.46,polished,0,top+cover/2,-d/2+.23,g);
     }
-    const pedestal=box(width*.86,.11,.28,polished,0,.24,-d/2+.2,g);
-    const sw=width*(.62+random()*.18),sh=.62+random()*.32+(width>1.5?.08:0);
-    const st=new T.Mesh(stele(Math.floor(random()*4),sw,sh),polished);
-    st.position.set(0,.295,-d/2+.15);st.castShadow=st.receiveShadow=true;g.add(st);
+    // A soft dark line under the cover's lip, as on the designed grave.
+    for(const [w2,x2,z2,r2] of [[width,0,d/2+.001,0],[width,0,-d/2-.001,Math.PI],[d,width/2+.001,0,Math.PI/2],[d,-width/2-.001,0,-Math.PI/2]]){
+      const m=new T.Mesh(new T.PlaneGeometry(w2,.02),lipShadow);m.position.set(x2,top-.01,z2);m.rotation.y=r2;g.add(m);
+    }
+    const level=top+cover;
+    const twin=width>1.5&&random()<.5;
+    const sh=.78+random()*.18+(width>1.5?.06:0);
+    const steles=twin?[[-width*.22,width*.4],[width*.22,width*.4]]:[[0,width*(.7+random()*.2)]];
+    for(const [sx,sw] of steles){
+      const shape=outlines[Math.floor(random()*outlines.length)];
+      const base=box(sw+.06,.08,.24,polished,sx,level+.04,-d/2+.19,g);base.userData.neighbour=true;
+      const st=new T.Mesh(stele(shape,sw,twin?sh*1.05:sh),polished);
+      st.position.set(sx,level+.08,-d/2+.19-.045);st.castShadow=st.receiveShadow=true;g.add(st);
+    }
     // The same finished accessories as the configurator, placed as families leave them.
-    const head=-d/2+.42,top=.19;
-    const pick=random();
-    if(pick<.55){
-      const vase=standingAccessory('vaza');vase.position.set(-width*.32,top,head);g.add(vase);
-    }
-    if(random()<.6){const lamp=standingAccessory('lampas');lamp.position.set(width*.32,top,head);g.add(lamp);}
-    if(random()<.5){const lights=kahance();lights.position.set((random()-.5)*width*.4,top,.15+random()*.45);g.add(lights);}
-    if(random()<.3){const bed=zardiniera([polished,satin]);bed.position.set(0,top,.35);g.add(bed);}
-    pedestal.userData.neighbour=true;
+    const head=-d/2+.46;
+    if(random()<.6){const vase=standingAccessory('vaza');vase.position.set(-width*.32,level,head);g.add(vase);}
+    if(random()<.7){const lamp=standingAccessory('lampas');lamp.position.set(width*.32,level,head);g.add(lamp);}
+    if(random()<.75){const lights=kahance();lights.position.set((random()-.5)*width*.4,level,.1+random()*.5);g.add(lights);}
+    if(random()<.35){const bed=zardiniera([polished,satin]);bed.position.set(0,level,.4);g.add(bed);}
   }
   // Front row beside the designed grave, a second row behind it.
   for(const x of [-4.7,-3.35,-2.15,2.15,3.35,4.7])grave(x,-.35,x===-4.7||x===4.7?1.6:.95+random()*.1,group);
@@ -204,7 +212,7 @@ function neighbours(random){
   return group;
 }
 
-export async function garden(mobile){
+export async function garden(mobile,stones=[]){
   const random=randomSource();
   const [grass,gravel,cedar,crowns,limestone]=await Promise.all(['travnik','strk','tuja','koruny','mur'].map(texture));
   for(const map of [grass,gravel,cedar]){
@@ -280,7 +288,7 @@ export async function garden(mobile){
     {position:[4.7,0,-5.8],scale:[.45,.88,.90],angle:-.64}
   ]);
   hedge.castShadow=hedge.receiveShadow=true;group.add(hedge);
-  group.add(neighbours(random));
+  group.add(neighbours(random,stones));
   // Three photographic crown silhouettes at different depths. The hedge conceals
   // their lower edges; yaw stays fixed so reflected parallax matches the view.
   const trees=[
@@ -308,9 +316,9 @@ export async function parkSky(name){
     const morning=await texture('rano');
     const canvas=document.createElement('canvas');canvas.width=2048;canvas.height=1024;
     const ctx=canvas.getContext('2d');
-    ctx.drawImage(morning.image,0,0);ctx.fillStyle='rgba(164,121,62,.10)';ctx.fillRect(0,0,2048,1024);
+    ctx.drawImage(morning.image,0,0,2048,1024);ctx.fillStyle='rgba(164,121,62,.10)';ctx.fillRect(0,0,2048,1024);
     const layer=document.createElement('canvas');layer.width=2048;layer.height=1024;
-    const l=layer.getContext('2d');l.drawImage(sky.image,0,0);
+    const l=layer.getContext('2d');l.drawImage(sky.image,0,0,2048,1024);
     const g=l.createLinearGradient(0,325,0,473);g.addColorStop(0,'white');g.addColorStop(1,'transparent');
     l.globalCompositeOperation='destination-in';l.fillStyle=g;l.fillRect(0,0,2048,1024);
     ctx.drawImage(layer,0,0);sky.image=canvas;sky.needsUpdate=true;morning.dispose();

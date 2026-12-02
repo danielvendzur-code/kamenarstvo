@@ -26,11 +26,13 @@ function studioReflection(){
   map.colorSpace=T.SRGBColorSpace;map.mapping=T.EquirectangularReflectionMapping;return map;
 }
 
-export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob',shape:'rovny',cover:'cela'}){
+export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob',shape:'rovny',cover:'cela'},neighbourStones=[]){
   let selection={...initialSelection};
   const mobile=matchMedia('(max-width:760px)').matches;
   const renderer=new T.WebGLRenderer({antialias:true,powerPreference:mobile?'low-power':'high-performance'});
-  renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?1.3:2));
+  // Sharpness first: phones render at up to twice their CSS size, so lettering and grain stay crisp.
+  // Moving frames stay light (see motion()), so the higher resolution does not cost smoothness.
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
   renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
   renderer.toneMapping=T.ACESFilmicToneMapping;
@@ -45,7 +47,8 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
   scene.fog=new T.FogExp2(0xeee8dc,.12);
   let fastMotion=false;
   function coverFace(geometry){
-    const size=mobile?512:2048;
+    // The cover's mirror renders the whole cemetery again; on the matte polish 1024 is as sharp as 2048 and four times cheaper.
+    const size=mobile?640:1024;
     const face=new Reflector(geometry,{
       textureWidth:size,textureHeight:size,clipBias:0,multisample:0
     });
@@ -53,19 +56,13 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     face.material=vytvorZulu(stone,{mirror:captureMaterial.uniforms});
     captureMaterial.dispose();
     const capture=face.onBeforeRender;
-    let lastCapture=0;
     face.onBeforeRender=(renderer,scene,camera)=>{
-      // Reuse the most recent planar capture during short low-tier drags.
-      // Its original projective matrix keeps it registered to the cover.
-      const now=performance.now();
-      if(fastMotion && now-lastCapture<180)return;
-      lastCapture=now;
-      const backgroundBlur=scene.backgroundBlurriness, originalSky=scene.background;
-      const baked=fastMotion && grounds?.visible && skies.get(active);
-      if(baked){grounds.visible=false;scene.background=baked;}
+      // The mirror is captured every frame, moving or not: a reused capture trailed behind the camera
+      // and the reflected stele seemed to lag. The grass blades rest while moving (motionDetail).
+      const backgroundBlur=scene.backgroundBlurriness;
       scene.backgroundBlurriness=0;
       try{capture(renderer,scene,camera);}
-      finally{scene.backgroundBlurriness=backgroundBlur;scene.background=originalSky;if(baked)grounds.visible=true;}
+      finally{scene.backgroundBlurriness=backgroundBlur;}
     };
     face.receiveShadow=true;
     return face;
@@ -86,7 +83,8 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
   scene.add(hemi);
   const sun=new T.DirectionalLight(0xffffff,1.35);
   sun.position.set(-2,7,-1.4);sun.castShadow=true;
-  sun.shadow.mapSize.setScalar(mobile?1024:4096);
+  // Phones: a 2048 map over the grave's near surroundings keeps shadow edges smooth (about 3.5 mm a texel).
+  sun.shadow.mapSize.setScalar(mobile?2048:4096);
   Object.assign(sun.shadow.camera,{left:-2,right:2,top:2,bottom:-2,near:1,far:12});
   sun.shadow.normalBias=0.0012;
   sun.shadow.bias=-0.00007;
@@ -138,6 +136,9 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
   const camera=new T.PerspectiveCamera(33,1,0.05,180);
   const controls=new OrbitControls(camera,host);
   controls.enablePan=false;controls.minDistance=1.65;controls.maxDistance=7;
+  // Damped orbit: the camera glides after the pointer and eases to rest instead of jumping per event.
+  controls.enableDamping=!matchMedia('(prefers-reduced-motion:reduce)').matches;controls.dampingFactor=.09;
+  controls.rotateSpeed=.75;controls.zoomSpeed=.8;
   controls.minPolarAngle=0.14;controls.maxPolarAngle=Math.PI*.49;
   const target=new T.Vector3(0,selection.type==='urna'?.13:selection.type==='pamatna'?.99:.39,
     ['urna','pamatna'].includes(selection.type)?0:.03);
@@ -145,7 +146,10 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
   function distance(){
     const plaque=selection.type==='urna'||selection.type==='pamatna';
     const fit=plaque?(selection.type==='urna'?.34:.43):model.kamera??1+.30*(model.sirka-1);
-    return Math.max(4.72,4.74/camera.aspect)*fit;
+    // Phones frame the grave closer so the stone and its lettering fill the small view.
+    // The studio has nothing around the grave, so it frames it closer than the cemetery does.
+    const studioFrame=active==='atelier'?(mobile?1.0:.84):1;
+    return Math.max(4.72,4.74/camera.aspect)*fit*(mobile?.84:1)*studioFrame;
   }
   let flight=0;
   function view(key,duration=640,easing='out'){
@@ -156,13 +160,18 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     const plaque=['urna','pamatna'].includes(selection.type);
     const bounds=new T.Box3();
     monument.traverse(mesh=>{if(slab?mesh.userData.coverField:mesh.userData.face)bounds.expandByObject(mesh);});
-    const focus=detail?bounds.getCenter(new T.Vector3()):target;
+    const focus=detail?bounds.getCenter(new T.Vector3()):target.clone();
+    // On phones the view controls float over the foot of the scene: aim a little nearer the foot,
+    // which lifts the whole grave above them.
+    if(mobile&&!detail&&!plaque&&key!=='front')focus.add(new T.Vector3(.08,-.1,.32));
+    // On a phone the view controls float over the foot of the scene: lift the face clear of them.
+    if(detail&&mobile)focus.y-=bounds.getSize(new T.Vector3()).y*.08;
     const size=bounds.getSize(new T.Vector3());
     const direction=slab?[0,2.5,1]:detail?(selection.type==='urna'?[0,2,.8]:[0,.025,1]):outside&&key==='angle'?[1.57,.54,2.55]:directions[key];
     const available=Math.max(1,host.clientWidth-24);
     const tangent=Math.tan(T.MathUtils.degToRad(camera.fov/2));
     const detailDistance=.5*1.26*Math.max(size.x/(available/host.clientHeight),size.y,size.z)/tangent+size.z*.4;
-    const end=new T.Vector3().fromArray(direction).normalize().multiplyScalar(detail?detailDistance:distance());
+    const end=new T.Vector3().fromArray(direction).normalize().multiplyScalar(detail?detailDistance*(mobile?1.24:1):distance());
     const fromFocus=controls.target.clone(), from=new T.Spherical().setFromVector3(camera.position.clone().sub(fromFocus));
     const to=new T.Spherical().setFromVector3(end);
     const delta=Math.atan2(Math.sin(to.theta-from.theta),Math.cos(to.theta-from.theta));
@@ -187,42 +196,23 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
   let orbiting=false;
   function motionDetail(low){
     fastMotion=low;
-    if(grounds){
-      // Nearby blades disappear into the photographed turf at subpixel size.
-      grounds.children[1].visible=!low;
-    }
+    // Nothing is swapped out while moving any more: hiding the grass blades or reusing the mirror
+    // made the picture pop when the view stopped. Smoothness comes from one fixed resolution instead.
   }
   function motion(){
-    if(!mobile){
-      if(!orbiting)return;
-      const now=performance.now();
-      if(lastMove&&now-lastMove>36)slowFrames++;
-      else slowFrames=0;
-      lastMove=now;
-      if(!moving&&slowFrames>=2){
-        moving=true;renderer.setPixelRatio(Math.min(1,fullDpr*.85));motionDetail(true);
-      }
-      return;
-    }
-    const now=performance.now(),elapsed=now-lastMove;
-    if(moving&&elapsed>32&&elapsed<250)slowFrames++;
-    lastMove=now;
-    if(slowFrames>=2&&motionDpr>.42){
-      motionDpr=Math.max(.42,motionDpr-.14);
-      renderer.setPixelRatio(motionDpr);motionDetail(true);slowFrames=0;
-    }
+    // Phones and desktops keep one fixed resolution: lowering it mid-drag blurred the stone into blocks
+    // and every change reallocated the GPU buffers. While the view moves, the cover's mirror reuses its last
+    // capture and the grass blades rest, so each moving frame draws the scene once; full detail returns
+    // as soon as the view settles.
+    if(!fastMotion)motionDetail(true);
     clearTimeout(settleTimer);
-    if(!moving){
-      moving=true;renderer.setPixelRatio(motionDpr);motionDetail(motionDpr<.75);
-    }
-    settleTimer=setTimeout(()=>{
-      moving=false;motionDetail(false);renderer.setPixelRatio(fullDpr);invalidate();
-    },200);
+    settleTimer=setTimeout(()=>{motionDetail(false);invalidate();},180);
   }
   // When the view rests on a desktop, one extra frame is drawn supersampled for crisp edges and lettering.
   const restDpr=Math.min(2,fullDpr*1.5);let sharpTimer,sharp=false;
   function rest(){
-    if(mobile||restDpr<=fullDpr)return;
+    // Disabled: the supersampled resting frame resized the canvas at every stop and start of a drag.
+    return;
     clearTimeout(sharpTimer);
     if(sharp){sharp=false;renderer.setPixelRatio(fullDpr);}
     sharpTimer=setTimeout(()=>{if(moving)return;sharp=true;renderer.setPixelRatio(restDpr);draw();},350);
@@ -232,7 +222,13 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
   }
   function invalidate(){
     rest();
-    if(!frame)frame=requestAnimationFrame(()=>{frame=0;draw();});
+    if(!frame)frame=requestAnimationFrame(()=>{
+      frame=0;
+      // While damping carries the camera on, keep drawing; update() reports whether it still moved.
+      const gliding=controls.enableDamping&&controls.update();
+      draw();
+      if(gliding)invalidate();
+    });
   }
   controls.addEventListener('change',()=>{motion();invalidate();});
   controls.addEventListener('start',()=>{orbiting=true;lastMove=0;slowFrames=0;cancelAnimationFrame(flight);onOrbit();});
@@ -279,13 +275,15 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     const request=++revision;
     if(name===active)return;
     if(name!=='atelier'){
-      groundsPending??=garden(mobile).catch(error=>{groundsPending=null;throw error;});
+      groundsPending??=garden(mobile,neighbourStones).catch(error=>{groundsPending=null;throw error;});
       if(!skies.has(name))skies.set(name,parkSky(name).catch(error=>{skies.delete(name);throw error;}));
       const [park,sky]=await Promise.all([groundsPending,skies.get(name)]);
       if(request!==revision)return;
       if(!grounds){
         grounds=park;grounds.visible=false;scene.add(grounds);
         softShadows([grounds.children[0].material,grounds.children[2].material]);
+        // Ground, paving and neighbours take less sky light, so the sun's shadows read with depth.
+        grounds.traverse(mesh=>{for(const mat of [mesh.material??[]].flat())if(mat.isMeshStandardMaterial)mat.envMapIntensity=.55;});
       }
       skies.set(name,sky);
     }
@@ -301,13 +299,16 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     scene.fog=studio?studioFog:new T.FogExp2(dusk?0xd9b99d:0xcbd5cd,dusk?.026:.020);
     hemi.color.set(studio?0xffffff:dusk?0xffe8d6:0xd7e7ff);
     hemi.groundColor.set(studio?0x909090:0x77786c);
-    hemi.intensity=studio?1.16:1.05;
+    // Morning: the sun comes low from the front-left, lighting the face and laying the grave's
+    // shadow visibly to the side; less fill, so the shadows keep their depth.
+    hemi.intensity=studio?1.16:dusk?1.05:.72;
+    fill.intensity=studio||dusk?.55:.28;rim.intensity=studio||dusk?.64:.45;
     sun.color.set(studio?0xffffff:dusk?0xffc08a:0xffe0ba);
-    sun.intensity=studio?1.35:dusk?1.62:1.78;
+    sun.intensity=studio?1.35:dusk?1.62:2.35;
     if(studio)sun.position.set(-3,6,3.5);
     else if(dusk)sun.position.set(-6.8,1.65,-4.6);
-    else sun.position.set(5.5,3.4,-3.1);
-    const extent=studio?2:6.8;
+    else sun.position.set(-5,3.4,1.4);
+    const extent=studio?2:mobile?3.6:6.8;
     Object.assign(sun.shadow.camera,{left:-extent,right:extent,top:extent,bottom:-extent,far:studio?12:20});
     sun.shadow.camera.updateProjectionMatrix();
     if(!studio&&!probes.has(name)){
@@ -325,13 +326,13 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     // The stone keeps the studio's soft, bright reflections in every scene, so it reads as pale and clear
     // outdoors as in the studio; the garden itself is still lit and reflected in the cover's mirror.
     for(const material of receivers){
-      if(material.isMeshPhysicalMaterial){material.envMap=studioEnv;material.envMapIntensity=1;}
+      if(material.isMeshPhysicalMaterial){material.envMap=!studio&&material.userData.mirrorsGarden?probes.get(name).texture:studioEnv;material.envMapIntensity=1;}
     }
     renderer.shadowMap.needsUpdate=true;
     active=name;
     paving();
     monument.traverse(mesh=>{
-      if(mesh.userData.face){mesh.material[0].envMap=studioEnv;mesh.material[0].envMapIntensity=1;}
+      if(mesh.userData.face){const m=mesh.material[0];m.envMap=!studio&&m.userData.mirrorsGarden?probes.get(name).texture:studioEnv;m.envMapIntensity=1;}
     });
     if(first){camera.position.set(3,2.05,4.4);controls.target.copy(target);controls.update();view('angle',0);}
     draw();
@@ -348,7 +349,7 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
   let design,decoration,shadowExtras;
   function decorate(next){
     design=next;odstran(decoration);
-    decoration=personalizuj(monument,design,selection,model,Math.min(8,renderer.capabilities.getMaxAnisotropy()),mobile?1024:2048,
+    decoration=personalizuj(monument,design,selection,model,Math.min(8,renderer.capabilities.getMaxAnisotropy()),2048,
       ()=>[vytvorZulu(stone),vytvorZulu(stone,{satin:true})]);
     const extras=[...next.extras].sort().join(',');
     if(extras!==shadowExtras)renderer.shadowMap.needsUpdate=true;
@@ -374,7 +375,7 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     softShadows(fresh);
     for(const mat of fresh){
       receivers.add(mat);
-      if(mat.isMeshPhysicalMaterial){mat.envMap=studioEnv;mat.envMapIntensity=1;}
+      if(mat.isMeshPhysicalMaterial){mat.envMap=active!=='atelier'&&mat.userData.mirrorsGarden?probes.get(active)?.texture??studioEnv:studioEnv;mat.envMapIntensity=1;}
     }
     const plaque=['urna','pamatna'].includes(next.type);
     controls.minDistance=plaque?.65:1.65;
