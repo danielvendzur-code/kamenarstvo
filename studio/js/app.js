@@ -538,11 +538,13 @@ async function start(){
   progress.value=4;await document.fonts.ready;
   // Every shader is compiled and the first frame drawn while the loading screen still shows,
   // so the scene is smooth from its first moment. Then the loading screen fades; the camera stays still.
+  // The opening's first pose is set before the warm-up frame, so the finished view never flashes.
+  const walk=plus&&!restored&&viewer.prepareOpening();
   await viewer.warm();
   const loader=el('loader');
   if(plus&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
     // The opening walk starts as the loading screen begins to fade, so the first thing seen is motion.
-    if(!restored)viewer.opening();
+    if(walk)viewer.opening();
     loader.classList.add('leaving');
     await new Promise(done=>setTimeout(done,560));
   }

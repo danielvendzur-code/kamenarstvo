@@ -151,8 +151,11 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     const studioFrame=active==='atelier'?(mobile?1.0:.84):1;
     return Math.max(4.72,4.74/camera.aspect)*fit*(mobile?.84:1)*studioFrame;
   }
-  let flight=0;
+  let flight=0,plan=null;
+  // Any explicit camera move ends a running opening and gives the controls back.
+  function endOpening(){if(plan){finishOpening();}}
   function view(key,duration=640,easing='out'){
+    endOpening();
     let fieldFound=false;
     monument.traverse(mesh=>{if(mesh.userData.coverField)fieldFound=true;});
     if(key==='slab'&&!fieldFound)key='detail';
@@ -237,6 +240,7 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     if(!mobile&&moving){moving=false;motionDetail(false);renderer.setPixelRatio(fullDpr);invalidate();}
   });
   function zoom(factor){
+    endOpening();
     cancelAnimationFrame(flight);
     const offset=camera.position.clone().sub(controls.target);
     camera.position.copy(offset.setLength(T.MathUtils.clamp(offset.length()*factor,controls.minDistance,controls.maxDistance))).add(controls.target);
@@ -439,9 +443,11 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
   }
   // Opening: outdoors the camera walks in along the gravel path at eye height, turns its gaze to the grave
   // and settles into the three-quarter view; in the studio it swings in calmly from a wider view.
-  // Every frame is a light moving frame (motion()), and a touch hands control over at once.
-  function opening(){
-    if(matchMedia('(prefers-reduced-motion:reduce)').matches||['urna','pamatna'].includes(selection.type))return;
+  // The start pose is set before the first frame is ever drawn, so the finished view never flashes.
+  // While it plays the controls rest; a touch, click, wheel or key glides to the end in under half a second
+  // and hands control over, so the orbit pivot is never left on the path.
+  function prepareOpening(){
+    if(matchMedia('(prefers-reduced-motion:reduce)').matches||['urna','pamatna'].includes(selection.type))return false;
     const endPos=camera.position.clone(),endTarget=controls.target.clone();
     let positions,targets,duration;
     if(active&&active!=='atelier'){
@@ -457,17 +463,42 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
       positions=[from,endTarget.clone().add(new T.Vector3().setFromSpherical(new T.Spherical(s.radius*1.12,s.phi*.93,s.theta-.22))),endPos];
       targets=[endTarget,endTarget,endTarget];duration=2600;
     }
-    const along=new T.CatmullRomCurve3(positions,false,'centripetal'),gaze=new T.CatmullRomCurve3(targets,false,'centripetal');
+    plan={along:new T.CatmullRomCurve3(positions,false,'centripetal'),gaze:new T.CatmullRomCurve3(targets,false,'centripetal'),
+      endPos,endTarget,duration};
+    controls.enabled=false;
+    camera.position.copy(plan.along.getPoint(0));controls.target.copy(plan.gaze.getPoint(0));camera.lookAt(controls.target);
+    return true;
+  }
+  function finishOpening(){
+    controls.enabled=true;controls.update();invalidate();
+    for(const type of ['pointerdown','wheel','keydown'])host.removeEventListener(type,skip,true);
+    plan=null;
+  }
+  function skip(){
+    if(!plan)return;
     cancelAnimationFrame(flight);
-    const start=performance.now();
+    const fromPos=camera.position.clone(),fromTarget=controls.target.clone(),{endPos,endTarget}=plan,start=performance.now();
+    (function glide(now){
+      const t=Math.min(1,(now-start)/450),u=1-(1-t)**3;
+      camera.position.lerpVectors(fromPos,endPos,u);controls.target.lerpVectors(fromTarget,endTarget,u);
+      camera.lookAt(controls.target);invalidate();
+      if(t<1)flight=requestAnimationFrame(glide);else finishOpening();
+    })(start);
+  }
+  function opening(){
+    if(!plan&&!prepareOpening())return;
+    for(const type of ['pointerdown','wheel','keydown'])host.addEventListener(type,skip,true);
+    cancelAnimationFrame(flight);
+    const {along,gaze,endPos,endTarget,duration}=plan,start=performance.now();
     function step(now){
+      if(!plan)return;
       const t=Math.min(1,(now-start)/duration),u=t<.5?4*t**3:1-(-2*t+2)**3/2;
       camera.position.copy(along.getPoint(u));controls.target.copy(gaze.getPoint(u));
-      camera.lookAt(controls.target);motion();invalidate();
+      camera.lookAt(controls.target);invalidate();
       if(t<1)flight=requestAnimationFrame(step);
-      else{camera.position.copy(endPos);controls.target.copy(endTarget);controls.update();invalidate();}
+      else{camera.position.copy(endPos);controls.target.copy(endTarget);finishOpening();}
     }
     step(start);
   }
-  return {view,zoom,canvas,environment,change,decorate,frontImage,hasCoverField,warm,opening};
+  return {view,zoom,canvas,environment,change,decorate,frontImage,hasCoverField,warm,opening,prepareOpening};
 }
