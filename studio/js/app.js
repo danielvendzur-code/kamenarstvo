@@ -191,7 +191,7 @@ async function start(){
       // Own models first, then the shared exclusive five and the best classic outlines.
       // Plain outlines are retired; layered catalogue shapes complete the collection.
       // Shared shapes in the order the studio chose; the frame stela stays a firm's own option.
-      const curated=['zvon','kvapka','vlna-prierez','cibula','kniha','okno','srdce-polmesiac','srdce-zlate','stit-kriz','kala','luk','dvojvlna','portal-obluk','kniha-podstavec','srdce-dvoch','balvan','lalia','vlnovka','plachta','vaza','mussla','ovalna-mussla','vlna','obluk','goticky'];
+      const curated=['zvon','kvapka','vlna-prierez','cibula','kniha','okno','srdce-polmesiac','srdce-zlate','stit-kriz','plachta-ruze','stela-kriz','priroda-kriz','kala','luk','dvojvlna','portal-obluk','kniha-podstavec','srdce-dvoch','lalia','vlnovka','plachta','mussla','ovalna-mussla'];
       sculpted=[...new Set([...own,...curated])];
       const savedIsAvailable=available.includes(savedShape)||
         (variants&&[...retiredProfiles,...universal].includes(savedShape));
@@ -259,7 +259,7 @@ async function start(){
     return model;
   };
   // The neighbouring graves are cut from the two granites most seen on Slovak cemeteries.
-  const neighbourStones=['absolute-black','impala'].map(id=>catalog.kamene[id]).filter(Boolean);
+  const neighbourStones=['absolute-black','impala','viscont-white'].map(id=>catalog.kamene[id]).filter(Boolean);
   await Promise.all(neighbourStones.map(loadStone));
   const viewer=scena(el('viewport'),modelFor(),catalog.kamene[stoneId],()=>mark(null),selection(),neighbourStones);
   if(plus&&ukazka&&catalog.kamene.impala){
@@ -538,11 +538,13 @@ async function start(){
   progress.value=4;await document.fonts.ready;
   // Every shader is compiled and the first frame drawn while the loading screen still shows,
   // so the scene is smooth from its first moment. Then the loading screen fades; the camera stays still.
+  // The opening's first pose is set before the warm-up frame, so the finished view never flashes.
+  const walk=plus&&!restored&&viewer.prepareOpening();
   await viewer.warm();
   const loader=el('loader');
   if(plus&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
     // The opening walk starts as the loading screen begins to fade, so the first thing seen is motion.
-    if(!restored)viewer.opening();
+    if(walk)viewer.opening();
     loader.classList.add('leaving');
     await new Promise(done=>setTimeout(done,560));
   }

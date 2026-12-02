@@ -231,7 +231,7 @@ def multicolor_red(rng):
 def paradiso(rng):
     # Paradiso: violet-grey gneiss with undulating lilac and dark plum layers and garnets.
     warp = flow(rng,2,2,Y,X)
-    v = Y + .07*warp + .03*flow(rng,4,3,Y,X)
+    v = Y + .13*warp + .05*flow(rng,4,3,Y,X)
     u = X + .09*flow(rng,3,2,Y,X)
     broad = flow(rng,9,2,v,u)
     streaks = flow(rng,22,3,v,u)
@@ -241,9 +241,10 @@ def paradiso(rng):
     flakes, _ = cells(rng, 720)
     tone, = per_cell(rng, grains, 1)
     flake_tone, = per_cell(rng, flakes, 1)
-    lilac = seed_value(broad, grains) > .62
-    plum = (seed_value(.8*streaks - .35*broad + .3*thin, flakes) > .95) & ~lilac
-    pale = (seed_value(thin + .25*broad, grains) > 1.22) & ~plum
+    # Layers fray at the crystal scale: each grain decides on its own near a layer's edge.
+    lilac = seed_value(broad, grains) + .45*(tone-.5) > .68
+    plum = (seed_value(.8*streaks - .35*broad + .3*thin, flakes) + .5*(flake_tone-.5) > 1.02) & ~lilac
+    pale = (seed_value(thin + .25*broad, grains) + .4*(tone-.5) > 1.32) & ~plum
     rgb = lerp([82,66,78], [126,110,121], .6*tone + .4*np.clip(.5 + .3*broad, 0, 1))
     rgb = blend(rgb, lilac*1., 0) + lilac[...,None]*lerp([128,113,126], [166,152,163], tone)
     rgb = blend(rgb, pale*1., 0) + pale[...,None]*lerp([172,162,171], [196,188,195], tone)

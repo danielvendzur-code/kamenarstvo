@@ -48,7 +48,7 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
   let fastMotion=false;
   function coverFace(geometry){
     // The cover's mirror renders the whole cemetery again; on the matte polish 1024 is as sharp as 2048 and four times cheaper.
-    const size=mobile?768:1024;
+    const size=mobile?640:1024;
     const face=new Reflector(geometry,{
       textureWidth:size,textureHeight:size,clipBias:0,multisample:0
     });
@@ -56,19 +56,13 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     face.material=vytvorZulu(stone,{mirror:captureMaterial.uniforms});
     captureMaterial.dispose();
     const capture=face.onBeforeRender;
-    let lastCapture=0;
     face.onBeforeRender=(renderer,scene,camera)=>{
-      // Reuse the most recent planar capture during short low-tier drags.
-      // Its original projective matrix keeps it registered to the cover.
-      const now=performance.now();
-      if(fastMotion && now-lastCapture<180)return;
-      lastCapture=now;
-      const backgroundBlur=scene.backgroundBlurriness, originalSky=scene.background;
-      const baked=fastMotion && grounds?.visible && skies.get(active);
-      if(baked){grounds.visible=false;scene.background=baked;}
+      // The mirror is captured every frame, moving or not: a reused capture trailed behind the camera
+      // and the reflected stele seemed to lag. The grass blades rest while moving (motionDetail).
+      const backgroundBlur=scene.backgroundBlurriness;
       scene.backgroundBlurriness=0;
       try{capture(renderer,scene,camera);}
-      finally{scene.backgroundBlurriness=backgroundBlur;scene.background=originalSky;if(baked)grounds.visible=true;}
+      finally{scene.backgroundBlurriness=backgroundBlur;}
     };
     face.receiveShadow=true;
     return face;
@@ -154,11 +148,20 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     const fit=plaque?(selection.type==='urna'?.34:.43):model.kamera??1+.30*(model.sirka-1);
     // Phones frame the grave closer so the stone and its lettering fill the small view.
     // The studio has nothing around the grave, so it frames it closer than the cemetery does.
-    const studioFrame=active==='atelier'?.84:1;
+    const studioFrame=active==='atelier'?(mobile?1.0:.84):1;
     return Math.max(4.72,4.74/camera.aspect)*fit*(mobile?.84:1)*studioFrame;
   }
-  let flight=0;
+  let flight=0,plan=null;
+  // Any explicit camera move ends a running opening and gives the controls back.
+  // Any explicit camera move ends a running opening at its final view, never part way along the path.
+  function endOpening(){
+    if(!plan)return;
+    cancelAnimationFrame(flight);
+    camera.position.copy(plan.endPos);controls.target.copy(plan.endTarget);camera.lookAt(controls.target);
+    finishOpening();
+  }
   function view(key,duration=640,easing='out'){
+    endOpening();
     let fieldFound=false;
     monument.traverse(mesh=>{if(mesh.userData.coverField)fieldFound=true;});
     if(key==='slab'&&!fieldFound)key='detail';
@@ -166,7 +169,10 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     const plaque=['urna','pamatna'].includes(selection.type);
     const bounds=new T.Box3();
     monument.traverse(mesh=>{if(slab?mesh.userData.coverField:mesh.userData.face)bounds.expandByObject(mesh);});
-    const focus=detail?bounds.getCenter(new T.Vector3()):target;
+    const focus=detail?bounds.getCenter(new T.Vector3()):target.clone();
+    // On phones the view controls float over the foot of the scene: aim a little nearer the foot,
+    // which lifts the whole grave above them.
+    if(mobile&&!detail&&!plaque&&key!=='front')focus.add(new T.Vector3(.08,-.1,.32));
     // On a phone the view controls float over the foot of the scene: lift the face clear of them.
     if(detail&&mobile)focus.y-=bounds.getSize(new T.Vector3()).y*.08;
     const size=bounds.getSize(new T.Vector3());
@@ -199,10 +205,8 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
   let orbiting=false;
   function motionDetail(low){
     fastMotion=low;
-    if(grounds){
-      // Nearby blades disappear into the photographed turf at subpixel size.
-      grounds.children[1].visible=!low;
-    }
+    // Nothing is swapped out while moving any more: hiding the grass blades or reusing the mirror
+    // made the picture pop when the view stopped. Smoothness comes from one fixed resolution instead.
   }
   function motion(){
     // Phones and desktops keep one fixed resolution: lowering it mid-drag blurred the stone into blocks
@@ -242,6 +246,7 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     if(!mobile&&moving){moving=false;motionDetail(false);renderer.setPixelRatio(fullDpr);invalidate();}
   });
   function zoom(factor){
+    endOpening();
     cancelAnimationFrame(flight);
     const offset=camera.position.clone().sub(controls.target);
     camera.position.copy(offset.setLength(T.MathUtils.clamp(offset.length()*factor,controls.minDistance,controls.maxDistance))).add(controls.target);
@@ -444,9 +449,11 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
   }
   // Opening: outdoors the camera walks in along the gravel path at eye height, turns its gaze to the grave
   // and settles into the three-quarter view; in the studio it swings in calmly from a wider view.
-  // Every frame is a light moving frame (motion()), and a touch hands control over at once.
-  function opening(){
-    if(matchMedia('(prefers-reduced-motion:reduce)').matches||['urna','pamatna'].includes(selection.type))return;
+  // The start pose is set before the first frame is ever drawn, so the finished view never flashes.
+  // While it plays the controls rest; a touch, click, wheel or key glides to the end in under half a second
+  // and hands control over, so the orbit pivot is never left on the path.
+  function prepareOpening(){
+    if(matchMedia('(prefers-reduced-motion:reduce)').matches||['urna','pamatna'].includes(selection.type))return false;
     const endPos=camera.position.clone(),endTarget=controls.target.clone();
     let positions,targets,duration;
     if(active&&active!=='atelier'){
@@ -462,17 +469,50 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
       positions=[from,endTarget.clone().add(new T.Vector3().setFromSpherical(new T.Spherical(s.radius*1.12,s.phi*.93,s.theta-.22))),endPos];
       targets=[endTarget,endTarget,endTarget];duration=2600;
     }
-    const along=new T.CatmullRomCurve3(positions,false,'centripetal'),gaze=new T.CatmullRomCurve3(targets,false,'centripetal');
-    cancelAnimationFrame(flight);
-    const start=performance.now();
-    function step(now){
-      const t=Math.min(1,(now-start)/duration),u=t<.5?4*t**3:1-(-2*t+2)**3/2;
-      camera.position.copy(along.getPoint(u));controls.target.copy(gaze.getPoint(u));
-      camera.lookAt(controls.target);motion();invalidate();
-      if(t<1)flight=requestAnimationFrame(step);
-      else{camera.position.copy(endPos);controls.target.copy(endTarget);controls.update();invalidate();}
-    }
-    step(start);
+    plan={along:new T.CatmullRomCurve3(positions,false,'centripetal'),gaze:new T.CatmullRomCurve3(targets,false,'centripetal'),
+      endPos,endTarget,duration};
+    controls.enabled=false;
+    camera.position.copy(plan.along.getPoint(0));controls.target.copy(plan.gaze.getPoint(0));camera.lookAt(controls.target);
+    return true;
   }
-  return {view,zoom,canvas,environment,change,decorate,frontImage,hasCoverField,warm,opening};
+  function finishOpening(){
+    controls.enabled=true;controls.update();invalidate();
+    for(const type of ['pointerdown','wheel','keydown'])host.removeEventListener(type,skip,true);
+    plan=null;
+  }
+  function skip(){
+    if(!plan)return;
+    cancelAnimationFrame(flight);
+    const fromPos=camera.position.clone(),fromTarget=controls.target.clone(),{endPos,endTarget}=plan,start=performance.now();
+    (function glide(now){
+      const t=Math.min(1,(now-start)/450),u=1-(1-t)**3;
+      camera.position.lerpVectors(fromPos,endPos,u);controls.target.lerpVectors(fromTarget,endTarget,u);
+      camera.lookAt(controls.target);invalidate();
+      if(t<1)flight=requestAnimationFrame(glide);else finishOpening();
+    })(start);
+  }
+  function opening(){
+    if(!plan)return;
+    for(const type of ['pointerdown','wheel','keydown'])host.addEventListener(type,skip,true);
+    cancelAnimationFrame(flight);
+    const current=plan,{along,gaze,endPos,endTarget,duration}=plan;
+    // Time runs from the first painted frame. A frame timestamp can precede the call (fast GPUs), and a
+    // negative curve parameter threw inside the curve, which left the camera standing on the path.
+    let start=null;
+    function step(now){
+      if(plan!==current)return;
+      if(start===null)start=now;
+      const t=Math.min(1,Math.max(0,(now-start)/duration)),u=t<.5?4*t**3:1-(-2*t+2)**3/2;
+      try{
+        camera.position.copy(along.getPoint(u));controls.target.copy(gaze.getPoint(u));camera.lookAt(controls.target);
+      }catch(error){console.warn(error);endOpening();return;}
+      invalidate();
+      if(t<1)flight=requestAnimationFrame(step);
+      else{camera.position.copy(endPos);controls.target.copy(endTarget);finishOpening();}
+    }
+    flight=requestAnimationFrame(step);
+    // Safety net: whatever happens to the frames, the opening never outlives its length by more than a second.
+    setTimeout(()=>{if(plan===current)endOpening();},duration+1200);
+  }
+  return {view,zoom,canvas,environment,change,decorate,frontImage,hasCoverField,warm,opening,prepareOpening};
 }
