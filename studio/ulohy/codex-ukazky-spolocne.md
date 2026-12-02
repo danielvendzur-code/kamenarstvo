@@ -27,7 +27,11 @@ Majiteľ musí do 10 sekúnd spoznať svoje výrobky. Radšej 5 dokonalých ako 
 - **Žiadne naklonené dvojstély do „V“**: dve stély stoja zvislo vedľa seba.
 - **Žiadne mäkké, plastové hrany**: leštená žula má ostrú hranu so zrazením 3–5 mm.
 - **Žiadne „AI“ tvary a ozdoby**, ktoré by kamenár nevyrezal. Ak si nie si istý tvarom, radšej jednoduchší a presný.
-- **Proporcie podľa reality**: jednohrob 100 × 200 cm, stéla 60–90 cm vysoká, 8–12 cm hrubá, podstavec o 5–8 % širší ako stéla.
+- **Proporcie podľa reality** (už sú v `katalog/zaklad.json`, v `ukazka.rozmery` ich nezmenšuj):
+  telo hrobu ~30 cm nad terénom (`vyskaObruby` 0,20–0,22), krycia doska 4–5 cm (`hrubkaDosky` 0,045) s presahom 2 cm,
+  nízky podstavec pod stélou 7–9 cm (`vyskaPodstavca` 0,08), stéla 80–95 cm vysoká, 8–12 cm hrubá, takmer taká široká ako hrob.
+- **Vzorová fotka kvality**: porovnaj svoj render s reálnymi fotkami firmy z rovnakého uhla (od nôh hrobu, výška očí).
+  Ak hrob pôsobí plochšie, menší alebo „herne“, uprav rozmery – nie farby.
 
 ## Kontrola kvality pri každom modeli (pred PR)
 1. Fotka firmy vedľa nášho modelu spredu – obrys, šírka, výška a umiestnenie musia sedieť (rozdiel do 5 %).
