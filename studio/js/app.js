@@ -259,7 +259,7 @@ async function start(){
     return model;
   };
   // The neighbouring graves are cut from the two granites most seen on Slovak cemeteries.
-  const neighbourStones=['absolute-black','impala'].map(id=>catalog.kamene[id]).filter(Boolean);
+  const neighbourStones=['absolute-black','impala','viscont-white'].map(id=>catalog.kamene[id]).filter(Boolean);
   await Promise.all(neighbourStones.map(loadStone));
   const viewer=scena(el('viewport'),modelFor(),catalog.kamene[stoneId],()=>mark(null),selection(),neighbourStones);
   if(plus&&ukazka&&catalog.kamene.impala){
