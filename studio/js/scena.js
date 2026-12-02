@@ -153,7 +153,13 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
   }
   let flight=0,plan=null;
   // Any explicit camera move ends a running opening and gives the controls back.
-  function endOpening(){if(plan){finishOpening();}}
+  // Any explicit camera move ends a running opening at its final view, never part way along the path.
+  function endOpening(){
+    if(!plan)return;
+    cancelAnimationFrame(flight);
+    camera.position.copy(plan.endPos);controls.target.copy(plan.endTarget);camera.lookAt(controls.target);
+    finishOpening();
+  }
   function view(key,duration=640,easing='out'){
     endOpening();
     let fieldFound=false;
@@ -486,19 +492,27 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     })(start);
   }
   function opening(){
-    if(!plan&&!prepareOpening())return;
+    if(!plan)return;
     for(const type of ['pointerdown','wheel','keydown'])host.addEventListener(type,skip,true);
     cancelAnimationFrame(flight);
-    const {along,gaze,endPos,endTarget,duration}=plan,start=performance.now();
+    const current=plan,{along,gaze,endPos,endTarget,duration}=plan;
+    // Time runs from the first painted frame. A frame timestamp can precede the call (fast GPUs), and a
+    // negative curve parameter threw inside the curve, which left the camera standing on the path.
+    let start=null;
     function step(now){
-      if(!plan)return;
-      const t=Math.min(1,(now-start)/duration),u=t<.5?4*t**3:1-(-2*t+2)**3/2;
-      camera.position.copy(along.getPoint(u));controls.target.copy(gaze.getPoint(u));
-      camera.lookAt(controls.target);invalidate();
+      if(plan!==current)return;
+      if(start===null)start=now;
+      const t=Math.min(1,Math.max(0,(now-start)/duration)),u=t<.5?4*t**3:1-(-2*t+2)**3/2;
+      try{
+        camera.position.copy(along.getPoint(u));controls.target.copy(gaze.getPoint(u));camera.lookAt(controls.target);
+      }catch(error){console.warn(error);endOpening();return;}
+      invalidate();
       if(t<1)flight=requestAnimationFrame(step);
       else{camera.position.copy(endPos);controls.target.copy(endTarget);finishOpening();}
     }
-    step(start);
+    flight=requestAnimationFrame(step);
+    // Safety net: whatever happens to the frames, the opening never outlives its length by more than a second.
+    setTimeout(()=>{if(plan===current)endOpening();},duration+1200);
   }
   return {view,zoom,canvas,environment,change,decorate,frontImage,hasCoverField,warm,opening,prepareOpening};
 }

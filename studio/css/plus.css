@@ -366,3 +366,27 @@ html.plus #summary dd{display:block;-webkit-line-clamp:unset;overflow:visible;wh
   html.plus:root .step-actions :is(#next,#back){min-height:44px}
 }
 html.plus body:has(#loader.leaving) :is(header,main){visibility:visible}
+
+/* ---------- Choice cards: a white card per option, the chosen one unmistakable ----------
+   Soft shadow on the paper background, a lift on hover, and for the selection a 2 px border in the
+   firm's colour, a faint tint and a round check badge in the corner. */
+html.plus:root :is(#product,#profile,#cover).cards label,html.plus:root #samples button{
+  background:#fff;border:1px solid color-mix(in srgb,var(--ink) 9%,transparent);border-radius:max(var(--d-r),8px);
+  box-shadow:0 1px 2px rgb(0 0 0 / .05),0 4px 14px rgb(0 0 0 / .06);
+  transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease,background-color .18s ease}
+@media(hover:hover){
+  html.plus:root :is(#product,#profile,#cover).cards label:hover,html.plus:root #samples button:hover{
+    transform:translateY(-2px);box-shadow:0 2px 4px rgb(0 0 0 / .06),0 10px 24px rgb(0 0 0 / .10)}
+}
+html.plus:root :is(#product,#profile,#cover).cards label:has(:checked),html.plus:root #samples button[aria-pressed=true]{
+  border:2px solid var(--d-accent);background:color-mix(in srgb,var(--d-accent) 7%,#fff);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--d-accent) 16%,transparent),0 8px 22px rgb(0 0 0 / .10)}
+html.plus:root :is(#product,#profile,#cover).cards label:has(:checked)::before,html.plus:root #samples button[aria-pressed=true]::before{
+  content:"";position:absolute;top:8px;right:8px;z-index:2;width:24px;height:24px;border-radius:50%;
+  background:var(--d-accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6.5 12.5l3.5 3.5 7.5-8' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat;
+  box-shadow:0 2px 6px rgb(0 0 0 / .18);display:block}
+html.plus:root :is(#product,#profile,#cover) img,html.plus:root #samples button img{border-radius:max(calc(var(--d-r) - 2px),6px)}
+html.plus:root :is(#product,#profile,#cover) label span,html.plus:root #samples button span{font-weight:600}
+html.plus:root :is(#product,#profile,#cover) label small{color:var(--d-muted);font-weight:400}
+html.plus:root :is(#product,#profile,#cover) label:has(:focus-visible),html.plus:root #samples button:focus-visible{outline:2px solid var(--d-accent);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){html.plus:root :is(#product,#profile,#cover).cards label,html.plus:root #samples button{transition:none}}
