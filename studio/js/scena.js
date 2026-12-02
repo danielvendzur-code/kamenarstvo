@@ -148,7 +148,7 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     const fit=plaque?(selection.type==='urna'?.34:.43):model.kamera??1+.30*(model.sirka-1);
     // Phones frame the grave closer so the stone and its lettering fill the small view.
     // The studio has nothing around the grave, so it frames it closer than the cemetery does.
-    const studioFrame=active==='atelier'?.84:1;
+    const studioFrame=active==='atelier'?(mobile?1.0:.84):1;
     return Math.max(4.72,4.74/camera.aspect)*fit*(mobile?.84:1)*studioFrame;
   }
   let flight=0;
@@ -160,7 +160,10 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     const plaque=['urna','pamatna'].includes(selection.type);
     const bounds=new T.Box3();
     monument.traverse(mesh=>{if(slab?mesh.userData.coverField:mesh.userData.face)bounds.expandByObject(mesh);});
-    const focus=detail?bounds.getCenter(new T.Vector3()):target;
+    const focus=detail?bounds.getCenter(new T.Vector3()):target.clone();
+    // On phones the view controls float over the foot of the scene: aim a little nearer the foot,
+    // which lifts the whole grave above them.
+    if(mobile&&!detail&&!plaque&&key!=='front')focus.add(new T.Vector3(.08,-.1,.32));
     // On a phone the view controls float over the foot of the scene: lift the face clear of them.
     if(detail&&mobile)focus.y-=bounds.getSize(new T.Vector3()).y*.08;
     const size=bounds.getSize(new T.Vector3());
