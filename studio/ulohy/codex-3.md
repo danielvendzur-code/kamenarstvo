@@ -12,3 +12,7 @@ Si Codex číslo 3. Pracujú naraz traja Codexovia (1, 2, 3) a Claude na jadre k
 
 6. **Druhé kolo (vetva `codex/ukazky-3-dalsie`):** ďalších aspoň 5 firiem z toho istého kraja (C). Prvých päť
    (Čulík, Gatial, Helczman, Kamenárstvo Košice, Kredatus) je v PR #21 – nerob ich znova.
+
+7. Jadro medzitým dostalo: reálne proporcie hrobov, prechádzku po cintoríne na úvod, nové karty výberu a nové tvary
+   (Plachta s ružami, Stéla s kamenným krížom, Prírodná stéla s krížom). Pred prácou si stiahni najnovšiu vetvu
+   `claude/wonderful-carson-k76v0a` a ukážky over na nej.
