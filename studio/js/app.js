@@ -308,7 +308,9 @@ async function start(){
   const allowed=[...new Set(prostredia?.povolene??['atelier'])].filter(id=>supported.includes(id));
   if(!allowed.length)allowed.push('atelier');
   const requested=new URLSearchParams(location.search).get('svetlo')??prostredia?.predvolene;
-  const initial=allowed.includes(requested)?requested:allowed[0];
+  // Every demo opens at the cemetery; the studio stays one click away (or ?svetlo=atelier).
+  const urlLight=new URLSearchParams(location.search).get('svetlo');
+  const initial=allowed.includes(urlLight)?urlLight:allowed.includes('rano')?'rano':allowed.includes(requested)?requested:allowed[0];
   const group=el('environments');
   let last=0,environmentId=initial,ready=false,pendingStone,pendingEnvironment;
   const showResult=resultPanel(t,dopyt,catalog,i=>{
@@ -538,13 +540,9 @@ async function start(){
   progress.value=4;await document.fonts.ready;
   // Every shader is compiled and the first frame drawn while the loading screen still shows,
   // so the scene is smooth from its first moment. Then the loading screen fades; the camera stays still.
-  // The opening's first pose is set before the warm-up frame, so the finished view never flashes.
-  const walk=plus&&!restored&&viewer.prepareOpening();
   await viewer.warm();
   const loader=el('loader');
   if(plus&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
-    // The opening walk starts as the loading screen begins to fade, so the first thing seen is motion.
-    if(walk)viewer.opening();
     loader.classList.add('leaving');
     await new Promise(done=>setTimeout(done,560));
   }
