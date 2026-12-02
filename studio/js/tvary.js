@@ -45,7 +45,7 @@ export function blockGeometry(w, h, d, bevel, openTop) {
 
 function sheet(shape,depth,b){
   return new T.ExtrudeGeometry(shape,{depth:depth-2*b,bevelSize:b,bevelThickness:b,
-    bevelSegments:b>.006?7:3,steps:1,curveSegments:96});
+    bevelSegments:b>.012?12:b>.006?7:3,steps:1,curveSegments:96});
 }
 
 function rectangle(x0,y0,x1,y1){
@@ -173,9 +173,8 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
     if(mat===faces||mat===satin||mat===polished)mesh.userData.part='stone';
     return mesh;
   }
-  function profileFace(path,depth,base,z){
+  function profileFace(path,depth,base,z,edge=.008){
     // The catalogue steles have a softly rounded polished edge (about 8 mm), which catches a thin line of light.
-    const edge=.008;
     const mesh=add(sheet(path,depth,edge),tabletFaces,0,base+edge,z-depth/2+edge);
     const bounds=path.getPoints(64);
     const xs=bounds.map(p=>p.x),ys=bounds.map(p=>p.y);
@@ -303,12 +302,14 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
       }
       // Layered catalogue shapes: the polished front slab, with stepped slabs of the same outline behind.
       const fan=!signature?.vrstvy&&shape!=='vrstveny'&&layered[shape]||0;
-      // The rounded edge (8 mm) grows the outline, so the drawn path is inset by it to keep the photographed size.
-      const path=outline(sw-.016,h-.016,shape);
+      // The rounded edge grows the outline, so the drawn path is inset by it to keep the photographed size.
+      // A layered (shell) stone has a full, pillowed front slab and softly rounded steps, as in the catalogue photo.
+      const faceEdge=fan?.018:.008,stepEdge=.012;
+      const path=outline(sw-2*faceEdge,h-2*faceEdge,shape);
       // A layered stone is one block cut in even steps: the face slab and the steps behind it share the thickness,
       // so from the side it reads as a stack of matching slabs, not one thick stone with thin plates behind.
       const faceDepth=fan?depth*.62:depth;
-      const stela=profileFace(path,crafted?faceDepth*1.2:faceDepth,bottom+course,crafted?z+depth*.1:z+(depth-faceDepth)/2);
+      const stela=profileFace(path,crafted?faceDepth*1.2:faceDepth,bottom+course,crafted?z+depth*.1:z+(depth-faceDepth)/2,faceEdge);
       sculptTablet(stela,sw,h,depth);
       // With a standing cross on its left, the stele moves right so the pair sits centred on the plinth.
       if(crossSpan(obrysy[shape])>1)stela.position.x+=sw/2*(crossSpan(obrysy[shape])*2-2)/2;
@@ -378,11 +379,12 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
         // Some catalogue stones have their steps split (rock-pitched): lighter, matt and grainy, not honed.
         const stepFace=model.stiepaneVrstvy?pitched(satin):satin;
         for(let i=1;i<=fan;i++){
-          let back=layerOutline(sw-.016,h-.016,shape,i);
+          let back=layerOutline(sw-2*stepEdge,h-2*stepEdge,shape,i);
           // A split outer step has a broken, irregular rim; the foot stays straight where it beds on the plinth.
           if(model.stiepaneVrstvy&&i===fan)back=splitRim(back);
           const split=model.stiepaneVrstvy&&i===fan;
-          const layer=add(sheet(back,step+.002,split?.004:.008),[stepFace,split?stepFace:polished],0,(crafted?bottom+course:bottom)+.002,rear-step*i+.008-.001);
+          const be=split?.006:stepEdge;
+          const layer=add(sheet(back,step+.002,be),[stepFace,split?stepFace:polished],0,(crafted?bottom+course:bottom)+.002,rear-step*i+be-.001);
           layer.userData.part='stone';
         }
       }
