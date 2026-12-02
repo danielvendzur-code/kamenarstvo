@@ -66,6 +66,8 @@ async function start(){
     }
     setStudioProfiles(custom);
     for(const [id,variant] of Object.entries(custom))t[id]=variant.nazov;
+    // A firm may present shared catalogue shapes that come from its own catalogue under its own names.
+    for(const [id,name] of Object.entries(ukazka.nazvy??{}))t[id]=name;
     document.documentElement.classList.add('client-preview');
   }
   const catalog=await json('./katalog/'+encodeURIComponent(katalog.zaklad)+'.json');
@@ -192,7 +194,8 @@ async function start(){
       // Plain outlines are retired; layered catalogue shapes complete the collection.
       // Shared shapes in the order the studio chose; the frame stela stays a firm's own option.
       const curated=['zvon','kvapka','vlna-prierez','cibula','kniha','okno','srdce-polmesiac','srdce-zlate','stit-kriz','plachta-ruze','stela-kriz','priroda-kriz','kala','luk','dvojvlna','portal-obluk','kniha-podstavec','srdce-dvoch','lalia','vlnovka','plachta','mussla','ovalna-mussla'];
-      sculpted=[...new Set([...own,...curated])];
+      // A firm's own catalogue shapes lead, then its custom models, then the shared collection.
+      sculpted=[...new Set([...(ukazka.prve??[]).filter(id=>available.includes(id)),...own,...curated])];
       const savedIsAvailable=available.includes(savedShape)||
         (variants&&[...retiredProfiles,...universal].includes(savedShape));
       if(savedIsAvailable&&!sculpted.includes(savedShape))sculpted.push(savedShape);
