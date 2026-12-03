@@ -27,7 +27,9 @@ function fitColumn(contour,low,high,left,right){
 // Both canvases use the same glyph outlines. Successively narrower strokes
 // lower the middle of each cut, leaving a sloping polished lip.
 function engraving(mesh,lines,font,finish,anisotropy,resolution){
-  const {left,right,height:h}=(mesh.userData.coverField??mesh.userData.face),w=right-left;
+  const field=mesh.userData.coverField??mesh.userData.face,{left,right,height:h}=field,w=right-left;
+  // Lines share the face's height unless the model letters only a band of it (inside a carved frame).
+  const [low,high]=field.pas??[.08,.80],top=1-high,band=high-low;
   const mask=document.createElement('canvas'),height=document.createElement('canvas');
   mask.width=height.width=Math.max(256,Math.round(resolution*Math.min(1,w/h)));
   mask.height=height.height=Math.max(256,Math.round(resolution*Math.min(1,h/w)));
@@ -35,12 +37,12 @@ function engraving(mesh,lines,font,finish,anisotropy,resolution){
   cut.fillStyle='white';cut.fillRect(0,0,height.width,height.height);
   for(const [text,y,size,center,span] of lines){
     if(!text)continue;
-    let px=size*.72*mask.height;
+    let px=size*band*mask.height;
     ctx.font=px+'px '+font;
     const metrics=ctx.measureText(text);
     let x=mask.width*center,available=mask.width*span;
     if(mesh.userData.face?.contour){
-      const middle=(1-.20-y*.72)*h,halfBand=(px*.66+3)*h/mask.height;
+      const middle=(1-top-y*band)*h,halfBand=(px*.66+3)*h/mask.height;
       const [a,b]=fitColumn(mesh.userData.face.contour,middle-halfBand,middle+halfBand,
         left+w*(center-span/2),left+w*(center+span/2));
       available=(b-a)*mask.width/w;
@@ -49,7 +51,7 @@ function engraving(mesh,lines,font,finish,anisotropy,resolution){
     }
     px*=Math.min(1,available*.82/Math.max(metrics.width,metrics.actualBoundingBoxLeft+metrics.actualBoundingBoxRight,1));
     for(const c of [ctx,cut]){c.font=px+'px '+font;c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';}
-    const baseline=(.20+y*.72)*mask.height;
+    const baseline=(top+y*band)*mask.height;
     // The V-cut's shaded walls frame each gilded letter, which is what makes it read on a busy granite.
     ctx.strokeStyle='rgb(0,0,0)';ctx.lineWidth=Math.max(6,px*.085);ctx.strokeText(text,x,baseline);
     ctx.fillStyle='white';ctx.fillText(text,x,baseline);

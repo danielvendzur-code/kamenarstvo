@@ -32,6 +32,10 @@ Obrys nestačí. Model musí mať všetko, čo je na fotke vidieť, a otvoriť s
   `[{"x":[x0,x1],"y":[y0,y1],"obraz":"data:image/webp;base64,…","kov":true?,"na":"stupen1"?}]`.
   Obrázok je RGBA (priesvitné pozadie, len rytina/bronz), do ~50 kB, súradnice ako pri kríži. Fotku najprv vyrovnaj
   rovnako ako pri obkresľovaní obrysu, inak ornament nesedí. `kov: true` pre bronz/zlato (lesk). Text posuň `textLeft`, aby ornament neprekryl.
+- **Nápis len v časti čela** (napr. vnútri vyrezaného srdca alebo rámu): `obrys.textObrys` = polygón `[[x,y],…]` v súradniciach obrysu
+  a `obrys.textPas` = `[spodok, vrch]` výšky čela (0–1), do ktorého sa zmestia riadky (vzor: Andreastone „Šalianske srdce s rámom“).
+- **Dve vrstvy** (srdce pred zadnou stélou, ovál pred zadnou doskou): `stupne` s jednou čiarou `ciary` po hrane prednej vrstvy
+  a `strana` (`lava`/`prava`) pre časť, ktorá ide dozadu (vzor: Marstone „Michalovská modlitba“).
 - Zo stránky firmy vyber **4 modely** (nie 2), radšej tie s ornamentom alebo krížom – tie firma spozná najrýchlejšie.
 - Kontrola: fotka vs. render spredu musí sedieť aj v ornamente, kríži a kameni, nielen v obryse.
 

@@ -563,7 +563,10 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
           layer.userData.part='stone';
         }
       }
-      if(stela.userData.face)stela.userData.face.contour=path.getPoints(40);
+      // A traced model may letter only inside part of its face (the panel within a carved heart frame).
+      const lettered=obrysy[shape]?.textObrys;
+      if(stela.userData.face)stela.userData.face.contour=lettered?lettered.map(([x,y])=>new T.Vector2(x*sw/2,y*h)):path.getPoints(40);
+      if(stela.userData.face&&obrysy[shape]?.textPas)stela.userData.face.pas=obrysy[shape].textPas;
       stela.rotation.x=tilt;
     }
   }
