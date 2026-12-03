@@ -21,6 +21,20 @@ Majiteľ musí do 10 sekúnd spoznať svoje výrobky. Radšej 5 dokonalých ako 
 - Kamene: iba tie, ktoré firma naozaj ponúka (z jej webu), z katalógu `katalog/zaklad.json`.
 - Spoločné tvary (Zvon, Kvapka, …) sa doplnia automaticky – nepridávaj ich.
 
+## Detaily z fotky – latka kvality (od 4. 12., vzor: Marstone, P3M, Gebo, Líška)
+Obrys nestačí. Model musí mať všetko, čo je na fotke vidieť, a otvoriť sa v kameni z fotky:
+- **`kamen` pri každom profile** (`"kamen": "absolute-black"`): kameň z fotky toho modelu, iba z `katalog.kamene` firmy.
+  Pri výbere modelu sa kameň prepne sám a náhľad modelu sa vyfotí v ňom.
+- **Kríž** `obrys.detaily.kriz`: `{"styl":"zlaty"|"ryty"|"obrys","farba":"tmava"|"cut","x":-0.67,"y":[0.33,0.81],"ramenoY":0.70,"rameno":0.11,"sirka":0.02}`
+  (súradnice ako body obrysu: x od −1 do 1 cez šírku, y od 0 po vrch stély). Miesto odmeraj na fotke, nie odhadom.
+- **Stupne, ryhy, vložky** (`stupne`, `ryhy`, `vlozky`, `skosenie` – pozri `tracedDetails` v `js/tvary.js` a profily Líšky/Tilasu).
+- **Ornament z fotky** `obrys.detaily.rytiny`: strom, ľalie, kríž s ružou, bronz – výrez priamo z fotky firmy:
+  `[{"x":[x0,x1],"y":[y0,y1],"obraz":"data:image/webp;base64,…","kov":true?,"na":"stupen1"?}]`.
+  Obrázok je RGBA (priesvitné pozadie, len rytina/bronz), do ~50 kB, súradnice ako pri kríži. Fotku najprv vyrovnaj
+  rovnako ako pri obkresľovaní obrysu, inak ornament nesedí. `kov: true` pre bronz/zlato (lesk). Text posuň `textLeft`, aby ornament neprekryl.
+- Zo stránky firmy vyber **4 modely** (nie 2), radšej tie s ornamentom alebo krížom – tie firma spozná najrýchlejšie.
+- Kontrola: fotka vs. render spredu musí sedieť aj v ornamente, kríži a kameni, nielen v obryse.
+
 ## Čo zadávateľ nechce (opakované pripomienky – dodrž bezpodmienečne)
 - **Žiadna čierna stéla na farebnom hrobe**, ak to firma na fotke výslovne nemá. Predvolene je celý pomník z jedného kameňa.
 - **Žiadne tenké platne s medzerami** pri vrstvených tvaroch: vrstvy sú jeden pevný blok rezaný do stupňov.
