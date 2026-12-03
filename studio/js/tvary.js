@@ -609,7 +609,9 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
   }
   // A firm may stand the grave on a taller polished plinth (sokel) and build the body in its second stone.
   const bevel=model.zrazenie, footing=coverAssembly?.sokelVyska??.035, shoulder=footing+model.vyskaObruby;
-  const bodyStone=coverAssembly?.teloDruhy&&model.druhyKamen?vytvorZulu(model.druhyKamen,{satin:true}):satin;
+  // A cover-specific contrasting rail follows the main stone when another cover is selected.
+  const railAccent=coverAssembly?.teloDruhy===true||coverAssembly?.teloDruhy===cover;
+  const bodyStone=railAccent&&model.druhyKamen?vytvorZulu(model.druhyKamen,{satin:true}):satin;
   const top=shoulder+model.hrubkaDosky;
   // Mitre the plinth, border and lid together so no square corners protrude.
   function perimeter(x,z,inset=0){
@@ -654,7 +656,7 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
   const rail=model.sirkaObruby;
   ring.holes.push(perimeter(w/2-rail,d/2-rail,rail));
   // The frame's outer face is polished like the cover, as on the photographed graves; a matt frame read as plastic.
-  const railFaces=coverAssembly?.matneTelo?bodyStone:[bodyStone,coverAssembly?.teloDruhy&&model.druhyKamen?vytvorZulu(model.druhyKamen):polished];
+  const railFaces=coverAssembly?.matneTelo?bodyStone:[bodyStone,railAccent&&model.druhyKamen?vytvorZulu(model.druhyKamen):polished];
   const railMesh=add(sheet(ring,model.vyskaObruby,bevel),railFaces,0,footing+bevel,0);
   railMesh.rotation.x=-Math.PI/2;railMesh.userData.part='stone';
   // The cover is a separate slab that oversails the frame by about 2 cm, as on every photographed grave;
