@@ -316,42 +316,52 @@ def mineral_mosaic(rng, density, phases, sampling=(1,1), bands=0, grain_jitter=.
     that shifts the share of the last (dark) phase across the slab."""
     x, y = jittered(rng, grain_jitter)
     ids, edge = cells(rng, density, sampling, 160)
-    tone, kind = per_cell(rng, ids, 2)
+    tone, kind, angle = per_cell(rng, ids, 3)
     if bands:
         beds = seed_value(flow(rng, 5, 16, Y + .35*X, X), ids)
         kind = np.clip(kind - bands*beds, 0, .9999)
     mottle = flow(rng, 36, 36, Y, X)
+    rows, cols = np.indices((N,N))
+    dy = (rows - ids[0] + N//2) % N - N//2
+    dx = (cols - ids[1] + N//2) % N - N//2
+    theta = angle*np.pi*2
+    # Light falls across a polished crystal along its cleavage, and its inside is cloudy, never one flat tone.
+    across = np.clip((dx*np.cos(theta) + dy*np.sin(theta))/(N/density), -1, 1)
+    cloudy = flow(rng, 300, 300, Y, X)
     rgb = np.zeros((N,N,3), 'f'); edges = np.cumsum([p[0] for p in phases]); start = 0
     for (share, dark, light), stop in zip(phases, edges):
         mask = ((kind >= start) & (kind < stop))[...,None]
-        rgb += mask * lerp(dark, light, .8*tone + .2*mottle)
+        rgb += mask * lerp(dark, light, .62*tone + .14*mottle + .16*across + .10*cloudy)
         start = stop
-    # Grain boundaries only faintly darker: crystals interlock, they are not tiles.
-    rgb = blend(rgb, gaussian_filter(edge, .6, mode='wrap')*.06, [20,20,20])
+    # Grain boundaries only faintly darker and slightly soft: crystals interlock, they are not tiles.
+    rgb = blend(rgb, gaussian_filter(edge, .7, mode='wrap')*.10, [20,20,20])
+    rgb = np.stack([gaussian_filter(rgb[...,c], .55, mode='wrap') for c in range(3)], -1)
     rgb = at_rgb(rgb, x, y)
-    rgb += (rng.normal(0,1,(N,N)).astype('f')*1.3 + 1.5*at(mottle,x,y))[...,None]
+    rgb += (rng.normal(0,1,(N,N)).astype('f')*1.6 + 1.5*at(mottle,x,y))[...,None]
     fine = crystals(rng, 700, x, y, .8)
-    rough = 92 + 18*(fine-.5)
+    # A few cleavage faces polish to bright glints.
+    glint = gaussian_filter(np.clip((rng.random((N,N),dtype=np.float32)-.9985)*700, 0, 1), .6, mode='wrap')
+    rough = 92 + 18*(fine-.5) - 240*glint
     return rgb, rough
 
 def impala(rng):
     # Norite: grey-green plagioclase laths interlocked with black pyroxene, a fine salt and pepper.
-    rgb, rough = mineral_mosaic(rng, 230, [(.56,[46,50,48],[74,78,75]),(.03,[92,96,93],[112,116,112]),(.41,[14,15,15],[30,31,30])], (1,1.35))
+    rgb, rough = mineral_mosaic(rng, 330, [(.58,[44,49,47],[80,86,82]),(.04,[96,101,98],[122,127,122]),(.38,[13,14,14],[34,36,35])], (1,1.3))
     return rgb, rough, 84
 
 def aurora(rng):
     # Red granite: red-brown orthoclase, smoky grey quartz and clots of black biotite.
-    rgb, rough = mineral_mosaic(rng, 150, [(.56,[92,46,38],[138,74,60]),(.22,[60,53,51],[94,84,80]),(.22,[16,13,13],[38,30,28])])
+    rgb, rough = mineral_mosaic(rng, 210, [(.56,[92,46,38],[138,74,60]),(.22,[60,53,51],[94,84,80]),(.22,[16,13,13],[38,30,28])])
     return rgb, rough, 84
 
 def viscont_white(rng):
     # Gneiss: white feldspar and translucent grey quartz, black biotite gathered in faint bands.
-    rgb, rough = mineral_mosaic(rng, 210, [(.58,[196,197,193],[222,223,219]),(.30,[146,149,148],[176,179,178]),(.12,[40,42,43],[78,80,80])], (1,1.6), bands=.10)
+    rgb, rough = mineral_mosaic(rng, 290, [(.58,[196,197,193],[222,223,219]),(.30,[146,149,148],[176,179,178]),(.12,[40,42,43],[78,80,80])], (1,1.6), bands=.10)
     return rgb, rough, 88
 
 def indian_juparana(rng):
     # Pink-beige migmatite: pink feldspar, grey quartz, black mica in loose bands.
-    rgb, rough = mineral_mosaic(rng, 200, [(.56,[190,148,128],[220,180,160]),(.30,[136,128,126],[168,160,158]),(.14,[52,44,44],[86,74,72])], (1,1.6), bands=.12)
+    rgb, rough = mineral_mosaic(rng, 280, [(.56,[190,148,128],[220,180,160]),(.30,[136,128,126],[168,160,158]),(.14,[52,44,44],[86,74,72])], (1,1.6), bands=.12)
     return rgb, rough, 88
 
 RECIPES = {
