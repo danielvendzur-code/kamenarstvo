@@ -231,6 +231,8 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     });
   }
   controls.addEventListener('change',()=>{motion();invalidate();});
+  // A photographed ornament arrives after the model is built; draw once more when it does.
+  window.addEventListener('studio-redraw',()=>{renderer.shadowMap.needsUpdate=true;invalidate();});
   controls.addEventListener('start',()=>{orbiting=true;lastMove=0;slowFrames=0;cancelAnimationFrame(flight);onOrbit();});
   controls.addEventListener('end',()=>{
     orbiting=false;
@@ -403,9 +405,15 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     }else return;
     event.preventDefault();
   });
-  function frontImage(){
+  function frontImage({head=false}={}){
     // An independent camera keeps the user's orbit and the canvas layout intact.
-    const bounds=new T.Box3().setFromObject(monument),center=bounds.getCenter(new T.Vector3());
+    const bounds=new T.Box3().setFromObject(monument);
+    if(head){
+      // Frame the headstone itself, from the ground up, as the catalogue photographs do; the grave stays in the foreground.
+      const stone=new T.Box3();monument.traverse(o=>{if(o.userData.face)stone.union(new T.Box3().setFromObject(o));});
+      if(!stone.isEmpty()){stone.min.y=bounds.min.y;bounds.copy(stone);}
+    }
+    const center=bounds.getCenter(new T.Vector3());
     const shot=camera.clone();shot.clearViewOffset();shot.aspect=host.parentElement.clientWidth/host.parentElement.clientHeight;shot.fov=32;
     const coverText=(design?.nameAt==='slab'&&design.people.some(p=>Object.values(p).some(Boolean)))||(design?.verseAt==='slab'&&design.epitaph);
     const facing=coverText?new T.Vector3(0,1.15,1):selection.type==='urna'?new T.Vector3(0,1.25,1):new T.Vector3(0,.30,1);

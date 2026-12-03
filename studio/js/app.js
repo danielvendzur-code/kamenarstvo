@@ -5,6 +5,7 @@ import {loadStone,vzorka} from './kamen.js';
 import {readDesign,designLink,resultPanel} from './vysledok.js';
 import {editor} from './editor.js';
 import {scena} from './scena.js';
+import {decalsReady} from './tvary.js';
 
 async function json(path){
   const response=await fetch(path);
@@ -161,7 +162,7 @@ async function start(){
   const profileThumbs={...workshopPhotos?.profily};
   const profile=choiceSet(el('profile'),[],t,'profiles');
   // At least five covers: the firm's own first, then the universal ones.
-  const coverIds=plus?[...new Set([...(katalog.krycieDosky??[]),'cela','delena','vlnita-skara','sikma-skara','dvojfarebna','zahon-kvapka','priecne-delena','polovicna','strk','kvety'])]:katalog.krycieDosky??['cela'];
+  const coverIds=plus?[...new Set([...(katalog.krycieDosky??[]),'cela','delena','otvorena-kniha','vlnita-skara','sikma-skara','dvojfarebna','oblukova-dvojfarebna','zahon-kvapka','esovity-zahon','priecne-delena','polovicna','strk','kvety'])]:katalog.krycieDosky??['cela'];
   const cover=choiceSet(el('cover'),coverIds,t,'profiles');
   const restored=readDesign();
   // A firm may open on its own typical build instead of the bare default.
@@ -253,7 +254,7 @@ async function start(){
     for(const b of el('accent').children)b.setAttribute('aria-pressed',String(b.value===(accentId??'')));
   }
   function usesAccent(){
-    return cover.value==='dvojfarebna'||accentShapes.includes(profile.value)||
+    return ['dvojfarebna','oblukova-dvojfarebna'].includes(cover.value)||accentShapes.includes(profile.value)||
       Boolean(isStudioProfile(profile.value)&&definition(product.value,profile.value).dvojfarebny);
   }
   const layout=document.querySelector('.layout');
@@ -280,7 +281,8 @@ async function start(){
   const viewer=scena(el('viewport'),modelFor(),catalog.kamene[stoneId],()=>mark(null),selection(),neighbourStones);
   const missingThumbs=Object.keys(custom).filter(id=>!profileThumbs[id]);
   if(plus&&missingThumbs.length&&catalog.kamene.impala){
-    // Firm profiles are photographed here, off screen, in the same grey stone and framing as the catalogue.
+    // Firm profiles are photographed here, off screen, in the catalogue's framing and in the granite
+    // of the firm's own photograph when the profile names one (grey impala otherwise).
     setTimeout(async()=>{
       try{
         const frame=document.createElement('div'),host=document.createElement('div');
@@ -291,14 +293,17 @@ async function start(){
         for(const id of missingThumbs){
           const model={...definition(featuredType,id),druhyKamen:catalog.kamene['viscont-white']};
           if(!mini){mini=scena(host,model,stone,()=>{});await mini.environment('atelier');}
-          mini.change({type:featuredType,shape:id,cover:'cela'},model,stone);
+          const own=katalog.kamene.includes(custom[id].kamen)?catalog.kamene[custom[id].kamen]:null;
+          if(own)await loadStone(own);
+          mini.change({type:featuredType,shape:id,cover:'cela'},model,own??stone);
+          await decalsReady();
           // The catalogue photographs carry the sample lettering; so do the firm's own.
           if(katalog.vzorNapisu){
             await document.fonts.load('24px Cinzel');
             mini.decorate({nameAt:'face',verseAt:'face',font:'Cinzel',finish:'zlata',extras:new Set(),photo:null,
               epitaph:katalog.vzorNapisu.epitaf??'',people:[0,1].map(i=>({first:'',last:'',birth:'',death:'',...katalog.vzorNapisu.osoby?.[i]}))});
           }
-          const shot=new Image();shot.src=mini.frontImage();await shot.decode();
+          const shot=new Image();shot.src=mini.frontImage({head:true});await shot.decode();
           const small=document.createElement('canvas');small.width=540;small.height=Math.round(540*shot.height/shot.width);
           small.getContext('2d').drawImage(shot,0,0,small.width,small.height);
           profileThumbs[id]=small.toDataURL('image/jpeg',.86);
@@ -340,7 +345,7 @@ async function start(){
     const own=isStudioProfile(state.shape)&&definition(state.type,state.shape).dvojfarebny;
     const chosen=state.accent&&catalog.kamene[state.accent];
     if(own){if(!chosen)return null;const name=chosen.nazov;return name===catalog.kamene[state.stone].nazov?null:t.face+' '+name;}
-    if(chosen&&(state.cover==='dvojfarebna'||accentShapes.includes(state.shape)))return t.accent+' '+chosen.nazov;
+    if(chosen&&(['dvojfarebna','oblukova-dvojfarebna'].includes(state.cover)||accentShapes.includes(state.shape)))return t.accent+' '+chosen.nazov;
     return null;
   });
   function state(){
@@ -384,7 +389,12 @@ async function start(){
   const syncEditor=editor(katalog,t,product,viewer,detail,persist,()=>profile.value,()=>viewer.hasCoverField());
 
   product.container.onchange=()=>{profiles();syncEditor();syncEditor.recommend(recommendedInk());apply();syncEditor();syncEditor.flush();mark('angle');};
-  profile.container.onchange=()=>{apply();syncEditor();syncEditor.recommend(recommendedInk());syncEditor.flush();};
+  profile.container.onchange=()=>{
+    // A firm's model opens in the granite of its photograph; the visitor can change it afterwards.
+    const photographed=custom[profile.value]?.kamen;
+    if(photographed&&photographed!==requestedStone&&katalog.kamene.includes(photographed))
+      el('samples').querySelector(`button[value="${photographed}"]`)?.click();
+    apply();syncEditor();syncEditor.recommend(recommendedInk());syncEditor.flush();};
   el('letters').addEventListener('change',event=>{
     if(event.target.matches('[data-placement=nameAt]'))syncEditor.recommend(recommendedInk());
   });
