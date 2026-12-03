@@ -25,7 +25,7 @@ export function tabletSize(model,type,shape){
   if(traced){
     // The photographed stones stand on a plinth about 7% wider on each side: leave room for it.
     // A standing stone cross beside the stele counts in the width the grave has to hold.
-    const span=crossSpan(traced);
+    const span=crossSpan(traced)*(traced.reach??1);
     const height=Math.min(model.vyskaStely*1.05,model.sirka*.92/(traced.aspect*span));
     return {width:height*traced.aspect,height};
   }
@@ -68,7 +68,18 @@ export function twinLeaves(width,height,sweeping=false){
 }
 
 let studioProfiles={};
-export function setStudioProfiles(profiles){studioProfiles=profiles;}
+// A firm's own profile may carry a contour traced from its photograph (`obrys`, the same
+// format as obrysy.js); it is then built exactly like the traced catalogue shapes.
+export function setStudioProfiles(profiles){
+  studioProfiles=profiles;
+  for(const [id,profile] of Object.entries(profiles??{})){
+    if(!profile?.obrys)continue;
+    // Its backing steps may reach past the face: the grave has to hold the whole width.
+    const reach=Math.max(1,...profile.obrys.points.map(([x,,,ox=0])=>Math.abs(x+ox)));
+    obrysy[id]={...profile.obrys,reach};
+    if(profile.obrys.layers)layered[id]=profile.obrys.layers;
+  }
+}
 export function isStudioProfile(id){return Object.hasOwn(studioProfiles,id);}
 
 // Narrow feet for profiles that do not rest on the full pedestal width.
