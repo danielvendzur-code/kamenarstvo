@@ -5,6 +5,7 @@ import {loadStone,vzorka} from './kamen.js';
 import {readDesign,designLink,resultPanel} from './vysledok.js';
 import {editor} from './editor.js';
 import {scena} from './scena.js';
+import {decalsReady} from './tvary.js';
 
 async function json(path){
   const response=await fetch(path);
@@ -268,7 +269,8 @@ async function start(){
   await Promise.all(neighbourStones.map(loadStone));
   const viewer=scena(el('viewport'),modelFor(),catalog.kamene[stoneId],()=>mark(null),selection(),neighbourStones);
   if(plus&&ukazka&&catalog.kamene.impala){
-    // Firm profiles are photographed here, off screen, in the same grey stone and framing as the catalogue.
+    // Firm profiles are photographed here, off screen, in the catalogue's framing and in the granite
+    // of the firm's own photograph when the profile names one (grey impala otherwise).
     setTimeout(async()=>{
       try{
         const frame=document.createElement('div'),host=document.createElement('div');
@@ -279,14 +281,17 @@ async function start(){
         for(const id of Object.keys(custom)){
           const model={...definition(featuredType,id),druhyKamen:catalog.kamene['viscont-white']};
           if(!mini){mini=scena(host,model,stone,()=>{});await mini.environment('atelier');}
-          mini.change({type:featuredType,shape:id,cover:'cela'},model,stone);
+          const own=katalog.kamene.includes(custom[id].kamen)?catalog.kamene[custom[id].kamen]:null;
+          if(own)await loadStone(own);
+          mini.change({type:featuredType,shape:id,cover:'cela'},model,own??stone);
+          await decalsReady();
           // The catalogue photographs carry the sample lettering; so do the firm's own.
           if(katalog.vzorNapisu){
             await document.fonts.load('24px Cinzel');
             mini.decorate({nameAt:'face',verseAt:'face',font:'Cinzel',finish:'zlata',extras:new Set(),photo:null,
               epitaph:katalog.vzorNapisu.epitaf??'',people:[0,1].map(i=>({first:'',last:'',birth:'',death:'',...katalog.vzorNapisu.osoby?.[i]}))});
           }
-          const shot=new Image();shot.src=mini.frontImage();await shot.decode();
+          const shot=new Image();shot.src=mini.frontImage({head:true});await shot.decode();
           const small=document.createElement('canvas');small.width=540;small.height=Math.round(540*shot.height/shot.width);
           small.getContext('2d').drawImage(shot,0,0,small.width,small.height);
           profileThumbs[id]=small.toDataURL('image/jpeg',.86);
@@ -372,7 +377,12 @@ async function start(){
   const syncEditor=editor(katalog,t,product,viewer,detail,persist,()=>profile.value,()=>viewer.hasCoverField());
 
   product.container.onchange=()=>{profiles();syncEditor();syncEditor.recommend(recommendedInk());apply();syncEditor();syncEditor.flush();mark('angle');};
-  profile.container.onchange=()=>{apply();syncEditor();syncEditor.recommend(recommendedInk());syncEditor.flush();};
+  profile.container.onchange=()=>{
+    // A firm's model opens in the granite of its photograph; the visitor can change it afterwards.
+    const photographed=custom[profile.value]?.kamen;
+    if(photographed&&photographed!==requestedStone&&katalog.kamene.includes(photographed))
+      el('samples').querySelector(`button[value="${photographed}"]`)?.click();
+    apply();syncEditor();syncEditor.recommend(recommendedInk());syncEditor.flush();};
   el('letters').addEventListener('change',event=>{
     if(event.target.matches('[data-placement=nameAt]'))syncEditor.recommend(recommendedInk());
   });

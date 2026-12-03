@@ -5,6 +5,10 @@ import {outline,layerOutline,tabletSize,bookLeaf,layered,isStudioProfile,twinLea
 import {obrysy} from './obrysy.js';
 
 // A single closed perimeter avoids coincident end faces and seams at the corners.
+// Photographed ornaments decode asynchronously; off-screen thumbnails wait for them.
+const pendingDecals=new Set();
+export function decalsReady(){return Promise.all([...pendingDecals]);}
+
 export function blockGeometry(w, h, d, bevel, openTop) {
   const x=w/2, z=d/2, b=bevel;
   const rim=[[-x+b,-z],[x-b,-z],[x,-z+b],[x,z-b],
@@ -1084,6 +1088,21 @@ function tracedDetails(stela,sw,h,spec,stoneMats,path){
       geo=new T.TubeGeometry(curve,120,wd/2,6,Boolean(r.uzavrete));geo.scale(1,1,.25);
     }
     const line=new T.Mesh(geo,tone(r.farba));line.position.z=host.z+.0008;host.mesh.add(line);
+  }
+  // Ornaments cut out of the firm's own photograph (a tree, lilies, a cross with rays) and laid on the face
+  // exactly where the photograph shows them; bronze keeps a metallic sheen and a little relief.
+  for(const o of spec.rytiny??[]){
+    const host=hosts[o.na??'tvar']??hosts.tvar,[x0,x1]=o.x.map(X),[y0,y1]=o.y.map(Y);
+    const image=new Image(),map=new T.Texture(image);map.colorSpace=T.SRGBColorSpace;map.anisotropy=8;
+    const mat=new T.MeshStandardMaterial({map,transparent:true,alphaTest:.03,depthWrite:false,roughness:o.kov?.34:.62,
+      metalness:o.kov?.55:0,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+    if(o.kov){mat.bumpMap=map;mat.bumpScale=.6;}
+    mat.visible=false;
+    image.src=o.obraz;
+    const ready=image.decode().then(()=>{map.needsUpdate=true;mat.visible=true;mat.needsUpdate=true;window.dispatchEvent(new Event('studio-redraw'));},()=>{});
+    pendingDecals.add(ready);ready.finally(()=>pendingDecals.delete(ready));
+    const plate=new T.Mesh(new T.PlaneGeometry(x1-x0,y1-y0),mat);
+    plate.position.set((x0+x1)/2,(y0+y1)/2,host.z+.0009);plate.renderOrder=2;host.mesh.add(plate);
   }
   const c=spec.kriz;
   if(c){
