@@ -108,6 +108,7 @@ async function start(){
   const featuredImage=plus?null:ukazka?.nahladTypu;
   const featuredName=ukazka?.nazovZostavy;
   const variants=ukazka?.dalsieProfily;
+  const hasFirmProfiles=type=>type===featuredType||Boolean(ukazka?.dalsieVyhotovenia?.includes(type));
   const typeLabels=featuredName?{...t,[featuredType]:featuredName}:t;
   if(featuredImage&&types.includes(featuredType)){
     types.splice(types.indexOf(featuredType),1);
@@ -116,7 +117,7 @@ async function start(){
   if(ukazka?.materialy)Object.assign(catalog.kamene,ukazka.materialy);
   function definition(id,shape='atelierovy'){
     const baseModel=catalog.pomniky[id]??catalog.dosky[id];
-    if(!ukazka||id!==featuredType)return variants?{...baseModel,tvarPodlaVyhotovenia:true}:baseModel;
+    if(!ukazka||!hasFirmProfiles(id))return variants?{...baseModel,tvarPodlaVyhotovenia:true}:baseModel;
     const variant=shape==='atelierovy'?ukazka:variants?.[shape];
     const assembly=variants?variant?.zostava:ukazka.zostava;
     const {vyskaStely,hrubkaStely}=variant?.rozmery??{};
@@ -186,7 +187,7 @@ async function start(){
   }
   for(const button of el('shape-tools').children)button.onclick=()=>{showShapePart(button.dataset.shapePart);};
   function profiles(savedShape){
-    const available=product.value===featuredType?katalog.tvary:katalog.tvary.filter(id=>!isStudioProfile(id));
+    const available=hasFirmProfiles(product.value)?katalog.tvary:katalog.tvary.filter(id=>!isStudioProfile(id));
     const featured = ukazka?.profily ?? ['atelierovy', 'kniha', 'slza', 'ramena', 'stupnovity', 'vlna'];
     let sculpted = ukazka ? available.filter(id => featured.includes(id) || id === savedShape) : available;
     if(plus&&ukazka){
@@ -226,8 +227,11 @@ async function start(){
   profiles(start?.shape);
   const offered=id=>[...profile.container.querySelectorAll('input')].some(input=>input.value===id);
   if(offered(start?.shape))profile.select(start.shape);
-  // A first visit opens on the Bell, the studio's most convincing shape.
-  else if(!restored&&offered('zvon'))profile.select('zvon');
+  else if(!restored){
+    const firmDefault=ukazka?.prve?.find(offered)??Object.keys(custom).find(offered);
+    if(firmDefault)profile.select(firmDefault);
+    else if(offered('zvon'))profile.select('zvon');
+  }
   if(coverIds.includes(start?.cover))cover.select(start.cover);
   function describe(){
     if(ukazka)document.querySelector('.studio').textContent=catalog.kamene[stoneId].nazov;
