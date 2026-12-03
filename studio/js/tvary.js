@@ -1014,7 +1014,9 @@ function tracedDetails(stela,sw,h,spec,stoneMats,path){
       const one=[...cut,...walk(e,a).slice(1,-1)],two=[...cut.slice().reverse(),...walk(a,e).slice(1,-1)];
       // `strana` names the side that steps back (a fan of ribbons narrowing towards one edge); otherwise the smaller part does.
       const cx=pts=>pts.reduce((t,p)=>t+p.x,0)/pts.length;
-      const back=steps.strana?(cx(one)<cx(two))===(steps.strana==='lava'):Math.abs(area(one))<Math.abs(area(two));
+      // `strany` may name it per line, e.g. a centre panel set back between two halves standing in front of it.
+      const side=steps.strany?.[k]??steps.strana;
+      const back=side?(cx(one)<cx(two))===(side==='lava'):Math.abs(area(one))<Math.abs(area(two));
       const [keep,off]=back?[two,one]:[one,two];
       const piece=(pts,d)=>sheet(new T.Shape(pts),d,b);
       if(k===0){stela.geometry.dispose();stela.geometry=piece(keep,depth);}
