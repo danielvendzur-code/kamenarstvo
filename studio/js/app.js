@@ -158,7 +158,7 @@ async function start(){
   const profileThumbs={};
   const profile=choiceSet(el('profile'),[],t,'profiles');
   // At least five covers: the firm's own first, then the universal ones.
-  const coverIds=plus?[...new Set([...(katalog.krycieDosky??[]),'cela','delena','vlnita-skara','sikma-skara','dvojfarebna','zahon-kvapka','priecne-delena','polovicna','strk','kvety'])]:katalog.krycieDosky??['cela'];
+  const coverIds=plus?[...new Set([...(katalog.krycieDosky??[]),'cela','delena','otvorena-kniha','vlnita-skara','sikma-skara','dvojfarebna','oblukova-dvojfarebna','zahon-kvapka','esovity-zahon','priecne-delena','polovicna','strk','kvety'])]:katalog.krycieDosky??['cela'];
   const cover=choiceSet(el('cover'),coverIds,t,'profiles');
   const restored=readDesign();
   // A firm may open on its own typical build instead of the bare default.
@@ -242,7 +242,7 @@ async function start(){
     for(const b of el('accent').children)b.setAttribute('aria-pressed',String(b.value===(accentId??'')));
   }
   function usesAccent(){
-    return cover.value==='dvojfarebna'||accentShapes.includes(profile.value)||
+    return ['dvojfarebna','oblukova-dvojfarebna'].includes(cover.value)||accentShapes.includes(profile.value)||
       Boolean(isStudioProfile(profile.value)&&definition(product.value,profile.value).dvojfarebny);
   }
   const layout=document.querySelector('.layout');
@@ -328,7 +328,7 @@ async function start(){
     const own=isStudioProfile(state.shape)&&definition(state.type,state.shape).dvojfarebny;
     const chosen=state.accent&&catalog.kamene[state.accent];
     if(own){if(!chosen)return null;const name=chosen.nazov;return name===catalog.kamene[state.stone].nazov?null:t.face+' '+name;}
-    if(chosen&&(state.cover==='dvojfarebna'||accentShapes.includes(state.shape)))return t.accent+' '+chosen.nazov;
+    if(chosen&&(['dvojfarebna','oblukova-dvojfarebna'].includes(state.cover)||accentShapes.includes(state.shape)))return t.accent+' '+chosen.nazov;
     return null;
   });
   function state(){

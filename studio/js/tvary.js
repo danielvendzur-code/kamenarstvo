@@ -102,6 +102,57 @@ function bookSurface(geometry,width,sign){
   groups.forEach(g=>result.addGroup(...g));geometry.dispose();return result;
 }
 
+// Raise a slab's upper surface by lift(x,y), cutting every triangle on a grid of stations so the
+// surface really bends. Below `base` nothing moves; the lift grows to its full value at base+height
+// (height 0 lifts everything), so a bent cover still sits flat on its frame.
+function bendSlab(geometry,lift,{x:[x0,x1,nx],y:[y0,y1,ny],base=0,height=0}){
+  const flat=geometry.index?geometry.toNonIndexed():geometry;
+  const pos=flat.attributes.position,norm=flat.attributes.normal;
+  const xyz=[],directions=[],groups=[],e=1e-4;
+  const share=z=>height?T.MathUtils.clamp((z-base)/height,0,1):1;
+  function clip(points,axis,at,keepLow){
+    const polygon=[];
+    for(let i=0;i<points.length;i++){
+      const a=points[i],b=points[(i+1)%points.length];
+      if(keepLow?a[axis]<=at:a[axis]>=at)polygon.push(a);
+      if((a[axis]<at&&b[axis]>at)||(a[axis]>at&&b[axis]<at))polygon.push(a.clone().lerp(b,(at-a[axis])/(b[axis]-a[axis])));
+    }
+    return polygon;
+  }
+  // Cut a polygon into strips along one axis.
+  function strips(polygon,axis,from,to,n){
+    const step=(to-from)/n,values=polygon.map(v=>v[axis]);
+    const low=Math.floor((Math.min(...values)-from)/step),high=Math.ceil((Math.max(...values)-from)/step)-1;
+    if(high<=low)return [polygon];
+    const out=[];
+    for(let j=low;j<=high;j++){const p=clip(clip(polygon,axis,from+j*step,false),axis,from+(j+1)*step,true);if(p.length>2)out.push(p);}
+    return out;
+  }
+  const list=flat.groups.length?flat.groups:[{start:0,count:pos.count,materialIndex:0}];
+  for(const g of list){
+    const first=xyz.length/3;
+    for(let i=g.start;i<g.start+g.count;i+=3){
+      const vertices=[0,1,2].map(k=>new T.Vector3().fromBufferAttribute(pos,i+k)),n=new T.Vector3().fromBufferAttribute(norm,i);
+      for(const column of strips(vertices,'x',x0,x1,nx))for(const polygon of strips(column,'y',y0,y1,ny))
+        for(let k=1;k<polygon.length-1;k++)for(const v of [polygon[0],polygon[k],polygon[k+1]]){
+          const s=share(v.z),h=lift(v.x,v.y);
+          let normal=n;
+          if(Math.abs(n.z)>.5){
+            const gx=s*(lift(v.x+e,v.y)-lift(v.x-e,v.y))/(2*e),gy=s*(lift(v.x,v.y+e)-lift(v.x,v.y-e))/(2*e);
+            normal=new T.Vector3(n.x-gx*n.z,n.y-gy*n.z,n.z).normalize();
+          }
+          xyz.push(v.x,v.y,v.z+s*h);directions.push(normal.x,normal.y,normal.z);
+        }
+    }
+    groups.push([first,xyz.length/3-first,g.materialIndex]);
+  }
+  const result=new T.BufferGeometry();
+  result.setAttribute('position',new T.Float32BufferAttribute(xyz,3));
+  result.setAttribute('normal',new T.Float32BufferAttribute(directions,3));
+  groups.forEach(g=>result.addGroup(...g));
+  if(flat!==geometry)flat.dispose();geometry.dispose();return result;
+}
+
 const crafts=new Set(['rovny','obluk','srdce','dvojity-obluk','vlna','goticky','vrstveny','lomeny','ramena','zaobleny','slza','oval','zrezane-rohy','sikmy']);
 
 // Contact shading: a soft dark falloff where one block stands on another, the occlusion
@@ -652,21 +703,37 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
     }
     chips.receiveShadow=true;group.add(chips);
   }
-  if(cover==='delena'){
+  // An open book: two leaves along the grave, each rising gently between the spine and its outer edge
+  // (the most frequent cover on the photographed graves of eastern Slovakia).
+  const book=cover==='otvorena-kniha';
+  // The leaves flatten out before the pedestal, which stands level on the head of the slab.
+  const spineEnd=halfD-pedestalReach-.02;
+  const bookLift=book?(x,y=-halfD)=>.026*Math.sin(Math.PI*Math.pow(Math.min(1,Math.abs(x)/halfW),.72))
+    *(1-T.MathUtils.smoothstep(y,spineEnd-.32,spineEnd)):null;
+  const bookGrid={x:[-halfW,halfW,56],y:[-halfD,halfD,30]};
+  if(cover==='delena'||book){
     covers=[rectangle(-halfW,-halfD,-gap,halfD),rectangle(gap,-halfD,halfW,halfD)];
   }else if(cover==='priecne-delena'){
     covers=[rectangle(-halfW,-halfD,halfW,crossSeam-gap),rectangle(-halfW,crossSeam+gap,halfW,halfD)];
   }
   // Asymmetric covers: a seam that waves or runs on the diagonal, a contrasting strip, a drop-shaped bed.
   const seamAt=cover==='vlnita-skara'?y=>w*(.05+.19*Math.sin((y/halfD)*Math.PI*1.05+.35))
-    :cover==='sikma-skara'?y=>w*(-.06+.17*(y/halfD)):null;
+    :cover==='sikma-skara'?y=>w*(-.06+.17*(y/halfD))
+    // Two granites parted by one long arc, the lighter part widening towards the foot.
+    :cover==='oblukova-dvojfarebna'?y=>w*(-.03+.27*Math.pow((y+halfD)/(2*halfD),2.2)):null;
   if(seamAt){
     const steps=48,open=gap+.002,edge=side=>Array.from({length:steps+1},(_,i)=>{const y=-halfD+2*halfD*i/steps;return new T.Vector2(seamAt(y)+side*open,y);});
     const left=new T.Shape([new T.Vector2(-halfW,-halfD),...edge(-1),new T.Vector2(-halfW,halfD)]);
     const right=new T.Shape([new T.Vector2(halfW,halfD),...edge(1).reverse(),new T.Vector2(halfW,-halfD)]);
     covers=[left,right];
+    if(cover==='oblukova-dvojfarebna'){
+      covers=[left];
+      const accent=model.druhyKamen?[vytvorZulu(model.druhyKamen,{satin:true}),vytvorZulu(model.druhyKamen)]:[satin,polished];
+      const part=add(sheet(right,model.hrubkaDosky,bevel),[accent[1],accent[0]],0,shoulder+bevel,0);
+      part.rotation.x=-Math.PI/2;part.userData.part='cover';
+    }
   }
-  if(covers.length>1||cover==='dvojfarebna'){
+  if(covers.length>1||cover==='dvojfarebna'||cover==='oblukova-dvojfarebna'){
     // The joint between slabs reads as a dark line, as the bedding shows through on a real grave.
     const joint=add(new T.PlaneGeometry(2*halfW-.02,2*halfD-.02),new T.MeshStandardMaterial({color:0x14110e,roughness:1}),0,shoulder+bevel+.003,0);
     joint.rotation.x=-Math.PI/2;joint.castShadow=false;
@@ -682,7 +749,21 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
     band.rotation.x=-Math.PI/2;band.userData.part='cover';
   }
   const dropBed=cover==='zahon-kvapka';
-  const sideBed=cover==='bocny-zahon'||dropBed;
+  const sBed=cover==='esovity-zahon';
+  const sideBed=cover==='bocny-zahon'||dropBed||sBed;
+  function sPath(grow){
+    // A bed winding along the grave like a stream, its ends rounded, stopping short of the pedestal.
+    const foot=-d*.36,head=d*.25,half=w*.13+grow,n=48,right=[],left=[];
+    const centre=t=>new T.Vector2(w*(.17+.07*Math.sin(2*Math.PI*t)),foot+(head-foot)*t);
+    for(let i=0;i<=n;i++){
+      const t=i/n,p=centre(t),q=centre(Math.min(1,t+.01)).sub(centre(Math.max(0,t-.01))).normalize(),normal=new T.Vector2(q.y,-q.x);
+      right.push(p.clone().addScaledVector(normal,half));left.push(p.clone().addScaledVector(normal,-half));
+    }
+    const cap=(t,from,sign)=>{const c=centre(t),out=[];for(let k=1;k<12;k++){const a=from+sign*Math.PI*k/12;out.push(new T.Vector2(c.x+half*Math.cos(a),c.y+half*Math.sin(a)));}return out;};
+    const start=Math.atan2(right[n].y-centre(1).y,right[n].x-centre(1).x),end=Math.atan2(left[0].y-centre(0).y,left[0].x-centre(0).x);
+    return new T.Shape([...right,...cap(1,start,1),...left.reverse(),...cap(0,end,1)]);
+  }
+  const bedPath=dropBed?dropPath:sBed?sPath:null;
   function dropPath(grow){
     // A drop lying along the grave, its round end towards the foot, set off the centre line.
     // Grown or shrunk about its centre so the rim, the lip and the bed never cross.
@@ -696,7 +777,7 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
     return new T.Shape(base.getPoints(24).slice(0,-1).map(p=>new T.Vector2(cx+(p.x-cx)*sx,cy+(p.y-cy)*sy)));
   }
   function opening(grow){
-    if(dropBed)return dropPath(grow);
+    if(bedPath)return bedPath(grow);
     if(!sideBed)return recess(w,d,grow);
     const path=new T.Shape();
     path.absellipse(w*.24,-d*.055,w*.145+grow,d*.31+grow,0,2*Math.PI,false,0);
@@ -726,17 +807,18 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
     const bed=add(new T.ShapeGeometry(opening(.012)),soil,0,shoulder-.023,0);
     bed.rotation.x=-Math.PI/2;
     const gravel=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),
-      new T.MeshStandardMaterial({roughness:.95}),Math.round(1100*w));
-    const pebble=new T.Object3D(),tone=new T.Color(),dropPoints=dropBed?dropPath(-.012).getPoints(40):null;
+      new T.MeshStandardMaterial({roughness:.95}),Math.round((sBed?1700:1100)*w));
+    const pebble=new T.Object3D(),tone=new T.Color(),bedPoints=bedPath?bedPath(-.012).getPoints(40):null;
+    const bedBox=bedPoints&&new T.Box2().setFromPoints(bedPoints);
     const inside=(poly,x,y)=>{let c=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];
       if((a.y>y)!==(b.y>y)&&x<(b.x-a.x)*(y-a.y)/(b.y-a.y)+a.x)c=!c;}return c;};
     let seed=4711;
     const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
     for(let i=0;i<gravel.count;i++){
       const r=.004+random()*.007;
-      if(dropBed){
+      if(bedPath){
         let px,py,tries=0;
-        do{px=-w*.17+(random()*2-1)*w*.155;py=-d*.33+random()*d*.62;tries++;}while(tries<20&&!inside(dropPoints,px,py));
+        do{px=bedBox.min.x+random()*(bedBox.max.x-bedBox.min.x);py=bedBox.min.y+random()*(bedBox.max.y-bedBox.min.y);tries++;}while(tries<40&&!inside(bedPoints,px,py));
         pebble.position.set(px,bed.position.y+.001,-py);
       }else if(sideBed){
         const angle=random()*Math.PI*2,radius=Math.sqrt(random())*.98;
@@ -753,10 +835,10 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
       const pos=geometry.attributes.position;
       geometry.setAttribute('slabCut',new T.Float32BufferAttribute(
         Float32Array.from({length:pos.count},(_,i)=>Number(pos.getX(i)>seamAt(pos.getY(i)))),1));
-    }else if(cover==='delena'||cover==='priecne-delena'){
+    }else if(cover==='delena'||cover==='priecne-delena'||book){
       const pos=geometry.attributes.position;
       geometry.setAttribute('slabCut',new T.Float32BufferAttribute(
-        Float32Array.from({length:pos.count},(_,i)=>Number(cover==='delena'?pos.getX(i)>0:pos.getY(i)>crossSeam)),1));
+        Float32Array.from({length:pos.count},(_,i)=>Number(cover!=='priecne-delena'?pos.getX(i)>0:pos.getY(i)>crossSeam)),1));
     }
     return geometry;
   }
@@ -782,7 +864,9 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
       if(next!==slot){body.addGroup(indices.length,0,next);slot=next;}
       body.groups.at(-1).count+=3;indices.push(i,i+1,i+2);
     }
-    body.setIndex(indices);const edge=add(markSlabs(body),[chamfer,coverAssembly?.matnaHrana?satin:chamfer],0,shoulder+bevel,0);
+    body.setIndex(indices);
+    const shaped=bookLift?bendSlab(body,bookLift,{...bookGrid,base:-bevel,height:model.hrubkaDosky}):body;
+    const edge=add(markSlabs(shaped),[chamfer,coverAssembly?.matnaHrana?satin:chamfer],0,shoulder+bevel,0);
     edge.rotation.x=-Math.PI/2;edge.userData.part='cover';
   }
   // Reuse the body's cap triangles so even the curved flower opening shares
@@ -790,11 +874,11 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
   const cap=new T.BufferGeometry();
   cap.setAttribute('position',new T.Float32BufferAttribute(capPositions,3));
   cap.computeVertexNormals();
-  const face=makeCoverFace(markSlabs(cap));
+  const face=makeCoverFace(markSlabs(bookLift?bendSlab(cap,bookLift,bookGrid):cap));
   face.userData.part='cover';
   // Reserve a continuous engraving field away from the split, flower bed and footing.
-  const fieldWidth=w*(twinBed?.26:cover==='delena'?.44:dropBed?.40:sideBed?.49:seamAt?.36:strip?.56:.82),
-    cx=cover==='delena'?-w*.25:dropBed?w*.22:sideBed?-w*.20:seamAt?-w*.27:strip?-w*.13:0;
+  const fieldWidth=w*(twinBed?.26:sBed?.36:cover==='delena'||book?.44:dropBed?.40:sideBed?.49:seamAt?.36:strip?.56:.82),
+    cx=sBed?-w*.28:cover==='delena'||book?-w*.25:dropBed?w*.22:sideBed?-w*.20:seamAt?-w*.27:strip?-w*.13:0;
   let fieldHeight=d*(cover==='kvety'?.31:.50),cy=cover==='kvety'?d*.12:cover==='priecne-delena'?-d*.20:0;
   if(gravelBed){
     // Only the part of the head slab in front of the pedestal can carry lettering.
@@ -840,9 +924,10 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
   }
   addTablet(model.hrubkaStely,top+baseHeight,z,shape==='kniha'?-.018:0);
   // Decorations read the free surfaces of the grave from here.
-  group.userData.surface={top,pedestalFront:z+(assembly?.hlbkaPodstavca??.24)/2,
+  group.userData.surface={top,lift:bookLift,pedestalFront:z+(assembly?.hlbkaPodstavca??.24)/2,
     gravelFrom:gravelBed?-halfD+slabDepth:null,gravelTop:shoulder+.004,
     recess:cover==='kvety'?{x0:-w*.29,x1:w*.29,z0:d*.08,z1:d*.35}
+      :sBed?{x0:-w*.04,x1:w*.38,z0:-d*.38,z1:d*.47}
       :dropBed?{x0:-w*.30,x1:-w*.04,z0:-d*.12,z1:d*.30}
       :sideBed?{x0:w*.095,x1:w*.385,z0:-d*.255,z1:d*.365}:null};
   return group;
