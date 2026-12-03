@@ -896,6 +896,58 @@ function tracedDetails(stela,sw,h,spec,stoneMats,path){
   const groove=new T.MeshStandardMaterial({color:pale?0x55514c:0x67645f,roughness:.45,metalness:.05});
   const tone=c=>c==='zlata'?gold:c==='tmava'?dark:c==='seda'?groove:cut;
   const hosts={tvar:{mesh:stela,z:face.z}};
+  const V=([x,y])=>new T.Vector2(X(x),Y(y));
+  const ring=(()=>{const r=path.getPoints();if(r.length>1&&r[0].distanceTo(r.at(-1))<1e-6)r.pop();return r;})();
+  const nearest=(pts,p)=>{let best=0,d=Infinity;pts.forEach((q,i)=>{const e=q.distanceToSquared(p);if(e<d){d=e;best=i;}});return best;};
+  const area=pts=>pts.reduce((s,p,i)=>{const q=pts[(i+1)%pts.length];return s+p.x*q.y-q.x*p.y;},0)/2;
+  // Steps cut into the face, not through the stone: each line splits off the smaller part of the face,
+  // which stands back by `hlbka` more than the part before it, as on a shell-cut or notched stone.
+  const steps=spec.stupne;
+  if(steps){
+    const opts=stela.geometry.parameters.options,b=opts.bevelThickness,depth=opts.depth+2*b,r=steps.hlbka??.01;
+    let rest=ring;
+    steps.ciary.forEach((line,k)=>{
+      // A smooth step follows a spline through its points; otherwise the points are joined straight (a sharp crack).
+      const cut=steps.hladke?new T.SplineCurve(line.map(V)).getPoints(80):line.map(V),n=rest.length,a=nearest(rest,cut[0]),e=nearest(rest,cut.at(-1));
+      // A line that grazes the edge may stray outside the stone; only its points inside it are kept.
+      const inside=q=>{let c=false;for(let i=0,j=n-1;i<n;j=i++){const A=rest[i],B=rest[j];
+        if((A.y>q.y)!==(B.y>q.y)&&q.x<(B.x-A.x)*(q.y-A.y)/(B.y-A.y)+A.x)c=!c;}return c;};
+      const mid=cut.slice(1,-1).filter(inside);cut.length=0;cut.push(rest[a].clone(),...mid,rest[e].clone());
+      const walk=(from,to)=>{const out=[];for(let i=from;;i=(i+1)%n){out.push(rest[i]);if(i===to)break;}return out;};
+      const one=[...cut,...walk(e,a).slice(1,-1)],two=[...cut.slice().reverse(),...walk(a,e).slice(1,-1)];
+      const [keep,off]=Math.abs(area(one))>Math.abs(area(two))?[one,two]:[two,one];
+      const piece=(pts,d)=>sheet(new T.Shape(pts),d,b);
+      if(k===0){stela.geometry.dispose();stela.geometry=piece(keep,depth);}
+      else hosts['stupen'+k].mesh.geometry=(hosts['stupen'+k].mesh.geometry.dispose(),piece(keep,depth-k*r));
+      const m=new T.Mesh(piece(off,depth-(k+1)*r),stela.material);m.castShadow=m.receiveShadow=true;stela.add(m);
+      hosts['stupen'+(k+1)]={mesh:m,z:face.z-(k+1)*r,local:true};
+      rest=off;
+    });
+    // Ornaments on a step are placed in the stele's own coordinates, so they hang on the stele at the step's depth.
+    for(const key in hosts)if(hosts[key].local)hosts[key]={mesh:stela,z:hosts[key].z};
+    hosts.vyrez=hosts.stupen1;
+  }
+  // A chamfer along part of the edge: the face is cut back at an angle there instead of the plain rounded arris.
+  const bevel=spec.skosenie;
+  if(bevel){
+    const g=stela.geometry,opts=g.parameters.options,b=opts.bevelThickness,front=opts.depth;
+    const s=[0];for(let i=1;i<ring.length;i++)s.push(s[i-1]+ring[i].distanceTo(ring[i-1]));
+    // The chamfer runs forward along the outline from `od` to `do`, across the start of the outline if need be.
+    const L=s.at(-1)+ring.at(-1).distanceTo(ring[0]),ia=nearest(ring,V(bevel.od)),ib=nearest(ring,V(bevel.do));
+    const along=t=>((t-s[ia])%L+L)%L,span=along(s[ib]);
+    const run=bevel.nabeh??.05,wide=bevel.sirka??.03,deep=bevel.hlbka??.025,sign=area(ring)>0?1:-1;
+    const weight=t=>{const a=along(t),u=Math.min(a/run,(span-a)/run);return u<=0?0:u>=1?1:u*u*(3-2*u);};
+    const inward=ring.map((p,i)=>{const q=ring[Math.min(ring.length-1,i+8)],o=ring[Math.max(0,i-8)];
+      return new T.Vector2(-(q.y-o.y),q.x-o.x).normalize().multiplyScalar(sign);});
+    const pos=g.attributes.position,p=new T.Vector2();
+    for(let v=0;v<pos.count;v++){
+      const z=pos.getZ(v);if(z<front-1e-5)continue;
+      p.set(pos.getX(v),pos.getY(v));const i=nearest(ring,p),w=weight(s[i]);if(!w)continue;
+      const t=Math.min(1,Math.max(0,(z-front)/b));
+      pos.setXYZ(v,p.x+inward[i].x*wide*w*t,p.y+inward[i].y*wide*w*t,z-deep*w*(1-t));
+    }
+    pos.needsUpdate=true;g.computeVertexNormals();
+  }
   // A raised part: buried 4 mm in the surface under it, standing out by `out`, with a small polished arris.
   const raise=(shape,out,host,materials,edge=.0035)=>{
     const m=new T.Mesh(sheet(shape,out+.004,edge),materials);
@@ -932,6 +984,11 @@ function tracedDetails(stela,sw,h,spec,stoneMats,path){
     const wing=new T.Shape(k.body.map(([x,y])=>new T.Vector2(X(x),Y(y))));
     hosts.kridlo=raise(wing,k.vystup??.015,hosts.tvar,k.svetlost?stoneMats.map(mm=>lighter(mm,k.svetlost)):stoneMats,.003);
     if(stela.userData.face)stela.userData.face.left=Math.max(stela.userData.face.left,X(Math.max(...k.body.map(([x])=>x)))+.02);
+  }
+  // Inlays: a band of paler stone set flush into the face, such as a grey sweep between two dark parts.
+  for(const v of spec.vlozky??[]){
+    const band=new T.Shape(v.body.map(([x,y])=>new T.Vector2(X(x),Y(y))));
+    raise(band,v.vystup??.0015,hosts[v.na??'tvar']??hosts.tvar,stoneMats.map(mm=>lighter(mm,v.svetlost??1)),.001);
   }
   for(const r of spec.ryhy??[]){
     const host=hosts[r.na??'tvar']??hosts.tvar,wd=r.sirka??.005;
