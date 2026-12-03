@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {vytvorZulu} from './kamen.js';
 import {exclusiveMonument} from './exkluzivne.js';
-import {outline,layerOutline,tabletSize,bookLeaf,layered,isStudioProfile,twinLeaves} from './profily.js';
+import {outline,layerOutline,tabletSize,bookLeaf,layered,isStudioProfile,twinLeaves,crossSpan} from './profily.js';
 import {obrysy} from './obrysy.js';
 
 // A single closed perimeter avoids coincident end faces and seams at the corners.
@@ -45,7 +45,7 @@ export function blockGeometry(w, h, d, bevel, openTop) {
 
 function sheet(shape,depth,b){
   return new T.ExtrudeGeometry(shape,{depth:depth-2*b,bevelSize:b,bevelThickness:b,
-    bevelSegments:b>.006?7:3,steps:1,curveSegments:96});
+    bevelSegments:b>.012?12:b>.006?7:3,steps:1,curveSegments:96});
 }
 
 function rectangle(x0,y0,x1,y1){
@@ -104,6 +104,111 @@ function bookSurface(geometry,width,sign){
 
 const crafts=new Set(['rovny','obluk','srdce','dvojity-obluk','vlna','goticky','vrstveny','lomeny','ramena','zaobleny','slza','oval','zrezane-rohy','sikmy']);
 
+// Contact shading: a soft dark falloff where one block stands on another, the occlusion
+// a photograph always shows and a direct light alone never draws.
+let aoTexture;
+function contactShade(w,d,y,z,soft,strength){
+  if(!aoTexture){
+    const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
+    g.filter='blur(22px)';g.fillStyle='#000';g.fillRect(48,48,160,160);
+    aoTexture=new T.CanvasTexture(c);
+  }
+  const plane=new T.Mesh(new T.PlaneGeometry(w+2*soft,d+2*soft),new T.MeshBasicMaterial({color:0x000000,alphaMap:aoTexture,
+    transparent:true,opacity:strength,depthWrite:false,toneMapped:false,fog:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));
+  plane.rotation.x=-Math.PI/2;plane.position.set(0,y,z);plane.renderOrder=2;plane.castShadow=plane.receiveShadow=false;
+  plane.userData.shade=true;
+  return plane;
+}
+
+// An unworked rock stele: one closed mesh (sides in layers, back and front in rings shrinking to the centre),
+// every vertex pushed by smooth 3D noise, then shaded flat so it reads as split, chipped stone.
+function noise3(seed){
+  const hash=(x,y,z)=>{let h=(x*374761393+y*668265263+z*2147483647+seed*974634257)|0;h=Math.imul(h^(h>>>13),1274126177);return ((h^(h>>>16))>>>0)/4294967296;};
+  const fade=t=>t*t*(3-2*t),lerp=(a,b,t)=>a+(b-a)*t;
+  return (x,y,z)=>{
+    const X=Math.floor(x),Y=Math.floor(y),Z=Math.floor(z),u=fade(x-X),v=fade(y-Y),w=fade(z-Z);
+    const c=(i,j,k)=>hash(X+i,Y+j,Z+k);
+    return lerp(lerp(lerp(c(0,0,0),c(1,0,0),u),lerp(c(0,1,0),c(1,1,0),u),v),
+                lerp(lerp(c(0,0,1),c(1,0,1),u),lerp(c(0,1,1),c(1,1,1),u),v),w)*2-1;
+  };
+}
+function rockGeometry(path,depth,{hlbka=.012,seed=3,leskZadu=false}={}){
+  const pts=path.getSpacedPoints(Math.max(60,Math.round(path.getLength()/.018))).slice(0,-1),n=pts.length;
+  let cx=0,cy=0;for(const p of pts){cx+=p.x;cy+=p.y;}cx/=n;cy/=n*1.15;
+  const layers=Math.max(3,Math.ceil(depth/.02)),backRings=22,frontRings=[1,.985,.97,.94,.8,.5];
+  const pos=[],idx=[],kind=[],ringOf=[];
+  const vert=(x,y,z,k,r=1)=>{pos.push(x,y,z);kind.push(k);ringOf.push(r);return pos.length/3-1;};
+  // side layers from the back (z=0) to the front (z=depth)
+  const side=[];for(let j=0;j<=layers;j++)side.push(pts.map(p=>vert(p.x,p.y,depth*j/layers,j===0?1:j===layers?2:0)));
+  for(let j=0;j<layers;j++)for(let i=0;i<n;i++){const a=side[j][i],b=side[j][(i+1)%n],c=side[j+1][(i+1)%n],d=side[j+1][i];idx.push(a,b,c,a,c,d);}
+  const cap=(ring0,scales,z,k,flip)=>{
+    let prev=ring0;
+    for(const s of scales.slice(1)){
+      const ring=pts.map(p=>vert(cx+(p.x-cx)*s,cy+(p.y-cy)*s,z,k,s));
+      for(let i=0;i<n;i++){const a=prev[i],b=prev[(i+1)%n],c=ring[(i+1)%n],d=ring[i];flip?idx.push(a,c,b,a,d,c):idx.push(a,b,c,a,c,d);}
+      prev=ring;
+    }
+    const centre=vert(cx,cy,z,k,0);
+    for(let i=0;i<n;i++)flip?idx.push(prev[i],centre,prev[(i+1)%n]):idx.push(prev[i],prev[(i+1)%n],centre);
+  };
+  const sideEnd=idx.length;
+  // A stone polished on its back and split on its face swaps the two caps.
+  cap(side[0],leskZadu?frontRings:Array.from({length:backRings},(_,i)=>1-i/backRings),0,1,true);
+  const backEnd=idx.length;
+  cap(side[layers],leskZadu?Array.from({length:backRings},(_,i)=>1-i/backRings):frontRings,depth,2,false);
+  // outward direction of the outline at each point, for the sides
+  const out=pts.map((p,i)=>{const a=pts[(i+n-1)%n],b=pts[(i+1)%n],tx=b.x-a.x,ty=b.y-a.y,l=Math.hypot(tx,ty)||1;return [ty/l,-tx/l];});
+  const N1=noise3(seed),N2=noise3(seed+7),N3=noise3(seed+13);
+  const rough=(x,y,z)=>N1(x*5,y*5,z*5)*.62+N2(x*14,y*14,z*14)*.28+N3(x*38,y*38,z*38)*.1;
+  for(let v=0;v<pos.length/3;v++){
+    const x=pos[3*v],y=pos[3*v+1],z=pos[3*v+2],k=kind[v];
+    const i=v<side.length*n?v%n:-1;
+    let dx=0,dy=0,dz=0;const r=rough(x,y,z)*hlbka;
+    if(i>=0){dx+=out[i][0]*r;dy+=out[i][1]*r;}
+    if(k===1&&!leskZadu){                        // the back bulges a little and is as rough as the sides
+      const bulge=i>=0?0:.018*Math.min(1,Math.hypot((x-cx)/.4,(y-cy)/.45));
+      dz-=(rough(x+3,y,z)*1.3+.4)*hlbka+(.018-bulge);
+    }
+    // the polished cap's rim only falls back from the polished plane, most at the very edge, as a split arris does
+    if(k===(leskZadu?1:2)){const edge=i>=0?1:leskZadu?(ringOf[v]>.98?.45:0):.45,s=leskZadu?1:-1;dz+=s*(Math.abs(rough(x,y+3,z))*hlbka*edge+(i>=0?hlbka*.35:0));}
+    if(k===2&&leskZadu){
+      // A split face: the relief is deep at the broken edges and settles towards the middle, where the lettering sits.
+      const r0=ringOf[v],amp=i>=0?1:.12+.88*Math.max(0,(r0-.55)/.45)**2;
+      dz+=rough(x+3,y,z)*hlbka*amp-(i>=0?hlbka*.25:0);
+    }
+    if(y<.004)dy=0;                              // the foot stands flat
+    pos[3*v]=x+dx;pos[3*v+1]=Math.max(0,y+dy);pos[3*v+2]=z+dz;
+  }
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(idx);
+  const flat=g.toNonIndexed();
+  const P=flat.attributes.position,uv=new Float32Array(P.count*2);
+  for(let v=0;v<P.count;v++){uv[2*v]=P.getX(v)+P.getZ(v);uv[2*v+1]=P.getY(v)+P.getZ(v)*.5;}
+  flat.setAttribute('uv',new T.BufferAttribute(uv,2));flat.computeVertexNormals();
+  if(leskZadu){flat.addGroup(0,sideEnd,0);flat.addGroup(sideEnd,backEnd-sideEnd,1);flat.addGroup(backEnd,P.count-backEnd,0);}
+  else flat.addGroup(0,P.count,0);
+  return flat;
+}
+
+// Split (rock-pitched) stone: the honed material, paler and roughened with a fine procedural relief.
+let pitchRelief;
+function pitched(satin){
+  if(!pitchRelief){
+    const n=256,data=new Uint8Array(n*n*4);let seed=7;
+    const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+    const g=new Float32Array(n*n).map(()=>rnd());
+    for(let pass=0;pass<2;pass++)for(let i=0;i<n*n;i++){
+      const x=i%n,y=(i/n)|0;g[i]=(g[i]*2+g[((y+1)%n)*n+x]+g[y*n+(x+1)%n]+g[((y+n-1)%n)*n+x]+g[y*n+(x+n-1)%n])/6;
+    }
+    for(let i=0;i<n*n;i++){const v=Math.max(0,Math.min(255,(g[i]-.5)*3*255+128));data.set([v,v,v,255],i*4);}
+    pitchRelief=new T.DataTexture(data,n,n);pitchRelief.wrapS=pitchRelief.wrapT=T.RepeatWrapping;
+    pitchRelief.repeat.set(5,5);pitchRelief.needsUpdate=true;
+  }
+  const m=satin.clone();m.customProgramCacheKey=()=>'granite-pitched';
+  m.onBeforeCompile=(shader,renderer)=>{satin.onBeforeCompile(shader,renderer);if(shader.uniforms.stoneLift)shader.uniforms.stoneLift.value+=.14;};
+  // Unworked stone is matt: no coat, a weak dull specular and little of the sky in it.
+  m.roughness=1;m.clearcoat=0;m.specularIntensity=.25;m.envMapIntensity=.35;m.bumpMap=pitchRelief;m.bumpScale=3;return m;
+}
+
 export function pomnik(model,polished,satin,makeCoverFace,selection={}){
   const {sirka:w,dlzka:d,vyskaStely:h}=model;
   const {type='jednohrob',shape='rovny',cover='cela'}=selection;
@@ -123,10 +228,9 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
     if(mat===faces||mat===satin||mat===polished)mesh.userData.part='stone';
     return mesh;
   }
-  function profileFace(path,depth,base,z){
-    // A generous rounded arris keeps the stele soft in profile, as hand-finished stone is.
-    const edge=.011;
-    const mesh=add(sheet(path,depth,edge),tabletFaces,0,base+edge,z-depth/2+edge);
+  function profileFace(path,depth,base,z,edge=.008,mats=tabletFaces){
+    // The catalogue steles have a softly rounded polished edge (about 8 mm), which catches a thin line of light.
+    const mesh=add(sheet(path,depth,edge),mats,0,base+edge,z-depth/2+edge);
     const bounds=path.getPoints(64);
     const xs=bounds.map(p=>p.x),ys=bounds.map(p=>p.y);
     mesh.userData.face={left:Math.min(...xs),right:Math.max(...xs),height:Math.max(...ys),z:depth-edge};
@@ -217,12 +321,40 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
     const {width:sw,height:h}=tabletSize(model,type,shape);
     const second=model.druhyKamen?[vytvorZulu(model.druhyKamen),vytvorZulu(model.druhyKamen,{satin:true})]:faces;
     if(!tilt&&type!=='pamatna'&&exclusiveMonument(shape,{sw,h,depth,bottom,z,faces,second,group,type}))return;
-    if(shape==='duet'||signature?.dvojstela){
-      for(const [i,{leaf,x}] of twinLeaves(sw-.008,h-.008,Boolean(signature?.dvojstela)).entries()){
-        const panel=profileFace(leaf,depth,bottom,z+(i===0?.025:-.014));
+    const pair=signature?.dvojstela;
+    if(pair?.dosky){
+      // Two flat plates as photographed: their own widths and heights, a joint between them, standing parallel.
+      const gap=sw*(pair.medzera??.037),plates=pair.dosky,total=plates.reduce((t,p)=>t+(p.podiel??1),0);
+      let x0=-sw/2;
+      plates.forEach((plate,i)=>{
+        const pw=(sw-gap*(plates.length-1))*(plate.podiel??1)/total,ph=h*(plate.vyska??1),e=pair.hrana??.004;
+        let leaf;
+        if(plate.obrys){
+          // A drawn leaf (x across the whole stone from -.5 to .5, y up its height): straight foot, smooth sides,
+          // broken only at points marked sharp ([x,y,1]), such as the tip of a flame.
+          const [a,b,...rest]=plate.obrys;
+          leaf=new T.Shape();leaf.moveTo(a[0]*sw,a[1]*h);leaf.lineTo(b[0]*sw,b[1]*h);
+          let run=[];
+          rest.forEach((p,k)=>{run.push(new T.Vector2(p[0]*sw,p[1]*h));if(p[2]||k===rest.length-1){leaf.splineThru(run);run=[];}});
+          leaf.closePath();
+        }else{
+          // The rounded edge grows the outline, so the drawn plate is inset by it.
+          leaf=rectangle(-pw/2+e,0,pw/2-e,ph-2*e);
+        }
+        const panel=profileFace(leaf,depth,bottom,z+depth*(plate.z??0),e);
+        if(!plate.obrys){panel.position.x=x0+pw/2;x0+=pw+gap;}
+        const ornament=pair.kriz?.doska===i;
+        if(ornament)catalogueOrnaments(panel,plate.obrys?sw:pw,plate.obrys?h:ph,{cross:pair.kriz,textLeft:-1});
+        // The plate carrying the cross holds no lettering; the names go on the other one.
+        if(ornament)delete panel.userData.face;else{panel.userData.face.contour=leaf.getPoints(8);panel.userData.face.separate=true;}
+      });
+    }else if(shape==='duet'||pair){
+      for(const [i,{leaf,x}] of twinLeaves(sw-.008,h-.008,Boolean(pair)).entries()){
+        // Two upright leaves side by side, the second set a little back: no lean, no V.
+        const panel=profileFace(leaf,depth,bottom,z+(i===0?.012:-.012));
         panel.position.x=x;
         panel.rotation.x=tilt;
-        panel.rotation.y=i===0?.047:-.040;
+        panel.rotation.y=i===0?.012:-.012;
         panel.userData.face.contour=leaf.getPoints(48);
         panel.userData.face.separate=true;
       }
@@ -243,19 +375,65 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
       const crafted=model.remeslo&&crafts.has(shape)&&!signature&&!tilt;
       const course=crafted?.04:0;
       if(crafted){
-        block(sw*1.06,course,depth*1.9,bottom,z-depth*.25,faces);
+        // The polished course also carries a standing stone cross beside the stele.
+        const cross=obrysy[shape]?.cross?.style==='stone'?obrysy[shape].cross:null;
+        const courseWidth=cross?Math.max(sw*1.06,sw*Math.max(1,-Math.min(cross.x[0],cross.ax[0]))+.05):sw*1.06;
+        block(courseWidth,course,depth*1.9,bottom,z-depth*.25,faces);
         const back=outline(sw*1.075,h*1.035,shape);
         add(sheet(back,depth*.7,.004),[satin,satin],0,bottom+course+.004,z-depth*1.05);
       }
       // Layered catalogue shapes: the polished front slab, with stepped slabs of the same outline behind.
       const fan=!signature?.vrstvy&&shape!=='vrstveny'&&layered[shape]||0;
-      const path=outline(sw-.008,h-.008,shape);
-      // Layered stones are thinner at the face: the depth is carried by the slabs behind.
-      const faceDepth=fan?depth*.7:depth;
-      const stela=profileFace(path,crafted?faceDepth*1.2:faceDepth,bottom+course,crafted?z+depth*.1:z+(depth-faceDepth)/2);
+      // The rounded edge grows the outline, so the drawn path is inset by it to keep the photographed size.
+      // A layered (shell) stone has a full, pillowed front slab and softly rounded steps, as in the catalogue photo.
+      // A rock stele (skala) has a polished face and split, pale, rough sides with a broken outline.
+      const rock=signature?.skala;
+      const faceEdge=rock?.003:fan?.018:.008,stepEdge=.012;
+      const path=outline(sw-2*faceEdge,h-2*faceEdge,shape);
+      // A layered stone is one block cut in even steps: the face slab and the steps behind it share the thickness,
+      // so from the side it reads as a stack of matching slabs, not one thick stone with thin plates behind.
+      const faceDepth=fan?depth*.62:depth;
+      // A layered stone is carved from one block: each slab runs on into the larger one behind it,
+      // so its back edge is buried there and the steps meet in a clean inside corner, not a glued seam.
+      const plates=fan?0:signature?.vrstvy??layered[shape]??0;
+      const buried=fan?.03:plates?.02:0;
+      const rough=rock&&pitched(tabletFaces[1]);
+      const stela=profileFace(path,(crafted?faceDepth*1.2:faceDepth)+buried,bottom+course,(crafted?z+depth*.1:z+(depth-faceDepth)/2)-buried/2,faceEdge,
+        rock?[rough,rough]:tabletFaces);
       sculptTablet(stela,sw,h,depth);
+      if(rock){
+        // Only the middle of the front is polished; a band of split stone runs round the top and sides.
+        // The polished plate carries the lettering, so the face moves onto it.
+        const m=rock.okraj??.025,face=stela.userData.face;
+        stela.geometry.dispose();stela.geometry=rockGeometry(path,crafted?faceDepth*1.2:faceDepth,rock);
+        stela.geometry.translate(0,0,-faceEdge);
+        if(rock.leskZadu){
+          // Split all over the face, the lettering cut into it, and only the back polished.
+          stela.material=[rough,tabletFaces[0]];face.left+=m;face.right-=m;face.height-=m;face.z+=(rock.hlbka??.012)*.12;
+          face.contour=outline(sw-2*faceEdge-2*m,h-2*faceEdge-m,shape).getPoints(40);
+        }else{
+        const platePath=outline(sw-2*faceEdge-2*m,h-2*faceEdge-m,shape);
+        const polishedFace=new T.Mesh(sheet(platePath,.006,.0015),tabletFaces);
+        polishedFace.position.z=face.z-.002;polishedFace.castShadow=polishedFace.receiveShadow=true;stela.add(polishedFace);
+        polishedFace.userData.face={...face,z:.0045,left:face.left+m,right:face.right-m,height:face.height-m,contour:platePath.getPoints(40)};
+        delete stela.userData.face;
+        }
+      }
+      // With a standing cross on its left, the stele moves right so the pair sits centred on the plinth.
+      if(crossSpan(obrysy[shape])>1)stela.position.x+=sw/2*(crossSpan(obrysy[shape])*2-2)/2;
+      {
+        // The bedding joint: a dark hairline where the stele stands on its plinth, as on every real monument.
+        const foot=path.getPoints(96).filter(p=>p.y<.004),l=Math.min(...foot.map(p=>p.x)),r=Math.max(...foot.map(p=>p.x));
+        if(Number.isFinite(l)&&r-l>.05){
+          const joint=new T.Mesh(new T.BoxGeometry(r-l+.006,.003,depth+.006),new T.MeshStandardMaterial({color:0x17130f,roughness:1}));
+          joint.position.set((l+r)/2+stela.position.x,bottom+course+.0012,crafted?z+depth*.1:z);joint.receiveShadow=true;group.add(joint);
+        }
+      }
       if(shape==='zvon'||shape==='kvapka')catalogueCross(stela,sw,h,shape==='kvapka');
       else if(obrysy[shape]?.cross||obrysy[shape]?.gold)catalogueOrnaments(stela,sw,h,obrysy[shape]);
+      // A traced contour may keep its lettering clear of a carving or an opening on one side.
+      else if(obrysy[shape]?.textLeft!=null)stela.userData.face.left=obrysy[shape].textLeft*sw/2;
+      if(obrysy[shape]?.detaily)tracedDetails(stela,sw,h,obrysy[shape].detaily,tabletFaces,path);
       if(shape==='anjel'){
         const engraving=new T.MeshStandardMaterial({color:0xa8a39a,roughness:.92,transparent:true,opacity:.63});
         const faceZ=stela.userData.face.z+.0006;
@@ -270,37 +448,67 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
         }
       }
       if(signature?.intarzia){
-        const cross=new T.MeshStandardMaterial({color:0xb6b8b4,roughness:.48,metalness:.28});
-        const stem=add(new T.BoxGeometry(.032,h-.012,.002),cross,0,bottom+h/2,z+depth/2+.001);
-        stem.position.x=-sw*.245;
-        const bar=add(new T.BoxGeometry(sw*.24,.032,.002),cross,0,bottom+h*.71,z+depth/2+.0012);
-        bar.position.x=stem.position.x;
-        stela.userData.face.left=-sw*.10;
+        // An inlaid cross: by default a short pale one; the firm's config can place a long dark one as photographed.
+        const c=signature.intarzia===true?{}:signature.intarzia;
+        const cross=new T.MeshStandardMaterial({color:c.farba??0xb6b8b4,roughness:c.farba?.3:.48,metalness:c.farba?0:.28});
+        const part=(v,size,fallback)=>v!=null?size*v:fallback;
+        const stemW=part(c.sirka,sw,.032),from=part(c.dole,h,.006),to=h-part(c.hore,h,.006),armT=part(c.hrubkaRamena,h,.032);
+        const stem=add(new T.BoxGeometry(stemW,to-from,.002),cross,0,bottom+(from+to)/2,z+depth/2+.001);
+        stem.position.x=sw/2*(c.x??-.49);
+        const a0=sw/2*(c.ramenoOd??(c.x??-.49)-.24),a1=sw/2*(c.ramenoDo??(c.x??-.49)+.24);
+        const bar=add(new T.BoxGeometry(a1-a0,armT,.002),cross,0,bottom+h*(c.ramenoY??.71),z+depth/2+.0012);
+        bar.position.x=(a0+a1)/2;
+        stela.userData.face.left=c.x!=null?stem.position.x+stemW/2+sw*.04:-sw*.10;
       }
       if(signature?.pilier){
         const pillar=signature.pilier;
         stela.position.x=w*pillar.posunStely;
-        const jamb=block(w*pillar.sirka,h*pillar.vyska,depth+.012,bottom,z,faces);
-        jamb.position.x=w*pillar.x;
+        const pw=w*pillar.sirka,ph=h*pillar.vyska,pd=depth+.012;
+        // The pillar is cut from the second stone when the firm pairs two (a pale pillar beside a black stele).
+        const pillarStone=pillar.druhyKamen?second:faces;
+        if(pillar.obrys){
+          const body=new T.Shape(pillar.obrys.map(([x,y])=>new T.Vector2(x,y)));
+          const jamb=add(sheet(body,pd,.0045),pillarStone,w*pillar.x,bottom,z-pd/2);
+          jamb.userData.part='stone';
+        }else if(pillar.srdce){
+          // A heart cut clean through the pillar, as Líška's photographed monuments have it.
+          const body=new T.Shape();body.moveTo(-pw/2,0);body.lineTo(pw/2,0);body.lineTo(pw/2,ph);body.lineTo(-pw/2,ph);body.closePath();
+          const r=pw*.4,cx=0,cy=ph*pillar.srdce;
+          const heart=new T.Path();
+          heart.moveTo(cx,cy-r*1.05);
+          heart.bezierCurveTo(cx+r*.25,cy-r*.75,cx+r*1.1,cy-r*.15,cx+r*1.05,cy+r*.35);
+          heart.bezierCurveTo(cx+r*1.0,cy+r*.85,cx+r*.35,cy+r*.95,cx,cy+r*.55);
+          heart.bezierCurveTo(cx-r*.35,cy+r*.95,cx-r*1.0,cy+r*.85,cx-r*1.05,cy+r*.35);
+          heart.bezierCurveTo(cx-r*1.1,cy-r*.15,cx-r*.25,cy-r*.75,cx,cy-r*1.05);
+          body.holes.push(heart);
+          const jamb=add(sheet(body,pd,.0045),pillarStone,w*pillar.x,bottom,z-pd/2);
+          jamb.userData.part='stone';
+        }else{
+          const jamb=block(pw,ph,pd,bottom,z,pillarStone);
+          jamb.position.x=w*pillar.x;
+        }
       }
       if(fan){
-        // Catalogue layering: slabs of the same outline step out as in the photograph,
-        // each with its own polished arris and a narrow joint behind.
-        const slab=.025,front=z-depth/2+(depth-faceDepth);
+        // Catalogue layering: steps of the same outline grow out behind the face, as in the photograph.
+        // They touch, with no joint, so from the side the stone reads as one solid block cut in steps.
+        const step=depth*.34,rear=z+depth/2-faceDepth;
+        // The steps are the same polished stone as the face, with the same clean rounded edge.
         for(let i=1;i<=fan;i++){
-          const back=layerOutline(sw-.008,h-.008,shape,i);
-          const layer=add(sheet(back,slab,.005),[satin,polished],0,(crafted?bottom+course:bottom)+.004,front-(slab+.002)*i);
+          const back=layerOutline(sw-2*stepEdge,h-2*stepEdge,shape,i);
+          const run=i<fan?buried:0;
+          const lift=obrysy[shape]?.detaily?.svetlostVrstiev;
+          const layer=add(sheet(back,step+.002+run,stepEdge),lift?tabletFaces.map(m=>lighter(m,lift)):tabletFaces,0,(crafted?bottom+course:bottom)+stepEdge,rear-step*i-run+stepEdge-.001);
           layer.userData.part='stone';
         }
       }
-      const layers=fan?0:signature?.vrstvy??layered[shape];
-      if(layers){
-        for(let i=1;i<=layers;i++){
-          const layer=add(sheet(path,.024,.004),tabletFaces,-i*.022,bottom+.004+i*.018,z-depth/2-i*.026+.004);
+      if(plates){
+        for(let i=1;i<=plates;i++){
+          const run=i<plates?buried:0;
+          const layer=add(sheet(path,.024+run,.004),tabletFaces,-i*.022,bottom+.004+i*.018,z-depth/2-i*.026+.004-run);
           layer.userData.part='stone';
         }
       }
-      stela.userData.face.contour=path.getPoints(40);
+      if(stela.userData.face)stela.userData.face.contour=path.getPoints(40);
       stela.rotation.x=tilt;
     }
   }
@@ -332,8 +540,9 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
   }
   // Outdoors the grave stands in a paved surround of concrete tiles, as on a real cemetery.
   {
-    const paving=new T.MeshStandardMaterial({color:0x99958c,roughness:.93});
+    const paving=new T.MeshStandardMaterial({color:0x99958c,roughness:.93,envMapIntensity:.55});
     const apron=new T.Group();apron.userData.apron=true;group.add(apron);
+    apron.add(contactShade(w*1.0,d*1.0,.0215,0,.14,.5));
     const band=.26,joint=.006,x0=-w/2-band,x1=w/2+band,z0=-d/2-band,z1=d/2+band;
     const tile=(a,b,c,e2)=>{
       const m=new T.Mesh(new T.BoxGeometry(b-a-joint,.04,e2-c-joint),paving);
@@ -343,7 +552,11 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
     run(x0,x1,(a,b)=>{tile(a,b,z0,z0+band);tile(a,b,z1-band,z1);});
     run(z0+band,z1-band,(c,e2)=>{tile(x0,x0+band,c,e2);tile(x1-band,x1,c,e2);});
   }
-  const bevel=model.zrazenie, footing=.035, shoulder=footing+model.vyskaObruby;
+  // A firm may stand the grave on a taller polished plinth (sokel) and build the body in its second stone.
+  const bevel=model.zrazenie, footing=coverAssembly?.sokelVyska??.035, shoulder=footing+model.vyskaObruby;
+  // A cover-specific contrasting rail follows the main stone when another cover is selected.
+  const railAccent=coverAssembly?.teloDruhy===true||coverAssembly?.teloDruhy===cover;
+  const bodyStone=railAccent&&model.druhyKamen?vytvorZulu(model.druhyKamen,{satin:true}):satin;
   const top=shoulder+model.hrubkaDosky;
   // Mitre the plinth, border and lid together so no square corners protrude.
   function perimeter(x,z,inset=0){
@@ -383,13 +596,37 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
   }else if(coverAssembly?.sokel){
     const lip=coverAssembly.sokel;
     block(w+lip,footing,d+lip,0,0,faces);
-  }else block(w-.05,footing,d-.05,0,0,satin);
+  }else block(w-.05,footing,d-.05,0,0,bodyStone);
   const ring=perimeter(w/2-bevel,d/2-bevel,bevel);
   const rail=model.sirkaObruby;
   ring.holes.push(perimeter(w/2-rail,d/2-rail,rail));
-  const railMesh=add(sheet(ring,model.vyskaObruby,bevel),satin,0,footing+bevel,0);
+  // The frame's outer face is polished like the cover, as on the photographed graves; a matt frame read as plastic.
+  const railFaces=coverAssembly?.matneTelo?bodyStone:[bodyStone,railAccent&&model.druhyKamen?vytvorZulu(model.druhyKamen):polished];
+  const railMesh=add(sheet(ring,model.vyskaObruby,bevel),railFaces,0,footing+bevel,0);
   railMesh.rotation.x=-Math.PI/2;railMesh.userData.part='stone';
-  const overhang=coverAssembly?.presah??.005;
+  // The cover is a separate slab that oversails the frame by about 2 cm, as on every photographed grave;
+  // the soft shadow under its lip is what makes slab and frame read as two pieces of stone.
+  const overhang=coverAssembly?.presah??.02;
+  {
+    let lipAlpha;
+    const c=document.createElement('canvas');c.width=4;c.height=64;const g=c.getContext('2d');
+    const grad=g.createLinearGradient(0,0,0,64);grad.addColorStop(0,'#fff');grad.addColorStop(.35,'#888');grad.addColorStop(1,'#000');
+    g.fillStyle=grad;g.fillRect(0,0,4,64);lipAlpha=new T.CanvasTexture(c);
+    const lip=new T.MeshBasicMaterial({color:0x000000,alphaMap:lipAlpha,transparent:true,opacity:.62,depthWrite:false,toneMapped:false,fog:false});
+    const band=.045,y=shoulder-band/2;
+    // The shade follows the frame's real outline, so a cut or rounded corner gets its own strip instead of
+    // a straight band hanging in the air across it.
+    const outline=perimeter(w/2,d/2,0).getPoints(16);
+    if(outline.length>1&&outline[0].distanceTo(outline.at(-1))<1e-6)outline.pop();
+    outline.forEach((a,i)=>{
+      const b=outline[(i+1)%outline.length],ax=a.x,az=-a.y,bx=b.x,bz=-b.y,len=Math.hypot(bx-ax,bz-az);
+      if(len<1e-4)return;
+      let nx=(bz-az)/len,nz=-(bx-ax)/len;const mx=(ax+bx)/2,mz=(az+bz)/2;
+      if(nx*mx+nz*mz<0){nx=-nx;nz=-nz;}
+      const m=new T.Mesh(new T.PlaneGeometry(len+.0015,band),lip);
+      m.position.set(mx+nx*.0008,y,mz+nz*.0008);m.rotation.y=Math.atan2(nx,nz);m.renderOrder=2;group.add(m);
+    });
+  }
   const halfW=w/2+overhang,halfD=d/2+overhang,gap=.0025+bevel;
   const crossSeam=d*.09;
   let covers=[perimeter(halfW,halfD)];
@@ -438,9 +675,12 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
   }
   const strip=cover==='dvojfarebna'?w*.27:0;
   if(strip){
-    covers=[rectangle(-halfW,-halfD,halfW-strip-gap,halfD)];
+    // The strip runs along the right edge, or where the firm places it (pas: [from, to] as fractions of the width).
+    const pas=coverAssembly?.pas,x0=pas?w*pas[0]:halfW-strip,x1=pas?w*pas[1]:halfW;
+    covers=[rectangle(-halfW,-halfD,x0-gap,halfD)];
+    if(x1<halfW-.01)covers.push(rectangle(x1+gap,-halfD,halfW,halfD));
     const accent=model.druhyKamen?[vytvorZulu(model.druhyKamen,{satin:true}),vytvorZulu(model.druhyKamen)]:[satin,polished];
-    const band=add(sheet(rectangle(halfW-strip+gap,-halfD,halfW,halfD),model.hrubkaDosky,bevel),[accent[1],accent[0]],0,shoulder+bevel,0);
+    const band=add(sheet(rectangle(x0+gap,-halfD,Math.min(x1,halfW),halfD),model.hrubkaDosky,bevel),[accent[1],accent[0]],0,shoulder+bevel,0);
     band.rotation.x=-Math.PI/2;band.userData.part='cover';
   }
   const dropBed=cover==='zahon-kvapka';
@@ -531,7 +771,7 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
   const capPositions=[];
   for(const path of covers){
     const body=sheet(path,model.hrubkaDosky,bevel),normals=body.attributes.normal,indices=[];
-    // Keep the vertical band in satin and its chamfer polished.
+    // The vertical band is polished like its chamfer (a matt band read as a pale plastic rim); a firm can ask for matnaHrana.
     const positions=body.attributes.position;
     body.clearGroups();let slot=-1;
     for(let i=0;i<normals.count;i+=3){
@@ -544,7 +784,7 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
       if(next!==slot){body.addGroup(indices.length,0,next);slot=next;}
       body.groups.at(-1).count+=3;indices.push(i,i+1,i+2);
     }
-    body.setIndex(indices);const edge=add(markSlabs(body),[chamfer,satin],0,shoulder+bevel,0);
+    body.setIndex(indices);const edge=add(markSlabs(body),[chamfer,coverAssembly?.matnaHrana?satin:chamfer],0,shoulder+bevel,0);
     edge.rotation.x=-Math.PI/2;edge.userData.part='cover';
   }
   // Reuse the body's cap triangles so even the curved flower opening shares
@@ -568,8 +808,24 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
   face.rotation.x=-Math.PI/2;face.position.y=top;group.add(face);
   const z=-d/2+.195,baseHeight=model.vyskaPodstavca;
   // The plinth always reaches past the stone on both sides, as on every photographed grave.
-  const plinth=assembly?.podstavec!=null?w*assembly.podstavec:Math.min(w*.985,Math.max(w*.89,tabletSize(model,type,shape).width*1.14));
-  block(plinth,baseHeight,assembly?.hlbkaPodstavca??.32,top,z,signature?.tmavyPodstavec?tabletFaces:faces);
+  // A standing stone cross beside the stele stands on the same plinth, so the plinth reaches under it too.
+  const standing=obrysy[shape]?.cross?.style==='stone'?obrysy[shape].cross:null;
+  const reach=standing?tabletSize(model,type,shape).width*crossSpan(obrysy[shape])/2:0;
+  // As on the photographed graves, the base is barely wider than the stele: 3 cm a side.
+  const plinth=assembly?.podstavec!=null?w*assembly.podstavec:Math.min(w*.985,Math.max(tabletSize(model,type,shape).width+.06,reach*2+.06));
+  // Some catalogue stones stand off-centre on their plinth (the photo shows more plinth on one side).
+  const plinthShift=model.posunPodstavca??0;
+  // A stele set straight into the head of the grave (plinth height 0) has no plinth at all.
+  if(baseHeight>0){
+    block(plinth,baseHeight,assembly?.hlbkaPodstavca??.24,top,z,signature?.tmavyPodstavec?tabletFaces:faces).position.x=plinthShift;
+    // Occlusion under the plinth on the cover and under the stele on the plinth.
+    group.add(contactShade(plinth*.98,(assembly?.hlbkaPodstavca??.24)*.96,top+.0009,z,.07,.42));
+    group.children.at(-1).position.x=plinthShift;
+  }
+  {
+    const {width:stoneWidth}=tabletSize(model,type,shape);
+    group.add(contactShade(Math.min(plinth,stoneWidth)*.96,model.hrubkaStely*1.5,top+baseHeight+.0009,z,.035,.48));
+  }
   if(coverAssembly?.stredovaDoska && cover==='cela'){
     const inset=rectangle(-w*.37,-d*.325,w*.37,d*.325);
     const panel=add(sheet(inset,.028,.003),faces,0,top+.003,d*.045);
@@ -586,7 +842,7 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
   }
   addTablet(model.hrubkaStely,top+baseHeight,z,shape==='kniha'?-.018:0);
   // Decorations read the free surfaces of the grave from here.
-  group.userData.surface={top,pedestalFront:z+(assembly?.hlbkaPodstavca??.32)/2,
+  group.userData.surface={top,pedestalFront:z+(assembly?.hlbkaPodstavca??.24)/2,
     gravelFrom:gravelBed?-halfD+slabDepth:null,gravelTop:shoulder+.004,
     recess:cover==='kvety'?{x0:-w*.29,x1:w*.29,z0:d*.08,z1:d*.35}
       :dropBed?{x0:-w*.30,x1:-w*.04,z0:-d*.12,z1:d*.30}
@@ -608,7 +864,9 @@ function catalogueCross(stela,sw,h,standing){
       s.lineTo(cx-a+i,barY+b-i);s.lineTo(l+i,barY+b-i);s.lineTo(l+i,barY-b+i);s.lineTo(cx-a+i,barY-b+i);s.closePath();return s;
     };
     const ring=crossShape(0);ring.holes.push(crossShape(.0055));
-    const line=new T.Mesh(new T.ShapeGeometry(ring),new T.MeshStandardMaterial({color:0xd8d3c7,roughness:.5,metalness:.08}));
+    // A sandblasted cut shows pale on dark granite and dark on pale granite, as in the workshop.
+    const pale=(Array.isArray(mats)?mats[0]:mats).userData?.luma>.42;
+    const line=new T.Mesh(new T.ShapeGeometry(ring),new T.MeshStandardMaterial({color:pale?0x3b3733:0xd8d3c7,roughness:.6,metalness:.04}));
     line.position.z=face.z+.0008;stela.add(line);return;
   }
   const d=.05,stone=Array.isArray(mats)?mats:[mats];
@@ -620,6 +878,150 @@ function catalogueCross(stela,sw,h,standing){
   bar(X(-.99),X(-.48),Y(.752),Y(.828));
 }
 
+// The same stone a shade paler, as a differently finished or a second, grey granite reads beside it.
+function lighter(material,lift){
+  const m=material.clone();m.customProgramCacheKey=()=>material.customProgramCacheKey()+'-lift'+lift;
+  m.onBeforeCompile=(shader,renderer)=>{material.onBeforeCompile(shader,renderer);if(shader.uniforms.stoneLift)shader.uniforms.stoneLift.value+=lift;};
+  m.userData={...material.userData};return m;
+}
+
+// Details read off a firm's photograph, all in the traced contour's units (x: -1..1 of the half-width, y: 0..1 of
+// the height): a raised medallion that carries the lettering, engraved rings, a cross, a raised central strip
+// ending in a point, and a raised wing. Each sits on the surface it belongs to.
+function tracedDetails(stela,sw,h,spec,stoneMats,path){
+  const X=v=>v*sw/2,Y=v=>v*h,face=stela.userData.face,mats=Array.isArray(stoneMats)?stoneMats:[stoneMats,stoneMats];
+  const pale=mats[0].userData?.luma>.42;
+  const gold=new T.MeshStandardMaterial({color:0xc8a45c,metalness:.85,roughness:.28});
+  const cut=new T.MeshStandardMaterial({color:pale?0x3b3733:0xcfcac0,roughness:.62,metalness:.04});
+  const dark=new T.MeshStandardMaterial({color:0x151412,roughness:.72});
+  // A V-cut groove on polished stone shows mostly as a soft grey line, not as white paint.
+  const groove=new T.MeshStandardMaterial({color:pale?0x55514c:0x67645f,roughness:.45,metalness:.05});
+  const tone=c=>c==='zlata'?gold:c==='tmava'?dark:c==='seda'?groove:cut;
+  const hosts={tvar:{mesh:stela,z:face.z}};
+  const V=([x,y])=>new T.Vector2(X(x),Y(y));
+  const ring=(()=>{const r=path.getPoints();if(r.length>1&&r[0].distanceTo(r.at(-1))<1e-6)r.pop();return r;})();
+  const nearest=(pts,p)=>{let best=0,d=Infinity;pts.forEach((q,i)=>{const e=q.distanceToSquared(p);if(e<d){d=e;best=i;}});return best;};
+  const area=pts=>pts.reduce((s,p,i)=>{const q=pts[(i+1)%pts.length];return s+p.x*q.y-q.x*p.y;},0)/2;
+  // Steps cut into the face, not through the stone: each line splits off the smaller part of the face,
+  // which stands back by `hlbka` more than the part before it, as on a shell-cut or notched stone.
+  const steps=spec.stupne;
+  if(steps){
+    const opts=stela.geometry.parameters.options,b=opts.bevelThickness,depth=opts.depth+2*b,r=steps.hlbka??.01;
+    let rest=ring;
+    steps.ciary.forEach((line,k)=>{
+      // A smooth step follows a spline through its points; otherwise the points are joined straight (a sharp crack).
+      const cut=steps.hladke?new T.SplineCurve(line.map(V)).getPoints(80):line.map(V),n=rest.length,a=nearest(rest,cut[0]),e=nearest(rest,cut.at(-1));
+      // A line that grazes the edge may stray outside the stone; only its points inside it are kept.
+      const inside=q=>{let c=false;for(let i=0,j=n-1;i<n;j=i++){const A=rest[i],B=rest[j];
+        if((A.y>q.y)!==(B.y>q.y)&&q.x<(B.x-A.x)*(q.y-A.y)/(B.y-A.y)+A.x)c=!c;}return c;};
+      const mid=cut.slice(1,-1).filter(inside);cut.length=0;cut.push(rest[a].clone(),...mid,rest[e].clone());
+      const walk=(from,to)=>{const out=[];for(let i=from;;i=(i+1)%n){out.push(rest[i]);if(i===to)break;}return out;};
+      const one=[...cut,...walk(e,a).slice(1,-1)],two=[...cut.slice().reverse(),...walk(a,e).slice(1,-1)];
+      const [keep,off]=Math.abs(area(one))>Math.abs(area(two))?[one,two]:[two,one];
+      const piece=(pts,d)=>sheet(new T.Shape(pts),d,b);
+      if(k===0){stela.geometry.dispose();stela.geometry=piece(keep,depth);}
+      else hosts['stupen'+k].mesh.geometry=(hosts['stupen'+k].mesh.geometry.dispose(),piece(keep,depth-k*r));
+      const m=new T.Mesh(piece(off,depth-(k+1)*r),stela.material);m.castShadow=m.receiveShadow=true;stela.add(m);
+      hosts['stupen'+(k+1)]={mesh:m,z:face.z-(k+1)*r,local:true};
+      rest=off;
+    });
+    // Ornaments on a step are placed in the stele's own coordinates, so they hang on the stele at the step's depth.
+    for(const key in hosts)if(hosts[key].local)hosts[key]={mesh:stela,z:hosts[key].z};
+    hosts.vyrez=hosts.stupen1;
+  }
+  // A chamfer along part of the edge: the face is cut back at an angle there instead of the plain rounded arris.
+  const bevel=spec.skosenie;
+  if(bevel){
+    const g=stela.geometry,opts=g.parameters.options,b=opts.bevelThickness,front=opts.depth;
+    const s=[0];for(let i=1;i<ring.length;i++)s.push(s[i-1]+ring[i].distanceTo(ring[i-1]));
+    // The chamfer runs forward along the outline from `od` to `do`, across the start of the outline if need be.
+    const L=s.at(-1)+ring.at(-1).distanceTo(ring[0]),ia=nearest(ring,V(bevel.od)),ib=nearest(ring,V(bevel.do));
+    const along=t=>((t-s[ia])%L+L)%L,span=along(s[ib]);
+    const run=bevel.nabeh??.05,wide=bevel.sirka??.03,deep=bevel.hlbka??.025,sign=area(ring)>0?1:-1;
+    const weight=t=>{const a=along(t),u=Math.min(a/run,(span-a)/run);return u<=0?0:u>=1?1:u*u*(3-2*u);};
+    const inward=ring.map((p,i)=>{const q=ring[Math.min(ring.length-1,i+8)],o=ring[Math.max(0,i-8)];
+      return new T.Vector2(-(q.y-o.y),q.x-o.x).normalize().multiplyScalar(sign);});
+    const pos=g.attributes.position,p=new T.Vector2();
+    for(let v=0;v<pos.count;v++){
+      const z=pos.getZ(v);if(z<front-1e-5)continue;
+      p.set(pos.getX(v),pos.getY(v));const i=nearest(ring,p),w=weight(s[i]);if(!w)continue;
+      const t=Math.min(1,Math.max(0,(z-front)/b));
+      pos.setXYZ(v,p.x+inward[i].x*wide*w*t,p.y+inward[i].y*wide*w*t,z-deep*w*(1-t));
+    }
+    pos.needsUpdate=true;g.computeVertexNormals();
+  }
+  // A raised part: buried 4 mm in the surface under it, standing out by `out`, with a small polished arris.
+  const raise=(shape,out,host,materials,edge=.0035)=>{
+    const m=new T.Mesh(sheet(shape,out+.004,edge),materials);
+    m.position.z=host.z-.004+edge;m.castShadow=m.receiveShadow=true;host.mesh.add(m);
+    return {mesh:m,z:out+.004-edge};
+  };
+  const ellipse=([x,y,rx,ry],grow=0)=>{const e=new T.Shape();e.absellipse(X(x),Y(y),X(rx)+grow,Y(ry)+grow,0,Math.PI*2,false,0);return e;};
+  const m=spec.medailon;
+  if(m){
+    const shape=ellipse([m.x??0,m.y,m.rx,m.ry]);
+    const raised=raise(shape,m.vystup??.02,hosts.tvar,stoneMats);
+    hosts.medailon=raised;
+    // The lettering moves onto the medallion and keeps inside its oval.
+    raised.mesh.userData.face={left:X((m.x??0)-m.rx),right:X((m.x??0)+m.rx),height:Y(m.y+m.ry),z:raised.z,contour:shape.getPoints(64)};
+    delete stela.userData.face;
+  }
+  const p=spec.pas;
+  if(p){
+    // The strip runs up to the stone's own top edge and ends below in a point.
+    const [x0,x1]=p.x.map(X),tipY=Y(p.dole),shoulderY=Y(p.dole+(p.hrot??.06)),inset=.004;
+    const top=path.getPoints(400).filter(q=>q.x>x0&&q.x<x1&&q.y>shoulderY).sort((a,b)=>b.x-a.x);
+    const pts=[new T.Vector2((x0+x1)/2,tipY),new T.Vector2(x1,shoulderY)];
+    let last=-Infinity;
+    for(const q of top){if(Math.abs(q.x-last)<.002)continue;last=q.x;pts.push(new T.Vector2(q.x,q.y-inset));}
+    pts.push(new T.Vector2(x0,shoulderY));
+    const strip=new T.Shape(pts);
+    const materials=p.svetlost?stoneMats.map?.(mm=>lighter(mm,p.svetlost))??lighter(stoneMats,p.svetlost):stoneMats;
+    hosts.pas=raise(strip,p.vystup??.006,hosts.tvar,materials,.002);
+    // The lettering stays below the strip.
+    if(stela.userData.face)stela.userData.face.height=Math.min(stela.userData.face.height,Y(p.dole+(p.textPod??.04)));
+  }
+  const k=spec.kridlo;
+  if(k){
+    const wing=new T.Shape(k.body.map(([x,y])=>new T.Vector2(X(x),Y(y))));
+    hosts.kridlo=raise(wing,k.vystup??.015,hosts.tvar,k.svetlost?stoneMats.map(mm=>lighter(mm,k.svetlost)):stoneMats,.003);
+    if(stela.userData.face)stela.userData.face.left=Math.max(stela.userData.face.left,X(Math.max(...k.body.map(([x])=>x)))+.02);
+  }
+  // Inlays: a band of paler stone set flush into the face, such as a grey sweep between two dark parts.
+  for(const v of spec.vlozky??[]){
+    const band=new T.Shape(v.body.map(([x,y])=>new T.Vector2(X(x),Y(y))));
+    raise(band,v.vystup??.0015,hosts[v.na??'tvar']??hosts.tvar,stoneMats.map(mm=>lighter(mm,v.svetlost??1)),.001);
+  }
+  for(const r of spec.ryhy??[]){
+    const host=hosts[r.na??'tvar']??hosts.tvar,wd=r.sirka??.005;
+    let geo;
+    if(r.elipsa){const ring=ellipse(r.elipsa);ring.holes.push(ellipse(r.elipsa,-wd));geo=new T.ShapeGeometry(ring,96);}
+    else{
+      const curve=new T.CatmullRomCurve3(r.body.map(([x,y])=>new T.Vector3(X(x),Y(y),0)),Boolean(r.uzavrete));
+      geo=new T.TubeGeometry(curve,120,wd/2,6,Boolean(r.uzavrete));geo.scale(1,1,.25);
+    }
+    const line=new T.Mesh(geo,tone(r.farba));line.position.z=host.z+.0008;host.mesh.add(line);
+  }
+  const c=spec.kriz;
+  if(c){
+    const host=hosts[c.na??'tvar']??hosts.tvar,x=X(c.x??0),[y0,y1]=c.y.map(Y),ay=Y(c.ramenoY),half=X(c.rameno),t=X(c.sirka??.03)/2;
+    const style=c.styl??'zlaty',mat=tone(style==='zlaty'?'zlata':c.farba);
+    if(style==='zlaty'){
+      // A gilded cross set on the stone: two shallow polished bars.
+      const bar=(w,hh,cx,cy)=>{const b=new T.Mesh(blockGeometry(w,hh,.006,.0015,false),gold);b.position.set(cx,cy,host.z+.003);b.castShadow=true;host.mesh.add(b);};
+      bar(2*t,y1-y0,x,(y0+y1)/2);bar(2*half,2*t,x,ay);
+    }else{
+      // An engraved cross: filled, or cut as an outline.
+      const cross=inset=>{const s=new T.Shape(),i=inset;
+        s.moveTo(x-t+i,y0+i);s.lineTo(x+t-i,y0+i);s.lineTo(x+t-i,ay-t+i);s.lineTo(x+half-i,ay-t+i);s.lineTo(x+half-i,ay+t-i);
+        s.lineTo(x+t-i,ay+t-i);s.lineTo(x+t-i,y1-i);s.lineTo(x-t+i,y1-i);s.lineTo(x-t+i,ay+t-i);s.lineTo(x-half+i,ay+t-i);
+        s.lineTo(x-half+i,ay-t+i);s.lineTo(x-t+i,ay-t+i);s.closePath();return s;};
+      const shape=cross(0);if(style==='obrys')shape.holes.push(cross(Math.min(t*.45,.005)));
+      const engraved=new T.Mesh(new T.ShapeGeometry(shape),mat);engraved.position.z=host.z+.0008;host.mesh.add(engraved);
+    }
+  }
+}
+
 // Crosses and ornaments of the ISPA exclusive tablets, placed from the catalogue drawing:
 // a bronze cross with roses, a stone cross standing before the stone, or a gilded engraved cross.
 function catalogueOrnaments(stela,sw,h,spec){
@@ -629,11 +1031,11 @@ function catalogueOrnaments(stela,sw,h,spec){
   const gold=new T.MeshStandardMaterial({color:0xc8a45c,metalness:.85,roughness:.28});
   const c=spec.cross;
   if(c){
-    const stone=c.style==='stone',d=stone?.05:.038,mat=stone?(Array.isArray(mats)?mats:[mats]):bronze;
+    const stone=c.style==='stone',d=stone?.05:c.style==='gold'?.008:.038,mat=stone?(Array.isArray(mats)?mats:[mats]):c.style==='gold'?gold:bronze;
     const bar=(x0,x1,y0,y1,grain)=>{
       const m=new T.Mesh(blockGeometry(x1-x0,y1-y0,d,stone?.005:.004,false),mat);
       m.position.set((x0+x1)/2,(y0+y1)/2,face.z+d/2+.002);m.castShadow=m.receiveShadow=true;stela.add(m);
-      if(!stone&&grain){
+      if(!stone&&c.style!=='gold'&&grain){
         // Wood grain cast in the bronze: fine grooves along the beam.
         const groove=new T.MeshStandardMaterial({color:0x3f2d1c,metalness:.5,roughness:.6});
         const vertical=grain==='v',len=vertical?y1-y0:x1-x0,across=vertical?x1-x0:y1-y0;

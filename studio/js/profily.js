@@ -11,6 +11,12 @@ const catalogueProportions={
   plamen:[.71,.89,1.03,1.02],lomeny:[.80,.84,1.24,.91],srdce:[.85,.80,1.25,.89]
 };
 
+// Width of stele plus a standing stone cross, in stele widths (1 when there is none).
+export function crossSpan(traced){
+  const c=traced?.cross;
+  if(c?.style!=='stone')return 1;
+  return (1+Math.max(1,-Math.min(c.x[0],c.ax[0])))/2;
+}
 export function tabletSize(model,type,shape){
   if(type==='urna')return {width:model.sirka,height:model.dlzka};
   if(type==='pamatna')return {width:model.sirka,height:model.vyskaStely};
@@ -18,7 +24,9 @@ export function tabletSize(model,type,shape){
   const traced=obrysy[shape];
   if(traced){
     // The photographed stones stand on a plinth about 7% wider on each side: leave room for it.
-    const height=Math.min(model.vyskaStely*1.15,model.sirka*.86/traced.aspect);
+    // A standing stone cross beside the stele counts in the width the grave has to hold.
+    const span=crossSpan(traced)*(traced.reach??1);
+    const height=Math.min(model.vyskaStely*1.05,model.sirka*.92/(traced.aspect*span));
     return {width:height*traced.aspect,height};
   }
   // An open book is always wider than tall; on the narrow default it read as two pillars.
@@ -60,7 +68,18 @@ export function twinLeaves(width,height,sweeping=false){
 }
 
 let studioProfiles={};
-export function setStudioProfiles(profiles){studioProfiles=profiles;}
+// A firm's own profile may carry a contour traced from its photograph (`obrys`, the same
+// format as obrysy.js); it is then built exactly like the traced catalogue shapes.
+export function setStudioProfiles(profiles){
+  studioProfiles=profiles;
+  for(const [id,profile] of Object.entries(profiles??{})){
+    if(!profile?.obrys)continue;
+    // Its backing steps may reach past the face: the grave has to hold the whole width.
+    const reach=Math.max(1,...profile.obrys.points.map(([x,,,ox=0])=>Math.abs(x+ox)));
+    obrysy[id]={...profile.obrys,reach};
+    if(profile.obrys.layers)layered[id]=profile.obrys.layers;
+  }
+}
 export function isStudioProfile(id){return Object.hasOwn(studioProfiles,id);}
 
 // Narrow feet for profiles that do not rest on the full pedestal width.
