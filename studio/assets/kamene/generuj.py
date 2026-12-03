@@ -24,6 +24,7 @@ STONES = {
     'multicolor-red': None,
     'paradiso': None,
     'steel-grey': None,
+    'imperial-red': None,
 }
 FIRST = list(STONES)[:6]
 
@@ -364,6 +365,11 @@ def indian_juparana(rng):
     rgb, rough = mineral_mosaic(rng, 280, [(.56,[190,148,128],[220,180,160]),(.30,[136,128,126],[168,160,158]),(.14,[52,44,44],[86,74,72])], (1,1.6), bands=.12)
     return rgb, rough, 88
 
+def imperial_red(rng):
+    # Imperial Red: an even, fine-grained red granite; red feldspar with little quartz and sparse black mica.
+    rgb, rough = mineral_mosaic(rng, 320, [(.80,[92,28,22],[128,46,36]),(.12,[78,44,40],[104,64,58]),(.08,[20,12,11],[42,24,20])])
+    return rgb, rough, 84
+
 RECIPES = {
     'tan-brown': tan_brown,
     'impala': impala,
@@ -375,6 +381,7 @@ RECIPES = {
     'multicolor-red': multicolor_red,
     'paradiso': paradiso,
     'steel-grey': steel_grey,
+    'imperial-red': imperial_red,
 }
 
 if __name__=='__main__':

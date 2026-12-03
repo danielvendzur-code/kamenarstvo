@@ -157,6 +157,12 @@
       "textura": "multicolor-red",
       "odporucanePismo": "zlata"
     },
+    "imperial-red": {
+      "nazov": "Imperial Red",
+      "farba": "#8a3328",
+      "textura": "imperial-red",
+      "odporucanePismo": "zlata"
+    },
     "paradiso": {
       "nazov": "Paradiso",
       "farba": "#685a65",
