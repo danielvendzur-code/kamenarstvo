@@ -157,6 +157,12 @@
       "textura": "multicolor-red",
       "odporucanePismo": "zlata"
     },
+    "imperial-red": {
+      "nazov": "Imperial Red",
+      "farba": "#8a3328",
+      "textura": "imperial-red",
+      "odporucanePismo": "zlata"
+    },
     "paradiso": {
       "nazov": "Paradiso",
       "farba": "#685a65",
@@ -168,6 +174,13 @@
       "farba": "#4d4f51",
       "textura": "steel-grey",
       "odporucanePismo": "biela"
+    },
+    "orion": {
+      "nazov": "Orion",
+      "farba": "#6f6d73",
+      "textura": "orion",
+      "odporucanePismo": "zlata",
+      "mierkaZrna": 1.8
     }
   },
   "dosky": {

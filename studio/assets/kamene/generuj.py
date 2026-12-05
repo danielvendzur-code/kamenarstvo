@@ -24,6 +24,8 @@ STONES = {
     'multicolor-red': None,
     'paradiso': None,
     'steel-grey': None,
+    'imperial-red': None,
+    'orion': None,
 }
 FIRST = list(STONES)[:6]
 
@@ -364,6 +366,38 @@ def indian_juparana(rng):
     rgb, rough = mineral_mosaic(rng, 280, [(.56,[190,148,128],[220,180,160]),(.30,[136,128,126],[168,160,158]),(.14,[52,44,44],[86,74,72])], (1,1.6), bands=.12)
     return rgb, rough, 88
 
+def imperial_red(rng):
+    # Imperial Red: an even, fine-grained red granite; red feldspar with little quartz and sparse black mica.
+    rgb, rough = mineral_mosaic(rng, 320, [(.80,[92,28,22],[128,46,36]),(.12,[78,44,40],[104,64,58]),(.08,[20,12,11],[42,24,20])])
+    return rgb, rough, 84
+
+def orion(rng):
+    # Orion: blue-grey gneiss; thin dark biotite veins and pale quartz lenses run densely up the slab,
+    # wavering a little, with a faint lilac cast.
+    u = X + .025*flow(rng,2,2,Y,X) + .006*flow(rng,14,4,Y,X)
+    v = Y + .02*flow(rng,2,3,Y,X)
+    broad = flow(rng,3,8,v,u)
+    veins = flow(rng,3,34,v,u)
+    thin = flow(rng,6,70,v,u)
+    hair = flow(rng,9,130,v,u)
+    x, y = jittered(rng, .0010)
+    grains, _ = cells(rng, 420)
+    flakes, _ = cells(rng, 1400)
+    tone, = per_cell(rng, grains, 1)
+    flake_tone, = per_cell(rng, flakes, 1)
+    # Veins are the zero lines of the flow fields: thin, wavering and splitting as in the cut slab.
+    dark = seed_value(np.minimum(np.minimum(np.abs(veins)/.25, np.abs(thin)/.19), np.abs(hair)/.16), flakes) + .35*(flake_tone-.5) < .55
+    lens = flow(rng,16,30,v,u)
+    pale = (seed_value(.8*lens + .3*broad, grains) + .4*(tone-.5) > .85) & ~dark
+    rgb = lerp([112,110,117], [150,148,155], .6*tone + .4*np.clip(.5 + .3*broad, 0, 1))
+    rgb = blend(rgb, pale*.8, 0) + (pale*.8)[...,None]*lerp([162,161,167], [194,193,198], tone)
+    rgb = blend(rgb, dark*1., 0) + dark[...,None]*lerp([36,36,42], [70,69,76], flake_tone)
+    rgb = at_rgb(rgb, x, y)
+    rgb += rng.normal(0,1,(N,N)).astype('f')[...,None]*2
+    fine = crystals(rng,500,x,y)
+    rough = 96 + 24*(fine-.5)
+    return rgb, rough, 62, (300, 1200)
+
 RECIPES = {
     'tan-brown': tan_brown,
     'impala': impala,
@@ -375,6 +409,8 @@ RECIPES = {
     'multicolor-red': multicolor_red,
     'paradiso': paradiso,
     'steel-grey': steel_grey,
+    'imperial-red': imperial_red,
+    'orion': orion,
 }
 
 if __name__=='__main__':

@@ -565,7 +565,10 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
           layer.userData.part='stone';
         }
       }
-      if(stela.userData.face)stela.userData.face.contour=path.getPoints(40);
+      // A traced model may letter only inside part of its face (the panel within a carved heart frame).
+      const lettered=obrysy[shape]?.textObrys;
+      if(stela.userData.face)stela.userData.face.contour=lettered?lettered.map(([x,y])=>new T.Vector2(x*sw/2,y*h)):path.getPoints(40);
+      if(stela.userData.face&&obrysy[shape]?.textPas)stela.userData.face.pas=obrysy[shape].textPas;
       stela.rotation.x=tilt;
     }
   }
@@ -1023,7 +1026,10 @@ function tracedDetails(stela,sw,h,spec,stoneMats,path){
   const tone=c=>c==='zlata'?gold:c==='tmava'?dark:c==='seda'?groove:cut;
   const hosts={tvar:{mesh:stela,z:face.z}};
   const V=([x,y])=>new T.Vector2(X(x),Y(y));
-  const ring=(()=>{const r=path.getPoints();if(r.length>1&&r[0].distanceTo(r.at(-1))<1e-6)r.pop();return r;})();
+  // Long straight runs (the foot) are subdivided, so a step line meets the edge where it is drawn, not at the corner.
+  const ring=(()=>{const r=path.getPoints();if(r.length>1&&r[0].distanceTo(r.at(-1))<1e-6)r.pop();
+    const out=[];r.forEach((p,i)=>{const q=r[(i+1)%r.length],n=Math.ceil(p.distanceTo(q)/.008);
+      for(let k=0;k<n;k++)out.push(p.clone().lerp(q,k/n));});return out;})();
   const nearest=(pts,p)=>{let best=0,d=Infinity;pts.forEach((q,i)=>{const e=q.distanceToSquared(p);if(e<d){d=e;best=i;}});return best;};
   const area=pts=>pts.reduce((s,p,i)=>{const q=pts[(i+1)%pts.length];return s+p.x*q.y-q.x*p.y;},0)/2;
   // Steps cut into the face, not through the stone: each line splits off the smaller part of the face,
@@ -1041,7 +1047,12 @@ function tracedDetails(stela,sw,h,spec,stoneMats,path){
       const mid=cut.slice(1,-1).filter(inside);cut.length=0;cut.push(rest[a].clone(),...mid,rest[e].clone());
       const walk=(from,to)=>{const out=[];for(let i=from;;i=(i+1)%n){out.push(rest[i]);if(i===to)break;}return out;};
       const one=[...cut,...walk(e,a).slice(1,-1)],two=[...cut.slice().reverse(),...walk(a,e).slice(1,-1)];
-      const [keep,off]=Math.abs(area(one))>Math.abs(area(two))?[one,two]:[two,one];
+      // `strana` names the side that steps back (a fan of ribbons narrowing towards one edge); otherwise the smaller part does.
+      const cx=pts=>pts.reduce((t,p)=>t+p.x,0)/pts.length;
+      // `strany` may name it per line, e.g. a centre panel set back between two halves standing in front of it.
+      const side=steps.strany?.[k]??steps.strana;
+      const back=side?(cx(one)<cx(two))===(side==='lava'):Math.abs(area(one))<Math.abs(area(two));
+      const [keep,off]=back?[two,one]:[one,two];
       const piece=(pts,d)=>sheet(new T.Shape(pts),d,b);
       if(k===0){stela.geometry.dispose();stela.geometry=piece(keep,depth);}
       else hosts['stupen'+k].mesh.geometry=(hosts['stupen'+k].mesh.geometry.dispose(),piece(keep,depth-k*r));
