@@ -394,6 +394,9 @@ async function start(){
     const photographed=custom[profile.value]?.kamen;
     if(photographed&&photographed!==requestedStone&&katalog.kamene.includes(photographed))
       el('samples').querySelector(`button[value="${photographed}"]`)?.click();
+    const accent=custom[profile.value]?.akcentPriVybere;
+    if(accent&&accent!==accentId&&katalog.kamene.includes(accent))
+      el('accent').querySelector(`button[value="${accent}"]`)?.click();
     apply();syncEditor();syncEditor.recommend(recommendedInk());syncEditor.flush();};
   el('letters').addEventListener('change',event=>{
     if(event.target.matches('[data-placement=nameAt]'))syncEditor.recommend(recommendedInk());
