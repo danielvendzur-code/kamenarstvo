@@ -452,3 +452,8 @@ html.plus:root :is(#product,#profile,#cover) label span,html.plus:root #samples 
 html.plus:root :is(#product,#profile,#cover) label small{color:var(--d-muted);font-weight:400}
 html.plus:root :is(#product,#profile,#cover) label:has(:focus-visible),html.plus:root #samples button:focus-visible{outline:2px solid var(--d-accent);outline-offset:3px}
 @media(prefers-reduced-motion:reduce){html.plus:root :is(#product,#profile,#cover).cards label,html.plus:root #samples button{transition:none}}
+
+/* The studio renders already include the margin around the entire stone. */
+html.plus.firm-photos #product.cards label img{aspect-ratio:558/360!important;object-fit:contain;background:#edeae4}
+html.plus.firm-photos #profile.cards label img{aspect-ratio:4/3!important;object-fit:contain;background:#edeae4}
+html.plus.firm-photos #cover.cards label img{aspect-ratio:384/246!important;object-fit:contain;background:#edeae4}

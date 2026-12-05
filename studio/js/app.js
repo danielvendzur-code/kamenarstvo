@@ -106,7 +106,9 @@ async function start(){
   const types=[...katalog.pomniky,...(katalog.dosky??[])];
   const featuredType=ukazka?.dalsieProfily?(ukazka.navrh?.type??'jednohrob'):'jednohrob';
   // The second generation shows every type in the same grey render; firm renders stay in the classic look.
-  const featuredImage=plus?null:ukazka?.nahladTypu;
+  const workshopPhotos=plus?ukazka?.nahladyDielne:null;
+  if(workshopPhotos)document.documentElement.classList.add('firm-photos');
+  const featuredImage=plus?workshopPhotos?.typ:ukazka?.nahladTypu;
   const featuredName=ukazka?.nazovZostavy;
   const variants=ukazka?.dalsieProfily;
   const hasFirmProfiles=type=>type===featuredType||Boolean(ukazka?.dalsieVyhotovenia?.includes(type));
@@ -157,7 +159,7 @@ async function start(){
       if(ukazka.zostava)initialCard.querySelector('span').textContent=ukazka.profil.nazov;
     }
   }
-  const profileThumbs={};
+  const profileThumbs={...workshopPhotos?.profily};
   const profile=choiceSet(el('profile'),[],t,'profiles');
   // At least five covers: the firm's own first, then the universal ones.
   const coverIds=plus?[...new Set([...(katalog.krycieDosky??[]),'cela','delena','otvorena-kniha','vlnita-skara','sikma-skara','dvojfarebna','oblukova-dvojfarebna','zahon-kvapka','esovity-zahon','priecne-delena','polovicna','strk','kvety'])]:katalog.krycieDosky??['cela'];
@@ -217,7 +219,12 @@ async function start(){
         label.querySelector('svg')?.replaceWith(image);
       }
     }
-    if(ukazka?.nahladyDosiek&&!plus){
+    if(workshopPhotos?.dosky){
+      for(const label of cover.container.children){
+        const id=label.querySelector('input').value;
+        label.querySelector('img').src=(product.value===featuredType && workshopPhotos.dosky[id])||'./assets/dosky/'+id+'.webp';
+      }
+    }else if(ukazka?.nahladyDosiek&&!plus){
       for(const label of cover.container.children){
         const id=label.querySelector('input').value;
         label.querySelector('img').src=(product.value==='jednohrob' && ukazka.nahladyDosiek[id]) || './assets/dosky/'+id+'.webp';
@@ -272,7 +279,8 @@ async function start(){
   const neighbourStones=['absolute-black','impala','viscont-white'].map(id=>catalog.kamene[id]).filter(Boolean);
   await Promise.all(neighbourStones.map(loadStone));
   const viewer=scena(el('viewport'),modelFor(),catalog.kamene[stoneId],()=>mark(null),selection(),neighbourStones);
-  if(plus&&ukazka&&catalog.kamene.impala){
+  const missingThumbs=Object.keys(custom).filter(id=>!profileThumbs[id]);
+  if(plus&&missingThumbs.length&&catalog.kamene.impala){
     // Firm profiles are photographed here, off screen, in the catalogue's framing and in the granite
     // of the firm's own photograph when the profile names one (grey impala otherwise).
     setTimeout(async()=>{
@@ -282,7 +290,7 @@ async function start(){
         frame.append(host);document.body.append(frame);
         const stone=catalog.kamene.impala;await loadStone(stone);
         let mini=null;
-        for(const id of Object.keys(custom)){
+        for(const id of missingThumbs){
           const model={...definition(featuredType,id),druhyKamen:catalog.kamene['viscont-white']};
           if(!mini){mini=scena(host,model,stone,()=>{});await mini.environment('atelier');}
           const own=katalog.kamene.includes(custom[id].kamen)?catalog.kamene[custom[id].kamen]:null;
@@ -386,6 +394,9 @@ async function start(){
     const photographed=custom[profile.value]?.kamen;
     if(photographed&&photographed!==requestedStone&&katalog.kamene.includes(photographed))
       el('samples').querySelector(`button[value="${photographed}"]`)?.click();
+    const accent=custom[profile.value]?.akcentPriVybere;
+    if(accent&&accent!==accentId&&katalog.kamene.includes(accent))
+      el('accent').querySelector(`button[value="${accent}"]`)?.click();
     apply();syncEditor();syncEditor.recommend(recommendedInk());syncEditor.flush();};
   el('letters').addEventListener('change',event=>{
     if(event.target.matches('[data-placement=nameAt]'))syncEditor.recommend(recommendedInk());
