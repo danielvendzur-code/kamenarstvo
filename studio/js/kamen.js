@@ -32,12 +32,14 @@ export function vytvorZulu(stone,{satin=false,mirror=null}={}){
   material.onBeforeCompile=shader=>{
     shader.uniforms.stoneLift={value:stone.zosvetlenie??0};
     shader.uniforms.stoneScale={value:stone.mierkaZrna??1};
+    // `smer` (degrees) fixes the run of the grain, e.g. a stone whose bands lie level across the face; otherwise each piece is cut at its own angle.
+    shader.uniforms.stoneTurn={value:stone.smer==null?-100:stone.smer*Math.PI/180};
     shader.uniforms.slab={value:stone.maps[0]};shader.uniforms.grit={value:stone.maps[1]};
-    shader.vertexShader='uniform float stoneScale; attribute float slabCut; varying vec3 vStone,cutPos,cutNormal; varying vec2 slabAxis;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
+    shader.vertexShader='uniform float stoneScale,stoneTurn; attribute float slabCut; varying vec3 vStone,cutPos,cutNormal; varying vec2 slabAxis;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
       #include <begin_vertex>
       vStone=position;
       cutPos=position*(stoneScale/1.65)+modelMatrix[3].xyz*vec3(1.732,2.914,3.176);
-      float angle=dot(modelMatrix[3].xyz,vec3(3.79,8.73,4.11));
+      float angle=stoneTurn>-50.?stoneTurn:dot(modelMatrix[3].xyz,vec3(3.79,8.73,4.11));
       angle+=slabCut*.74;
       cutPos+=slabCut*vec3(.41,.63,.28);
       slabAxis=vec2(cos(angle),sin(angle));
@@ -53,7 +55,7 @@ export function vytvorZulu(stone,{satin=false,mirror=null}={}){
       #include <color_fragment>
       vec3 weights=pow(abs(normalize(cutNormal)),vec3(8.));weights/=dot(weights,vec3(1.));
       diffuseColor.rgb=projectSlab(slab,weights).rgb;
-      diffuseColor.rgb+=stoneLift*sqrt(diffuseColor.rgb);
+      diffuseColor.rgb=max(diffuseColor.rgb+stoneLift*sqrt(diffuseColor.rgb),vec3(0.));
       float surfaceGrain=projectSlab(grit,weights).g;
       diffuseColor.rgb+=${satin?'vec3(.027+.035*surfaceGrain)':'vec3(0.)'};`)
       .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>

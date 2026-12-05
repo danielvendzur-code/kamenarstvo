@@ -8,6 +8,21 @@ import {obrysy} from './obrysy.js';
 // Photographed ornaments decode asynchronously; off-screen thumbnails wait for them.
 const pendingDecals=new Set();
 export function decalsReady(){return Promise.all([...pendingDecals]);}
+// Height of a carved ornament from its own picture: the cut-out mask, softened into a dome, plus the picture's light and shade.
+function carve(geo,image,depth){
+  const W=128,H=Math.max(8,Math.round(W*image.naturalHeight/image.naturalWidth)),cv=document.createElement('canvas');
+  cv.width=W;cv.height=H;const g=cv.getContext('2d');g.drawImage(image,0,0,W,H);const px=g.getImageData(0,0,W,H).data;
+  const a=new Float32Array(W*H),l=new Float32Array(W*H);
+  for(let i=0;i<W*H;i++){a[i]=px[i*4+3]/255;l[i]=a[i]*(.3*px[i*4]+.59*px[i*4+1]+.11*px[i*4+2])/255;}
+  const blur=(src,r)=>{let s=src;for(let pass=0;pass<3;pass++){const t=new Float32Array(W*H),u=new Float32Array(W*H);
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){let v=0,c=0;for(let k=-r;k<=r;k++){const xx=x+k;if(xx>=0&&xx<W){v+=s[y*W+xx];c++;}}t[y*W+x]=v/c;}
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){let v=0,c=0;for(let k=-r;k<=r;k++){const yy=y+k;if(yy>=0&&yy<H){v+=t[yy*W+x];c++;}}u[y*W+x]=v/c;}s=u;}return s;};
+  const dome=blur(a,Math.max(2,Math.round(W/32))),fine=blur(l,2);let mx=1e-6;const hgt=new Float32Array(W*H);
+  for(let i=0;i<W*H;i++){hgt[i]=Math.min(1,a[i]*1.4)*(.72*dome[i]+.28*fine[i]);mx=Math.max(mx,hgt[i]);}
+  const pos=geo.attributes.position,uv=geo.attributes.uv;
+  for(let i=0;i<pos.count;i++){const x=Math.min(W-1,Math.round(uv.getX(i)*(W-1))),y=Math.min(H-1,Math.round((1-uv.getY(i))*(H-1)));pos.setZ(i,depth*hgt[y*W+x]/mx);}
+  pos.needsUpdate=true;geo.computeVertexNormals();geo.computeBoundingSphere();
+}
 
 export function blockGeometry(w, h, d, bevel, openTop) {
   const x=w/2, z=d/2, b=bevel;
@@ -1037,15 +1052,19 @@ function tracedDetails(stela,sw,h,spec,stoneMats,path){
   const steps=spec.stupne;
   if(steps){
     const opts=stela.geometry.parameters.options,b=opts.bevelThickness,depth=opts.depth+2*b,r=steps.hlbka??.01;
-    let rest=ring;
+    // Each line cuts the piece split off by the line before it, or with `odPredu` the front piece again,
+    // so ribbons can fan out on both sides of a shell; `urovne` sets how many steps back each new piece stands.
+    let rest=ring,front=ring,restKey='stupen0',restLevel=0;
     steps.ciary.forEach((line,k)=>{
+      const fromFront=k>0&&steps.odPredu?.includes(k),src=fromFront?front:rest;
+      const srcKey=fromFront?'stupen0':restKey,srcLevel=fromFront?0:restLevel;
       // A smooth step follows a spline through its points; otherwise the points are joined straight (a sharp crack).
-      const cut=steps.hladke?new T.SplineCurve(line.map(V)).getPoints(80):line.map(V),n=rest.length,a=nearest(rest,cut[0]),e=nearest(rest,cut.at(-1));
+      const cut=steps.hladke?new T.SplineCurve(line.map(V)).getPoints(80):line.map(V),n=src.length,a=nearest(src,cut[0]),e=nearest(src,cut.at(-1));
       // A line that grazes the edge may stray outside the stone; only its points inside it are kept.
-      const inside=q=>{let c=false;for(let i=0,j=n-1;i<n;j=i++){const A=rest[i],B=rest[j];
+      const inside=q=>{let c=false;for(let i=0,j=n-1;i<n;j=i++){const A=src[i],B=src[j];
         if((A.y>q.y)!==(B.y>q.y)&&q.x<(B.x-A.x)*(q.y-A.y)/(B.y-A.y)+A.x)c=!c;}return c;};
-      const mid=cut.slice(1,-1).filter(inside);cut.length=0;cut.push(rest[a].clone(),...mid,rest[e].clone());
-      const walk=(from,to)=>{const out=[];for(let i=from;;i=(i+1)%n){out.push(rest[i]);if(i===to)break;}return out;};
+      const mid=cut.slice(1,-1).filter(inside);cut.length=0;cut.push(src[a].clone(),...mid,src[e].clone());
+      const walk=(from,to)=>{const out=[];for(let i=from;;i=(i+1)%n){out.push(src[i]);if(i===to)break;}return out;};
       const one=[...cut,...walk(e,a).slice(1,-1)],two=[...cut.slice().reverse(),...walk(a,e).slice(1,-1)];
       // `strana` names the side that steps back (a fan of ribbons narrowing towards one edge); otherwise the smaller part does.
       const cx=pts=>pts.reduce((t,p)=>t+p.x,0)/pts.length;
@@ -1054,11 +1073,25 @@ function tracedDetails(stela,sw,h,spec,stoneMats,path){
       const back=side?(cx(one)<cx(two))===(side==='lava'):Math.abs(area(one))<Math.abs(area(two));
       const [keep,off]=back?[two,one]:[one,two];
       const piece=(pts,d)=>sheet(new T.Shape(pts),d,b);
-      if(k===0){stela.geometry.dispose();stela.geometry=piece(keep,depth);}
-      else hosts['stupen'+k].mesh.geometry=(hosts['stupen'+k].mesh.geometry.dispose(),piece(keep,depth-k*r));
-      const m=new T.Mesh(piece(off,depth-(k+1)*r),stela.material);m.castShadow=m.receiveShadow=true;stela.add(m);
-      hosts['stupen'+(k+1)]={mesh:m,z:face.z-(k+1)*r,local:true};
-      rest=off;
+      const level=steps.urovne?.[k]??srcLevel+1;
+      if(srcKey==='stupen0'){stela.geometry.dispose();stela.geometry=piece(keep,depth);front=keep;}
+      else hosts[srcKey].mesh.geometry=(hosts[srcKey].mesh.geometry.dispose(),piece(keep,depth-srcLevel*r));
+      // `svetlost` lifts each step a little more than the one in front, so black ribs of a shell read apart.
+      const lift=(steps.svetlost??0)*level,mat=lift?(Array.isArray(stela.material)?stela.material.map(mm=>lighter(mm,lift)):lighter(stela.material,lift)):stela.material;
+      const m=new T.Mesh(piece(off,depth-level*r),mat);m.castShadow=m.receiveShadow=true;stela.add(m);
+      // `hrana` draws the polished arris of each rib as a thin light line, as it catches the light on a shell.
+      if(steps.hrana){
+        // The arris shows just beside the step, so the line is moved off the cut past the front piece's rounded edge.
+        const w=steps.hrana.sirka??.004,offIn=q=>{let c=false;for(let i=0,j=off.length-1;i<off.length;j=i++){const A=off[i],B=off[j];
+          if((A.y>q.y)!==(B.y>q.y)&&q.x<(B.x-A.x)*(q.y-A.y)/(B.y-A.y)+A.x)c=!c;}return c;};
+        const nrm=i=>{const p=cut[Math.max(0,i-1)],q=cut[Math.min(cut.length-1,i+1)];return new T.Vector2(p.y-q.y,q.x-p.x).normalize();};
+        const mi=cut.length>>1,sg=offIn(cut[mi].clone().addScaledVector(nrm(mi),b+w))?1:-1;
+        const line=cut.map((p,i)=>p.clone().addScaledVector(nrm(i),sg*(b+w/2)));
+        const tube=new T.TubeGeometry(new T.CatmullRomCurve3(line.map(p=>new T.Vector3(p.x,p.y,0))),100,w/2,6,false);
+        tube.scale(1,1,.25);const hf=steps.hrana.farba??'seda',edge=new T.Mesh(tube,hf[0]==='#'?new T.MeshStandardMaterial({color:hf,roughness:.4}):tone(hf));edge.position.z=face.z-level*r+.0008;stela.add(edge);
+      }
+      hosts['stupen'+(k+1)]={mesh:m,z:face.z-level*r,local:true};
+      rest=off;restKey='stupen'+(k+1);restLevel=level;
     });
     // Ornaments on a step are placed in the stele's own coordinates, so they hang on the stele at the step's depth.
     for(const key in hosts)if(hosts[key].local)hosts[key]={mesh:stela,z:hosts[key].z};
@@ -1123,10 +1156,11 @@ function tracedDetails(stela,sw,h,spec,stoneMats,path){
     if(stela.userData.face)stela.userData.face.left=Math.max(stela.userData.face.left,X(Math.max(...k.body.map(([x])=>x)))+.02);
   }
   // Inlays: a band of paler stone set flush into the face, such as a grey sweep between two dark parts.
-  for(const v of spec.vlozky??[]){
+  // A raised piece (vystup) is a separate front layer: a scroll end or a wave laid over the stone; ornaments may hang on it as vlozka1, vlozka2...
+  (spec.vlozky??[]).forEach((v,i)=>{
     const band=new T.Shape(v.body.map(([x,y])=>new T.Vector2(X(x),Y(y))));
-    raise(band,v.vystup??.0015,hosts[v.na??'tvar']??hosts.tvar,stoneMats.map(mm=>lighter(mm,v.svetlost??1)),.001);
-  }
+    hosts['vlozka'+(i+1)]=raise(band,v.vystup??.0015,hosts[v.na??'tvar']??hosts.tvar,stoneMats.map(mm=>lighter(mm,v.svetlost??1)),v.hrana??.001);
+  });
   for(const r of spec.ryhy??[]){
     const host=hosts[r.na??'tvar']??hosts.tvar,wd=r.sirka??.005;
     let geo;
@@ -1147,10 +1181,16 @@ function tracedDetails(stela,sw,h,spec,stoneMats,path){
     if(o.kov){mat.bumpMap=map;mat.bumpScale=.6;}
     mat.visible=false;
     image.src=o.obraz;
-    const ready=image.decode().then(()=>{map.needsUpdate=true;mat.visible=true;mat.needsUpdate=true;window.dispatchEvent(new Event('studio-redraw'));},()=>{});
+    const w=x1-x0,h=y1-y0,n=140;
+    const geo=o.relief?new T.PlaneGeometry(w,h,Math.max(2,Math.round(n*Math.min(1,w/h))),Math.max(2,Math.round(n*Math.min(1,h/w)))):new T.PlaneGeometry(w,h);
+    // `relief` (metres) lifts the ornament into a carved bulge: a head, a statue or a bronze rose stands out of the face.
+    if(o.relief){mat.depthWrite=true;mat.alphaTest=.25;mat.transparent=false;}
+    const ready=image.decode().then(()=>{
+      if(o.relief)carve(geo,image,o.relief);
+      map.needsUpdate=true;mat.visible=true;mat.needsUpdate=true;window.dispatchEvent(new Event('studio-redraw'));},()=>{});
     pendingDecals.add(ready);ready.finally(()=>pendingDecals.delete(ready));
-    const plate=new T.Mesh(new T.PlaneGeometry(x1-x0,y1-y0),mat);
-    plate.position.set((x0+x1)/2,(y0+y1)/2,host.z+.0009);plate.renderOrder=2;host.mesh.add(plate);
+    const plate=new T.Mesh(geo,mat);
+    plate.position.set((x0+x1)/2,(y0+y1)/2,host.z+.0009+(o.nad??0));plate.renderOrder=2;host.mesh.add(plate);
   }
   const c=spec.kriz;
   if(c){
