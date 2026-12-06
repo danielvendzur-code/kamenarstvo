@@ -13,8 +13,8 @@
 - [ ] Kamstav
 - [ ] Benko
 - [ ] Dalibor Maniš
-- [ ] Kampol
-- [ ] Funiak
+- [x] Kampol · lokálna kontrola oboch profilov, 390 × 844 aj 1440 × 900. Produkčná kontrola otvorená.
+- [x] Funiak · lokálna kontrola oboch profilov, 390 × 844 aj 1440 × 900. Produkčná kontrola otvorená.
 - [ ] Tretie a ďalšie profily všetkých firiem
 
 ## Kontrolné podklady
@@ -141,3 +141,16 @@ Maska listu bola vyznačená na originálnej fotografii samostatne. Pri porovnan
 | Funiak · Sliačska vlna | [Predloha](https://kamenarstvo-funiak.sk/wp-content/uploads/2019/08/P_20160819_111611-1024x576.jpg) | Zlatý kríž s kvetinovým ornamentom, úzka fazeta pri korune a dvojica červenkastohnedej krycej dosky s tmavšou páskovanou stélou. | Fotka je z diaľky. Hĺbka ornamentu, odtieň a lesk konkrétnej žuly sú približné. | 0,934 |
 
 Červený obrys vychádza zo samostatnej masky vyznačenej na originálnej fotografii. Zelený obrys je zo skutočnej WebGL geometrie. Pri Oravskej vlne zahŕňa obidve hĺbkové vrstvy, pri Sliačskej vlne bola zohľadnená približne 4° odchýlka sklonu fotografie. Masky sa neťahali nezávisle po osiach. Snímky čela, perspektívy, zostavy, boku a detailu sú v `studio/qa/oprava-b/`. Pôvodný kľúč oboch ukážok ostáva platný. Tvary pri zmene zachovávajú vybraný kameň. Produkčný stav ostáva otvorený.
+
+## Benko a Dalibor Maniš · podklady pre otvorené opravy
+
+Pôvodné fotografie sú vedľa čela, perspektívy a detailu z predchádzajúceho archívu. Aktuálne šifrované konfigurácie nebolo možné otvoriť s pôvodnými kľúčmi, ktoré v pracovných podkladoch chýbajú. Pôvodné odkazy a konfigurácie sa zachovali. Zistenia sú podkladom k ďalšej oprave, stav aktuálneho modelu sa musí overiť po získaní prístupu.
+
+| Profil | Predloha | Zistenie z archívu |
+|---|---|---|
+| Milochovský šikmý štít | [Fotografia](https://kamenarstvobenko.sk/wp-content/uploads/2021/01/Mobil-foto-pomniky-a-vsetko-1535-scaled.jpg) | Fotka ukazuje svetlejšiu fazetu okolo tmavého stredu a krucifix vľavo. V archívnom čele je okraj nevýrazný a krucifix chýba. |
+| Tabuľa so zvýšeným pilierom | [Fotografia](https://kamenarstvobenko.sk/wp-content/uploads/2021/01/Mobil-foto-pomniky-a-vsetko-1616-scaled.jpg) | Na fotke sa dá rozlíšiť zvýšený ľavý pilier a tmavá tabuľa. Profil ostáva podľa predchádzajúceho posúdenia. Záber zo vzdialenosti nedovoľuje odmerať skosenie. |
+| Milochovská tabuľa s rámom | [Fotografia](https://kamenarstvobenko.sk/wp-content/uploads/2021/01/IMG_20170711_140339-scaled.jpg) | Fotografia ukazuje teplú červenohnedú kryciu dosku a tmavšie čelo. Archívny render má sivú kryciu dosku; overiť skutočný odtieň a osadenie rámu. |
+| Považská šikmá stela | [Fotografia](https://c045beec6f.clvaw-cdnwnd.com/558850ef0f7b2746e3aaeec38896ea2a/200000740-a97f2a97f4/450/woi-18.06-111.jpeg?ph=c045beec6f) | Na ľavom okraji je svetlá gravírovaná postava a kamenná fazeta pri korune. Gravírovaná postava v archíve chýba. |
+| Srdce s ľavým krídlom | [Fotografia](https://c045beec6f.clvaw-cdnwnd.com/558850ef0f7b2746e3aaeec38896ea2a/200000737-28e5328e55/450/woi-18.06-104.jpeg?ph=c045beec6f) | Fotografia ukazuje vystúpenú postavu na ľavom boku a cez vrch. Archív zachytáva jej siluetu, ale plastika a záhyby chýbajú. |
+| Považské ružové srdce | [Fotografia](https://c045beec6f.clvaw-cdnwnd.com/558850ef0f7b2746e3aaeec38896ea2a/200000746-4443f44441/450/woi-18.06-109.jpeg?ph=c045beec6f) | Na fotografii svetlý pás oddeľuje srdce od päty. V archívnom modeli je prechod jednoliaty a doska je tmavšia. Kvety zakrývajú ľavú stranu päty. |
