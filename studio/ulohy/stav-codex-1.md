@@ -59,3 +59,21 @@ Súbory `bahama-povodny-{1,2,3}.webp` ukazujú fotografiu a dva nové rendery. S
 Pre KL sú v `kl-predloha-{1,2,3}.webp` pri každom profile osobitne výrez pôvodnej fotografie a archívne rendery. Na nízkej vlne a klenbe je na realizácii kríž, ktorý v archívnom modeli chýba. Na treťom modeli je na fotografii jemnejšia kresba a súvislý svetlý horný okraj. Pôvodný dešifrovací kľúč sa zatiaľ nepodarilo dohľadať. Tieto tri obrázky sú podkladom na opravu, nie potvrdením opravy.
 
 Pri tomto pokuse o prístup na produkciu vrátili domény BAHAMA, KL, RAMAJA aj Fabo HTTP 503. Nasadený commit a funkčnosť pôvodných odkazov na týchto doménach ostávajú neoverené.
+## SLOVKAM a KL Kamenárstvo · kontrolné konfigurácie zo 6. 12.
+
+Obe firmy majú samostatný šifrovaný kontrolný vstup s tromi profilmi. Použité sú nové kľúče, pôvodné odoslané konfigurácie sú zachované. Pre všetky profily vznikli čelné, perspektívne, bočné a detailné rendery aj porovnania s fotografiou.
+
+| Profil a fotografia | Doložené | Otvorené | IoU |
+|---|---|---|---:|
+| [Levická vlna](https://www.slovkam.sk/images/galerie/31/full/P1010065--kopia.jpg) | Kríž vľavo, hnedá zostava a fazeta pri korune. | Pravú pätu zakrývajú kvety. | 0.961 |
+| [Levická koruna](https://www.slovkam.sk/images/galerie/31/full/9-nove-nove.jpg) | Dva zárezy vľavo, reliéf ruží z fotografie, tlmená ružová žula zostavy. | Hrúbka fazety a výška reliéfu. | 0.975 |
+| [Levický bočný štít](https://www.slovkam.sk/images/galerie/31/full/WP20160928170810Pro--kopia.jpg) | Štít s ľavým vrcholom, pás fazety a kríž na tmavom čele. | Šikmý záber. Svetlú spodnú vrstvu treba ešte doladiť. | 0.967 |
+| [Lúčanská nízka vlna](https://e6677749a9.clvaw-cdnwnd.com/65cbcee28eb27c0fa090a40c61e00abf/200000584-1cf371cf3a/713230c2-707d-4714-ab0c-3087df93864a.jpeg?ph=e6677749a9) | Nízka vlna so svetlým krížom na tmavej stéle nad sivou doskou. | Odtieň dosky a druh povrchovej úpravy kríža. | 0.984 |
+| [Lúčanská klenba](https://e6677749a9.clvaw-cdnwnd.com/65cbcee28eb27c0fa090a40c61e00abf/200000536-4925449256/1000024196-4.jpeg?ph=e6677749a9) | Dlhý zlatý kríž vľavo, koruna klesajúca doprava a kratšia doska. | Obe päty zakrývajú vázy. Široký svetlý základ ešte nezodpovedá fotke. | 0.979 |
+| [Lúčanský lomený kameň](https://e6677749a9.clvaw-cdnwnd.com/65cbcee28eb27c0fa090a40c61e00abf/200000595-173ee173ef/efaef6cb-f132-4867-a113-1ee064c42d22.jpeg?ph=e6677749a9) | Vypuklá ľavá koruna, ustupujúca pravá päta a štiepaný okraj. | Hĺbka štiepania, kresba čela a svetlá vrstva pod tmavou doskou. | 0.978 |
+
+Fotografická maska bola vyznačená samostatne na výreze originálu. Predná maska modelu pochádza z WebGL. Registrácia používa jednotnú mierku podľa šírky a približné vyrovnanie podľa sklonu päty. V zakrytých miestach je obrys odhadnutý. IoU hodnotí čelnú siluetu po zarovnaní. Fyzické rozmery ani jednopercentná tolerancia nie sú potvrdené.
+
+Na oboch firemných doménach prišla pri kontrole registračná stránka Websupportu. Hostiteľ kamenárskeho štúdia na Verceli vrátil pre kontrolovanú konfiguráciu SLOVKAM HTTP 404. Produkcia je otvorená.
+
+**Potrebujem v jadre.** Vlastný presah a materiál spodného sokla podľa zvoleného profilu. Funkcia definition v tejto vetve pre všetky profily používa spoločnú kryciu zostavu. Pri KL 2 má mať krátka doska široký svetlý základ, pri KL 3 a SLOVKAM 3 svetlú spodnú vrstvu pod tmavou doskou.
