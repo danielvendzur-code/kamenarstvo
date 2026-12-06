@@ -13,8 +13,8 @@
 - [ ] Kamstav
 - [ ] Benko
 - [ ] Dalibor Maniš
-- [ ] Kampol
-- [ ] Funiak
+- [x] Kampol · lokálna kontrola oboch profilov, 390 × 844 aj 1440 × 900. Produkčná kontrola otvorená.
+- [x] Funiak · lokálna kontrola oboch profilov, 390 × 844 aj 1440 × 900. Produkčná kontrola otvorená.
 - [ ] Tretie a ďalšie profily všetkých firiem
 
 ## Kontrolné podklady
@@ -84,3 +84,81 @@ Na oboch firemných doménach prišla pri kontrole registračná stránka Websup
 - Obidve porovnania obsahujú render skutočnej geometrie spredu a šikmo. Na archívnej fotografickej maske je IoU pri jednotnej mierke a posune 0,808 a 0,981. Dvojvlna je odfotografovaná výrazne šikmo. Pre porovnateľnosť s predošlým meraním uvádzame aj registráciu na štyri kotvy s pôvodnou samostatnou maskou (0,884 a 0,959). Táto metóda neposudzuje hrúbku ani šírku fazety.
 
 Na kontrolných konfiguráciách SLOVKAM a KL prešiel prvý výber vlastného profilu, prepnutie všetkých troch tvarov aj kontrola šírky stránky pri 390 × 844 a 1440 × 900. Kontrola nezachytila výnimku stránky. Uložený návrh oboch firiem otvoril druhý profil. Snímka tretích modelov priamo z mobilnej scény je v súbore `slovkam-kl-konfigurator.webp`. Vercel ohlásil úspešné zostavenie vetvy. Náhľad vyžaduje prihlásenie a z dostupného účtu sa prístup k nasadeniu nepodarilo overiť.
+
+## Bélai · tri pôvodné profily
+
+| Profil | Predloha z galérie firmy | Overené na lokálnom modeli | Otvorené | IoU stély |
+|---|---|---|---|---:|
+| Marcelovský list | [Predloha](https://storage.googleapis.com/msgsndr/9Uj37ieSl2eroPVJdGLG/media/6a2191b42927359c15df9bd1.jpg) | Svetlejšie saténové boky odlíšené od lešteného stredu, zachovaný pôvodný fotografický kríž. | Z čelnej fotky sa nedá potvrdiť druh žuly na hrane ani hĺbka fazety. | 0,991 |
+| Marcelovská vlna | [Predloha](https://storage.googleapis.com/msgsndr/9Uj37ieSl2eroPVJdGLG/media/6a2191b7f607d4002b7b0b64.jpg) | Obkreslený vonkajší tvar vetiev, priestorový reliéf kmeňa a koruny, listy z fotografie, sivá žilkovaná dvojica kameňov. | Hrúbka reliéfu a kresba prekrývaného stredu sú odhad. | 0,965 |
+| Tretí profil | [Predloha](https://storage.googleapis.com/msgsndr/9Uj37ieSl2eroPVJdGLG/media/6a2191c3da24932f120e04a7.jpg) | Svetlý stĺpik prilieha k tmavému čelu. Na stĺpiku je kríž, na čele oba bronzové ornamenty zo zdroja. | Realizácia má tmavý ľavý pás krycej dosky. Pôvodný odkaz zachováva používateľom zvolený typ dosky. Presnú šírku a stranu pásu ako vlastnú kryciu dosku treba doplniť v konfigurácii zostavy. | 0,986 |
+
+IoU porovnáva archivovanú fotografickú masku čela a masku čelného WebGL renderu pri jednotnej mierke a posune. Na treťom modeli hodnotí tmavú stélu samostatne. Fotografie a dve nové projekcie sú v `belai-povodny-{1,2,3}.webp`, celá zostava, bok a detail v `belai-zostava-{1,2,3}.webp`. Pôvodná šifrovaná konfigurácia sa naďalej otvára pôvodným kľúčom.
+
+Na BAHAMA po obnovení uloženého návrhu používateľ skončí na Výsledku. Po výbere kroku Profil skutočným tlačidlom časovej osi prebehne návrat zo srdca na vejáre aj v scéne. Snímky z mobilnej scény sa líšia. Pôvodný test vyvolával tlačidlo Ďalej na skrytom kroku a porovnával prekrytý výsledok.
+
+Kontrola všetkých trinástich evidovaných výrobných domén typu `*.mojchatbot.sk` vrátila HTTP 503 z brány pred originom. Stav originu a nasadený commit nemožno z tejto odpovede vyvodiť. Prístupný tím vo Verceli nezobrazil kamenársky projekt ani nasadenie vetvy. Produkčné overenie zostáva otvorené.
+
+## EURO KAMENÁRSTVO · P-050 a P-011
+
+| Profil | Predloha z galérie firmy | Overené na lokálnom modeli | Otvorené | IoU stély |
+|---|---|---|---|---:|
+| Štít P-039 | [Predloha](https://www.eurokamenarstvo.sk/images/P-039.jpg) | Schválený model ostáva pri návrate z ďalších profilov prednastavený na Impalu. Geometria a ozdoby sú pôvodné. | Overenie pôvodného odkazu v produkcii. | — |
+| Zaoblená vlna P-050 | [Predloha](https://www.eurokamenarstvo.sk/images/P-050.jpg) | Obrysový kríž, kytica s mašľou a listami, skosený ľavý okraj a červenosivé zrno podľa fotografie. | Nápis katalógu prechádza cez časť ornamentu. Jeho zakryté jemné detaily a hĺbka skosenia sa z fotky nedajú overiť. | 0,987 |
+| Lomené rameno P-011 | [Predloha](https://www.eurokamenarstvo.sk/images/P-011.jpg) | Dva skutočné hĺbkové stupne na ľavom boku, fazeta vrchu, svetlý kríž s ružou a tmavovínový kameň. | Dolný stred stély zakrýva karta s označením. Skutočná hĺbka stupňov a lesk sú odhad. | 0,975 |
+
+Fotografické masky a masky čelného renderu boli zarovnané jednotnou mierkou a posunom. Zakrytý spodný stred P-011 je vylúčený z merania. Nezávislé prekrytia, fotografie a rendery čela, boku aj zostavy sú v `studio/qa/oprava-b/eurokamenarstvo-*.webp`. Pôvodný šifrovací kľúč sa použil aj po úprave. Produkčná kontrola zostáva otvorená.
+
+## Riedl · tri existujúce žilinské profily
+
+| Profil | Predloha z galérie firmy | Overené na lokálnom modeli | Otvorené | IoU čela |
+|---|---|---|---|---:|
+| Žilinská tabuľa s pilierom | [03](https://www.riedl-kamenarstvo.sk/vyhody_img/cintorinska/cintorinska_03.jpg) | Na pilieri je fotograficky obkreslený kríž a vystúpená postava. Tmavá žula má teplejšie žily aj na podstavci. | Fotka je z perspektívy. Presný výstup sochy a profil bočnej plochy nemožno zmerať. IoU hodnotí tabuľu bez piliera. | 0,917 |
+| Dvojkrídlová stela | [06](https://www.riedl-kamenarstvo.sk/vyhody_img/cintorinska/cintorinska_06.jpg) | Zúžený horný zárez, pevné čelo pod krucifixom, dve svetlé vystúpené krídla. V ponuke je červenohnedý kameň podľa fotky. | Vázy a kvety zakrývajú časti päty. Hĺbka krídel a lesk kríža sú odhad. | 0,926 |
+| Žilinský lom na úzkej päte | [04](https://www.riedl-kamenarstvo.sk/vyhody_img/cintorinska/cintorinska_04.jpg) | Zlatý kríž vľavo, úzka fazeta cez vrch a tmavá páskovaná žula ako na realizácii. Pôvodný obrys ostal zachovaný. | Na realizácii je kratšia urnová zostava. Výber profilu v pôvodnom dvojhrobe zachováva používateľom zvolený typ a jeho rozmery. | 0,995 |
+
+Súbory `riedl-povodny-{1,2,3}.webp` obsahujú fotku a dva rendery. `riedl-zostava-{1,2,3}.webp` obsahujú zostavu, bok a detail. Pri dvojkrídlovej stéle bola samostatná maska odčítaná nanovo z originálu. Pootočenie o 6° približne kompenzuje sklon podstavca a zakryté časti sú vylúčené. Zvyšné obrysy sú porovnané s archívnou maskou pri nezávislom posune a jednej mierke. IoU neurčuje fyzickú hrúbku.
+
+Vetva obsahuje najnovšie jadro Claude. Ak si návštevník zvolí žulu, zmena profilu ju ponechá. Červenohnedá a páskovaná žula v náhľadoch zodpovedajú predlohám. Pôvodné kľúče sú zachované. Dňa 6. 12. pokusy o prístup ku všetkým evidovaným doménam série B v tomto prostredí skončili odpoveďou HTTP 503 z brány. Skutočná produkcia zostáva neoverená.
+
+## Kamstav · tri tomčianske profily
+
+| Profil | Predloha z galérie firmy | Overené na lokálnom modeli | Otvorené | IoU čela |
+|---|---|---|---|---:|
+| Tomčianska vlna s pilierom | [9631853](https://kamenarstvo-kamstav.sk/wp-content/uploads/2015/07/9631853_orig.jpg) | Na ľavej strane je vystúpený svetlejší kamenný pás s tmavým krížom. Čierna stéla má čierny podstavec a sivú kryciu dosku s vystúpeným stredom. | Kvety zakrývajú spodnú časť. Z čelnej fotky sa nedá zmerať hĺbka pásu. | 0,986 |
+| Tomčiansky list | [9716277](https://kamenarstvo-kamstav.sk/wp-content/uploads/2015/07/9716277_orig.png) | Prekreslený vyšší obrys, skosená koruna a zlatý kríž vľavo. Kríž zostáva celý na kameni aj v perspektíve. | Šikmý záber a zakrytie priestoru pri pravej päte lampášom. Skutočná hrúbka fazety neznáma. | 0,980 |
+| Tomčiansky ružový oblúk | [9645367](https://kamenarstvo-kamstav.sk/wp-content/uploads/2015/07/9645367_orig.jpg) | Jemne vyrytý kríž, tmavohnedá páskovaná stéla, úzka fazeta pri korune a ružovosivá žula dosky. | Na realizácii je zvlnená čelná hrana krycej dosky. Samostatný tvar tejto dosky a prechod do rámu zostávajú otvorené. | 0,993 |
+
+Maska listu bola vyznačená na originálnej fotografii samostatne. Pri porovnaní sa zobral približne 10° sklon päty a vylúčila sa časť zakrytá príslušenstvom. Po korekcii výšky a obrysu sa IoU pri tomto zarovnaní zlepšilo z 0,785 na 0,980. Fyzické rozmery ani jednopercentná tolerancia z jednej fotografie nie sú potvrdené. Náhľady sú rovnakej veľkosti, `kamstav-povodny-{1,2,3}.webp` obsahujú fotku a dva rendery, `kamstav-zostava-{1,2,3}.webp` zostavu, bok a detail. Tmavá žula listu sa pri otvorení pôvodného čistého odkazu používa ako akcent, návštevníkom vybrané kamene sa pri zmene profilu zachovajú. Produkčná kontrola zostáva otvorená.
+
+## Kampol a Funiak · kríže, reliéfy a vrstvy
+
+| Profil | Predloha z galérie firmy | Overené na lokálnom modeli | Otvorené | IoU čela |
+|---|---|---|---|---:|
+| Kampol · Oravské srdce | [Predloha](https://www.kampolsro.sk/wp-content/uploads/2023/09/356971544_947292093201345_1900120071008440513_n-1-1536x1152.jpg) | Tenký zlatý kríž, jemná ryha v mieste, kde sa špička srdca stretáva s pätou, a antracitový kameň. | Presná hĺbka ryhy a povrch kovu. Osobný portrét z realizácie sa neprenášal. | 0,978 |
+| Kampol · Oravská vlna | [Predloha](https://www.kampolsro.sk/wp-content/uploads/2023/09/356798149_1454218122061544_5275976595588425049_n-1.jpg) | Dva skutočné hĺbkové stupne na ľavej vlne a farebná náboženská maľba podľa predlohy. Teplejšie tmavohnedé pásy žuly. | Hrúbku výbrusov a spôsob upevnenia obrázka z jednej fotky nevidno. Ľavé osadenie zakrýva sneh. | 0,963 |
+| Funiak · Sliačske srdce | [Predloha](https://kamenarstvo-funiak.sk/wp-content/uploads/2019/08/IMG_20190710_185056-1024x576.jpg) | Overený pôvodný schválený profil so šikmou pätou. | Šikmá päta a hĺbka sú z čelnej fotky len približné. | 0,954 |
+| Funiak · Sliačska vlna | [Predloha](https://kamenarstvo-funiak.sk/wp-content/uploads/2019/08/P_20160819_111611-1024x576.jpg) | Zlatý kríž s kvetinovým ornamentom, úzka fazeta pri korune a dvojica červenkastohnedej krycej dosky s tmavšou páskovanou stélou. | Fotka je z diaľky. Hĺbka ornamentu, odtieň a lesk konkrétnej žuly sú približné. | 0,934 |
+
+Červený obrys vychádza zo samostatnej masky vyznačenej na originálnej fotografii. Zelený obrys je zo skutočnej WebGL geometrie. Pri Oravskej vlne zahŕňa obidve hĺbkové vrstvy, pri Sliačskej vlne bola zohľadnená približne 4° odchýlka sklonu fotografie. Masky sa neťahali nezávisle po osiach. Snímky čela, perspektívy, zostavy, boku a detailu sú v `studio/qa/oprava-b/`. Pôvodný kľúč oboch ukážok ostáva platný. Tvary pri zmene zachovávajú vybraný kameň. Produkčný stav ostáva otvorený.
+
+## Benko a Dalibor Maniš · podklady pre otvorené opravy
+
+Pôvodné fotografie sú vedľa čela, perspektívy a detailu z predchádzajúceho archívu. Aktuálne šifrované konfigurácie nebolo možné otvoriť s pôvodnými kľúčmi, ktoré v pracovných podkladoch chýbajú. Pôvodné odkazy a konfigurácie sa zachovali. Zistenia sú podkladom k ďalšej oprave, stav aktuálneho modelu sa musí overiť po získaní prístupu.
+
+| Profil | Predloha | Zistenie z archívu |
+|---|---|---|
+| Milochovský šikmý štít | [Fotografia](https://kamenarstvobenko.sk/wp-content/uploads/2021/01/Mobil-foto-pomniky-a-vsetko-1535-scaled.jpg) | Fotka ukazuje svetlejšiu fazetu okolo tmavého stredu a krucifix vľavo. V archívnom čele je okraj nevýrazný a krucifix chýba. |
+| Tabuľa so zvýšeným pilierom | [Fotografia](https://kamenarstvobenko.sk/wp-content/uploads/2021/01/Mobil-foto-pomniky-a-vsetko-1616-scaled.jpg) | Na fotke sa dá rozlíšiť zvýšený ľavý pilier a tmavá tabuľa. Profil ostáva podľa predchádzajúceho posúdenia. Záber zo vzdialenosti nedovoľuje odmerať skosenie. |
+| Milochovská tabuľa s rámom | [Fotografia](https://kamenarstvobenko.sk/wp-content/uploads/2021/01/IMG_20170711_140339-scaled.jpg) | Fotografia ukazuje teplú červenohnedú kryciu dosku a tmavšie čelo. Archívny render má sivú kryciu dosku; overiť skutočný odtieň a osadenie rámu. |
+| Považská šikmá stela | [Fotografia](https://c045beec6f.clvaw-cdnwnd.com/558850ef0f7b2746e3aaeec38896ea2a/200000740-a97f2a97f4/450/woi-18.06-111.jpeg?ph=c045beec6f) | Na ľavom okraji je svetlá gravírovaná postava a kamenná fazeta pri korune. Gravírovaná postava v archíve chýba. |
+| Srdce s ľavým krídlom | [Fotografia](https://c045beec6f.clvaw-cdnwnd.com/558850ef0f7b2746e3aaeec38896ea2a/200000737-28e5328e55/450/woi-18.06-104.jpeg?ph=c045beec6f) | Fotografia ukazuje vystúpenú postavu na ľavom boku a cez vrch. Archív zachytáva jej siluetu, ale plastika a záhyby chýbajú. |
+| Považské ružové srdce | [Fotografia](https://c045beec6f.clvaw-cdnwnd.com/558850ef0f7b2746e3aaeec38896ea2a/200000746-4443f44441/450/woi-18.06-109.jpeg?ph=c045beec6f) | Na fotografii svetlý pás oddeľuje srdce od päty. V archívnom modeli je prechod jednoliaty a doska je tmavšia. Kvety zakrývajú ľavú stranu päty. |
+
+## BAHAMA · krycia doska podľa fotografie 517
+
+Fotografia 517 zobrazuje dve jemnozrnné hnedosivé dosky a čierny pás medzi nimi. Čistý vstup BAHAMA teraz otvára túto zostavu. Stredový pás má približne 13 % šírky a berie materiál z voľby akcentu. Odmeraný pomer je odhad z perspektívneho záberu. Zrnitejšia hnedosivá textúra je generovaná zo žulového podkladu, bez prenesenia odrazov z fotografie. Porovnanie celej zostavy je v `bahama-stredovy-pas.webp`.
+
+Pôvodný šifrovací kľúč, ID materiálov a ID všetkých krycích dosiek sa zachovali. Staršie uložené voľby `delena` sa obnovia ako delené. Voľba `dvojfarebna` používa nový stredový pás aj v skôr uložených návrhoch s týmto ID. Tvar pri výmene naďalej zachováva používateľom zvolený kameň aj dosku.
+
+**Potrebujem v jadre.** V štýle Dielňa karta dvojfarebnej dosky zobrazuje všeobecný obrázok s pásom na boku, kým BAHAMA má v skutočnej 3D scéne pás v strede. Počas overenia na 390 × 844 sa rozmer karty zhodoval s ostatnými, ale obrázok nezodpovedal geometrii. Pre presný náhľad treba pri tomto vlastnom tvare použiť render zostavy danej firmy. Rozsah vyhradeného poľa nápisu na dvojfarebnej doske používa všeobecnú polohu. Pri páse v strede ho treba odvodiť zo skutočného rozdelenia dosky, aby neviedlo cez škáru. Voľne stojaca bronzová vetva s vtákmi plameňa ostáva samostatnou otvorenou úpravou.

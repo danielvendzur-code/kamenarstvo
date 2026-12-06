@@ -24,7 +24,15 @@ nesedia, druhý kameň chýba alebo je navyše. Teraz musí byť každý model h
 4. Urob **ďalšie 2 firmy úplne**: všetky modely, kontrolné obrázky, šifrovanie a test otvorenia. Radšej jednu
    dokonale ako dve napoly. Odškrtni ich, pri každom modeli zapíš „istý / neistý: čo“.
 5. Commitni, pushni a do PR doplň obrázky fotka | spredu | perspektíva.
-6. Keď je **fáza 1 celá odškrtnutá**, prejdi na fázu 2 (nové ukážky). Pri každom behu urob 1 novú firmu s 3 modelmi.
+6. Keď je **fáza 1 celá odškrtnutá**, urob **druhé kolo kontroly** tých istých firiem (každý model znova fotka | spredu |
+   perspektíva, oprav všetko, čo nesedí). Na fázu 2 (nové ukážky) prejdi **až keď ti to zadávateľ výslovne napíše**.
+
+## Kedy je firma hotová (odškrtni ju)
+- Všetky jej modely spĺňajú `metodika-modelov.md` a majú obrázok fotka | spredu | perspektíva v PR.
+- Šifrovaný config sa otvorí lokálne (`python3 -m http.server`) pri 1440×900 aj 390×844 bez chýb v konzole.
+- **Kontrolu na produkcii ani na firemných subdoménach nerob a nečakaj na ňu.** Tvoja vetva ide na produkciu až po
+  zlúčení PR a subdomény nastavuje zadávateľ. 404, 503 alebo stránka Websupportu nie je dôvod firmu neodškrtnúť.
+- Neistoty zapíš do `studio/ulohy/stav-codex-1.md` („neistý: čo“), firmu odškrtni a choď na ďalšiu.
 7. `studio/js/*` nemeň. Ak niečo z fotky nevieš urobiť existujúcimi voľbami (`obrys.detaily`: `stupne`, `skosenie`,
    `vlozky`, `ryhy`, `rytiny`, `kriz`, `kridlo`, `medailon`, `pas`), zapíš to do `studio/ulohy/stav-codex-1.md` do časti „Potrebujem v jadre“.
    Zadávateľ to dá urobiť.
