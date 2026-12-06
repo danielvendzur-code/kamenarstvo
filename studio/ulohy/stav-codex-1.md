@@ -162,3 +162,14 @@ Fotografia 517 zobrazuje dve jemnozrnné hnedosivé dosky a čierny pás medzi n
 Pôvodný šifrovací kľúč, ID materiálov a ID všetkých krycích dosiek sa zachovali. Staršie uložené voľby `delena` sa obnovia ako delené. Voľba `dvojfarebna` používa nový stredový pás aj v skôr uložených návrhoch s týmto ID. Tvar pri výmene naďalej zachováva používateľom zvolený kameň aj dosku.
 
 **Potrebujem v jadre.** V štýle Dielňa karta dvojfarebnej dosky zobrazuje všeobecný obrázok s pásom na boku, kým BAHAMA má v skutočnej 3D scéne pás v strede. Počas overenia na 390 × 844 sa rozmer karty zhodoval s ostatnými, ale obrázok nezodpovedal geometrii. Pre presný náhľad treba pri tomto vlastnom tvare použiť render zostavy danej firmy. Rozsah vyhradeného poľa nápisu na dvojfarebnej doske používa všeobecnú polohu. Pri páse v strede ho treba odvodiť zo skutočného rozdelenia dosky, aby neviedlo cez škáru. Voľne stojaca bronzová vetva s vtákmi plameňa ostáva samostatnou otvorenou úpravou.
+
+## Osem pripomienok k PDF SLOVKAM a KL
+
+- Levická vlna má fazetu až po ľavú pätu. Dobeh je obmedzený na koniec hrany.
+- Na Levickej korune bol znížený reliéf ruží a upravená fotografická maska, aby zachovala aj tiene medzi lupeňmi a úzke stonky.
+- Levický bočný štít má pod ľavým vrcholom dva krátke stupne obkreslené zo zväčšenej fotografie. Malé rozlíšenie obmedzuje presnosť ich hĺbky.
+- Lúčanská nízka vlna dostala fazetu pozdĺž ľavého boku a priľahlej časti koruny.
+- Na Lúčanskej klenbe pokračuje fazeta cez hornú hranu na ľavé rameno. Farba a tvar zlatého kríža pochádzajú z fotografie realizácie.
+- Lúčanský lomený kameň má plynulejší pravý roh, rovný bočný rez a širšiu fazetu na ľavom ramene. V kontrolnej konfigurácii je pre stélu dostupná sivá žula a pre dosku Absolute Black.
+
+Osem výrezov pred úpravou a po nej je v `studio/qa/oprava-b/slovkam-kl-anotacie.jpg`. Na pôvodných fotografických maskách je IoU stél v poradí PDF 0,961 / 0,975 / 0,965 / 0,984 / 0,979 / 0,973. Tieto hodnoty opisujú vonkajší obrys, nie reliéf, šírku faziet alebo hrúbku kameňa. Pri kontrole pôvodných domén vrátili obe cesty ku konfiguráciám registračnú stránku Websupportu. Produkcia je otvorená.
