@@ -382,10 +382,7 @@ async function start(){
 
   product.container.onchange=()=>{profiles();syncEditor();syncEditor.recommend(recommendedInk());apply();syncEditor();syncEditor.flush();mark('angle');};
   profile.container.onchange=()=>{
-    // A firm's model opens in the granite of its photograph; the visitor can change it afterwards.
-    const photographed=custom[profile.value]?.kamen;
-    if(photographed&&photographed!==requestedStone&&katalog.kamene.includes(photographed))
-      el('samples').querySelector(`button[value="${photographed}"]`)?.click();
+    // Choosing a shape keeps the visitor's granite: only the thumbnails show the stone of the firm's photograph.
     apply();syncEditor();syncEditor.recommend(recommendedInk());syncEditor.flush();};
   el('letters').addEventListener('change',event=>{
     if(event.target.matches('[data-placement=nameAt]'))syncEditor.recommend(recommendedInk());
