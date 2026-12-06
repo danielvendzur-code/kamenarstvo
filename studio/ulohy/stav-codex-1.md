@@ -98,3 +98,13 @@ IoU porovnáva archivovanú fotografickú masku čela a masku čelného WebGL re
 Na BAHAMA po obnovení uloženého návrhu používateľ skončí na Výsledku. Po výbere kroku Profil skutočným tlačidlom časovej osi prebehne návrat zo srdca na vejáre aj v scéne. Snímky z mobilnej scény sa líšia. Pôvodný test vyvolával tlačidlo Ďalej na skrytom kroku a porovnával prekrytý výsledok.
 
 Kontrola všetkých trinástich evidovaných výrobných domén typu `*.mojchatbot.sk` vrátila HTTP 503 z brány pred originom. Stav originu a nasadený commit nemožno z tejto odpovede vyvodiť. Prístupný tím vo Verceli nezobrazil kamenársky projekt ani nasadenie vetvy. Produkčné overenie zostáva otvorené.
+
+## EURO KAMENÁRSTVO · P-050 a P-011
+
+| Profil | Predloha z galérie firmy | Overené na lokálnom modeli | Otvorené | IoU stély |
+|---|---|---|---|---:|
+| Štít P-039 | [Predloha](https://www.eurokamenarstvo.sk/images/P-039.jpg) | Schválený model ostáva pri návrate z ďalších profilov prednastavený na Impalu. Geometria a ozdoby sú pôvodné. | Overenie pôvodného odkazu v produkcii. | — |
+| Zaoblená vlna P-050 | [Predloha](https://www.eurokamenarstvo.sk/images/P-050.jpg) | Obrysový kríž, kytica s mašľou a listami, skosený ľavý okraj a červenosivé zrno podľa fotografie. | Nápis katalógu prechádza cez časť ornamentu. Jeho zakryté jemné detaily a hĺbka skosenia sa z fotky nedajú overiť. | 0,987 |
+| Lomené rameno P-011 | [Predloha](https://www.eurokamenarstvo.sk/images/P-011.jpg) | Dva skutočné hĺbkové stupne na ľavom boku, fazeta vrchu, svetlý kríž s ružou a tmavovínový kameň. | Dolný stred stély zakrýva karta s označením. Skutočná hĺbka stupňov a lesk sú odhad. | 0,975 |
+
+Fotografické masky a masky čelného renderu boli zarovnané jednotnou mierkou a posunom. Zakrytý spodný stred P-011 je vylúčený z merania. Nezávislé prekrytia, fotografie a rendery čela, boku aj zostavy sú v `studio/qa/oprava-b/eurokamenarstvo-*.webp`. Pôvodný šifrovací kľúč sa použil aj po úprave. Produkčná kontrola zostáva otvorená.
