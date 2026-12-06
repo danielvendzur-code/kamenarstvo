@@ -506,7 +506,9 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
       else if(obrysy[shape]?.cross||obrysy[shape]?.gold)catalogueOrnaments(stela,sw,h,obrysy[shape]);
       // A traced contour may keep its lettering clear of a carving or an opening on one side.
       else if(obrysy[shape]?.textLeft!=null)stela.userData.face.left=obrysy[shape].textLeft*sw/2;
-      if(obrysy[shape]?.detaily)tracedDetails(stela,sw,h,obrysy[shape].detaily,tabletFaces,path);
+      const details=signature?.detaily??obrysy[shape]?.detaily;
+      if(details)tracedDetails(stela,sw,h,details,tabletFaces,path);
+      if(signature?.fazetaBokov)cutSideFacets(stela,h,signature.fazetaBokov,tabletFaces);
       if(shape==='anjel'){
         const engraving=new T.MeshStandardMaterial({color:0xa8a39a,roughness:.92,transparent:true,opacity:.63});
         const faceZ=stela.userData.face.z+.0006;
@@ -993,6 +995,39 @@ function lighter(material,lift){
   const m=material.clone();m.customProgramCacheKey=()=>material.customProgramCacheKey()+'-lift'+lift;
   m.onBeforeCompile=(shader,renderer)=>{material.onBeforeCompile(shader,renderer);if(shader.uniforms.stoneLift)shader.uniforms.stoneLift.value+=lift;};
   m.userData={...material.userData};return m;
+}
+
+// Two broad side cuts fade towards the crown. The middle stays polished and the
+// satin facets share the stele's stone coordinates when its granite changes.
+function cutSideFacets(mesh,height,facet,materials){
+  const g=mesh.geometry,pos=g.attributes.position;
+  const {depth,bevelThickness:b}=g.parameters.options;
+  const sideMaterial=lighter(materials[1],facet.zosvetlenie);
+  mesh.material=[...materials,sideMaterial];
+  const triangles=[[],[],[]];
+  const widthAt=(x,y)=>T.MathUtils.smoothstep(Math.abs(x),.015,.09)*(1-T.MathUtils.smoothstep(y/height,.43,1));
+  for(const group of g.groups){
+    for(let i=group.start;i<group.start+group.count;i+=3){
+      const onFrontBevel=group.materialIndex===1&&Math.min(pos.getZ(i),pos.getZ(i+1),pos.getZ(i+2))>=depth-1e-6;
+      const weight=widthAt(pos.getX(i),pos.getY(i));
+      triangles[onFrontBevel&&weight>.025?2:group.materialIndex].push(i,i+1,i+2);
+      for(let j=i;j<i+3;j++){
+        const z=pos.getZ(j);
+        if(z<depth-1e-6)continue;
+        const x=pos.getX(j),y=pos.getY(j),w=widthAt(x,y);
+        const t=T.MathUtils.clamp((z-depth)/b,0,1);
+        pos.setXYZ(j,x-Math.sign(x)*facet.sirka*w*t,y,z-facet.hlbka*w*(1-t));
+      }
+    }
+  }
+  g.setIndex(triangles.flat());
+  g.clearGroups();
+  let start=0;
+  triangles.forEach((indices,material)=>{
+    g.addGroup(start,indices.length,material);
+    start+=indices.length;
+  });
+  g.computeVertexNormals();
 }
 
 // Details read off a firm's photograph, all in the traced contour's units (x: -1..1 of the half-width, y: 0..1 of
