@@ -84,3 +84,17 @@ Na oboch firemných doménach prišla pri kontrole registračná stránka Websup
 - Obidve porovnania obsahujú render skutočnej geometrie spredu a šikmo. Na archívnej fotografickej maske je IoU pri jednotnej mierke a posune 0,808 a 0,981. Dvojvlna je odfotografovaná výrazne šikmo. Pre porovnateľnosť s predošlým meraním uvádzame aj registráciu na štyri kotvy s pôvodnou samostatnou maskou (0,884 a 0,959). Táto metóda neposudzuje hrúbku ani šírku fazety.
 
 Na kontrolných konfiguráciách SLOVKAM a KL prešiel prvý výber vlastného profilu, prepnutie všetkých troch tvarov aj kontrola šírky stránky pri 390 × 844 a 1440 × 900. Kontrola nezachytila výnimku stránky. Uložený návrh oboch firiem otvoril druhý profil. Snímka tretích modelov priamo z mobilnej scény je v súbore `slovkam-kl-konfigurator.webp`. Vercel ohlásil úspešné zostavenie vetvy. Náhľad vyžaduje prihlásenie a z dostupného účtu sa prístup k nasadeniu nepodarilo overiť.
+
+## Bélai · tri pôvodné profily
+
+| Profil | Predloha z galérie firmy | Overené na lokálnom modeli | Otvorené | IoU stély |
+|---|---|---|---|---:|
+| Marcelovský list | [Predloha](https://storage.googleapis.com/msgsndr/9Uj37ieSl2eroPVJdGLG/media/6a2191b42927359c15df9bd1.jpg) | Svetlejšie saténové boky odlíšené od lešteného stredu, zachovaný pôvodný fotografický kríž. | Z čelnej fotky sa nedá potvrdiť druh žuly na hrane ani hĺbka fazety. | 0,991 |
+| Marcelovská vlna | [Predloha](https://storage.googleapis.com/msgsndr/9Uj37ieSl2eroPVJdGLG/media/6a2191b7f607d4002b7b0b64.jpg) | Obkreslený vonkajší tvar vetiev, priestorový reliéf kmeňa a koruny, listy z fotografie, sivá žilkovaná dvojica kameňov. | Hrúbka reliéfu a kresba prekrývaného stredu sú odhad. | 0,965 |
+| Tretí profil | [Predloha](https://storage.googleapis.com/msgsndr/9Uj37ieSl2eroPVJdGLG/media/6a2191c3da24932f120e04a7.jpg) | Svetlý stĺpik prilieha k tmavému čelu. Na stĺpiku je kríž, na čele oba bronzové ornamenty zo zdroja. | Realizácia má tmavý ľavý pás krycej dosky. Pôvodný odkaz zachováva používateľom zvolený typ dosky. Presnú šírku a stranu pásu ako vlastnú kryciu dosku treba doplniť v konfigurácii zostavy. | 0,986 |
+
+IoU porovnáva archivovanú fotografickú masku čela a masku čelného WebGL renderu pri jednotnej mierke a posune. Na treťom modeli hodnotí tmavú stélu samostatne. Fotografie a dve nové projekcie sú v `belai-povodny-{1,2,3}.webp`, celá zostava, bok a detail v `belai-zostava-{1,2,3}.webp`. Pôvodná šifrovaná konfigurácia sa naďalej otvára pôvodným kľúčom.
+
+Na BAHAMA po obnovení uloženého návrhu používateľ skončí na Výsledku. Po výbere kroku Profil skutočným tlačidlom časovej osi prebehne návrat zo srdca na vejáre aj v scéne. Snímky z mobilnej scény sa líšia. Pôvodný test vyvolával tlačidlo Ďalej na skrytom kroku a porovnával prekrytý výsledok.
+
+Kontrola všetkých trinástich evidovaných výrobných domén typu `*.mojchatbot.sk` vrátila HTTP 503 z brány pred originom. Stav originu a nasadený commit nemožno z tejto odpovede vyvodiť. Prístupný tím vo Verceli nezobrazil kamenársky projekt ani nasadenie vetvy. Produkčné overenie zostáva otvorené.
