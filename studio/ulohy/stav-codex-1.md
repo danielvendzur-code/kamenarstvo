@@ -77,3 +77,8 @@ Fotografická maska bola vyznačená samostatne na výreze originálu. Predná m
 Na oboch firemných doménach prišla pri kontrole registračná stránka Websupportu. Hostiteľ kamenárskeho štúdia na Verceli vrátil pre kontrolovanú konfiguráciu SLOVKAM HTTP 404. Produkcia je otvorená.
 
 **Potrebujem v jadre.** Vlastný presah a materiál spodného sokla podľa zvoleného profilu. Funkcia definition v tejto vetve pre všetky profily používa spoločnú kryciu zostavu. Pri KL 2 má mať krátka doska široký svetlý základ, pri KL 3 a SLOVKAM 3 svetlú spodnú vrstvu pod tmavou doskou.
+### Dvojvlna a Bobrovec · pripomienky k fazetám
+
+- Fabo, Soblahovská dvojvlna. Fazeta pokračuje po pravom ramene, oboch vlnách, vnútornom zlome aj ľavom boku. Existujúca fotografická rytina dostala miestny kontrast so zachovaním pôvodnej priehľadnosti. Predloha je fotografia 48-1774954188 z kamenárstva Fabo. Rozsah fazety vidno, jej hĺbka a zakrytý pravý bok sú odhad.
+- RAMAJA, Bobrovec. Zjemnené dva prechody hornej vlny do zvislých bokov, fazeta postupne dobieha po ramenách. Predloha je d_3_bobrovec_multicolor_red_b z galérie RAMAJA. Presný polomer rohov pri rozlíšení 640 × 480 nemožno zmerať.
+- Obidve porovnania obsahujú render skutočnej geometrie spredu a šikmo. Na archívnej fotografickej maske je IoU pri jednotnej mierke a posune 0,808 a 0,981. Dvojvlna je odfotografovaná výrazne šikmo. Pre porovnateľnosť s predošlým meraním uvádzame aj registráciu na štyri kotvy s pôvodnou samostatnou maskou (0,884 a 0,959). Táto metóda neposudzuje hrúbku ani šírku fazety.
