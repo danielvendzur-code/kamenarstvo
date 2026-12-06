@@ -10,7 +10,7 @@ const pendingDecals=new Set();
 export function decalsReady(){return Promise.all([...pendingDecals]);}
 // Height of a carved ornament from its own picture: the cut-out mask, softened into a dome, plus the picture's light and shade.
 function carve(geo,image,depth){
-  const W=128,H=Math.max(8,Math.round(W*image.naturalHeight/image.naturalWidth)),cv=document.createElement('canvas');
+  const W=Math.min(320,Math.max(128,image.naturalWidth>>1)),H=Math.max(8,Math.round(W*image.naturalHeight/image.naturalWidth)),cv=document.createElement('canvas');
   cv.width=W;cv.height=H;const g=cv.getContext('2d');g.drawImage(image,0,0,W,H);const px=g.getImageData(0,0,W,H).data;
   const a=new Float32Array(W*H),l=new Float32Array(W*H);
   for(let i=0;i<W*H;i++){a[i]=px[i*4+3]/255;l[i]=a[i]*(.3*px[i*4]+.59*px[i*4+1]+.11*px[i*4+2])/255;}
@@ -20,8 +20,20 @@ function carve(geo,image,depth){
   const dome=blur(a,Math.max(2,Math.round(W/32))),fine=blur(l,2);let mx=1e-6;const hgt=new Float32Array(W*H);
   for(let i=0;i<W*H;i++){hgt[i]=Math.min(1,a[i]*1.4)*(.72*dome[i]+.28*fine[i]);mx=Math.max(mx,hgt[i]);}
   const pos=geo.attributes.position,uv=geo.attributes.uv;
-  for(let i=0;i<pos.count;i++){const x=Math.min(W-1,Math.round(uv.getX(i)*(W-1))),y=Math.min(H-1,Math.round((1-uv.getY(i))*(H-1)));pos.setZ(i,depth*hgt[y*W+x]/mx);}
+  // Bilinear sampling: the bulge follows the ornament's outline smoothly instead of in grid-sized steps.
+  const at=(x,y)=>hgt[Math.min(H-1,y)*W+Math.min(W-1,x)];
+  for(let i=0;i<pos.count;i++){const fx=uv.getX(i)*(W-1),fy=(1-uv.getY(i))*(H-1),x=Math.floor(fx),y=Math.floor(fy),tx=fx-x,ty=fy-y;
+    const v=(at(x,y)*(1-tx)+at(x+1,y)*tx)*(1-ty)+(at(x,y+1)*(1-tx)+at(x+1,y+1)*tx)*ty;pos.setZ(i,depth*v/mx);}
   pos.needsUpdate=true;geo.computeVertexNormals();geo.computeBoundingSphere();
+}
+
+// A relief ornament's outline: soft photo edges are tightened to a thin ramp, so the blended edge is sharp yet smooth
+// (no halo, no stair steps).
+function crispEdge(image){
+  const cv=document.createElement('canvas');cv.width=image.naturalWidth;cv.height=image.naturalHeight;
+  const g=cv.getContext('2d');g.drawImage(image,0,0);const d=g.getImageData(0,0,cv.width,cv.height),px=d.data;
+  for(let i=3;i<px.length;i+=4){const t=Math.min(1,Math.max(0,(px[i]/255-.2)/.3));px[i]=Math.round(255*t*t*(3-2*t));}
+  g.putImageData(d,0,0);return cv;
 }
 
 export function blockGeometry(w, h, d, bevel, openTop) {
@@ -1149,12 +1161,13 @@ function tracedDetails(stela,sw,h,spec,stoneMats,path){
     if(o.kov){mat.bumpMap=map;mat.bumpScale=.6;}
     mat.visible=false;
     image.src=o.obraz;
-    const w=x1-x0,h=y1-y0,n=140;
+    const w=x1-x0,h=y1-y0,n=matchMedia('(pointer: coarse)').matches?200:300;
     const geo=o.relief?new T.PlaneGeometry(w,h,Math.max(2,Math.round(n*Math.min(1,w/h))),Math.max(2,Math.round(n*Math.min(1,h/w)))):new T.PlaneGeometry(w,h);
     // `relief` (metres) lifts the ornament into a carved bulge: a head, a statue or a bronze rose stands out of the face.
-    if(o.relief){mat.depthWrite=true;mat.alphaTest=.25;mat.transparent=false;}
+    // The edge stays blended (not cut by an alpha test), so the ornament's outline is smooth, never stair-stepped.
+    if(o.relief){mat.depthWrite=true;mat.alphaTest=.02;}
     const ready=image.decode().then(()=>{
-      if(o.relief)carve(geo,image,o.relief);
+      if(o.relief){carve(geo,image,o.relief);map.image=crispEdge(image);}
       map.needsUpdate=true;mat.visible=true;mat.needsUpdate=true;window.dispatchEvent(new Event('studio-redraw'));},()=>{});
     pendingDecals.add(ready);ready.finally(()=>pendingDecals.delete(ready));
     const plate=new T.Mesh(geo,mat);
