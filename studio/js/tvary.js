@@ -416,7 +416,8 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
         // `ozdoba` marks the plate that carries an ornament cut from the photograph (a crucifix) instead of a drawn cross.
         const ornament=(pair.kriz??pair.ozdoba)?.doska===i;
         if(ornament&&pair.kriz)catalogueOrnaments(panel,plate.obrys?sw:pw,plate.obrys?h:ph,{cross:pair.kriz,textLeft:-1});
-        if(plate.rytiny)tracedDetails(panel,sw,h,{rytiny:plate.rytiny},tabletFaces,leaf);
+        // Ornaments cut from the photograph and a chamfered top edge (`skosenie`) work on a plate as on a traced stele.
+        if(plate.rytiny||plate.skosenie)tracedDetails(panel,sw,h,{rytiny:plate.rytiny,skosenie:plate.skosenie},tabletFaces,leaf);
         // The plate carrying the cross holds no lettering; the names go on the other one.
         if(ornament)delete panel.userData.face;else{panel.userData.face.contour=leaf.getPoints(8);panel.userData.face.separate=true;}
       });
