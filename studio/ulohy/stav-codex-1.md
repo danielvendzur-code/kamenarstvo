@@ -154,3 +154,11 @@ Pôvodné fotografie sú vedľa čela, perspektívy a detailu z predchádzajúce
 | Považská šikmá stela | [Fotografia](https://c045beec6f.clvaw-cdnwnd.com/558850ef0f7b2746e3aaeec38896ea2a/200000740-a97f2a97f4/450/woi-18.06-111.jpeg?ph=c045beec6f) | Na ľavom okraji je svetlá gravírovaná postava a kamenná fazeta pri korune. Gravírovaná postava v archíve chýba. |
 | Srdce s ľavým krídlom | [Fotografia](https://c045beec6f.clvaw-cdnwnd.com/558850ef0f7b2746e3aaeec38896ea2a/200000737-28e5328e55/450/woi-18.06-104.jpeg?ph=c045beec6f) | Fotografia ukazuje vystúpenú postavu na ľavom boku a cez vrch. Archív zachytáva jej siluetu, ale plastika a záhyby chýbajú. |
 | Považské ružové srdce | [Fotografia](https://c045beec6f.clvaw-cdnwnd.com/558850ef0f7b2746e3aaeec38896ea2a/200000746-4443f44441/450/woi-18.06-109.jpeg?ph=c045beec6f) | Na fotografii svetlý pás oddeľuje srdce od päty. V archívnom modeli je prechod jednoliaty a doska je tmavšia. Kvety zakrývajú ľavú stranu päty. |
+
+## BAHAMA · krycia doska podľa fotografie 517
+
+Fotografia 517 zobrazuje dve jemnozrnné hnedosivé dosky a čierny pás medzi nimi. Čistý vstup BAHAMA teraz otvára túto zostavu. Stredový pás má približne 13 % šírky a berie materiál z voľby akcentu. Odmeraný pomer je odhad z perspektívneho záberu. Zrnitejšia hnedosivá textúra je generovaná zo žulového podkladu, bez prenesenia odrazov z fotografie. Porovnanie celej zostavy je v `bahama-stredovy-pas.webp`.
+
+Pôvodný šifrovací kľúč, ID materiálov a ID všetkých krycích dosiek sa zachovali. Staršie uložené voľby `delena` sa obnovia ako delené. Voľba `dvojfarebna` používa nový stredový pás aj v skôr uložených návrhoch s týmto ID. Tvar pri výmene naďalej zachováva používateľom zvolený kameň aj dosku.
+
+**Potrebujem v jadre.** V štýle Dielňa karta dvojfarebnej dosky zobrazuje všeobecný obrázok s pásom na boku, kým BAHAMA má v skutočnej 3D scéne pás v strede. Počas overenia na 390 × 844 sa rozmer karty zhodoval s ostatnými, ale obrázok nezodpovedal geometrii. Pre presný náhľad treba pri tomto vlastnom tvare použiť render zostavy danej firmy. Rozsah vyhradeného poľa nápisu na dvojfarebnej doske používa všeobecnú polohu. Pri páse v strede ho treba odvodiť zo skutočného rozdelenia dosky, aby neviedlo cez škáru. Voľne stojaca bronzová vetva s vtákmi plameňa ostáva samostatnou otvorenou úpravou.
