@@ -45,3 +45,17 @@ Obrázky `*-povodny-obrys.webp` porovnávajú samostatnú fotografickú masku (�
 Na lokálnom webe bol overený pôvodný kľúč, prvý firemný profil, prepínanie materiálu a obnovenie uloženého návrhu pri 1440 × 900 aj 390 × 844. Formuláre sa neodosielali. Ďalší krok: overiť výsledok na skutočných doménach a skontrolovať problematické obrysy proti čelnej predlohe s doloženou mierkou.
 
 Dňa 6. 12. vrátili `ramaja.mojchatbot.sk` aj `fabo.mojchatbot.sk` na úvodnej stránke a na ceste ku konfigurácii registračnú stránku Websupportu (HTTP 200, HTML). Produkčný hostiteľ `kamenarstvo-studio.vercel.app` pre obe kontrolné konfigurácie vrátil HTTP 404. Produkčná kontrola oboch firiem ostáva otvorená. Na lokálnych kontrolných vstupoch prešli výber a prepnutie profilov pri 390 × 844 a 1440 × 900. Na Soblahovskej dvojvlne bola navyše overená voľba Impala pre zostavu a Absolute Black pre stélu.
+
+## BAHAMA a podklady KL · 6. 12.
+
+| Profil BAHAMA | Overený detail | Otvorená otázka |
+|---|---|---|
+| Semerovská stela s krídlami | Podľa fotografie 517 sú po bokoch dva samostatné vejáre so stupňami vyrezanými do hĺbky. Vľavo na čele je z fotografie izolovaný kríž s postavou a ružou. | Hĺbka stupňov a lesk kovu sú odhadnuté z čelného záberu. |
+| Semerovský plameň | Pôvodný ornament s listami ostáva na čele. Žula dostala jemnejšie vínové zrno. | Voľne stojace vtáky vľavo od kameňa treba vytvoriť priestorovo podľa ďalšieho pohľadu. Zadná strana na fotografii 40 nie je viditeľná. |
+| Semerovská stela so srdcovým zárezom | Podľa fotografie 513 bola prekreslená stela s otvoreným zárezom okolo srdca a svetlým pásom k päte. Stela aj doska sa pri výbere prepnú do červenohnedej žuly. | Rozhranie svetlého pásu a kameňa pri päte a pravý dolný roh zakrýva uhol pohľadu alebo váza. |
+
+Súbory `bahama-povodny-{1,2,3}.webp` ukazujú fotografiu a dva nové rendery. Samostatné prekrytia `bahama-{1,2,3}-povodny-obrys.webp` porovnávajú vonkajšiu siluetu modelu z WebGL s fotografickou maskou z archívu. Zarovnanie používa jeden faktor mierky a posun, bez nezávislého roztiahnutia osí. IoU je v poradí profilov **0,988 / 0,989 / 0,943**. Na treťom modeli sme vylúčili pravý roh zakrytý vázou a škáru pod stélou. Meranie nevypovedá o zhode vnútorných rytín ani o hrúbke.
+
+Pre KL sú v `kl-predloha-{1,2,3}.webp` pri každom profile osobitne výrez pôvodnej fotografie a archívne rendery. Na nízkej vlne a klenbe je na realizácii kríž, ktorý v archívnom modeli chýba. Na treťom modeli je na fotografii jemnejšia kresba a súvislý svetlý horný okraj. Pôvodný dešifrovací kľúč sa zatiaľ nepodarilo dohľadať. Tieto tri obrázky sú podkladom na opravu, nie potvrdením opravy.
+
+Pri tomto pokuse o prístup na produkciu vrátili domény BAHAMA, KL, RAMAJA aj Fabo HTTP 503. Nasadený commit a funkčnosť pôvodných odkazov na týchto doménach ostávajú neoverené.
