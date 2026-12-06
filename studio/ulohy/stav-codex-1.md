@@ -26,3 +26,20 @@ Pôvodné obálky RAMAJA a Fabo ostali zachované. Kontrolné vstupy používaj�
 ## Potrebujem v jadre
 
 Zatiaľ bez požiadavky.
+
+## Kontrola pôvodných súkromných vstupov · 6. 12.
+
+Opravy sú aj v pôvodných šifrovaných konfiguráciách `ramaja` a `fabo`, s pôvodnými kľúčmi. Podklady `*-povodny-*.webp` vznikli z týchto konfigurácií. Kontrolné vstupy vytvorené skôr zostávajú samostatné. Produkcia je otvorená.
+
+| Firma a profil | Doložená úprava alebo kontrola | Neistota |
+|---|---|---|
+| RAMAJA · Ondrašovské čelo | Obrysový kríž s nakloneným ramenom a skosená koruna podľa U-5 | Hĺbka ryhy a odtieň Impaly pri dennom svetle |
+| RAMAJA · Vrbická tabuľa | Overený výber, pôvodná definícia a karta ponechané podľa schválenia | Šikmá fotografia obmedzuje meranie čela |
+| RAMAJA · Bobrovec | Kríž podľa D-3, miernejšia kresba červenej žuly odvodená z procedurálnych podkladov, aktualizovaná karta | Farebnosť a smer kresby konkrétneho bloku |
+| Fabo · Soblahovská dvojvlna | Obrys, ľavá fazeta, postava aj krajina. Po kontrole renderu presunutá postava vnútri obrysu | Odrazy na fotke prekrývajú časť krajiny. Výška voči šírke vyžaduje rozmer alebo priamejší záber |
+| Fabo · tabuľa s pilierom | Jednotný kameň a priliehajúce vystúpené krídlo s krížom. Nápis má pole vpravo | Hĺbka krídla a sklon kríža |
+| Fabo · medailón | Zaoblený vrch, súvislá široká fazeta po bokoch a cez korunu | Kvety zakrývajú pravý bok |
+
+Obrázky `*-povodny-obrys.webp` porovnávajú samostatnú fotografickú masku (červená) so siluetou aktuálneho WebGL modelu (zelená). Žltá znamená prienik okrajov. Štyri bočné kotvy v 26 % a 94 % výšky registrujú obe masky do roviny fotografie. Na Vrbickej tabuli sa použili štyri rozpoznateľné rohy: šikmá päta protína vodorovný rez pred koncom kameňa. IoU po registrácii pre RAMAJA 1–3 je 0,922 / 0,991 / 0,961 a pre Fabo 1–3 je 0,884 / 0,902 / 0,969. Registrácia neurčuje skutočnú šírku, výšku ani hrúbku. Jednopercentná tolerancia obrysu zatiaľ nie je potvrdená. Pri Vrbickej tabuli výsledok hodnotí súlad po zarovnaní rohov. Samotné proporcie tým nie sú nezávisle potvrdené.
+
+Na lokálnom webe bol overený pôvodný kľúč, prvý firemný profil, prepínanie materiálu a obnovenie uloženého návrhu pri 1440 × 900 aj 390 × 844. Formuláre sa neodosielali. Ďalší krok: overiť výsledok na skutočných doménach a skontrolovať problematické obrysy proti čelnej predlohe s doloženou mierkou.
