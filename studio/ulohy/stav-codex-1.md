@@ -173,3 +173,5 @@ Pôvodný šifrovací kľúč, ID materiálov a ID všetkých krycích dosiek sa
 - Lúčanský lomený kameň má plynulejší pravý roh, rovný bočný rez a širšiu fazetu na ľavom ramene. V kontrolnej konfigurácii je pre stélu dostupná sivá žula a pre dosku Absolute Black.
 
 Osem výrezov pred úpravou a po nej je v `studio/qa/oprava-b/slovkam-kl-anotacie.jpg`. Na pôvodných fotografických maskách je IoU stél v poradí PDF 0,961 / 0,975 / 0,965 / 0,984 / 0,979 / 0,973. Tieto hodnoty opisujú vonkajší obrys, nie reliéf, šírku faziet alebo hrúbku kameňa. Pri kontrole pôvodných domén vrátili obe cesty ku konfiguráciám registračnú stránku Websupportu. Produkcia je otvorená.
+
+V aktuálnom konfigurátore bolo osobitne otvorených všetkých šesť upravených profilov cez existujúce kontrolné kľúče. Pri kontrole boli v rozhraní zvolené materiály predlohy. Prepnutie samotného profilu v aktuálnom jadre zachováva používateľov kameň. Snímky celých zostáv sú v `slovkam-cele-zostavy.webp` a `klkamenarstvo-cele-zostavy.webp`.
