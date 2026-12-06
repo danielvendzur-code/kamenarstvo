@@ -120,3 +120,13 @@ Fotografické masky a masky čelného renderu boli zarovnané jednotnou mierkou 
 Súbory `riedl-povodny-{1,2,3}.webp` obsahujú fotku a dva rendery. `riedl-zostava-{1,2,3}.webp` obsahujú zostavu, bok a detail. Pri dvojkrídlovej stéle bola samostatná maska odčítaná nanovo z originálu. Pootočenie o 6° približne kompenzuje sklon podstavca a zakryté časti sú vylúčené. Zvyšné obrysy sú porovnané s archívnou maskou pri nezávislom posune a jednej mierke. IoU neurčuje fyzickú hrúbku.
 
 Vetva obsahuje najnovšie jadro Claude. Ak si návštevník zvolí žulu, zmena profilu ju ponechá. Červenohnedá a páskovaná žula v náhľadoch zodpovedajú predlohám. Pôvodné kľúče sú zachované. Dňa 6. 12. pokusy o prístup ku všetkým evidovaným doménam série B v tomto prostredí skončili odpoveďou HTTP 503 z brány. Skutočná produkcia zostáva neoverená.
+
+## Kamstav · tri tomčianske profily
+
+| Profil | Predloha z galérie firmy | Overené na lokálnom modeli | Otvorené | IoU čela |
+|---|---|---|---|---:|
+| Tomčianska vlna s pilierom | [9631853](https://kamenarstvo-kamstav.sk/wp-content/uploads/2015/07/9631853_orig.jpg) | Na ľavej strane je vystúpený svetlejší kamenný pás s tmavým krížom. Čierna stéla má čierny podstavec a sivú kryciu dosku s vystúpeným stredom. | Kvety zakrývajú spodnú časť. Z čelnej fotky sa nedá zmerať hĺbka pásu. | 0,986 |
+| Tomčiansky list | [9716277](https://kamenarstvo-kamstav.sk/wp-content/uploads/2015/07/9716277_orig.png) | Prekreslený vyšší obrys, skosená koruna a zlatý kríž vľavo. Kríž zostáva celý na kameni aj v perspektíve. | Šikmý záber a zakrytie priestoru pri pravej päte lampášom. Skutočná hrúbka fazety neznáma. | 0,980 |
+| Tomčiansky ružový oblúk | [9645367](https://kamenarstvo-kamstav.sk/wp-content/uploads/2015/07/9645367_orig.jpg) | Jemne vyrytý kríž, tmavohnedá páskovaná stéla, úzka fazeta pri korune a ružovosivá žula dosky. | Na realizácii je zvlnená čelná hrana krycej dosky. Samostatný tvar tejto dosky a prechod do rámu zostávajú otvorené. | 0,993 |
+
+Maska listu bola vyznačená na originálnej fotografii samostatne. Pri porovnaní sa zobral približne 10° sklon päty a vylúčila sa časť zakrytá príslušenstvom. Po korekcii výšky a obrysu sa IoU pri tomto zarovnaní zlepšilo z 0,785 na 0,980. Fyzické rozmery ani jednopercentná tolerancia z jednej fotografie nie sú potvrdené. Náhľady sú rovnakej veľkosti, `kamstav-povodny-{1,2,3}.webp` obsahujú fotku a dva rendery, `kamstav-zostava-{1,2,3}.webp` zostavu, bok a detail. Tmavá žula listu sa pri otvorení pôvodného čistého odkazu používa ako akcent, návštevníkom vybrané kamene sa pri zmene profilu zachovajú. Produkčná kontrola zostáva otvorená.
