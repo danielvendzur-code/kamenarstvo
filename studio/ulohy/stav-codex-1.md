@@ -108,3 +108,15 @@ Kontrola všetkých trinástich evidovaných výrobných domén typu `*.mojchatb
 | Lomené rameno P-011 | [Predloha](https://www.eurokamenarstvo.sk/images/P-011.jpg) | Dva skutočné hĺbkové stupne na ľavom boku, fazeta vrchu, svetlý kríž s ružou a tmavovínový kameň. | Dolný stred stély zakrýva karta s označením. Skutočná hĺbka stupňov a lesk sú odhad. | 0,975 |
 
 Fotografické masky a masky čelného renderu boli zarovnané jednotnou mierkou a posunom. Zakrytý spodný stred P-011 je vylúčený z merania. Nezávislé prekrytia, fotografie a rendery čela, boku aj zostavy sú v `studio/qa/oprava-b/eurokamenarstvo-*.webp`. Pôvodný šifrovací kľúč sa použil aj po úprave. Produkčná kontrola zostáva otvorená.
+
+## Riedl · tri existujúce žilinské profily
+
+| Profil | Predloha z galérie firmy | Overené na lokálnom modeli | Otvorené | IoU čela |
+|---|---|---|---|---:|
+| Žilinská tabuľa s pilierom | [03](https://www.riedl-kamenarstvo.sk/vyhody_img/cintorinska/cintorinska_03.jpg) | Na pilieri je fotograficky obkreslený kríž a vystúpená postava. Tmavá žula má teplejšie žily aj na podstavci. | Fotka je z perspektívy. Presný výstup sochy a profil bočnej plochy nemožno zmerať. IoU hodnotí tabuľu bez piliera. | 0,917 |
+| Dvojkrídlová stela | [06](https://www.riedl-kamenarstvo.sk/vyhody_img/cintorinska/cintorinska_06.jpg) | Zúžený horný zárez, pevné čelo pod krucifixom, dve svetlé vystúpené krídla. V ponuke je červenohnedý kameň podľa fotky. | Vázy a kvety zakrývajú časti päty. Hĺbka krídel a lesk kríža sú odhad. | 0,926 |
+| Žilinský lom na úzkej päte | [04](https://www.riedl-kamenarstvo.sk/vyhody_img/cintorinska/cintorinska_04.jpg) | Zlatý kríž vľavo, úzka fazeta cez vrch a tmavá páskovaná žula ako na realizácii. Pôvodný obrys ostal zachovaný. | Na realizácii je kratšia urnová zostava. Výber profilu v pôvodnom dvojhrobe zachováva používateľom zvolený typ a jeho rozmery. | 0,995 |
+
+Súbory `riedl-povodny-{1,2,3}.webp` obsahujú fotku a dva rendery. `riedl-zostava-{1,2,3}.webp` obsahujú zostavu, bok a detail. Pri dvojkrídlovej stéle bola samostatná maska odčítaná nanovo z originálu. Pootočenie o 6° približne kompenzuje sklon podstavca a zakryté časti sú vylúčené. Zvyšné obrysy sú porovnané s archívnou maskou pri nezávislom posune a jednej mierke. IoU neurčuje fyzickú hrúbku.
+
+Vetva obsahuje najnovšie jadro Claude. Ak si návštevník zvolí žulu, zmena profilu ju ponechá. Červenohnedá a páskovaná žula v náhľadoch zodpovedajú predlohám. Pôvodné kľúče sú zachované. Dňa 6. 12. pokusy o prístup ku všetkým evidovaným doménam série B v tomto prostredí skončili odpoveďou HTTP 503 z brány. Skutočná produkcia zostáva neoverená.
