@@ -1159,8 +1159,13 @@ function tracedDetails(stela,sw,h,spec,stoneMats,path){
       for(let k=K;k>=0;k--)prof.push([k,back-Hb*dome(1-k/K)+.001]);
     }
     for(let k=0;k<=K;k++)prof.push([k,H*dome(1-k/K)-.001]);
+    // `oble`: a pillow seen from the side; the outline is widest halfway through the stone and rounds off to the front and back.
+    if(v.oble&&v.zadu&&host===hosts.tvar){
+      const zb=prof[0][1],zf=prof[prof.length-1][1],zm=(zb+zf)/2,D=(zf-zb)/2,J=2*K;prof.length=0;
+      for(let j=0;j<=J;j++){const a=-Math.PI/2+Math.PI*j/J,s=Math.cos(a)**(typeof v.oble==="number"?v.oble:.55);prof.push([Math.min(K,Math.round((1-s)*K)),zm+D*Math.sin(a),s]);}
+    }
     const pos=[],idx=[];
-    for(const [k,z] of prof){const s=1-k/K;for(const [x,y] of levels[k])pos.push(cx+(x-cx)*s,cy+(y-cy)*s,z);}
+    for(const [k,z,sc] of prof){const s=sc??1-k/K;for(const [x,y] of levels[k])pos.push(cx+(x-cx)*s,cy+(y-cy)*s,z);}
     for(let j=0;j<prof.length-1;j++)for(let i=0;i<n;i++){const a=j*n+i,b=j*n+(i+1)%n,c=a+n,d=b+n;idx.push(a,b,d,a,d,c);}
     const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setIndex(idx);
     geo.computeVertexNormals();
