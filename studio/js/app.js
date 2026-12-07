@@ -280,8 +280,7 @@ async function start(){
   await Promise.all(neighbourStones.map(loadStone));
   const viewer=scena(el('viewport'),modelFor(),catalog.kamene[stoneId],()=>mark(null),selection(),neighbourStones);
   if(plus&&ukazka&&catalog.kamene.impala){
-    // Firm profiles are photographed here, off screen, in the catalogue's framing and in the granite
-    // of the firm's own photograph when the profile names one (grey impala otherwise).
+    // Firm profiles are photographed here, off screen, in the catalogue's framing and all in grey impala.
     setTimeout(async()=>{
       try{
         const frame=document.createElement('div'),host=document.createElement('div');
@@ -292,9 +291,8 @@ async function start(){
         for(const id of Object.keys(custom)){
           const model={...definition(featuredType,id),druhyKamen:catalog.kamene['viscont-white']};
           if(!mini){mini=scena(host,model,stone,()=>{});await mini.environment('atelier');}
-          const own=katalog.kamene.includes(custom[id].kamen)?catalog.kamene[custom[id].kamen]:null;
-          if(own)await loadStone(own);
-          mini.change({type:featuredType,shape:id,cover:'cela'},model,own??stone);
+          // Every thumbnail in the same granite, so the shapes compare side by side.
+          mini.change({type:featuredType,shape:id,cover:'cela'},model,stone);
           await decalsReady();
           // The catalogue photographs carry the sample lettering; so do the firm's own.
           if(katalog.vzorNapisu){
