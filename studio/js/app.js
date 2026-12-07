@@ -75,6 +75,12 @@ async function start(){
   for(const [key,value] of Object.entries(tema)){
     document.documentElement.style.setProperty('--'+key,value);
   }
+  // A light logo is shown on a dark surface; the loading screen then turns dark too, so the logo stays visible.
+  const surface=/^#([0-9a-f]{6})$/i.exec(tema.logoSurface??'');
+  if(surface){
+    const n=parseInt(surface[1],16),light=(.2126*(n>>16)+.7152*(n>>8&255)+.0722*(n&255))/255;
+    document.documentElement.classList.toggle('logo-dark',light<.45);
+  }
   document.documentElement.style.setProperty('--radius',tema.zaoblenie+'px');
   document.title=t.title;
   el('brand').textContent=firma.nazov;

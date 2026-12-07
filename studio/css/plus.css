@@ -452,3 +452,8 @@ html.plus:root :is(#product,#profile,#cover) label span,html.plus:root #samples 
 html.plus:root :is(#product,#profile,#cover) label small{color:var(--d-muted);font-weight:400}
 html.plus:root :is(#product,#profile,#cover) label:has(:focus-visible),html.plus:root #samples button:focus-visible{outline:2px solid var(--d-accent);outline-offset:3px}
 @media(prefers-reduced-motion:reduce){html.plus:root :is(#product,#profile,#cover).cards label,html.plus:root #samples button{transition:none}}
+
+/* A light logo on a dark surface: the loading screen takes that surface so the logo stays visible. */
+html.plus.logo-dark #loader,html.logo-dark #loader{background:radial-gradient(ellipse at 50% 42%,color-mix(in srgb,var(--logoSurface) 82%,#fff) 0,var(--logoSurface) 75%)}
+html.plus.logo-dark #loader #private-intro,html.logo-dark #loader #private-intro{color:#ece9e2}
+html.plus.logo-dark #loader .load-kicker,html.logo-dark #loader .load-kicker{color:color-mix(in srgb,var(--d-accent,var(--accent)) 55%,#fff)}
