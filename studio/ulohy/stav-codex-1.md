@@ -187,3 +187,14 @@ Zrnitosť samostatnej sivej žuly vychádza z tonálneho rozdelenia a veľkosti 
 | Milochovská hnedá tabuľa | [IMG_20170711_140339](https://kamenarstvobenko.sk/wp-content/uploads/2021/01/IMG_20170711_140339.jpg) | Teplá hnedá páskovaná žula na čele a zostave, jednoduchý zlatý kríž. | Šikmý pohľad a odraz na čele znemožňujú presné meranie hrúbky a smeru všetkých žíl. | 0,931 |
 V `benko-oprava-povodny-{1,2,3}.webp` je fotografia vedľa čela a perspektívy. `benko-oprava-zostava-{1,2,3}.webp` obsahujú zostavy, boky a detaily. IoU porovnáva archivovanú fotografickú masku s čelnou siluetou skutočného renderu pri jednotnej mierke a posune. Osobné portréty ani text z realizácií sa nevložili do 3D modelu.
 Kontrolné varianty sú pod `benko-oprava`, s vlastným kľúčom. Pôvodná obálka `benko` zostala nezmenená, jej odoslaný odkaz sa neprepína na kontrolnú verziu. Keď bude dostupný pôvodný kľúč, opravy možno preniesť do pôvodného vstupu po kontrole pôvodných volieb. Nasadenie kontrolného vstupu zostáva otvorené.
+
+## Dalibor Maniš · tri kontrolné modely
+Pracovná ukážka `dalibor-manis-oprava` má samostatný kľúč. Pôvodný vstup `dalibor-manis` je zachovaný. Predlohy sú tri fotografie firmy s dostupnou šírkou 1200 px, uvedené vyššie v časti Benko a Dalibor Maniš. Vlastníctvo je doložené commitmi `03b00b0` a `c4ba6c0`.
+
+| Profil | Úprava podľa predlohy | IoU čelného obrysu | Otvorené |
+|---|---|---:|---|
+| Považská šikmá stéla | Tvar koruny a ľavého výrezu, skosený nábeh koruny, svetlá plošná rytina podľa výrezu z fotografie. | 0,953 | Presný prierez fazety a rytiny. |
+| Srdce s ľavým krídlom | Zúžený pravý lalok, plytká vystúpená plastika na ľavom boku s fotografickou kresbou záhybov, svetlá linka pri päte. | 0,960 | Horný koniec plastiky je odrezaný záberom. Hĺbka a záhyby zboku ostávajú odhadom. |
+| Považské ružové srdce | Prekreslený prechod do päty, úzky svetlý pás, jemnejšia ružovohnedá žula s vodorovnou kresbou. | 0,951 | Kvety zakrývajú ľavú pätu. Voľne stojaci kríž na sokli potrebuje samostatné osadenie, poloha a hrúbka z jednej fotky nie sú odmerateľné. |
+
+IoU používa uloženú nezávislú fotografickú masku a čelný WebGL render v jednotnej mierke. Zakryté úseky sa nepočítajú. Súbory `dalibor-manis-oprava-povodny-{1,2,3}.webp` ukazujú referenciu, čelo a perspektívu. Súbory `dalibor-manis-oprava-zostava-{1,2,3}.webp` ukazujú zostavu, bok a detail. Produkčná doména pri kontrole 7. 12. 2026 vrátila HTTP 503. Nasadenie kontrolného vstupu a produkčné overenie zostávajú otvorené.
