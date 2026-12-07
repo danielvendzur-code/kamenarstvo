@@ -203,7 +203,8 @@ async function start(){
       // Own models first, then the shared exclusive five and the best classic outlines.
       // Plain outlines are retired; layered catalogue shapes complete the collection.
       // Shared shapes in the order the studio chose; the frame stela stays a firm's own option.
-      const curated=['zvon','kvapka','vlna-prierez','cibula','kniha','okno','srdce-polmesiac','srdce-zlate','stit-kriz','plachta-ruze','stela-kriz','priroda-kriz','kala','luk','dvojvlna','portal-obluk','kniha-podstavec','srdce-dvoch','lalia','vlnovka','plachta','mussla','ovalna-mussla'];
+      // `zdielane` in a firm's config replaces the shared collection (an empty list shows only the firm's and the chosen models).
+      const curated=ukazka.zdielane??['zvon','kvapka','vlna-prierez','cibula','kniha','okno','srdce-polmesiac','srdce-zlate','stit-kriz','plachta-ruze','stela-kriz','priroda-kriz','kala','luk','dvojvlna','portal-obluk','kniha-podstavec','srdce-dvoch','lalia','vlnovka','plachta','mussla','ovalna-mussla'];
       // A firm's own catalogue shapes lead, then its custom models, then the shared collection.
       sculpted=[...new Set([...(ukazka.prve??[]).filter(id=>available.includes(id)),...own,...curated])];
       const savedIsAvailable=available.includes(savedShape)||
