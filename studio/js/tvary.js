@@ -1132,7 +1132,7 @@ function tracedDetails(stela,sw,h,spec,stoneMats,path){
   const k=spec.kridlo;
   if(k){
     const wing=new T.Shape(k.body.map(([x,y])=>new T.Vector2(X(x),Y(y))));
-    hosts.kridlo=raise(wing,k.vystup??.015,hosts.tvar,k.svetlost?stoneMats.map(mm=>lighter(mm,k.svetlost)):stoneMats,.003);
+    hosts.kridlo=raise(wing,k.vystup??.015,hosts.tvar,k.svetlost?stoneMats.map(mm=>lighter(mm,k.svetlost)):stoneMats,k.hrana??.003);
     if(stela.userData.face)stela.userData.face.left=Math.max(stela.userData.face.left,X(Math.max(...k.body.map(([x])=>x)))+.02);
   }
   // Inlays: a band of paler stone set flush into the face, such as a grey sweep between two dark parts.
@@ -1141,6 +1141,25 @@ function tracedDetails(stela,sw,h,spec,stoneMats,path){
     const band=new T.Shape(v.body.map(([x,y])=>new T.Vector2(X(x),Y(y))));
     hosts['vlozka'+(i+1)]=raise(band,v.vystup??.0015,hosts[v.na??'tvar']??hosts.tvar,stoneMats.map(mm=>lighter(mm,v.svetlost??1)),v.hrana??.001);
   });
+  // A domed piece of the same stone (a heart): one polished body whose rounded edge meets the face, no rim, no flat top.
+  // Rings shrink toward the centre; height follows sqrt(1-s^3), so the side rises steeply and rolls over smoothly.
+  for(const v of spec.vypukliny??[]){
+    const host=hosts[v.na??'tvar']??hosts.tvar,pts=v.body.map(([x,y])=>[X(x),Y(y)]),n=pts.length;
+    // Counter-clockwise outline, so the faces look toward the viewer.
+    if(pts.reduce((t,[x,y],i)=>{const [u,w]=pts[(i+1)%n];return t+x*w-u*y;},0)<0)pts.reverse();
+    let cx=0,cy=0;for(const [x,y] of pts){cx+=x/n;cy+=y/n;}
+    if(v.stred){cx=X(v.stred[0]);cy=Y(v.stred[1]);}
+    const K=28,H=v.vystup??.04,pos=[],idx=[];
+    // Inner rings soften the outline's corners (the cleft, the tip), so no crease runs across the dome.
+    let ring=pts;
+    for(let k=0;k<=K;k++){const s=1-k/K,z=H*Math.sqrt(Math.max(0,1-s**3));
+      for(const [x,y] of ring)pos.push(cx+(x-cx)*s,cy+(y-cy)*s,z-.001);
+      for(let pass=0;pass<4;pass++)ring=ring.map(([x,y],i)=>{const [a,b]=ring[(i+n-1)%n],[c,d]=ring[(i+1)%n];return [(a+2*x+c)/4,(b+2*y+d)/4];});}
+    for(let k=0;k<K;k++)for(let i=0;i<n;i++){const a=k*n+i,b=k*n+(i+1)%n,c=a+n,d=b+n;idx.push(a,b,d,a,d,c);}
+    const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setIndex(idx);
+    geo.computeVertexNormals();
+    const m=new T.Mesh(geo,mats[0]);m.position.z=host.z;m.castShadow=m.receiveShadow=true;host.mesh.add(m);
+  }
   for(const r of spec.ryhy??[]){
     const host=hosts[r.na??'tvar']??hosts.tvar,wd=r.sirka??.005;
     let geo;
