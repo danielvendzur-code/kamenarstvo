@@ -1149,16 +1149,40 @@ function tracedDetails(stela,sw,h,spec,stoneMats,path){
     if(pts.reduce((t,[x,y],i)=>{const [u,w]=pts[(i+1)%n];return t+x*w-u*y;},0)<0)pts.reverse();
     let cx=0,cy=0;for(const [x,y] of pts){cx+=x/n;cy+=y/n;}
     if(v.stred){cx=X(v.stred[0]);cy=Y(v.stred[1]);}
-    const K=28,H=v.vystup??.04,pos=[],idx=[];
     // Inner rings soften the outline's corners (the cleft, the tip), so no crease runs across the dome.
-    let ring=pts;
-    for(let k=0;k<=K;k++){const s=1-k/K,z=H*Math.sqrt(Math.max(0,1-s**3));
-      for(const [x,y] of ring)pos.push(cx+(x-cx)*s,cy+(y-cy)*s,z-.001);
-      for(let pass=0;pass<4;pass++)ring=ring.map(([x,y],i)=>{const [a,b]=ring[(i+n-1)%n],[c,d]=ring[(i+1)%n];return [(a+2*x+c)/4,(b+2*y+d)/4];});}
-    for(let k=0;k<K;k++)for(let i=0;i<n;i++){const a=k*n+i,b=k*n+(i+1)%n,c=a+n,d=b+n;idx.push(a,b,d,a,d,c);}
+    const K=28,H=v.vystup??.04,levels=[pts];
+    for(let k=1;k<=K;k++){let r=levels[k-1];for(let pass=0;pass<4;pass++)r=r.map(([x,y],i)=>{const [a,b]=r[(i+n-1)%n],[c,d]=r[(i+1)%n];return [(a+2*x+c)/4,(b+2*y+d)/4];});levels.push(r);}
+    const dome=s=>Math.sqrt(Math.max(0,1-s**3)),prof=[];
+    // `zadu`: the piece fills an opening through the stone and is domed at the back as well (a heart set into a cut-out).
+    if(v.zadu&&host===hosts.tvar){
+      stela.geometry.computeBoundingBox();const back=stela.geometry.boundingBox.min.z-host.z,Hb=typeof v.zadu==='number'?v.zadu:H*.6;
+      for(let k=K;k>=0;k--)prof.push([k,back-Hb*dome(1-k/K)+.001]);
+    }
+    for(let k=0;k<=K;k++)prof.push([k,H*dome(1-k/K)-.001]);
+    const pos=[],idx=[];
+    for(const [k,z] of prof){const s=1-k/K;for(const [x,y] of levels[k])pos.push(cx+(x-cx)*s,cy+(y-cy)*s,z);}
+    for(let j=0;j<prof.length-1;j++)for(let i=0;i<n;i++){const a=j*n+i,b=j*n+(i+1)%n,c=a+n,d=b+n;idx.push(a,b,d,a,d,c);}
     const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setIndex(idx);
     geo.computeVertexNormals();
+    // The front's centre must face the viewer; otherwise the rings were stacked the other way round.
+    if(geo.attributes.normal.getZ(pos.length/3-1)<0){const f=[];for(let i=0;i<idx.length;i+=3)f.push(idx[i],idx[i+2],idx[i+1]);geo.setIndex(f);geo.computeVertexNormals();}
     const m=new T.Mesh(geo,mats[0]);m.position.z=host.z;m.castShadow=m.receiveShadow=true;host.mesh.add(m);
+  }
+  // A rolled edge of the stone (the curls of a scroll): a round bar swept along a curve, its ends tapering
+  // into rounded tips; `vyska` flattens or raises the bar, later bars lie in front of earlier ones.
+  for(const v of spec.valceky??[]){
+    const host=hosts[v.na??'tvar']??hosts.tvar;
+    const curve=new T.CatmullRomCurve3(v.body.map(([x,y])=>new T.Vector3(X(x),Y(y),0)));
+    const N=96,M=24,R=v.polomer??.015,hz=(v.vyska??R)/R,pos=[],idx=[];
+    for(let i=0;i<=N;i++){
+      const t=i/N,p=curve.getPointAt(t),tg=curve.getTangentAt(t),nx=-tg.y,ny=tg.x;
+      const r=R*Math.sqrt(Math.max(0,1-Math.abs(2*t-1)**6));
+      for(let j=0;j<=M;j++){const a=Math.PI*j/M;pos.push(p.x+nx*r*Math.cos(a),p.y+ny*r*Math.cos(a),r*Math.sin(a)*hz-.002);}
+    }
+    for(let i=0;i<N;i++)for(let j=0;j<M;j++){const a=i*(M+1)+j,b=a+M+1;idx.push(a,b,b+1,a,b+1,a+1);}
+    const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setIndex(idx);geo.computeVertexNormals();
+    if(geo.attributes.normal.getZ((N>>1)*(M+1)+(M>>1))<0){const f=[];for(let i=0;i<idx.length;i+=3)f.push(idx[i],idx[i+2],idx[i+1]);geo.setIndex(f);geo.computeVertexNormals();}
+    const m=new T.Mesh(geo,mats[0]);m.position.z=host.z+(v.z??0);m.castShadow=m.receiveShadow=true;host.mesh.add(m);
   }
   for(const r of spec.ryhy??[]){
     const host=hosts[r.na??'tvar']??hosts.tvar,wd=r.sirka??.005;
