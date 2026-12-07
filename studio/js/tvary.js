@@ -1152,7 +1152,8 @@ function tracedDetails(stela,sw,h,spec,stoneMats,path){
     // Inner rings soften the outline's corners (the cleft, the tip), so no crease runs across the dome.
     const K=28,H=v.vystup??.04,levels=[pts];
     for(let k=1;k<=K;k++){let r=levels[k-1];for(let pass=0;pass<4;pass++)r=r.map(([x,y],i)=>{const [a,b]=r[(i+n-1)%n],[c,d]=r[(i+1)%n];return [(a+2*x+c)/4,(b+2*y+d)/4];});levels.push(r);}
-    const dome=s=>Math.sqrt(Math.max(0,1-s**3)),prof=[];
+    // `skos`: a flatter piece with a chamfered rim instead of a dome; the rim takes this share of the way to the centre.
+    const dome=v.skos?s=>{const u=Math.min(1,Math.max(0,(1-s)/v.skos));return u*(2-u);}:s=>Math.sqrt(Math.max(0,1-s**3)),prof=[];
     // `zadu`: the piece fills an opening through the stone and is domed at the back as well (a heart set into a cut-out).
     if(v.zadu&&host===hosts.tvar){
       stela.geometry.computeBoundingBox();const back=stela.geometry.boundingBox.min.z-host.z,Hb=typeof v.zadu==='number'?v.zadu:H*.6;
