@@ -218,3 +218,10 @@ Na [fotografii 9645367](https://kamenarstvo-kamstav.sk/wp-content/uploads/2015/0
 
 ## Fabo · zaoblený okraj Soblahovského medailónu
 [Originál medailónu](https://www.kamenarstvotrencin.sk/img/uploads/20-1775467400-232026IMG-1774862600.jpg) má 3060 × 4080 px. Namiesto plochej fazety má stéla v modeli plynulo zaoblený prierez cez korunu a ramená. Tvar je vytvorený ako jedna súvislá platňa s oblým okrajom. Obrys je o polomer zaoblenia odsadený dovnútra, aby sa zachoval vonkajší rozmer. Podstavec pri zvolenom druhom kameni používa tmavú žulu podľa predlohy. IoU čelného obrysu je pri jednotnej mierke 0,967 s vylúčením časti zakrytej kvetmi. Pozri `fabo-medailon-zaoblenie.webp`, `fabo-medailon-detail.webp`, `fabo-medailon-zostava.webp` a prekrytie `fabo-medailon-obrys.webp`. Presný polomer výrobku nie je zmeraný. Spoločný renderer má na oblom boku matnejšiu úpravu než fotka lešteného kusu. Pôvodný kľúč, ID a zdieľané voľby sú zachované. Firemná doména 7. 12. 2026 vrátila HTTP 503.
+
+## BAHAMA · Semerovská stela so srdcovým zárezom
+
+- Séria B, profil `bahama-treti`. Na [realizácii 513](https://www.bahama.sk/wp-content/uploads/2024/06/513-1.jpg) je na ľavom krídle tenký kovový kríž. V modeli sú jeho ramená samostatné priestorové diely. Pás pri výreze má svetlosivý zrnitý povrch podľa predlohy.
+- Čelný WebGL render bol zarovnaný jednotnou mierkou a posunom s novou, samostatne obkreslenou fotografickou maskou. IoU **0,967** pre viditeľnú stélu vrátane otvoru pod srdcom. Do výpočtu sa nezapočítava podstavec ani miesta zakryté vázou a vegetáciou. Hodnota patrí k tejto maske.
+- V porovnaní je fotografia, čelo a perspektíva. Samostatný obrázok ukazuje zostavu, bok a detail. Materiál svetlého pásu, hrúbku stély a tvar zadnej strany sa z dostupnej fotografie nedá presne určiť.
+- Pôvodný šifrovací kľúč a ID profilu sa zachovali. Produkcia je otvorená, doména pri kontrole vrátila HTTP 503.
