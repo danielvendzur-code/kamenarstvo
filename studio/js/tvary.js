@@ -1098,7 +1098,8 @@ function tracedDetails(stela,sw,h,spec,stoneMats,path){
   }
   // A chamfer along part of the edge: the face is cut back at an angle there instead of the plain rounded arris.
   // `skosenie` may also be a list, e.g. the same chamfer down both sides.
-  for(const bevel of [spec.skosenie??[]].flat()){
+  const bevels=[spec.skosenie??[]].flat(),unmoved=bevels.length?stela.geometry.attributes.position.array.slice():null;
+  for(const bevel of bevels){
     const g=stela.geometry,opts=g.parameters.options,b=opts.bevelThickness,front=opts.depth;
     const s=[0];for(let i=1;i<ring.length;i++)s.push(s[i-1]+ring[i].distanceTo(ring[i-1]));
     // The chamfer runs forward along the outline from `od` to `do`, across the start of the outline if need be.
@@ -1118,6 +1119,26 @@ function tracedDetails(stela,sw,h,spec,stoneMats,path){
       const wide=wideAt(s[i]);pos.setXYZ(v,p.x+inward[i].x*wide*w*t,p.y+inward[i].y*wide*w*t,z-deep*w*(1-t));
     }
     pos.needsUpdate=true;g.computeVertexNormals();
+  }
+  // The front face is laid out afresh over its moved rim: the old triangles, stretched over a wide chamfer near a
+  // corner, would fold over it and hide it there.
+  if(unmoved){
+    const g=stela.geometry,pos=g.attributes.position,uv=g.attributes.uv,o=g.parameters.options,top=o.depth+o.bevelThickness;
+    const tris=[],rim=new Map();
+    for(let v=0;v<pos.count;v+=3){
+      if(![0,1,2].every(k=>Math.abs(unmoved[(v+k)*3+2]-top)<1e-6))continue;
+      tris.push(v);
+      for(let k=0;k<3;k++){const i=(v+k)*3,key=unmoved[i].toFixed(5)+','+unmoved[i+1].toFixed(5);
+        if(!rim.has(key))rim.set(key,{at:nearest(ring,new T.Vector2(unmoved[i],unmoved[i+1])),p:new T.Vector2(pos.getX(v+k),pos.getY(v+k))});}
+    }
+    const contour=[...rim.values()].sort((a,b)=>a.at-b.at).map(r=>r.p),faces=T.ShapeUtils.triangulateShape(contour,[]);
+    if(faces.length===tris.length){
+      faces.forEach((f,j)=>{
+        const [a,b,c]=f.map(i=>contour[i]),turn=(b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x),q=turn<0?[a,c,b]:[a,b,c];
+        q.forEach((p,k)=>{pos.setXYZ(tris[j]+k,p.x,p.y,top);uv?.setXY(tris[j]+k,p.x,p.y);});
+      });
+      pos.needsUpdate=true;if(uv)uv.needsUpdate=true;g.computeVertexNormals();
+    }
   }
   // A raised part: buried 4 mm in the surface under it, standing out by `out`, with a small polished arris.
   const raise=(shape,out,host,materials,edge=.0035)=>{
@@ -1188,7 +1209,12 @@ function tracedDetails(stela,sw,h,spec,stoneMats,path){
       const pieceMats=mats.map(mm=>{const l=lighter(mm,k.svetlost??0);l.polygonOffset=true;l.polygonOffsetFactor=-1;l.polygonOffsetUnits=-2;return l;});
       const m=new T.Mesh(g,pieceMats);m.castShadow=m.receiveShadow=true;stela.add(m);
       hosts.kridlo={mesh:m,z:front+k.klenba};
-    }else hosts.kridlo=raise(wing,(k.vystup??.015)+back,hosts.tvar,k.svetlost?stoneMats.map(mm=>lighter(mm,k.svetlost)):stoneMats,k.hrana??.003);
+    }else{
+      // `boky`: the piece's polished sides come out paler than its face, as on a red heart with a light rim.
+      let wm=k.svetlost?mats.map(mm=>lighter(mm,k.svetlost)):mats;
+      if(k.boky)wm=[wm[0],lighter(wm[1],k.boky)];
+      hosts.kridlo=raise(wing,(k.vystup??.015)+back,hosts.tvar,wm,k.hrana??.003);
+    }
     hosts.kridlo.mesh.position.z-=back;hosts.kridlo.z-=back;
     if(stela.userData.face)stela.userData.face.left=Math.max(stela.userData.face.left,X(Math.max(...k.body.map(([x])=>x)))+.02);
   }
