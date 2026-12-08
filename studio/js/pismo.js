@@ -254,7 +254,7 @@ export function personalizuj(monument,state,selection,model,aniso,resolution,sto
     obj.position.set(side*(grave?model.sirka*.365:model.sirka*.50+.038),grave?.035+model.vyskaObruby+model.hrubkaDosky+(bed?.lift?.(side*model.sirka*.365,-headZ)??0):.058,headZ);
     if(selection.type==='pamatna')obj.position.y=.755;
     // On a plinth that carries them they stand on it, beside the stele, as on the firm's photo.
-    if(grave&&bed?.plinth)obj.position.set(side*model.sirka*bed.plinth.x,bed.plinth.top,bed.plinth.front-.075);
+    if(grave&&bed?.plinth)obj.position.set((bed.plinth.swap?-side:side)*model.sirka*bed.plinth.x,bed.plinth.top,bed.plinth.front-.075);
     if(!grave)obj.scale.setScalar(.58);group.add(obj);
   }
   const loose=[['zardiniera',zardiniera,['F','ML','MR']],['kamenna-kniha',kniha,['F','FL','FR','ML','MR']],

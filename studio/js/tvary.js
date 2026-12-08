@@ -964,8 +964,9 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
   }
   addTablet(model.hrubkaStely,top+baseHeight,z,shape==='kniha'?-.018:0);
   // Decorations read the free surfaces of the grave from here.
-  // A wide plinth (`nesieDoplnky`: the lantern's distance from the axis, in grave widths) carries the vase and lantern.
-  const carries=baseHeight>0&&assembly?.nesieDoplnky?{top:top+baseHeight,front:z+(assembly?.hlbkaPodstavca??.24)/2,x:assembly.nesieDoplnky}:null;
+  // A wide plinth (`nesieDoplnky`: the lantern's distance from the axis, in grave widths) carries the vase and lantern;
+  // `vymenDoplnky` puts the lantern on the left, as some photos show.
+  const carries=baseHeight>0&&assembly?.nesieDoplnky?{top:top+baseHeight,front:z+(assembly?.hlbkaPodstavca??.24)/2,x:assembly.nesieDoplnky,swap:!!assembly.vymenDoplnky}:null;
   group.userData.surface={top,plinth:carries,lift:bookLift,pedestalFront:z+(assembly?.hlbkaPodstavca??.24)/2,
     gravelFrom:gravelBed?-halfD+slabDepth:null,gravelTop:shoulder+.004,
     recess:cover==='kvety'?{x0:-w*.29,x1:w*.29,z0:d*.08,z1:d*.35}
@@ -1219,7 +1220,17 @@ function tracedDetails(stela,sw,h,spec,stoneMats,path){
     if(r.elipsa){const ring=ellipse(r.elipsa);ring.holes.push(ellipse(r.elipsa,-wd));geo=new T.ShapeGeometry(ring,96);}
     else{
       const curve=new T.CatmullRomCurve3(r.body.map(([x,y])=>new T.Vector3(X(x),Y(y),0)),Boolean(r.uzavrete));
-      geo=new T.TubeGeometry(curve,120,wd/2,6,Boolean(r.uzavrete));geo.scale(1,1,.25);
+      geo=new T.TubeGeometry(curve,120,wd/2,6,Boolean(r.uzavrete));
+      // `zuzenie`: a hand-cut line runs out thin at both ends (the share of its full width left at the tips).
+      if(r.zuzenie!=null){
+        const pos=geo.attributes.position,c=new T.Vector3(),q=new T.Vector3();
+        for(let i=0;i<=120;i++){
+          curve.getPointAt(i/120,c);const f=r.zuzenie+(1-r.zuzenie)*Math.sin(Math.PI*i/120);
+          for(let j=0;j<=6;j++){const k=i*7+j;q.fromBufferAttribute(pos,k).sub(c).multiplyScalar(f).add(c);pos.setXYZ(k,q.x,q.y,q.z);}
+        }
+        geo.computeVertexNormals();
+      }
+      geo.scale(1,1,.25);
     }
     const line=new T.Mesh(geo,tone(r.farba));line.position.z=host.z+.0008;host.mesh.add(line);
   }
