@@ -43,8 +43,6 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
   renderer.toneMappingExposure=1.09;
   const generator=new T.PMREMGenerator(renderer);
   scene.environment=generator.fromEquirectangular(panorama).texture;
-  const outdoorReflection=studioReflection(true),outdoorEnv=generator.fromEquirectangular(outdoorReflection).texture;
-  outdoorReflection.dispose();
   generator.dispose();
   scene.background=panorama;scene.backgroundBlurriness=0.17;
   scene.fog=new T.FogExp2(0xeee8dc,.12);
@@ -82,8 +80,6 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
   const contact=new T.Mesh(new T.PlaneGeometry(model.sirka*1.28,model.dlzka*1.20),
     new T.MeshBasicMaterial({color:0x000000,map:new T.CanvasTexture(ctx.canvas),transparent:true,opacity:.36,depthWrite:false,fog:false,toneMapped:false}));
   contact.renderOrder=1;contact.rotation.x=-Math.PI/2;contact.position.y=0.001;scene.add(contact);
-  // Outdoors the stone of the grave reflects the bright studio sky a little more strongly, so it does not sink into the shade.
-  const stoneGlow=1.6;
   const hemi=new T.HemisphereLight(0xffffff,0x909090,0.6);
   scene.add(hemi);
   const sun=new T.DirectionalLight(0xffffff,1.35);
@@ -302,21 +298,17 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     if(grounds)grounds.visible=!studio;
     scene.background=studio?new T.Color(0xeee8dc):skies.get(name);
     scene.backgroundBlurriness=studio?.17:0;
-    scene.backgroundIntensity=studio?1:dusk?.98:1.16;
+    // The grave is lit the same in every scene as in the studio, so its edges and lettering read just as clearly;
+    // only the sky, the garden and the haze change. The sky is lifted to keep its own brightness.
+    scene.backgroundIntensity=studio?1:dusk?1.25:1.5;
     scene.fog=studio?studioFog:new T.FogExp2(dusk?0xd9b99d:0xcbd5cd,dusk?.026:.020);
-    hemi.color.set(studio?0xffffff:dusk?0xffe8d6:0xd7e7ff);
-    hemi.groundColor.set(studio?0x909090:0x77786c);
-    // Morning: the sun comes low from the front-left, lighting the face and laying the grave's
-    // shadow visibly to the side; less fill, so the shadows keep their depth.
-    // Outdoors the grave itself gets more front fill and exposure, so even black granite shows its form and lettering.
-    hemi.intensity=studio?1.16:dusk?1.15:1.1;
-    fill.intensity=studio?.55:dusk?.85:1;rim.intensity=studio||dusk?.64:.5;
-    renderer.toneMappingExposure=studio?1.09:dusk?1.3:1.45;
-    sun.color.set(studio?0xffffff:dusk?0xffc08a:0xffe0ba);
-    sun.intensity=studio?1.35:dusk?1.62:2.35;
-    if(studio)sun.position.set(-3,6,3.5);
-    else if(dusk)sun.position.set(-6.8,1.65,-4.6);
-    else sun.position.set(-5,3.4,1.4);
+    hemi.color.set(0xffffff);hemi.groundColor.set(0x909090);hemi.intensity=1.16;
+    fill.intensity=.55;rim.intensity=.64;
+    renderer.toneMappingExposure=1.09;
+    // Dusk keeps a touch of warmth in the sun, nothing more.
+    sun.color.set(dusk?0xffe2c4:0xffffff);
+    sun.intensity=1.35;
+    sun.position.set(-3,6,3.5);
     const extent=studio?2:mobile?3.6:6.8;
     Object.assign(sun.shadow.camera,{left:-extent,right:extent,top:extent,bottom:-extent,far:studio?12:20});
     sun.shadow.camera.updateProjectionMatrix();
@@ -335,13 +327,13 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     // The stone keeps the studio's soft, bright reflections in every scene, so it reads as pale and clear
     // outdoors as in the studio; the garden itself is still lit and reflected in the cover's mirror.
     for(const material of receivers){
-      if(material.isMeshPhysicalMaterial){material.envMap=studio?studioEnv:material.userData.mirrorsGarden?probes.get(name).texture:outdoorEnv;material.envMapIntensity=studio?1:stoneGlow;}
+      if(material.isMeshPhysicalMaterial){material.envMap=material.userData.mirrorsGarden&&!studio?probes.get(name).texture:studioEnv;material.envMapIntensity=1;}
     }
     renderer.shadowMap.needsUpdate=true;
     active=name;
     paving();
     monument.traverse(mesh=>{
-      if(mesh.userData.face){const m=mesh.material[0];m.envMap=studio?studioEnv:m.userData.mirrorsGarden?probes.get(name).texture:outdoorEnv;m.envMapIntensity=studio?1:stoneGlow;}
+      if(mesh.userData.face){const m=mesh.material[0];m.envMap=m.userData.mirrorsGarden&&!studio?probes.get(name).texture:studioEnv;m.envMapIntensity=1;}
     });
     if(first){camera.position.set(3,2.05,4.4);controls.target.copy(target);controls.update();view('angle',0);}
     draw();
@@ -384,7 +376,7 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     softShadows(fresh);
     for(const mat of fresh){
       receivers.add(mat);
-      if(mat.isMeshPhysicalMaterial){mat.envMap=active==='atelier'||!active?studioEnv:mat.userData.mirrorsGarden?probes.get(active)?.texture??studioEnv:outdoorEnv;mat.envMapIntensity=active==='atelier'||!active?1:stoneGlow;}
+      if(mat.isMeshPhysicalMaterial){mat.envMap=active&&active!=='atelier'&&mat.userData.mirrorsGarden?probes.get(active)?.texture??studioEnv:studioEnv;mat.envMapIntensity=1;}
     }
     const plaque=['urna','pamatna'].includes(next.type);
     controls.minDistance=plaque?.65:1.65;

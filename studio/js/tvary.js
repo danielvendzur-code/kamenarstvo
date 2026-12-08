@@ -29,10 +29,18 @@ function carve(geo,image,depth){
 
 // A relief ornament's outline: soft photo edges are tightened to a thin ramp, so the blended edge is sharp yet smooth
 // (no halo, no stair steps).
-function crispEdge(image){
+// `svetlost` (0..1) lifts an engraving toward white and `odfarbenie` (0..1) takes the stone's colour out of it,
+// so a sandblasted ornament traced from a red or blue photo reads light and clear, as it does on the stone.
+function crispEdge(image,{svetlost=0,odfarbenie=0}={},edge=true){
   const cv=document.createElement('canvas');cv.width=image.naturalWidth;cv.height=image.naturalHeight;
   const g=cv.getContext('2d');g.drawImage(image,0,0);const d=g.getImageData(0,0,cv.width,cv.height),px=d.data;
-  for(let i=3;i<px.length;i+=4){const t=Math.min(1,Math.max(0,(px[i]/255-.2)/.3));px[i]=Math.round(255*t*t*(3-2*t));}
+  for(let i=0;i<px.length;i+=4){
+    if(edge){const t=Math.min(1,Math.max(0,(px[i+3]/255-.2)/.3));px[i+3]=Math.round(255*t*t*(3-2*t));}
+    if(svetlost||odfarbenie){
+      const l=.2126*px[i]+.7152*px[i+1]+.0722*px[i+2];
+      for(let j=0;j<3;j++){const v=px[i+j]+(l-px[i+j])*odfarbenie;px[i+j]=Math.round(v+(255-v)*svetlost);}
+    }
+  }
   g.putImageData(d,0,0);return cv;
 }
 
@@ -1253,7 +1261,9 @@ function tracedDetails(stela,sw,h,spec,stoneMats,path){
     // The edge stays blended (not cut by an alpha test), so the ornament's outline is smooth, never stair-stepped.
     if(o.relief){mat.depthWrite=true;mat.alphaTest=.02;}
     const ready=image.decode().then(()=>{
-      if(o.relief){carve(geo,image,o.relief);map.image=crispEdge(image);}
+      const tone={svetlost:o.svetlost??0,odfarbenie:o.odfarbenie??0};
+      if(o.relief){carve(geo,image,o.relief);map.image=crispEdge(image,tone);}
+      else if(tone.svetlost||tone.odfarbenie)map.image=crispEdge(image,tone,false);
       map.needsUpdate=true;mat.visible=true;mat.needsUpdate=true;window.dispatchEvent(new Event('studio-redraw'));},()=>{});
     pendingDecals.add(ready);ready.finally(()=>pendingDecals.delete(ready));
     const plate=new T.Mesh(geo,mat);
