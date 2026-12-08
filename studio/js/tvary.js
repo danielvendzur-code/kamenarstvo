@@ -1104,7 +1104,9 @@ function tracedDetails(stela,sw,h,spec,stoneMats,path){
     // The chamfer runs forward along the outline from `od` to `do`, across the start of the outline if need be.
     const L=s.at(-1)+ring.at(-1).distanceTo(ring[0]),ia=nearest(ring,V(bevel.od)),ib=nearest(ring,V(bevel.do));
     const along=t=>((t-s[ia])%L+L)%L,span=along(s[ib]);
-    const run=bevel.nabeh??.05,wide=bevel.sirka??.03,deep=bevel.hlbka??.025,sign=area(ring)>0?1:-1;
+    const run=bevel.nabeh??.05,deep=bevel.hlbka??.025,sign=area(ring)>0?1:-1;
+    // `sirka` may be [from,to]: the chamfer widens or narrows evenly along its run.
+    const sir=[bevel.sirka??.03].flat(),wideAt=t=>sir.length>1?sir[0]+(sir[1]-sir[0])*Math.min(1,along(t)/span):sir[0];
     const weight=t=>{const a=along(t),u=Math.min(a/run,(span-a)/run);return u<=0?0:u>=1?1:u*u*(3-2*u);};
     const inward=ring.map((p,i)=>{const q=ring[Math.min(ring.length-1,i+8)],o=ring[Math.max(0,i-8)];
       return new T.Vector2(-(q.y-o.y),q.x-o.x).normalize().multiplyScalar(sign);});
@@ -1113,7 +1115,7 @@ function tracedDetails(stela,sw,h,spec,stoneMats,path){
       const z=pos.getZ(v);if(z<front-1e-5)continue;
       p.set(pos.getX(v),pos.getY(v));const i=nearest(ring,p),w=weight(s[i]);if(!w)continue;
       const t=Math.min(1,Math.max(0,(z-front)/b));
-      pos.setXYZ(v,p.x+inward[i].x*wide*w*t,p.y+inward[i].y*wide*w*t,z-deep*w*(1-t));
+      const wide=wideAt(s[i]);pos.setXYZ(v,p.x+inward[i].x*wide*w*t,p.y+inward[i].y*wide*w*t,z-deep*w*(1-t));
     }
     pos.needsUpdate=true;g.computeVertexNormals();
   }
