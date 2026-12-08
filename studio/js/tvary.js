@@ -1135,6 +1135,20 @@ function tracedDetails(stela,sw,h,spec,stoneMats,path){
     hosts.kridlo=raise(wing,k.vystup??.015,hosts.tvar,k.svetlost?stoneMats.map(mm=>lighter(mm,k.svetlost)):stoneMats,k.hrana??.003);
     if(stela.userData.face)stela.userData.face.left=Math.max(stela.userData.face.left,X(Math.max(...k.body.map(([x])=>x)))+.02);
   }
+  // Pieces behind the stele (`zadne`): the rolled leaves of a fan that show beside it. Each one is a slab with a
+  // generously rounded arris, its back flush with the stele's back and its face set back by `ustup`, so the
+  // further leaves step back in turn and only their rounded edges show around the stele.
+  if(spec.zadne?.length){
+    stela.geometry.computeBoundingBox();
+    const {min,max}=stela.geometry.boundingBox;
+    for(const z of spec.zadne){
+      const pts=z.body.map(V),leaf=new T.Shape();
+      leaf.moveTo(pts[0].x,pts[0].y);leaf.splineThru(pts.slice(1));leaf.closePath();
+      const e=z.hrana??.012,t=Math.max(2*e+.004,max.z-(z.ustup??.02)-min.z);
+      const m=new T.Mesh(sheet(leaf,t,e),mats);
+      m.position.z=min.z+e;m.castShadow=m.receiveShadow=true;stela.add(m);
+    }
+  }
   // Inlays: a band of paler stone set flush into the face, such as a grey sweep between two dark parts.
   // A raised piece (vystup) is a separate front layer: a scroll end or a wave laid over the stone; ornaments may hang on it as vlozka1, vlozka2...
   (spec.vlozky??[]).forEach((v,i)=>{
