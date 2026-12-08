@@ -14,6 +14,8 @@ async function json(path){
 }
 const el=id=>document.getElementById(id);
 const views=[...document.querySelectorAll('[data-view]')];
+// The opening screen: the presenter, then the firm; the scene is revealed no sooner than this (ms).
+const introStart=performance.now(),introLength=3600;
 function mark(view){
   for(const button of views)button.setAttribute('aria-pressed',String(button.dataset.view===view));
 }
@@ -89,14 +91,19 @@ async function start(){
     el('logo').src=logo;
     if(ukazka){
       el('logo').alt=firma.nazov;
-      el('load-logo').src=logo;el('load-logo').alt=firma.nazov;
+      el('load-logo').src=logo;el('load-logo').alt=firma.nazov;el('load-logo').hidden=false;
       if(ukazka.slovnaZnacka){
         el('brand').textContent=ukazka.slovnaZnacka;el('brand').classList.add('wordmark');
       }else el('brand').classList.add('visually-hidden');
     }
   }
   else el('logo').hidden=true;
-  const progress=document.querySelector('progress');progress.value=2;progress.setAttribute('aria-label',t.loading);
+  // Without a logo of its own the firm's name stands in its place on the opening screen.
+  if(el('load-logo').hidden){el('load-name').textContent=firma.nazov;el('load-name').hidden=false;}
+  const progress=document.querySelector('progress');progress.setAttribute('aria-label',t.loading);
+  // The thin gold line on the opening screen follows the loading steps.
+  const advance=v=>{progress.value=v;el('loader').style.setProperty('--loaded',v/4);};
+  advance(2);
   for(const node of document.querySelectorAll('[data-t]'))node.textContent=t[node.dataset.t];
   for(const node of document.querySelectorAll('[data-label],[data-view]')){
     node.setAttribute('aria-label',t[node.dataset.label??node.dataset.t]);
@@ -551,7 +558,7 @@ async function start(){
   }
   el('close-inquiry').onclick=()=>inquiryDialog.close();
   if(plus)goV(0,false);else go(0,false);
-  syncEditor.recommend(recommendedInk());describe();progress.value=3;
+  syncEditor.recommend(recommendedInk());describe();advance(3);
   try{await choose(allowed.includes(restored?.environment)?restored.environment:initial);}catch{
     await choose('atelier');el('error').textContent=t.retryEnv;el('error').hidden=false;
   }
@@ -560,14 +567,17 @@ async function start(){
   ready=true;
   if(restored){history.replaceState(null,'',designLink(state()));plus?goV(6):go(5);}
   window.addEventListener('hashchange',()=>location.reload());
-  progress.value=4;await document.fonts.ready;
+  advance(4);await document.fonts.ready;
   // Every shader is compiled and the first frame drawn while the loading screen still shows,
   // so the scene is smooth from its first moment. Then the loading screen fades; the camera stays still.
   await viewer.warm();
   const loader=el('loader');
-  if(plus&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
+  if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
+    // The opening plays to its end (the presenter, then the firm) before the curtain opens on the scene.
+    const shown=performance.now()-introStart;
+    if(shown<introLength)await new Promise(done=>setTimeout(done,introLength-shown));
     loader.classList.add('leaving');
-    await new Promise(done=>setTimeout(done,560));
+    await new Promise(done=>setTimeout(done,1000));
   }
   el('loader').hidden=true;
   mark(restored?'front':'angle');

@@ -1078,7 +1078,12 @@ function tracedDetails(stela,sw,h,spec,stoneMats,path){
           if((A.y>q.y)!==(B.y>q.y)&&q.x<(B.x-A.x)*(q.y-A.y)/(B.y-A.y)+A.x)c=!c;}return c;};
         const nrm=i=>{const p=cut[Math.max(0,i-1)],q=cut[Math.min(cut.length-1,i+1)];return new T.Vector2(p.y-q.y,q.x-p.x).normalize();};
         const mi=cut.length>>1,sg=offIn(cut[mi].clone().addScaledVector(nrm(mi),b+w))?1:-1;
-        const line=cut.map((p,i)=>p.clone().addScaledVector(nrm(i),sg*(b+w/2)));
+        // The line is only a play of light on the face: it stops short of the outline so it never stands past the stone.
+        const full=cut.map((p,i)=>p.clone().addScaledVector(nrm(i),sg*(b+w/2)));
+        const run=[0];for(let i=1;i<full.length;i++)run.push(run[i-1]+full[i].distanceTo(full[i-1]));
+        const stop=Math.max(.02,4*(b+w)),total=run.at(-1);
+        let line=full.filter((p,i)=>run[i]>stop&&run[i]<total-stop);
+        if(line.length<4)line=full.slice(1,-1);
         const tube=new T.TubeGeometry(new T.CatmullRomCurve3(line.map(p=>new T.Vector3(p.x,p.y,0))),100,w/2,6,false);
         tube.scale(1,1,.25);const hf=steps.hrana.farba??'seda',edge=new T.Mesh(tube,hf[0]==='#'?new T.MeshStandardMaterial({color:hf,roughness:.4}):tone(hf));edge.position.z=face.z-level*r+.0008;stela.add(edge);
       }

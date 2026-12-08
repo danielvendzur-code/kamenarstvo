@@ -179,7 +179,8 @@ function neighbours(random,stones=[]){
     const top=foot+body;
     box(width-.04,foot,d-.04,satin,0,foot/2,0,g);
     box(width,body,rail,satin,0,foot+body/2,d/2-rail/2,g);box(width,body,rail,satin,0,foot+body/2,-d/2+rail/2,g);
-    box(rail,body,d,satin,-width/2+rail/2,foot+body/2,0,g);box(rail,body,d,satin,width/2-rail/2,foot+body/2,0,g);
+    // The side rails fit between the end rails, so no two faces share a corner and flicker against each other.
+    box(rail,body,d-2*rail,satin,-width/2+rail/2,foot+body/2,0,g);box(rail,body,d-2*rail,satin,width/2-rail/2,foot+body/2,0,g);
     if(random()<.75)box(width+2*lip,cover,d+2*lip,polished,0,top+cover/2,0,g);
     else{
       const bed=box(width-rail*2,.03,d-rail*2-.4,new T.MeshStandardMaterial({color:0xb9b4aa,roughness:.95}),0,top-.02,.2,g);bed.castShadow=false;
