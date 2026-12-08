@@ -194,7 +194,7 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
   const fullDpr=renderer.getPixelRatio();
   let moving=false, lastMove=0, slowFrames=0;
   let motionDpr=Math.min(.80,fullDpr);
-  let orbiting=false;
+  let orbiting=false,lightened=false;
   function motionDetail(low){
     fastMotion=low;
     // Nothing is swapped out while moving any more: hiding the grass blades or reusing the mirror
@@ -225,6 +225,15 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     rest();
     if(!frame)frame=requestAnimationFrame(()=>{
       frame=0;
+      // A device that cannot keep up while the view turns (frames well over 1/30 s) drops once to a lighter
+      // resolution and stays there, so turning stays fluid; it never switches back and forth.
+      const now=performance.now();
+      if(orbiting&&!lightened){
+        const gap=now-lastMove;
+        if(gap>30&&gap<150)slowFrames++;else if(gap<22)slowFrames=Math.max(0,slowFrames-1);
+        if(slowFrames>12){lightened=true;renderer.setPixelRatio(Math.max(1,Math.min(1.5,fullDpr*.75)));}
+      }
+      lastMove=now;
       // While damping carries the camera on, keep drawing; update() reports whether it still moved.
       const gliding=controls.enableDamping&&controls.update();
       draw();
@@ -237,7 +246,7 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
   controls.addEventListener('start',()=>{orbiting=true;lastMove=0;slowFrames=0;cancelAnimationFrame(flight);onOrbit();});
   controls.addEventListener('end',()=>{
     orbiting=false;
-    if(!mobile&&moving){moving=false;motionDetail(false);renderer.setPixelRatio(fullDpr);invalidate();}
+    if(!mobile&&moving){moving=false;motionDetail(false);if(!lightened)renderer.setPixelRatio(fullDpr);invalidate();}
   });
   function zoom(factor){
     cancelAnimationFrame(flight);
@@ -404,7 +413,7 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     }else return;
     event.preventDefault();
   });
-  function frontImage({head=false}={}){
+  function frontImage({head=false,edge=mobile?1280:2048}={}){
     // An independent camera keeps the user's orbit and the canvas layout intact.
     const bounds=new T.Box3().setFromObject(monument);
     if(head){
@@ -427,7 +436,6 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     shot.position.copy(center).addScaledVector(facing,distance);shot.updateProjectionMatrix();
     const size=renderer.getSize(new T.Vector2()),ratio=renderer.getPixelRatio();
     try{
-      const edge=mobile?1280:2048;
       renderer.setPixelRatio(1);renderer.setSize(Math.round(edge*Math.min(1,shot.aspect)),Math.round(edge*Math.min(1,1/shot.aspect)),false);renderer.render(scene,shot);
       return canvas.toDataURL('image/jpeg',.92);
     }finally{renderer.setPixelRatio(ratio);renderer.setSize(size.x,size.y,false);invalidate();}

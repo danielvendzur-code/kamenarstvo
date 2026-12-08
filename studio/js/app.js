@@ -16,6 +16,7 @@ const el=id=>document.getElementById(id);
 const views=[...document.querySelectorAll('[data-view]')];
 // The opening screen: the presenter shows at least this long (ms) while the scene loads, then the firm's titles play.
 const introStart=performance.now(),hostLength=1600,titlesLength=3300;
+let introDone;const introOver=new Promise(done=>{introDone=done;});
 function mark(view){
   for(const button of views)button.setAttribute('aria-pressed',String(button.dataset.view===view));
 }
@@ -290,14 +291,41 @@ async function start(){
   const viewer=scena(el('viewport'),modelFor(),catalog.kamene[stoneId],()=>mark(null),selection(),neighbourStones);
   if(plus&&ukazka&&catalog.kamene.impala){
     // Firm profiles are photographed here, off screen, in the catalogue's framing and all in grey impala.
-    setTimeout(async()=>{
+    // A photo once taken is kept in the browser, so it is never made twice. The rest are taken only after the
+    // opening, one at a time, while the visitor is not turning the view or scrolling, so nothing they do stutters.
+    const thumbKey=id=>{
+      let h=2166136261;const text=JSON.stringify([2,custom[id],katalog.vzorNapisu??null]);
+      for(let i=0;i<text.length;i++)h=Math.imul(h^text.charCodeAt(i),16777619);
+      return 'studio-nahlad:'+slug+':'+id+':'+(h>>>0).toString(36);
+    };
+    const showThumb=id=>{
+      const card=profile.container.querySelector(`input[value="${id}"]`)?.closest('label')?.querySelector('img');
+      if(card)card.src=profileThumbs[id];
+    };
+    const missing=[];
+    for(const id of Object.keys(custom)){
+      let kept=null;try{kept=localStorage.getItem(thumbKey(id));}catch{}
+      if(kept){profileThumbs[id]=kept;showThumb(id);}else missing.push(id);
+    }
+    let busyUntil=0;
+    const busy=()=>{busyUntil=performance.now()+1400;};
+    for(const type of ['pointerdown','wheel','touchstart','touchmove','keydown'])addEventListener(type,busy,{passive:true,capture:true});
+    addEventListener('pointermove',event=>{if(event.buttons)busy();},{passive:true,capture:true});
+    addEventListener('scroll',busy,{passive:true,capture:true});
+    const pause=ms=>new Promise(done=>setTimeout(done,ms));
+    const calm=async()=>{
+      while(document.hidden||performance.now()<busyUntil)await pause(250);
+      await new Promise(done=>window.requestIdleCallback?requestIdleCallback(()=>done(),{timeout:2500}):setTimeout(done,60));
+    };
+    if(missing.length)introOver.then(()=>pause(1500)).then(async()=>{
       try{
         const frame=document.createElement('div'),host=document.createElement('div');
         frame.style.cssText='position:fixed;left:-4000px;top:0;width:360px;height:310px';host.style.cssText='width:100%;height:100%';
         frame.append(host);document.body.append(frame);
         const stone=catalog.kamene.impala;await loadStone(stone);
         let mini=null;
-        for(const id of Object.keys(custom)){
+        for(const id of missing){
+          await calm();
           const model={...definition(featuredType,id),druhyKamen:catalog.kamene['viscont-white']};
           if(!mini){mini=scena(host,model,stone,()=>{});await mini.environment('atelier');}
           // Every thumbnail in the same granite, so the shapes compare side by side.
@@ -309,17 +337,17 @@ async function start(){
             mini.decorate({nameAt:'face',verseAt:'face',font:'Cinzel',finish:'zlata',extras:new Set(),photo:null,
               epitaph:katalog.vzorNapisu.epitaf??'',people:[0,1].map(i=>({first:'',last:'',birth:'',death:'',...katalog.vzorNapisu.osoby?.[i]}))});
           }
-          const shot=new Image();shot.src=mini.frontImage({head:true});await shot.decode();
+          const shot=new Image();shot.src=mini.frontImage({head:true,edge:760});await shot.decode();
           const small=document.createElement('canvas');small.width=540;small.height=Math.round(540*shot.height/shot.width);
           small.getContext('2d').drawImage(shot,0,0,small.width,small.height);
           profileThumbs[id]=small.toDataURL('image/jpeg',.86);
-          const card=profile.container.querySelector(`input[value="${id}"]`)?.closest('label')?.querySelector('img');
-          if(card)card.src=profileThumbs[id];
+          try{localStorage.setItem(thumbKey(id),profileThumbs[id]);}catch{}
+          showThumb(id);
           await new Promise(requestAnimationFrame);
         }
         frame.remove();
       }catch(error){console.error(error);}
-    },900);
+    });
   }
   viewer.canvas.setAttribute('aria-label',t.canvas);
   let typed=false;
@@ -583,7 +611,7 @@ async function start(){
     loader.classList.add('leaving');
     await new Promise(done=>setTimeout(done,1000));
   }
-  el('loader').hidden=true;
+  el('loader').hidden=true;introDone();
   mark(restored?'front':'angle');
 }
 start().catch(error=>{console.error(error);el('error').hidden=false;});
