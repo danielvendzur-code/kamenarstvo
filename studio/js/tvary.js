@@ -596,7 +596,8 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
       // A traced model may letter only inside part of its face (the panel within a carved heart frame).
       const lettered=obrysy[shape]?.textObrys;
       if(stela.userData.face)stela.userData.face.contour=lettered?lettered.map(([x,y])=>new T.Vector2(x*sw/2,y*h)):path.getPoints(40);
-      if(stela.userData.face&&obrysy[shape]?.textPas)stela.userData.face.pas=obrysy[shape].textPas;
+      const letterFace=stela.userData.face??stela.userData.nesie?.userData.face;
+      if(letterFace&&obrysy[shape]?.textPas)letterFace.pas=obrysy[shape].textPas;
       stela.rotation.x=tilt;
     }
   }
@@ -1154,6 +1155,12 @@ function tracedDetails(stela,sw,h,spec,stoneMats,path){
   (spec.vlozky??[]).forEach((v,i)=>{
     const band=new T.Shape(v.body.map(([x,y])=>new T.Vector2(X(x),Y(y))));
     hosts['vlozka'+(i+1)]=raise(band,v.vystup??.0015,hosts[v.na??'tvar']??hosts.tvar,stoneMats.map(mm=>lighter(mm,v.svetlost??1)),v.hrana??.001);
+    // `plocha`: the piece carries the lettering (a heart set in front of the block that holds it).
+    if(v.plocha&&face){
+      const hm=hosts['vlozka'+(i+1)];
+      hm.mesh.userData.face={...face,z:hm.z,contour:band.getPoints(64)};
+      stela.userData.nesie=hm.mesh;delete stela.userData.face;
+    }
   });
   // A domed piece of the same stone (a heart): one polished body whose rounded edge meets the face, no rim, no flat top.
   // Rings shrink toward the centre; height follows sqrt(1-s^3), so the side rises steeply and rolls over smoothly.
