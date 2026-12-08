@@ -1095,8 +1095,8 @@ function tracedDetails(stela,sw,h,spec,stoneMats,path){
     hosts.vyrez=hosts.stupen1;
   }
   // A chamfer along part of the edge: the face is cut back at an angle there instead of the plain rounded arris.
-  const bevel=spec.skosenie;
-  if(bevel){
+  // `skosenie` may also be a list, e.g. the same chamfer down both sides.
+  for(const bevel of [spec.skosenie??[]].flat()){
     const g=stela.geometry,opts=g.parameters.options,b=opts.bevelThickness,front=opts.depth;
     const s=[0];for(let i=1;i<ring.length;i++)s.push(s[i-1]+ring[i].distanceTo(ring[i-1]));
     // The chamfer runs forward along the outline from `od` to `do`, across the start of the outline if need be.
