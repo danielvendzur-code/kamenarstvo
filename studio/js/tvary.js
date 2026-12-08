@@ -1108,7 +1108,8 @@ function tracedDetails(stela,sw,h,spec,stoneMats,path){
     const run=bevel.nabeh??.05,deep=bevel.hlbka??.025,sign=area(ring)>0?1:-1;
     // `sirka` may be [from,to]: the chamfer widens or narrows evenly along its run.
     const sir=[bevel.sirka??.03].flat(),wideAt=t=>sir.length>1?sir[0]+(sir[1]-sir[0])*Math.min(1,along(t)/span):sir[0];
-    const weight=t=>{const a=along(t),u=Math.min(a/run,(span-a)/run);return u<=0?0:u>=1?1:u*u*(3-2*u);};
+    // `nabeh` may be [start,end]: 0 at an end lets the chamfer run out at full width there, e.g. up to the top edge.
+    const [r0,r1=r0]=[run].flat(),weight=t=>{const a=along(t);if(a>span)return 0;const u=Math.max(0,Math.min(r0>0?a/r0:1,r1>0?(span-a)/r1:1));return u>=1?1:u*u*(3-2*u);};
     const inward=ring.map((p,i)=>{const q=ring[Math.min(ring.length-1,i+8)],o=ring[Math.max(0,i-8)];
       return new T.Vector2(-(q.y-o.y),q.x-o.x).normalize().multiplyScalar(sign);});
     const pos=g.attributes.position,p=new T.Vector2();
