@@ -1136,7 +1136,10 @@ function tracedDetails(stela,sw,h,spec,stoneMats,path){
   const k=spec.kridlo;
   if(k){
     const wing=new T.Shape(k.body.map(([x,y])=>new T.Vector2(X(x),Y(y))));
-    hosts.kridlo=raise(wing,k.vystup??.015,hosts.tvar,k.svetlost?stoneMats.map(mm=>lighter(mm,k.svetlost)):stoneMats,k.hrana??.003);
+    // `hlbka`: the piece also reaches back that far, e.g. a cross set into a cut-out that goes right through the stele.
+    const back=k.hlbka??0;
+    hosts.kridlo=raise(wing,(k.vystup??.015)+back,hosts.tvar,k.svetlost?stoneMats.map(mm=>lighter(mm,k.svetlost)):stoneMats,k.hrana??.003);
+    hosts.kridlo.mesh.position.z-=back;hosts.kridlo.z-=back;
     if(stela.userData.face)stela.userData.face.left=Math.max(stela.userData.face.left,X(Math.max(...k.body.map(([x])=>x)))+.02);
   }
   // Pieces behind the stele (`zadne`): the rolled leaves of a fan that show beside it. Each one is a slab with a

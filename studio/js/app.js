@@ -39,8 +39,8 @@ async function start(){
   const plus=(ukazka?.dizajn??config.dizajn??(ukazka?'plus':''))==='plus';
   if(plus){
     document.documentElement.classList.add('plus');
-    // One call to action in the header: straight to the summary with the enquiry.
-    {
+    // One call to action in the header: straight to the summary with the enquiry. Not in the private previews.
+    if(!ukazka){
       const link=document.createElement('button');link.type='button';link.className='site-link interest';
       link.textContent=t.interest;link.setAttribute('aria-label',t.interestLabel);
       link.onclick=()=>{goV(6);requestAnimationFrame(()=>document.querySelector('#result form, #result button, #result a')?.focus({preventScroll:false}));};

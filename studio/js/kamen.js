@@ -32,6 +32,10 @@ export function vytvorZulu(stone,{satin=false,mirror=null}={}){
   material.onBeforeCompile=shader=>{
     shader.uniforms.stoneLift={value:stone.zosvetlenie??0};
     shader.uniforms.stoneScale={value:stone.mierkaZrna??1};
+    // `kontrast` below 1 calms the veining toward the stone's own colour (`farba`), e.g. a soft blue-grey Vizag.
+    shader.uniforms.stoneContrast={value:stone.kontrast??1};shader.uniforms.stoneMid={value:new T.Color(stone.farba??'#808080')};
+    // `sytost` below 1 takes colour out of the texture (a greyer green), above 1 adds it.
+    shader.uniforms.stoneSat={value:stone.sytost??1};
     // `smer` (degrees) fixes the run of the grain, e.g. a stone whose bands lie level across the face; otherwise each piece is cut at its own angle.
     shader.uniforms.stoneTurn={value:stone.smer==null?-100:stone.smer*Math.PI/180};
     shader.uniforms.slab={value:stone.maps[0]};shader.uniforms.grit={value:stone.maps[1]};
@@ -46,7 +50,7 @@ export function vytvorZulu(stone,{satin=false,mirror=null}={}){
       cutNormal=normal;`);
     shader.fragmentShader=`
       varying vec3 vStone,cutPos,cutNormal; varying vec2 slabAxis;
-      uniform sampler2D slab,grit; uniform float stoneLift;
+      uniform sampler2D slab,grit; uniform float stoneLift,stoneContrast,stoneSat; uniform vec3 stoneMid;
       vec4 projectSlab(sampler2D tex,vec3 weights){
         mat2 turn=mat2(slabAxis.x,-slabAxis.y,slabAxis.y,slabAxis.x);
         return texture2D(tex,turn*cutPos.zy)*weights.x+texture2D(tex,turn*cutPos.xz)*weights.y+texture2D(tex,turn*cutPos.xy)*weights.z;
@@ -55,6 +59,8 @@ export function vytvorZulu(stone,{satin=false,mirror=null}={}){
       #include <color_fragment>
       vec3 weights=pow(abs(normalize(cutNormal)),vec3(8.));weights/=dot(weights,vec3(1.));
       diffuseColor.rgb=projectSlab(slab,weights).rgb;
+      diffuseColor.rgb=stoneMid+(diffuseColor.rgb-stoneMid)*stoneContrast;
+      diffuseColor.rgb=max(mix(vec3(dot(diffuseColor.rgb,vec3(.2126,.7152,.0722))),diffuseColor.rgb,stoneSat),vec3(0.));
       diffuseColor.rgb=max(diffuseColor.rgb+stoneLift*sqrt(diffuseColor.rgb),vec3(0.));
       float surfaceGrain=projectSlab(grit,weights).g;
       diffuseColor.rgb+=${satin?'vec3(.027+.035*surfaceGrain)':'vec3(0.)'};`)

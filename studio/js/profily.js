@@ -75,7 +75,8 @@ export function setStudioProfiles(profiles){
   for(const [id,profile] of Object.entries(profiles??{})){
     if(!profile?.obrys)continue;
     // Its backing steps may reach past the face: the grave has to hold the whole width.
-    const reach=Math.max(1,...profile.obrys.points.map(([x,,,ox=0])=>Math.abs(x+ox)));
+    // A traced stele whose photo shows a wide plinth (lantern and vase beside it) keeps that room: `reach`.
+    const reach=Math.max(profile.obrys.reach??1,...profile.obrys.points.map(([x,,,ox=0])=>Math.abs(x+ox)));
     obrysy[id]={...profile.obrys,reach};
     if(profile.obrys.layers)layered[id]=profile.obrys.layers;
   }
