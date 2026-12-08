@@ -492,7 +492,8 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
       const buried=fan?.03:plates?.02:0;
       const rough=rock&&pitched(tabletFaces[1]);
       const stela=profileFace(path,(crafted?faceDepth*1.2:faceDepth)+buried,bottom+course,(crafted?z+depth*.1:z+(depth-faceDepth)/2)-buried/2,faceEdge,
-        rock?[rough,rough]:tabletFaces);
+        rock?[rough,rough]:obrysy[shape]?.detaily?.boky?[tabletFaces[0],lighter(tabletFaces[1],obrysy[shape].detaily.boky)]:tabletFaces);
+      // `boky`: the sides are left honed a shade paler than the polished face, as on many dark granites.
       sculptTablet(stela,sw,h,depth);
       if(rock){
         // Only the middle of the front is polished; a band of split stone runs round the top and sides.
