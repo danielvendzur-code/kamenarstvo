@@ -1151,7 +1151,32 @@ function tracedDetails(stela,sw,h,spec,stoneMats,path){
     const wing=new T.Shape(k.body.map(([x,y])=>new T.Vector2(X(x),Y(y))));
     // `hlbka`: the piece also reaches back that far, e.g. a cross set into a cut-out that goes right through the stele.
     const back=k.hlbka??0;
-    hosts.kridlo=raise(wing,(k.vystup??.015)+back,hosts.tvar,k.svetlost?stoneMats.map(mm=>lighter(mm,k.svetlost)):stoneMats,k.hrana??.003);
+    if(k.klenba){
+      // `klenba`: a cushioned piece, e.g. a heart, made as one solid through the whole stele: a flat back with a
+      // softly rounded edge, upright sides, and a front that rounds over from the sides into a crown this far
+      // in front of the face, along a quarter ellipse – no step anywhere. The stele's own edge stays hidden inside
+      // the piece, so nothing that holds it shows.
+      let rim=k.body.map(([x,y])=>new T.Vector2(X(x),Y(y)));
+      if(T.ShapeUtils.isClockWise(rim))rim=rim.reverse();
+      const c=rim.reduce((q,p)=>q.add(p),new T.Vector2()).divideScalar(rim.length),n=rim.length,pos=[],idx=[];
+      stela.geometry.computeBoundingBox();
+      const front=face.z,back=stela.geometry.boundingBox.min.z+.002,round=Math.min(.01,(front-back)/3),steps=30;
+      const rings=[[0,back]];
+      for(let r=0;r<=8;r++){const a=r/8*Math.PI/2;rings.push([.94+.06*Math.sin(a),back+round*(1-Math.cos(a))]);}
+      for(let r=0;r<=steps;r++){const a=r/steps*Math.PI/2;rings.push([Math.cos(a),front+k.klenba*Math.sin(a)]);}
+      for(const [sc,z] of rings)for(const p of rim)pos.push(c.x+(p.x-c.x)*sc,c.y+(p.y-c.y)*sc,z);
+      for(let r=0;r<rings.length-1;r++)for(let j=0;j<n;j++){
+        const q=r*n+j,w=r*n+(j+1)%n;idx.push(q,w,w+n,q,w+n,q+n);
+      }
+      const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(idx);
+      g.computeVertexNormals();
+      const nr=g.attributes.normal,last=(rings.length-1)*n;
+      for(let j=0;j<n;j++){nr.setXYZ(j,0,0,-1);nr.setXYZ(last+j,0,0,1);}
+      g.addGroup(0,idx.length,0);
+      const mats=k.svetlost?stoneMats.map(mm=>lighter(mm,k.svetlost)):stoneMats;
+      const m=new T.Mesh(g,mats);m.castShadow=m.receiveShadow=true;stela.add(m);
+      hosts.kridlo={mesh:m,z:front+k.klenba};
+    }else hosts.kridlo=raise(wing,(k.vystup??.015)+back,hosts.tvar,k.svetlost?stoneMats.map(mm=>lighter(mm,k.svetlost)):stoneMats,k.hrana??.003);
     hosts.kridlo.mesh.position.z-=back;hosts.kridlo.z-=back;
     if(stela.userData.face)stela.userData.face.left=Math.max(stela.userData.face.left,X(Math.max(...k.body.map(([x])=>x)))+.02);
   }
