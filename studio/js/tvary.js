@@ -1152,29 +1152,37 @@ function tracedDetails(stela,sw,h,spec,stoneMats,path){
     // `hlbka`: the piece also reaches back that far, e.g. a cross set into a cut-out that goes right through the stele.
     const back=k.hlbka??0;
     if(k.klenba){
-      // `klenba`: a cushioned piece, e.g. a heart, made as one solid through the whole stele: a flat back with a
-      // softly rounded edge, upright sides, and a front that rounds over from the sides into a crown this far
-      // in front of the face, along a quarter ellipse – no step anywhere. The stele's own edge stays hidden inside
-      // the piece, so nothing that holds it shows.
-      let rim=k.body.map(([x,y])=>new T.Vector2(X(x),Y(y)));
+      // `klenba`: a cushioned piece, e.g. a heart, carved as one with the stele: a solid through its whole depth
+      // whose front swells this far out of the face. A third value on each outline point (0..1) says how it meets
+      // the stone there: 1 where it lies on the face, so it grows out of it with no edge at all (the swell eases up
+      // over the outer `nabeh` share of the way in); 0 where it stands free above the stele's edge, so it rounds
+      // over into its own upright side. The two blend along the outline, and the piece is the very same stone,
+      // its grain running on from the face, so there is no seam to see.
+      let rim=k.body.map(([x,y,w=0])=>Object.assign(new T.Vector2(X(x),Y(y)),{w}));
       if(T.ShapeUtils.isClockWise(rim))rim=rim.reverse();
       const c=rim.reduce((q,p)=>q.add(p),new T.Vector2()).divideScalar(rim.length),n=rim.length,pos=[],idx=[];
       stela.geometry.computeBoundingBox();
-      const front=face.z,back=stela.geometry.boundingBox.min.z+.002,round=Math.min(.01,(front-back)/3),steps=30;
-      const rings=[[0,back]];
-      for(let r=0;r<=8;r++){const a=r/8*Math.PI/2;rings.push([.94+.06*Math.sin(a),back+round*(1-Math.cos(a))]);}
-      for(let r=0;r<=steps;r++){const a=r/steps*Math.PI/2;rings.push([Math.cos(a),front+k.klenba*Math.sin(a)]);}
-      for(const [sc,z] of rings)for(const p of rim)pos.push(c.x+(p.x-c.x)*sc,c.y+(p.y-c.y)*sc,z);
-      for(let r=0;r<rings.length-1;r++)for(let j=0;j<n;j++){
+      const front=face.z,back=stela.geometry.boundingBox.min.z+.002,round=Math.min(.01,(front-back)/3),steps=36;
+      const ease=t=>{const u=Math.min(1,t/(k.nabeh??.24));return u*u*(3-2*u);};
+      const ring=(sc,z)=>{for(const p of rim)pos.push(c.x+(p.x-c.x)*sc,c.y+(p.y-c.y)*sc,typeof z==='function'?z(p):z);};
+      ring(0,back);
+      for(let r=0;r<=8;r++){const a=r/8*Math.PI/2;ring(.94+.06*Math.sin(a),back+round*(1-Math.cos(a)));}
+      for(let r=0;r<=steps;r++){
+        const a=r/steps*Math.PI/2,sc=Math.cos(a),lift=Math.sin(a),soft=ease(1-sc);
+        ring(sc,p=>front+k.klenba*lift*(1-p.w+p.w*soft));
+      }
+      const count=pos.length/3/n;
+      for(let r=0;r<count-1;r++)for(let j=0;j<n;j++){
         const q=r*n+j,w=r*n+(j+1)%n;idx.push(q,w,w+n,q,w+n,q+n);
       }
       const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(idx);
       g.computeVertexNormals();
-      const nr=g.attributes.normal,last=(rings.length-1)*n;
+      const nr=g.attributes.normal,last=(count-1)*n;
       for(let j=0;j<n;j++){nr.setXYZ(j,0,0,-1);nr.setXYZ(last+j,0,0,1);}
       g.addGroup(0,idx.length,0);
-      const mats=k.svetlost?stoneMats.map(mm=>lighter(mm,k.svetlost)):stoneMats;
-      const m=new T.Mesh(g,mats);m.castShadow=m.receiveShadow=true;stela.add(m);
+      // Where the swell lies within a hair of the face it is drawn over it, so the two never flicker.
+      const pieceMats=mats.map(mm=>{const l=lighter(mm,k.svetlost??0);l.polygonOffset=true;l.polygonOffsetFactor=-1;l.polygonOffsetUnits=-2;return l;});
+      const m=new T.Mesh(g,pieceMats);m.castShadow=m.receiveShadow=true;stela.add(m);
       hosts.kridlo={mesh:m,z:front+k.klenba};
     }else hosts.kridlo=raise(wing,(k.vystup??.015)+back,hosts.tvar,k.svetlost?stoneMats.map(mm=>lighter(mm,k.svetlost)):stoneMats,k.hrana??.003);
     hosts.kridlo.mesh.position.z-=back;hosts.kridlo.z-=back;
