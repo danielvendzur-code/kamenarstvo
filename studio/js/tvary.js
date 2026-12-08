@@ -964,7 +964,9 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
   }
   addTablet(model.hrubkaStely,top+baseHeight,z,shape==='kniha'?-.018:0);
   // Decorations read the free surfaces of the grave from here.
-  group.userData.surface={top,lift:bookLift,pedestalFront:z+(assembly?.hlbkaPodstavca??.24)/2,
+  // A wide plinth (`nesieDoplnky`: the lantern's distance from the axis, in grave widths) carries the vase and lantern.
+  const carries=baseHeight>0&&assembly?.nesieDoplnky?{top:top+baseHeight,front:z+(assembly?.hlbkaPodstavca??.24)/2,x:assembly.nesieDoplnky}:null;
+  group.userData.surface={top,plinth:carries,lift:bookLift,pedestalFront:z+(assembly?.hlbkaPodstavca??.24)/2,
     gravelFrom:gravelBed?-halfD+slabDepth:null,gravelTop:shoulder+.004,
     recess:cover==='kvety'?{x0:-w*.29,x1:w*.29,z0:d*.08,z1:d*.35}
       :sBed?{x0:-w*.04,x1:w*.38,z0:-d*.38,z1:d*.47}

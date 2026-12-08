@@ -127,13 +127,15 @@ async function start(){
     if(!ukazka||!hasFirmProfiles(id))return variants?{...baseModel,tvarPodlaVyhotovenia:true}:baseModel;
     const variant=shape==='atelierovy'?ukazka:variants?.[shape];
     const assembly=variants?variant?.zostava:ukazka.zostava;
+    // One firm model may stand on its own base (a wide plinth carrying the lantern and vase).
+    const ownAssembly=ukazka.zostavaTvarov?.[shape];
     const {vyskaStely,hrubkaStely}=variant?.rozmery??{};
     return {...baseModel,...ukazka.rozmery,
       // Per-shape sizes from the firm's photos (e.g. a taller base under one catalogue stele).
       ...(ukazka.rozmeryTvarov?.[shape]??{}),
       ...(vyskaStely==null?{}:{vyskaStely}),
       ...(hrubkaStely==null?{}:{hrubkaStely}),
-      zostava:assembly,kryciaZostava:ukazka.zostava,tvarPodlaVyhotovenia:Boolean(variants),
+      zostava:ownAssembly?{...assembly,...ownAssembly}:assembly,kryciaZostava:ukazka.zostava,tvarPodlaVyhotovenia:Boolean(variants),
       // The firm's own models keep the two-stone pairing of their photographs (a black stele on a coloured grave).
       // The firm's models are built in the stone chosen for the whole grave; a second stone only on request (accent).
       kamenStely:undefined,dvojfarebny:Boolean(assembly?.kamenStely??(assembly?.tmavyPodstavec?ukazka.zostava?.kamenStely:undefined)),
