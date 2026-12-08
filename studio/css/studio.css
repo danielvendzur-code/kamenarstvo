@@ -75,7 +75,7 @@ dialog h2{font-size:44px;margin:24px 0 12px;clear:both}
 #confirmation:empty{display:none}
 
 #loader{position:fixed;inset:0;z-index:10;display:grid;place-content:center;justify-items:center;gap:40px;background:var(--paper)}
-body:has(#loader:not([hidden])) :is(header,main){visibility:hidden}
+body:has(#loader:not([hidden]):not(.built)) :is(header,main){visibility:hidden}
 #error{position:fixed;left:24px;bottom:24px;z-index:11;max-width:420px;margin:0;padding:16px 20px;background:var(--panel);border-left:2px solid #a1392b;border-radius:var(--round);box-shadow:var(--shadow);font-size:14px}
 
 /* ---------- Stredné šírky ---------- */

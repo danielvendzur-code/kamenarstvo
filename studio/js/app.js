@@ -14,8 +14,8 @@ async function json(path){
 }
 const el=id=>document.getElementById(id);
 const views=[...document.querySelectorAll('[data-view]')];
-// The opening screen: the presenter, then the firm; the scene is revealed no sooner than this (ms).
-const introStart=performance.now(),introLength=3600;
+// The opening screen: the presenter shows at least this long (ms) while the scene loads, then the firm's titles play.
+const introStart=performance.now(),hostLength=1600,titlesLength=3300;
 function mark(view){
   for(const button of views)button.setAttribute('aria-pressed',String(button.dataset.view===view));
 }
@@ -573,9 +573,13 @@ async function start(){
   await viewer.warm();
   const loader=el('loader');
   if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
-    // The opening plays to its end (the presenter, then the firm) before the curtain opens on the scene.
+    // The scene is ready and the main thread idle: the interface is laid out under the black frame first,
+    // then the titles play with nothing else competing for the frame, and the curtain opens on the scene.
+    const wait=ms=>new Promise(done=>setTimeout(done,ms)),frame=()=>new Promise(done=>requestAnimationFrame(()=>done()));
     const shown=performance.now()-introStart;
-    if(shown<introLength)await new Promise(done=>setTimeout(done,introLength-shown));
+    if(shown<hostLength)await wait(hostLength-shown);
+    loader.classList.add('built');await frame();await frame();
+    loader.classList.add('ready');await wait(titlesLength);
     loader.classList.add('leaving');
     await new Promise(done=>setTimeout(done,1000));
   }
