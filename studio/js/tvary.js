@@ -598,7 +598,8 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
       if(plates){
         for(let i=1;i<=plates;i++){
           const run=i<plates?buried:0;
-          const layer=add(sheet(path,.024+run,.004),tabletFaces,-i*.022,bottom+.004+i*.018,z-depth/2-i*.026+.004-run);
+          const lift=obrysy[shape]?.detaily?.svetlostVrstiev;
+          const layer=add(sheet(path,.024+run,.004),lift?tabletFaces.map(m=>lighter(m,lift)):tabletFaces,-i*.022,bottom+.004+i*.018,z-depth/2-i*.026+.004-run);
           layer.userData.part='stone';
         }
       }
