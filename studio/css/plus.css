@@ -101,6 +101,7 @@ html.plus .scene-header::before{content:none}
 html.plus .scene-header :is(.studio,#review){display:none}
 html.plus .brand img{height:46px;width:auto;max-width:220px;padding:0;background:transparent;border-radius:0;object-fit:contain}
 html.plus.client-preview .brand img{height:46px;width:auto;max-width:220px;padding:0;background:var(--logoSurface,transparent)}
+html.plus.client-preview.logo-dark .brand img{padding:5px 9px;border-radius:3px}
 html.plus .site-menu{display:flex;align-items:center;gap:32px;margin-left:auto;white-space:nowrap}
 html.plus .site-menu a{color:var(--ink);font:400 14px/20px var(--d-text);text-decoration:none}
 @media(hover:hover){html.plus .site-menu a:hover{color:var(--d-accent)}}
