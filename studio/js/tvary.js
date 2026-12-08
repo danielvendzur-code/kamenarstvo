@@ -1289,7 +1289,9 @@ function tracedDetails(stela,sw,h,spec,stoneMats,path){
         s.lineTo(x+t-i,ay+t-i);s.lineTo(x+t-i,y1-i);s.lineTo(x-t+i,y1-i);s.lineTo(x-t+i,ay+t-i);s.lineTo(x-half+i,ay+t-i);
         s.lineTo(x-half+i,ay-t+i);s.lineTo(x-t+i,ay-t+i);s.closePath();return s;};
       const shape=cross(0);if(style==='obrys')shape.holes.push(cross(Math.min(t*.45,.005)));
-      const engraved=new T.Mesh(new T.ShapeGeometry(shape),mat);engraved.position.z=host.z+.0008;host.mesh.add(engraved);
+      // `vypukly`: the cross stands out of the face in stone, with a small polished arris.
+      if(style==='vypukly')raise(shape,c.vystup??.01,host,c.farba?mat:stoneMats,.002);
+      else{const engraved=new T.Mesh(new T.ShapeGeometry(shape),mat);engraved.position.z=host.z+.0008;host.mesh.add(engraved);}
     }
   }
 }
