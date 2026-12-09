@@ -281,7 +281,7 @@ function rockGeometry(path,depth,{hlbka=.012,seed=3,leskZadu=false}={}){
 
 // Split (rock-pitched) stone: the honed material, paler and roughened with a fine procedural relief.
 let pitchRelief;
-function pitched(satin){
+function pitched(satin,lift=.14){
   if(!pitchRelief){
     const n=256,data=new Uint8Array(n*n*4);let seed=7;
     const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
@@ -294,7 +294,7 @@ function pitched(satin){
     pitchRelief.repeat.set(5,5);pitchRelief.needsUpdate=true;
   }
   const m=satin.clone();m.customProgramCacheKey=()=>'granite-pitched';
-  m.onBeforeCompile=(shader,renderer)=>{satin.onBeforeCompile(shader,renderer);if(shader.uniforms.stoneLift)shader.uniforms.stoneLift.value+=.14;};
+  m.onBeforeCompile=(shader,renderer)=>{satin.onBeforeCompile(shader,renderer);if(shader.uniforms.stoneLift)shader.uniforms.stoneLift.value+=lift;};
   // Unworked stone is matt: no coat, a weak dull specular and little of the sky in it.
   m.roughness=1;m.clearcoat=0;m.specularIntensity=.25;m.envMapIntensity=.35;m.bumpMap=pitchRelief;m.bumpScale=3;return m;
 }
@@ -490,7 +490,8 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
       // so its back edge is buried there and the steps meet in a clean inside corner, not a glued seam.
       const plates=fan?0:signature?.vrstvy??layered[shape]??0;
       const buried=fan?.03:plates?.02:0;
-      const rough=rock&&pitched(tabletFaces[1]);
+      // `svetlost`: how much paler the split stone shows than the polished face (a light chipped rim on dark red).
+      const rough=rock&&pitched(tabletFaces[1],rock.svetlost);
       const stela=profileFace(path,(crafted?faceDepth*1.2:faceDepth)+buried,bottom+course,(crafted?z+depth*.1:z+(depth-faceDepth)/2)-buried/2,faceEdge,
         rock?[rough,rough]:obrysy[shape]?.detaily?.boky?[tabletFaces[0],lighter(tabletFaces[1],obrysy[shape].detaily.boky)]:tabletFaces);
       // `boky`: the sides are left honed a shade paler than the polished face, as on many dark granites.
@@ -510,7 +511,7 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
         const polishedFace=new T.Mesh(sheet(platePath,.006,.0015),tabletFaces);
         polishedFace.position.z=face.z-.002;polishedFace.castShadow=polishedFace.receiveShadow=true;stela.add(polishedFace);
         polishedFace.userData.face={...face,z:.0045,left:face.left+m,right:face.right-m,height:face.height-m,contour:platePath.getPoints(40)};
-        delete stela.userData.face;
+        delete stela.userData.face;stela.userData.nesie=polishedFace;
         }
       }
       // With a standing cross on its left, the stele moves right so the pair sits centred on the plinth.
@@ -526,7 +527,7 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
       if(shape==='zvon'||shape==='kvapka')catalogueCross(stela,sw,h,shape==='kvapka');
       else if(obrysy[shape]?.cross||obrysy[shape]?.gold)catalogueOrnaments(stela,sw,h,obrysy[shape]);
       // A traced contour may keep its lettering clear of a carving or an opening on one side.
-      else if(obrysy[shape]?.textLeft!=null)stela.userData.face.left=obrysy[shape].textLeft*sw/2;
+      else if(obrysy[shape]?.textLeft!=null)(stela.userData.face??stela.userData.nesie.userData.face).left=obrysy[shape].textLeft*sw/2;
       if(obrysy[shape]?.detaily)tracedDetails(stela,sw,h,obrysy[shape].detaily,tabletFaces,path);
       if(shape==='anjel'){
         const engraving=new T.MeshStandardMaterial({color:0xa8a39a,roughness:.92,transparent:true,opacity:.63});
@@ -1025,7 +1026,9 @@ function lighter(material,lift){
 // the height): a raised medallion that carries the lettering, engraved rings, a cross, a raised central strip
 // ending in a point, and a raised wing. Each sits on the surface it belongs to.
 function tracedDetails(stela,sw,h,spec,stoneMats,path){
-  const X=v=>v*sw/2,Y=v=>v*h,face=stela.userData.face,mats=Array.isArray(stoneMats)?stoneMats:[stoneMats,stoneMats];
+  // On a rock stele the lettering and carvings sit on the polished plate set into the split face.
+  const carrier=stela.userData.face?stela:stela.userData.nesie??stela;
+  const X=v=>v*sw/2,Y=v=>v*h,face=carrier.userData.face,mats=Array.isArray(stoneMats)?stoneMats:[stoneMats,stoneMats];
   const pale=mats[0].userData?.luma>.42;
   const gold=new T.MeshStandardMaterial({color:0xc8a45c,metalness:.85,roughness:.28});
   const cut=new T.MeshStandardMaterial({color:pale?0x3b3733:0xcfcac0,roughness:.62,metalness:.04});
@@ -1033,7 +1036,7 @@ function tracedDetails(stela,sw,h,spec,stoneMats,path){
   // A V-cut groove on polished stone shows mostly as a soft grey line, not as white paint.
   const groove=new T.MeshStandardMaterial({color:pale?0x55514c:0x67645f,roughness:.45,metalness:.05});
   const tone=c=>c==='zlata'?gold:c==='tmava'?dark:c==='seda'?groove:cut;
-  const hosts={tvar:{mesh:stela,z:face.z}};
+  const hosts={tvar:{mesh:carrier,z:face.z}};
   const V=([x,y])=>new T.Vector2(X(x),Y(y));
   // Long straight runs (the foot) are subdivided, so a step line meets the edge where it is drawn, not at the corner.
   const ring=(()=>{const r=path.getPoints();if(r.length>1&&r[0].distanceTo(r.at(-1))<1e-6)r.pop();
