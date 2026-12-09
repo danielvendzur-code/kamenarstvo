@@ -528,6 +528,7 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
       else if(obrysy[shape]?.cross||obrysy[shape]?.gold)catalogueOrnaments(stela,sw,h,obrysy[shape]);
       // A traced contour may keep its lettering clear of a carving or an opening on one side.
       else if(obrysy[shape]?.textLeft!=null)(stela.userData.face??stela.userData.nesie.userData.face).left=obrysy[shape].textLeft*sw/2;
+      if(obrysy[shape]?.textRight!=null)(stela.userData.face??stela.userData.nesie.userData.face).right=obrysy[shape].textRight*sw/2;
       if(obrysy[shape]?.detaily)tracedDetails(stela,sw,h,obrysy[shape].detaily,tabletFaces,path);
       if(shape==='anjel'){
         const engraving=new T.MeshStandardMaterial({color:0xa8a39a,roughness:.92,transparent:true,opacity:.63});
