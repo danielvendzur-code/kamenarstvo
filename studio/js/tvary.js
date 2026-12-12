@@ -529,7 +529,7 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
       // A traced contour may keep its lettering clear of a carving or an opening on one side.
       else if(obrysy[shape]?.textLeft!=null)(stela.userData.face??stela.userData.nesie.userData.face).left=obrysy[shape].textLeft*sw/2;
       if(obrysy[shape]?.textRight!=null)(stela.userData.face??stela.userData.nesie.userData.face).right=obrysy[shape].textRight*sw/2;
-      if(obrysy[shape]?.detaily)tracedDetails(stela,sw,h,obrysy[shape].detaily,tabletFaces,path);
+      if(obrysy[shape]?.detaily)tracedDetails(stela,sw,h,obrysy[shape].detaily,tabletFaces,path,second);
       if(shape==='anjel'){
         const engraving=new T.MeshStandardMaterial({color:0xa8a39a,roughness:.92,transparent:true,opacity:.63});
         const faceZ=stela.userData.face.z+.0006;
@@ -946,9 +946,16 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
   const standing=obrysy[shape]?.cross?.style==='stone'?obrysy[shape].cross:null;
   const reach=standing?tabletSize(model,type,shape).width*crossSpan(obrysy[shape])/2:0;
   // As on the photographed graves, the base is barely wider than the stele: 3 cm a side.
-  const plinth=assembly?.podstavec!=null?w*assembly.podstavec:Math.min(w*.985,Math.max(tabletSize(model,type,shape).width+.06,reach*2+.06));
+  // A separate stone beside the stele (a narrow cross stone, `zadne` with `samostatny`) stands on the same plinth:
+  // the plinth then spans both stones, 3 cm past each outer edge, and sits off-centre under the pair.
+  const apart=(obrysy[shape]?.detaily?.zadne??[]).filter(z=>z.samostatny).flatMap(z=>z.body.map(([x])=>x));
+  let plinth=assembly?.podstavec!=null?w*assembly.podstavec:Math.min(w*.985,Math.max(tabletSize(model,type,shape).width+.06,reach*2+.06));
   // Some catalogue stones stand off-centre on their plinth (the photo shows more plinth on one side).
-  const plinthShift=model.posunPodstavca??0;
+  let plinthShift=model.posunPodstavca??0;
+  if(apart.length){
+    const half=tabletSize(model,type,shape).width/2,lo=Math.min(-1,...apart)*half,hi=Math.max(1,...apart)*half;
+    plinth=hi-lo+.06;plinthShift=(lo+hi)/2;
+  }
   // A stele set straight into the head of the grave (plinth height 0) has no plinth at all.
   if(baseHeight>0){
     block(plinth,baseHeight,assembly?.hlbkaPodstavca??.24,top,z,signature?.tmavyPodstavec?tabletFaces:faces).position.x=plinthShift;
@@ -1026,7 +1033,7 @@ function lighter(material,lift){
 // Details read off a firm's photograph, all in the traced contour's units (x: -1..1 of the half-width, y: 0..1 of
 // the height): a raised medallion that carries the lettering, engraved rings, a cross, a raised central strip
 // ending in a point, and a raised wing. Each sits on the surface it belongs to.
-function tracedDetails(stela,sw,h,spec,stoneMats,path){
+function tracedDetails(stela,sw,h,spec,stoneMats,path,second){
   // On a rock stele the lettering and carvings sit on the polished plate set into the split face.
   const carrier=stela.userData.face?stela:stela.userData.nesie??stela;
   const X=v=>v*sw/2,Y=v=>v*h,face=carrier.userData.face,mats=Array.isArray(stoneMats)?stoneMats:[stoneMats,stoneMats];
@@ -1229,19 +1236,24 @@ function tracedDetails(stela,sw,h,spec,stoneMats,path){
   if(spec.zadne?.length){
     stela.geometry.computeBoundingBox();
     const {min,max}=stela.geometry.boundingBox;
-    for(const z of spec.zadne){
+    spec.zadne.forEach((z,i)=>{
       const pts=z.body.map(V),leaf=new T.Shape();
       leaf.moveTo(pts[0].x,pts[0].y);leaf.splineThru(pts.slice(1));leaf.closePath();
       const e=z.hrana??.012,t=Math.max(2*e+.004,max.z-(z.ustup??.02)-min.z);
-      const m=new T.Mesh(sheet(leaf,t,e),mats);
+      // `druhy`: a leaf cut from the companion stone (pale wings behind a dark stele).
+      const m=new T.Mesh(sheet(leaf,t,e),z.druhy&&second?second:mats);
       m.position.z=min.z+e;m.castShadow=m.receiveShadow=true;stela.add(m);
-    }
+      // A separate stone beside the stele (a narrow cross stone) can carry its own ornament: rytiny with na:"zadne1".
+      hosts['zadne'+(i+1)]={mesh:m,z:t-e};
+    });
   }
   // Inlays: a band of paler stone set flush into the face, such as a grey sweep between two dark parts.
   // A raised piece (vystup) is a separate front layer: a scroll end or a wave laid over the stone; ornaments may hang on it as vlozka1, vlozka2...
   (spec.vlozky??[]).forEach((v,i)=>{
     const band=new T.Shape(v.body.map(([x,y])=>new T.Vector2(X(x),Y(y))));
-    hosts['vlozka'+(i+1)]=raise(band,v.vystup??.0015,hosts[v.na??'tvar']??hosts.tvar,stoneMats.map(mm=>lighter(mm,v.svetlost??1)),v.hrana??.001);
+    // `druhy`: the piece is cut from the companion stone (a black panel behind pale wings), not a paler cut of the face.
+    const pieceStone=v.druhy&&second?second:stoneMats;
+    hosts['vlozka'+(i+1)]=raise(band,v.vystup??.0015,hosts[v.na??'tvar']??hosts.tvar,pieceStone.map(mm=>lighter(mm,v.svetlost??(v.druhy?0:1))),v.hrana??.001);
     // `plocha`: the piece carries the lettering (a heart set in front of the block that holds it).
     if(v.plocha&&face){
       const hm=hosts['vlozka'+(i+1)];
