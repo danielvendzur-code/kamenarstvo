@@ -1308,7 +1308,9 @@ function tracedDetails(stela,sw,h,spec,stoneMats,path,second){
     for(let i=0;i<N;i++)for(let j=0;j<M;j++){const a=i*(M+1)+j,b=a+M+1;idx.push(a,b,b+1,a,b+1,a+1);}
     const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setIndex(idx);geo.computeVertexNormals();
     if(geo.attributes.normal.getZ((N>>1)*(M+1)+(M>>1))<0){const f=[];for(let i=0;i<idx.length;i+=3)f.push(idx[i],idx[i+2],idx[i+1]);geo.setIndex(f);geo.computeVertexNormals();}
-    const m=new T.Mesh(geo,mats[0]);m.position.z=host.z+(v.z??0);m.castShadow=m.receiveShadow=true;host.mesh.add(m);
+    // `podklad`: the bar is cut from the piece it lies on (pale flutes on a pale fan), not from the face.
+    const hm=host.mesh.material,mat=v.podklad&&hm?(Array.isArray(hm)?hm[0]:hm):mats[0];
+    const m=new T.Mesh(geo,mat);m.position.z=host.z+(v.z??0);m.castShadow=m.receiveShadow=true;host.mesh.add(m);
   }
   for(const r of spec.ryhy??[]){
     const host=hosts[r.na??'tvar']??hosts.tvar,wd=r.sirka??.005;
