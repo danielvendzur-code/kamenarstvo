@@ -379,7 +379,7 @@
   },
   "detaily": {},
   "kamen": "bahama-blue",
-  "poznamky": "Dve samostatné vlnené tabule sa rozširujú nahor. Protiľahlé vybrania tvoria priechodný kríž. Hrúbka a šírka vnútorných hrán sú približné.",
+  "poznamky": "Hornú vlnu oboch samostatných dosiek lemuje skosenie. Jeho hĺbka je odhad.",
   "zostava": {
     "dvojstela": {
       "dosky": [
@@ -412,7 +412,14 @@
             [-0.440568, 0.152922, 0],
             [-0.429746, 0.057248, 0]
           ],
-          "z": 0
+          "z": 0,
+          "skosenie": {
+            "od": [-0.036364, 0.949275],
+            "do": [-1.0, 0.963768],
+            "sirka": 0.014,
+            "hlbka": 0.009,
+            "nabeh": [0.09, 0.09]
+          }
         },
         {
           "obrys": [
@@ -442,7 +449,14 @@
             [0.072728, 0.652174, 1],
             [0.027273, 0.652174, 1]
           ],
-          "z": 0
+          "z": 0,
+          "skosenie": {
+            "od": [1.0, 0.942029],
+            "do": [0.054545, 0.942029],
+            "sirka": 0.014,
+            "hlbka": 0.009,
+            "nabeh": [0.09, 0.09]
+          }
         }
       ],
       "hrana": 0.002

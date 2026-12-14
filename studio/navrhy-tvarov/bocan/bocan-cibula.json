@@ -422,8 +422,24 @@
       "sirka": 0.018,
       "hlbka": 0.012,
       "nabeh": 0.035
-    }
+    },
+    "ryhy": [
+      {
+        "body": [
+          [-0.497872, 0.872727],
+          [-0.702128, 0.8],
+          [-0.838298, 0.69697],
+          [-0.889362, 0.563636],
+          [-0.846809, 0.430303],
+          [-0.719149, 0.309091],
+          [-0.565957, 0.175758]
+        ],
+        "sirka": 0.004,
+        "farba": "seda",
+        "zuzenie": 0.08
+      }
+    ]
   },
   "kamen": "absolute-black",
-  "poznamky": "Lomený vrchol kupoly pokračuje vpravo do dlhého oblúka. Naľavo je kosák s krížom a ružou. Svetlú plochu interpretujem ako matný rez, jeho hĺbku nemožno zistiť."
+  "poznamky": "Medzi krížom a ľavým okrajom pribudla jedna jemná drážka. Jej presný priebeh a hĺbka sú zo snímky neisté."
 }

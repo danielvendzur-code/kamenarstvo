@@ -11,15 +11,7 @@
       [-1.0, 1.0, 1],
       [-0.952153, 0.0, 1]
     ],
-    "textLeft": -0.18,
-    "holes": [
-      [
-        [-0.636364, 0.014925, 1],
-        [-0.492823, 0.014925, 1],
-        [-0.492823, 0.074627, 1],
-        [-0.636364, 0.074627, 1]
-      ]
-    ]
+    "textLeft": -0.18
   },
   "detaily": {
     "kriz": {
@@ -42,7 +34,7 @@
     ]
   },
   "kamen": "olive-green",
-  "poznamky": "Do širokého bloku som zapustil spodnú medzeru a vysunul kamenný kríž pred čelo. Jeho drsný povrch vychádza z fotografie. Hĺbka a odtieň sú neisté.",
+  "poznamky": "Pod kamenným krížom zostala súvislá plocha bez otvoru. Vystúpenie kríža je odhad.",
   "material": {
     "textura": "olive-green",
     "nazov": "Zelenosivá žula",
