@@ -43,7 +43,7 @@ Zapíš do `majo/atelierovy/zahyby.json` + `zahyby.jpg`. Ja to hneď zapracujem.
 - **Mierku neber zo šírky celej masky.** Maska obsahuje aj zadné listy a krídla, ktoré trčia za čelo (Capucha atelierovy +8 %,
   Majo štít +14 %, schody +12 %, dvojica = dva kamene). Tvoj nález „Capucha vrch Δ 58 px“ vznikol práve takto – čelo sedí.
   Zarovnávaj podľa päty a výšky čela (alebo použi `obrys.json`, ktorý je už v px fotky) a krídla meraj zvlášť.
-  Overené: pomer šírka/výška čela v 3D = `aspect` obrysu (kód ho drží), odchýlka ≤ 2 % u všetkých 30 modelov.
+  Overené: kód drží pomer šírka/výška čela = `aspect` obrysu; maska vrátane krídiel sedí s fotkou vrátane krídiel (orth, udavske, sanik, puchov, majo, capucha).
 - **Pozadie nie je hrana:** Pripko vrba „vrch (134, 84)“ je železný plot za pomníkom; Bánov list „vrch/pravá hore“
   je horná plocha dosky viditeľná pri pohľade zhora (fotka mierne zhora) – obrys sedí na prednú hranu.
 - Šikmý sokel na fotke (Pripko vrba päta Δ 47) je perspektíva, nie chyba päty.
