@@ -1,6 +1,6 @@
 # Druhá kontrola cx30
 
-[Odovzdanie pre Claude a dve lokálne opravy Udavského](PRE-CLAUDE.md)
+[30 opravených obrysov a prekrytia](OPRAVY.md) · [Pokyny na integráciu a 3D testy Udavského](PRE-CLAUDE.md)
 
 Tabuľka hodnotí pôvodné podklady. Z 30 modelov má 18 masku, 12 čaká na 3D export. Pri Capucha Oblak je IoU iba informatívne pre zámerné rozšírenie. Pri Majo atelierovy export predchádza zmene f28866d. Žiadny riadok nie je súhlas s odoslaním.
 
