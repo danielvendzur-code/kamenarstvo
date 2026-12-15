@@ -177,3 +177,9 @@ Odhad dvoch úzkych priezorov pri kríži, ľavý bok tieni stĺp. Udržať oba 
 | 400 | 279, 301, 332, 350 → 22 / 18 | 281, 301, 328, 352 → 20 / 24 | 285, 294, 332, 345 → 9 / 13 |
 
 Pri prvom modeli overiť vnútorné boky krídel a šírku drieku oddelene. V okolí y = 400 sú odčítané x 372, 393, 431, 449. Tieto hranice sa majú objaviť na výslednej siluete. Ak sa po vložení profilu medzera zúži, najprv odmerať prírastok hrany v 3D. Nepreniesť rozdiel do vonkajšej šírky stély. Na modeli s oblúkom zachovať priechodnosť pod ramenom. Pri šošovke sú v strede obe šírky v tolerancii, dolnú ľavú časť overiť samostatne.
+
+## Samostatné opravy Codexu
+
+[Krídla pred a po](atelierovy/navrh-porovnanie.jpg) · [Oblúk pred a po](udavske-obluk/navrh-porovnanie.jpg) · [Postup integrácie a rozdiely oproti pôvodným exportom](../PRE-CLAUDE.md)
+
+Pri y = 400 px sa v lokálnom teste medzery krídel zmenili z 1 / 1 na 20 / 20 px. Pri oblúku sa otvor zväčšil z 1 na 29 px. Pôvodné podklady a merania vyššie ostali zachované.

@@ -30,3 +30,16 @@ Odčítanie samostatných rezov má neistotu ±4 px na hranu a ±8 px na šírku
 - [Banov](banov/NALEZY.md), [Pripko](pripko/NALEZY.md), [Piešťany](piestany/NALEZY.md), [Zlaté Moravce](zlate-moravce/NALEZY.md) — najprv doplň render.jpg, maska-3d.png a persp.jpg z rovnakého stavu ako obrys.json. Bez nich sa nedá potvrdiť 3D zhoda.
 
 V každej firme je prvý atelierovy. Pod každým názvom otvor dva zväčšené detaily. Žlté body sú miesta na kontrolu, nie príkaz prepísať všetky body. Do ďalšej kontroly vráť číslo verzie, odmerané hodnoty pred a po, rovnaké zábery a zoznam neoverených miest. OK na odoslanie iba pri IoU aspoň 97 % a každej posudzovanej hrane v intervale neistoty.
+
+## Odovzdanie dvoch opráv Codexu · lokálny test
+
+| Profil | Samostatný návrh | Dôkaz | IoU A → B |
+|---|---|---|---|
+| Krídla | [JSON](udavske/atelierovy/navrh-codex.json) | [Porovnanie](udavske/atelierovy/navrh-porovnanie.jpg) · [Maska](udavske/atelierovy/navrh-maska.png) | 89,15 → 93,67 % |
+| Oblúk | [JSON](udavske/udavske-obluk/navrh-codex.json) | [Porovnanie](udavske/udavske-obluk/navrh-porovnanie.jpg) · [Maska](udavske/udavske-obluk/navrh-maska.png) | 90,14 → 93,13 % |
+
+**Nespúšťaj druhú paralelnú prestavbu.** Codex upravil oba profily v súradniciach fotky. Prvý má symetrické krídla, zaoblenejšie päty a užší driek. Druhý má oddelený nábeh kríža a vnútorný bok dosky. Pôvodný horný oblúk pod ozdobnými lištami zostal zachovaný. Na každom z troch rezov sú šírky medzier po úprave v tolerancii. Celá silueta zatiaľ nesplnila prah. Oba návrhy zostávajú otvorené.
+
+Lokálna skúška používa modul pomnik v Studio, základ jednohrobu, Impalu a ortografickú kameru. V oboch verziách sa prepočet bodov robil z rozsahu čela L, R, T, B, x′ = (2x − L − R)/(R − L), y′ = (B − y)/(B − T), aspect = (R − L)/(B − T). Zachovaj príznaky rohov. Pri Oblúku prenes aj upravené body od/do skosenia. Nezamieňaj px s metrami. Pred integráciou skontroluj polohu pôvodných líšt, písma a doplnkov s novou normalizáciou. Hodnoty A a B sa merali v identickej kamere a registrácii voči rovnakému nezávislému odpočtu. Nejde o nové exporty zo šifrovanej konfigurácie. Preto sa východiskové hodnoty líšia od SUHRN.md.
+
+Pri prvom modeli zostáva neistý prechod pod vodorovným ramenom a sklon troch oddelených dielov. Pri druhom skontroluj, či sa tri pôvodné ozdobné lišty spoja s čelom a či ostane otvor priechodný aj s reálnou hrúbkou kameňa. Povinný je nový čelný aj šikmý export. Testovací materiál a absenciu textu do klienta neprenášaj.
