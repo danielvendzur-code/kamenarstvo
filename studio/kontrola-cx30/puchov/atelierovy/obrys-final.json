@@ -4916,21 +4916,17 @@
     103.0,
     157.0
    ],
-   "sirka": [
-    0.026,
-    0.036
-   ],
-   "hlbka": 0.01,
+   "sirka": 0.006,
    "nabeh": [
-    0.09,
-    0.08
+    0,
+    0
    ],
-   "pozn": "od/do = body obrysu cela v px; sirka/hlbka/nabeh v jednotkach sceny (1 = polovica sirky stely ~ 366 px)"
+   "hlbka": 0.003
   }
  ],
  "kontrola": {
-  "stav": "pracovné – neimportovať",
-  "neiste": "Pás sa zužuje k okraju záberu. Kytica zakrýva pravú hranu, spodok je orezaný.",
+  "stav": "pracovné – kontrola pred importom",
+  "neiste": "Jemná rovnomerná fazeta iba na vrchu. Zvislica ostáva bez fazety. Šírka je odhad.",
   "casti": [
    {
     "cast": "čelo",
@@ -6334,74 +6330,34 @@
    },
    {
     "cast": "skosenie 1 vnútro",
-    "max_px": 7.716,
-    "median_px": 2.423,
+    "max_px": 9.163,
+    "median_px": 4.487,
     "bodov": 373,
-    "neiste": 273,
-    "nad_1": 77,
+    "neiste": 230,
+    "nad_1": 133,
     "useky": [
      [
-      2,
-      2,
-      "odchýlka > 1 px"
-     ],
-     [
-      7,
-      7,
-      "odchýlka > 1 px"
-     ],
-     [
-      9,
-      196,
+      0,
+      180,
       "okraj alebo slabý prechod"
      ],
      [
-      199,
-      208,
+      187,
+      191,
       "okraj alebo slabý prechod"
      ],
      [
-      211,
-      212,
-      "odchýlka > 1 px"
-     ],
-     [
-      216,
-      261,
+      193,
+      233,
       "okraj alebo slabý prechod"
      ],
      [
-      265,
-      273,
+      236,
+      258,
       "okraj alebo slabý prechod"
      ],
      [
-      275,
-      324,
-      "okraj alebo slabý prechod"
-     ],
-     [
-      326,
-      344,
-      "okraj alebo slabý prechod"
-     ],
-     [
-      346,
-      353,
-      "odchýlka > 1 px"
-     ],
-     [
-      355,
-      362,
-      "okraj alebo slabý prechod"
-     ],
-     [
-      364,
-      368,
-      "okraj alebo slabý prechod"
-     ],
-     [
-      370,
+      260,
       372,
       "okraj alebo slabý prechod"
      ]

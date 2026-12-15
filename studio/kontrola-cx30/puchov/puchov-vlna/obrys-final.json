@@ -2811,28 +2811,84 @@
  "skosenie": [
   {
    "od": [
+    689.564,
+    474.45
+   ],
+   "do": [
     736.0,
     140.0
+   ],
+   "sirka": [
+    0.001,
+    0.038
+   ],
+   "nabeh": [
+    0.3,
+    0
+   ],
+   "hlbka": 0.009
+  },
+  {
+   "od": [
+    736.0,
+    140.0
+   ],
+   "do": [
+    293.16,
+    50.507
+   ],
+   "sirka": [
+    0.038,
+    0.009
+   ],
+   "nabeh": [
+    0,
+    0
+   ],
+   "hlbka": 0.009
+  },
+  {
+   "od": [
+    293.16,
+    50.507
    ],
    "do": [
     27.0,
     117.0
    ],
    "sirka": [
-    0.079,
-    0.044
+    0.009,
+    0.038
    ],
-   "hlbka": 0.015,
    "nabeh": [
-    0.055,
-    0.042
+    0,
+    0
    ],
-   "pozn": "od/do = body obrysu cela v px; sirka/hlbka/nabeh v jednotkach sceny (1 = polovica sirky stely ~ 355 px)"
+   "hlbka": 0.009
+  },
+  {
+   "od": [
+    27.0,
+    117.0
+   ],
+   "do": [
+    70.901,
+    432.954
+   ],
+   "sirka": [
+    0.038,
+    0.001
+   ],
+   "nabeh": [
+    0,
+    0.27
+   ],
+   "hlbka": 0.009
   }
  ],
  "kontrola": {
-  "stav": "pracovné – neimportovať",
-  "neiste": "Kvety a lampáš vynechať. Horný pás je viditeľný aj v perspektíve.",
+  "stav": "pracovné – kontrola pred importom",
+  "neiste": "Obe ramená širšie ako temeno. Po bokoch sa fazeta stráca. Hĺbka je odhad.",
   "casti": [
    {
     "cast": "čelo",
@@ -3906,51 +3962,161 @@
    },
    {
     "cast": "skosenie 1 vnútro",
-    "max_px": 8.918,
-    "median_px": 4.475,
-    "bodov": 446,
-    "neiste": 254,
-    "nad_1": 172,
+    "max_px": 8.982,
+    "median_px": 4.168,
+    "bodov": 197,
+    "neiste": 119,
+    "nad_1": 68,
     "useky": [
      [
       0,
-      2,
+      18,
       "okraj alebo slabý prechod"
      ],
      [
-      11,
-      21,
-      "okraj alebo slabý prechod"
-     ],
-     [
+      20,
       23,
-      123,
+      "odchýlka > 1 px"
+     ],
+     [
+      25,
+      43,
+      "odchýlka > 1 px"
+     ],
+     [
+      50,
+      186,
       "okraj alebo slabý prechod"
      ],
      [
-      126,
-      127,
+      188,
+      189,
+      "odchýlka > 1 px"
+     ],
+     [
+      191,
+      196,
+      "okraj alebo slabý prechod"
+     ]
+    ]
+   },
+   {
+    "cast": "skosenie 2 vnútro",
+    "max_px": 9.198,
+    "median_px": 3.574,
+    "bodov": 261,
+    "neiste": 151,
+    "nad_1": 99,
+    "useky": [
+     [
+      0,
+      8,
       "okraj alebo slabý prechod"
      ],
      [
-      129,
+      10,
+      178,
+      "okraj alebo slabý prechod"
+     ],
+     [
+      181,
+      187,
+      "okraj alebo slabý prechod"
+     ],
+     [
+      189,
+      218,
+      "okraj alebo slabý prechod"
+     ],
+     [
+      226,
+      260,
+      "okraj alebo slabý prechod"
+     ]
+    ]
+   },
+   {
+    "cast": "skosenie 3 vnútro",
+    "max_px": 8.69,
+    "median_px": 5.353,
+    "bodov": 161,
+    "neiste": 42,
+    "nad_1": 106,
+    "useky": [
+     [
+      0,
+      74,
+      "okraj alebo slabý prechod"
+     ],
+     [
+      77,
+      77,
+      "odchýlka > 1 px"
+     ],
+     [
+      88,
+      153,
+      "okraj alebo slabý prechod"
+     ],
+     [
+      155,
+      160,
+      "okraj alebo slabý prechod"
+     ]
+    ]
+   },
+   {
+    "cast": "skosenie 4 vnútro",
+    "max_px": 9.069,
+    "median_px": 2.478,
+    "bodov": 185,
+    "neiste": 106,
+    "nad_1": 57,
+    "useky": [
+     [
+      0,
       129,
       "okraj alebo slabý prechod"
      ],
      [
       131,
-      373,
+      150,
+      "odchýlka > 1 px"
+     ],
+     [
+      152,
+      155,
+      "odchýlka > 1 px"
+     ],
+     [
+      157,
+      159,
       "okraj alebo slabý prechod"
      ],
      [
-      379,
-      443,
+      161,
+      162,
+      "okraj alebo slabý prechod"
+     ],
+     [
+      165,
+      165,
+      "odchýlka > 1 px"
+     ],
+     [
+      170,
+      171,
+      "odchýlka > 1 px"
+     ],
+     [
+      173,
+      173,
       "okraj alebo slabý prechod"
      ]
     ]
    }
   ],
-  "max_odchylka_px": 9.073,
+  "max_odchylka_px": 9.198,
   "median_px": 0.554,
   "skusobne_vlozky": [
    {

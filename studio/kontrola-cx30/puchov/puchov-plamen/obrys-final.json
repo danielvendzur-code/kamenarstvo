@@ -1954,22 +1954,84 @@
  "skosenie": [
   {
    "od": [
-    488.069,
-    386.024
+    505.067,
+    347.408
    ],
    "do": [
-    140.488,
-    386.094
+    579.086,
+    217.808
    ],
-   "sirka": 0.022,
-   "hlbka": 0.012,
-   "nabeh": 0.04,
-   "pozn": "od/do = body obrysu cela v px; sirka/hlbka/nabeh v jednotkach sceny (1 = polovica sirky stely ~ 270 px)"
+   "sirka": [
+    0.002,
+    0.029
+   ],
+   "nabeh": [
+    0.075,
+    0
+   ],
+   "hlbka": 0.009
+  },
+  {
+   "od": [
+    579.086,
+    217.808
+   ],
+   "do": [
+    178.0,
+    18.0
+   ],
+   "sirka": [
+    0.029,
+    0.002
+   ],
+   "nabeh": [
+    0,
+    0
+   ],
+   "hlbka": 0.009
+  },
+  {
+   "od": [
+    178.0,
+    18.0
+   ],
+   "do": [
+    32.65,
+    201.238
+   ],
+   "sirka": [
+    0.002,
+    0.029
+   ],
+   "nabeh": [
+    0,
+    0
+   ],
+   "hlbka": 0.009
+  },
+  {
+   "od": [
+    32.65,
+    201.238
+   ],
+   "do": [
+    124.837,
+    347.881
+   ],
+   "sirka": [
+    0.029,
+    0.002
+   ],
+   "nabeh": [
+    0,
+    0.09
+   ],
+   "hlbka": 0.009
   }
  ],
  "kontrola": {
-  "stav": "pracovné – neimportovať",
-  "neiste": "Sošky pri päte zakrývajú spodnú hranu, plameň nie je otvor.",
+  "stav": "pracovné – kontrola pred importom",
+  "neiste": "Od hrotu sa fazeta rozširuje po oba najširšie body a nižšie zaniká. Spodok zakrývajú kvety.",
   "casti": [
    {
     "cast": "čelo",
@@ -2493,121 +2555,126 @@
    },
    {
     "cast": "skosenie 1 vnútro",
-    "max_px": 8.992,
-    "median_px": 5.27,
-    "bodov": 664,
-    "neiste": 166,
-    "nad_1": 429,
+    "max_px": 9.242,
+    "median_px": 5.774,
+    "bodov": 89,
+    "neiste": 12,
+    "nad_1": 73,
     "useky": [
      [
       0,
-      1,
+      6,
       "odchýlka > 1 px"
      ],
      [
-      7,
-      9,
-      "odchýlka > 1 px"
-     ],
+      11,
+      88,
+      "okraj alebo slabý prechod"
+     ]
+    ]
+   },
+   {
+    "cast": "skosenie 2 vnútro",
+    "max_px": 9.11,
+    "median_px": 3.053,
+    "bodov": 281,
+    "neiste": 139,
+    "nad_1": 124,
+    "useky": [
      [
-      16,
-      178,
+      0,
+      67,
       "okraj alebo slabý prechod"
      ],
      [
-      180,
-      218,
+      71,
+      96,
       "okraj alebo slabý prechod"
      ],
      [
-      220,
-      221,
+      99,
+      99,
       "okraj alebo slabý prechod"
      ],
      [
-      224,
-      302,
+      102,
+      115,
       "okraj alebo slabý prechod"
      ],
      [
-      304,
-      304,
+      118,
+      120,
       "okraj alebo slabý prechod"
      ],
      [
-      308,
-      308,
+      122,
+      208,
       "okraj alebo slabý prechod"
      ],
      [
-      310,
-      310,
+      211,
+      212,
+      "odchýlka > 1 px"
+     ],
+     [
+      217,
+      252,
+      "odchýlka > 1 px"
+     ],
+     [
+      254,
+      254,
+      "odchýlka > 1 px"
+     ],
+     [
+      256,
+      280,
+      "odchýlka > 1 px"
+     ]
+    ]
+   },
+   {
+    "cast": "skosenie 3 vnútro",
+    "max_px": 8.999,
+    "median_px": 2.089,
+    "bodov": 145,
+    "neiste": 40,
+    "nad_1": 97,
+    "useky": [
+     [
+      6,
+      6,
+      "odchýlka > 1 px"
+     ],
+     [
+      8,
+      43,
       "okraj alebo slabý prechod"
      ],
      [
-      320,
-      320,
+      45,
+      144,
       "okraj alebo slabý prechod"
-     ],
+     ]
+    ]
+   },
+   {
+    "cast": "skosenie 4 vnútro",
+    "max_px": 9.113,
+    "median_px": 4.781,
+    "bodov": 101,
+    "neiste": 23,
+    "nad_1": 67,
+    "useky": [
      [
-      322,
-      345,
-      "odchýlka > 1 px"
-     ],
-     [
-      352,
-      352,
-      "odchýlka > 1 px"
-     ],
-     [
-      371,
-      371,
-      "odchýlka > 1 px"
-     ],
-     [
-      376,
-      379,
-      "odchýlka > 1 px"
-     ],
-     [
-      381,
-      408,
-      "odchýlka > 1 px"
-     ],
-     [
-      410,
-      410,
-      "odchýlka > 1 px"
-     ],
-     [
-      412,
-      412,
-      "odchýlka > 1 px"
-     ],
-     [
-      417,
-      422,
-      "odchýlka > 1 px"
-     ],
-     [
-      424,
-      424,
-      "odchýlka > 1 px"
-     ],
-     [
-      426,
-      656,
-      "okraj alebo slabý prechod"
-     ],
-     [
-      659,
-      663,
+      0,
+      89,
       "okraj alebo slabý prechod"
      ]
     ]
    }
   ],
-  "max_odchylka_px": 8.992,
+  "max_odchylka_px": 9.242,
   "median_px": 0.717,
   "skusobne_vlozky": [
    {
