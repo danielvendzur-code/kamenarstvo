@@ -3615,31 +3615,10 @@
    "vystup": 0.001
   }
  ],
- "skosenie": [
-  {
-   "od": [
-    524.0,
-    168.0
-   ],
-   "do": [
-    201.0,
-    66.0
-   ],
-   "sirka": [
-    0.026,
-    0.061
-   ],
-   "hlbka": 0.012,
-   "nabeh": [
-    0,
-    0
-   ],
-   "pozn": "od/do = body obrysu cela v px; sirka/hlbka/nabeh v jednotkach sceny (1 = polovica sirky stely ~ 227 px)"
-  }
- ],
+ "skosenie": [],
  "kontrola": {
-  "stav": "pracovné – neimportovať",
-  "neiste": "Vetvy sú dekor. Skutočná päta má vpravo oblúk, zakrýva ju tieň.",
+  "stav": "pracovné – kontrola pred importom",
+  "neiste": "Iba základné zaoblenie leštenej hrany bez širokej fazety. Spodok za dekorom je odhad.",
   "casti": [
    {
     "cast": "čelo",
@@ -4920,34 +4899,9 @@
       "odchýlka > 1 px"
      ]
     ]
-   },
-   {
-    "cast": "skosenie 1 vnútro",
-    "max_px": 9.209,
-    "median_px": 6.184,
-    "bodov": 201,
-    "neiste": 131,
-    "nad_1": 64,
-    "useky": [
-     [
-      0,
-      162,
-      "okraj alebo slabý prechod"
-     ],
-     [
-      165,
-      165,
-      "odchýlka > 1 px"
-     ],
-     [
-      170,
-      200,
-      "okraj alebo slabý prechod"
-     ]
-    ]
    }
   ],
-  "max_odchylka_px": 9.209,
+  "max_odchylka_px": 9.155,
   "median_px": 1.046,
   "skusobne_vlozky": [
    {
