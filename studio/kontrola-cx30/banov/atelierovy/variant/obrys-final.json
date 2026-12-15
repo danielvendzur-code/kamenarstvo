@@ -6812,6 +6812,7 @@
   ],
   "max_odchylka_px": 9.209,
   "median_px": 2.423,
-  "hrana_zadnych": 0.004
+  "hrana_zadnych": 0.004,
+  "presnost_px": [0,0.003,0.003]
  }
 }
