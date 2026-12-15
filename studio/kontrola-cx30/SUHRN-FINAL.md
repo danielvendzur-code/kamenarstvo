@@ -20,7 +20,7 @@ Rendery vznikli lokálne cez setStudioProfiles, pomnik a Three.js zo studio/js. 
 |2|[piestany · Dve krídla](piestany/piestany-kridla/porovnanie-final.jpg)|9.129 / 0.742|0|Drevený kríž v pozadí vynechať. Zbiehanie lemov pri ľavej päte kryje doplnok.|
 |3|[piestany · Vrstvené dosky s dvojkrížom](piestany/piestany-stupne/porovnanie-final.jpg)|7.367 / 0.466|0|Vľavo sú dva stupne, pozadie obsahuje iné hroby.|
 |4|[capucha · Vlna so zlatými linkami](capucha/atelierovy/porovnanie-final.jpg)|8.811 / 0.533|0|Tri zbiehavé V-rezy, hĺbka 0,38 šírky je pracovný odhad. Konce pri fazete sú skrátené.|
-|5|[capucha · Dvojica s krížom](capucha/capucha-dvojica/porovnanie-final.jpg)|7.177 / 0.772|0|Skosenie len na ľavom kameni. Spodok za kvetmi a hĺbka stupňov sú odhady.|
+|5|[capucha · Dvojica s krížom](capucha/capucha-dvojica/porovnanie-final.jpg)|4.22 / 0.844|0|Skosenie len na ľavom kameni. Spodok za kvetmi a hĺbka stupňov sú odhady.|
 |6|[capucha · Štít s vrstvami](capucha/capucha-oblak/porovnanie-final.jpg)|8.98 / 1.743|0|Miernejší prehyb podľa pokynu. Fotka je šikmá, pravá strana je zrkadlená.|
 |7|[banov · Stéla so svetlými krídlami](banov/atelierovy/porovnanie-final.jpg)|8.847 / 0.438|16|Soška zakrýva pravý dobeh. Štruktúra žuly má vysoký lokálny kontrast.|
 |8|[banov · Vlna s bočným listom](banov/banov-list/porovnanie-final.jpg)|9.13 / 1.2|1|Pravý vrch má aj hornú plochu. Kytica prekrýva bok.|
@@ -75,10 +75,10 @@ Rendery vznikli lokálne cez setStudioProfiles, pomnik a Three.js zo studio/js. 
 |[capucha/atelierovy](capucha/atelierovy/obrys-final.json)|V-rez 2 okraj 1|4.36|1.367|112|0 / 165|otvorené|
 |[capucha/atelierovy](capucha/atelierovy/obrys-final.json)|V-rez 3 okraj -1|6.025|1.052|85|0 / 149|otvorené|
 |[capucha/atelierovy](capucha/atelierovy/obrys-final.json)|V-rez 3 okraj 1|6.207|2.481|135|3 / 149|otvorené|
-|[capucha/capucha-dvojica](capucha/capucha-dvojica/obrys-final.json)|čelo|7.177|0.772|101|238 / 504|otvorené|
+|[capucha/capucha-dvojica](capucha/capucha-dvojica/obrys-final.json)|čelo|4.22|0.844|120|192 / 481|otvorené|
 |[capucha/capucha-dvojica](capucha/capucha-dvojica/obrys-final.json)|zadne 1|6.712|0.632|64|156 / 390|otvorené|
-|[capucha/capucha-dvojica](capucha/capucha-dvojica/obrys-final.json)|zadne 2|7.093|3.214|37|227 / 272|otvorené|
-|[capucha/capucha-dvojica](capucha/capucha-dvojica/obrys-final.json)|zadne 3|5.592|1.225|55|215 / 313|otvorené|
+|[capucha/capucha-dvojica](capucha/capucha-dvojica/obrys-final.json)|zadne 2|4.43|2.964|15|130 / 149|otvorené|
+|[capucha/capucha-dvojica](capucha/capucha-dvojica/obrys-final.json)|zadne 3|5.592|3.194|39|98 / 138|otvorené|
 |[capucha/capucha-dvojica](capucha/capucha-dvojica/obrys-final.json)|vlozky 1|4.441|1.042|75|71 / 217|otvorené|
 |[capucha/capucha-dvojica](capucha/capucha-dvojica/obrys-final.json)|ľavé skosenie – vnútorná hrana|4.604|2.103|14|34 / 53|otvorené|
 |[capucha/capucha-oblak](capucha/capucha-oblak/obrys-final.json)|čelo|8.98|1.743|458|515 / 1161|otvorené|
