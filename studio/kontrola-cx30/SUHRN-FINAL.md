@@ -1,6 +1,6 @@
 # CX30 • kontrola pracovných profilov
 
-**Žiadna firma zatiaľ nie je pripravená na import.** Schválené ateliérové profily Bánov a Majo sú iba referencie. Geometriu v ich JSON som nemenil. Test Bánova začína na pravej päte, vynecháva zdvojený úvodný úsek základne len v pamäti.
+**Žiadna firma zatiaľ nie je pripravená na hromadný import. Čapucha Dvojica má samostatné pokyny na [skúšobný import](capucha/PRE-CLAUDE.md).** Schválené ateliérové profily Bánov a Majo sú iba referencie. Geometriu v ich JSON som nemenil. Test Bánova začína na pravej päte, vynecháva zdvojený úvodný úsek základne len v pamäti.
 
 [Porovnanie všetkých 30 profilov](CX30-porovnanie.pdf) • poradie zodpovedá tabuľke. Aktuálne sú iba súbory s názvom final. Staršie obrys-presny, obrys-opraveny a navrh-codex nepoužívať na import.
 
@@ -77,8 +77,8 @@ Rendery vznikli lokálne cez setStudioProfiles, pomnik a Three.js zo studio/js. 
 |[capucha/atelierovy](capucha/atelierovy/obrys-final.json)|V-rez 3 okraj 1|6.207|2.481|135|3 / 149|otvorené|
 |[capucha/capucha-dvojica](capucha/capucha-dvojica/obrys-final.json)|čelo|4.22|0.844|120|192 / 481|otvorené|
 |[capucha/capucha-dvojica](capucha/capucha-dvojica/obrys-final.json)|zadne 1|6.712|0.632|64|156 / 390|otvorené|
-|[capucha/capucha-dvojica](capucha/capucha-dvojica/obrys-final.json)|zadne 2|4.43|2.964|15|130 / 149|otvorené|
-|[capucha/capucha-dvojica](capucha/capucha-dvojica/obrys-final.json)|zadne 3|5.592|3.194|39|98 / 138|otvorené|
+|[capucha/capucha-dvojica](capucha/capucha-dvojica/obrys-final.json)|zadne 2|2.68|0.832|13|143 / 177|otvorené|
+|[capucha/capucha-dvojica](capucha/capucha-dvojica/obrys-final.json)|zadne 3|5.592|0.735|29|95 / 170|otvorené|
 |[capucha/capucha-dvojica](capucha/capucha-dvojica/obrys-final.json)|vlozky 1|4.441|1.042|75|71 / 217|otvorené|
 |[capucha/capucha-dvojica](capucha/capucha-dvojica/obrys-final.json)|ľavé skosenie – vnútorná hrana|4.604|2.103|14|34 / 53|otvorené|
 |[capucha/capucha-oblak](capucha/capucha-oblak/obrys-final.json)|čelo|8.98|1.743|458|515 / 1161|otvorené|
