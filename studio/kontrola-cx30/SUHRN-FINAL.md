@@ -8,7 +8,7 @@
 
 Súradnice a odchýlky sú v px foto.jpg. Čelo od pravej päty cez korunu po ľavú pätu bez spojnice základne. Kontrola používa vzorky vzdialené najviac 2,25 px. Na normále ±12 px hľadá lokálny polovičný prechod CIELAB D65 v kroku 0,25 px s interpoláciou. Referenčné farby sú pri 1,75 a 2,75 px na každej strane kandidáta. Vyhľadávanie uprednostňuje blízky strmý prechod. ΔE76 pod 14, neúplné okno a chýbajúci prechod sú neisté, z max a mediánu vypadávajú. Rozsahy v kontrole sú indexy vzoriek od nuly, vrátane koncov.
 
-Max je maximum nájdených lokálnych prechodov. Pri prekrytí môže patriť inej hranici. Nie je hornou hranicou skutočnej chyby. Zadné dosky obsahujú aj skryté uzávery. Pri fazete je vnútorná hrana geometrický odhad z normály, šírky a nábehu, bez efektu zaoblenia v meshi. Vonkajšiu hranu obsahuje čelo. Súhrnný medián v JSON patrí čelu, maximum všetkým častiam. Krátke zmeny znamienka krivosti sú upozornenia podľa rozdielov uhlov segmentov čela medzi rohmi s prahom 0,001 rad a rozstupom pod 40 px.
+Max je maximum nájdených lokálnych prechodov. Pri prekrytí môže patriť inej hranici. Nie je hornou hranicou skutočnej chyby. Zadné dosky obsahujú aj skryté uzávery. Pri fazete je vnútorná hrana geometrický odhad z normály, šírky a nábehu, bez efektu zaoblenia v meshi. Vonkajšiu hranu obsahuje čelo, pri ľavom kameni Čapucha Dvojica ju obsahuje zadne[0]. Súhrnný medián v JSON patrí čelu, maximum všetkým častiam. Krátke zmeny znamienka krivosti sú upozornenia podľa rozdielov uhlov segmentov čela medzi rohmi s prahom 0,001 rad a rozstupom pod 40 px.
 
 Rendery vznikli lokálne cez setStudioProfiles, pomnik a Three.js zo studio/js. Jedna mierka pre obe osi, čelná ortografická kamera a šikmá perspektíva, 50 % prekrytie siluety. Ide o pracovné stély bez nápisov a sokla. Materiály, reliéfy, rytiny a tienenie sú zjednodušené. Hĺbku nemožno jednoznačne obnoviť z jedinej fotografie. Pri ďalšom importe treba zachovať originálne materiály a väzby dekorov. Údaje o vložkách sú orientačné. Nepoužiť ako náhradu konfigurácie.
 
@@ -20,8 +20,8 @@ Rendery vznikli lokálne cez setStudioProfiles, pomnik a Three.js zo studio/js. 
 |2|[piestany · Dve krídla](piestany/piestany-kridla/porovnanie-final.jpg)|9.129 / 0.742|0|Drevený kríž v pozadí vynechať. Zbiehanie lemov pri ľavej päte kryje doplnok.|
 |3|[piestany · Vrstvené dosky s dvojkrížom](piestany/piestany-stupne/porovnanie-final.jpg)|7.367 / 0.466|0|Vľavo sú dva stupne, pozadie obsahuje iné hroby.|
 |4|[capucha · Vlna so zlatými linkami](capucha/atelierovy/porovnanie-final.jpg)|8.811 / 0.533|0|Tri zbiehavé V-rezy, hĺbka 0,38 šírky je pracovný odhad. Konce pri fazete sú skrátené.|
-|5|[capucha · Dvojica s krížom](capucha/capucha-dvojica/porovnanie-final.jpg)|7.188 / 0.744|0|Ľavý kameň aj kríž pôvodné. Dva dobehy na väčšej doske sú podľa pokynu, spodok vpravo prekrývajú kvety.|
-|6|[capucha · Štít s vrstvami](capucha/capucha-oblak/porovnanie-final.jpg)|8.98 / 1.73|0|Čelo aj stupne zrkadlené podľa pokynu. Fotka je šikmá, pravá strana je rekonštrukcia.|
+|5|[capucha · Dvojica s krížom](capucha/capucha-dvojica/porovnanie-final.jpg)|8.702 / 0.932|0|Skosenie len na ľavom kameni. Spodok za kvetmi a hĺbka stupňov sú odhady.|
+|6|[capucha · Štít s vrstvami](capucha/capucha-oblak/porovnanie-final.jpg)|8.98 / 1.743|0|Miernejší prehyb podľa pokynu. Fotka je šikmá, pravá strana je zrkadlená.|
 |7|[banov · Stéla so svetlými krídlami](banov/atelierovy/porovnanie-final.jpg)|8.847 / 0.438|16|Soška zakrýva pravý dobeh. Štruktúra žuly má vysoký lokálny kontrast.|
 |8|[banov · Vlna s bočným listom](banov/banov-list/porovnanie-final.jpg)|9.13 / 1.2|1|Pravý vrch má aj hornú plochu. Kytica prekrýva bok.|
 |9|[banov · Plameň so stuhami](banov/banov-plamen/porovnanie-final.jpg)|8.741 / 0.403|0|Vľavo sú tri úzke pásy. Tenké odlesky v nich nie sú diery.|
@@ -75,18 +75,18 @@ Rendery vznikli lokálne cez setStudioProfiles, pomnik a Three.js zo studio/js. 
 |[capucha/atelierovy](capucha/atelierovy/obrys-final.json)|V-rez 2 okraj 1|4.36|1.367|112|0 / 165|otvorené|
 |[capucha/atelierovy](capucha/atelierovy/obrys-final.json)|V-rez 3 okraj -1|6.025|1.052|85|0 / 149|otvorené|
 |[capucha/atelierovy](capucha/atelierovy/obrys-final.json)|V-rez 3 okraj 1|6.207|2.481|135|3 / 149|otvorené|
-|[capucha/capucha-dvojica](capucha/capucha-dvojica/obrys-final.json)|čelo|7.188|0.744|87|222 / 471|otvorené|
-|[capucha/capucha-dvojica](capucha/capucha-dvojica/obrys-final.json)|zadne 1|6.986|1.305|157|243 / 475|otvorené|
-|[capucha/capucha-dvojica](capucha/capucha-dvojica/obrys-final.json)|zadne 2|6.704|4.81|34|203 / 237|otvorené|
-|[capucha/capucha-dvojica](capucha/capucha-dvojica/obrys-final.json)|zadne 3|6.192|2.294|63|158 / 233|otvorené|
+|[capucha/capucha-dvojica](capucha/capucha-dvojica/obrys-final.json)|čelo|8.702|0.932|127|213 / 500|otvorené|
+|[capucha/capucha-dvojica](capucha/capucha-dvojica/obrys-final.json)|zadne 1|6.712|0.632|64|156 / 390|otvorené|
+|[capucha/capucha-dvojica](capucha/capucha-dvojica/obrys-final.json)|zadne 2|8.167|1.626|53|217 / 282|otvorené|
+|[capucha/capucha-dvojica](capucha/capucha-dvojica/obrys-final.json)|zadne 3|5.773|1.498|46|197 / 277|otvorené|
 |[capucha/capucha-dvojica](capucha/capucha-dvojica/obrys-final.json)|vlozky 1|4.441|1.042|75|71 / 217|otvorené|
-|[capucha/capucha-dvojica](capucha/capucha-dvojica/obrys-final.json)|skosenie 1 vnútro|5.967|2.748|96|107 / 211|otvorené|
-|[capucha/capucha-oblak](capucha/capucha-oblak/obrys-final.json)|čelo|8.98|1.73|410|562 / 1165|otvorené|
+|[capucha/capucha-dvojica](capucha/capucha-dvojica/obrys-final.json)|ľavé skosenie – vnútorná hrana|4.287|3.203|17|28 / 49|otvorené|
+|[capucha/capucha-oblak](capucha/capucha-oblak/obrys-final.json)|čelo|8.98|1.743|458|515 / 1161|otvorené|
 |[capucha/capucha-oblak](capucha/capucha-oblak/obrys-final.json)|zadne 1|8.197|2.731|136|262 / 430|otvorené|
 |[capucha/capucha-oblak](capucha/capucha-oblak/obrys-final.json)|zadne 2|8.248|3.643|27|399 / 430|otvorené|
 |[capucha/capucha-oblak](capucha/capucha-oblak/obrys-final.json)|zadne 3|8.739|2.19|81|317 / 427|otvorené|
 |[capucha/capucha-oblak](capucha/capucha-oblak/obrys-final.json)|zadne 4|8.105|3.21|32|393 / 427|otvorené|
-|[capucha/capucha-oblak](capucha/capucha-oblak/obrys-final.json)|skosenie 1 vnútro|8.423|2.874|82|124 / 231|otvorené|
+|[capucha/capucha-oblak](capucha/capucha-oblak/obrys-final.json)|skosenie 1 vnútro|8.72|2.717|116|73 / 231|otvorené|
 |[banov/atelierovy](banov/atelierovy/obrys-final.json)|čelo|8.847|0.438|344|128 / 1291|referencia|
 |[banov/atelierovy](banov/atelierovy/obrys-final.json)|zadne 1|7.878|3.098|293|173 / 522|referencia|
 |[banov/atelierovy](banov/atelierovy/obrys-final.json)|zadne 2|7.891|1.594|297|128 / 582|referencia|
