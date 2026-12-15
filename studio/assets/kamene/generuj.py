@@ -26,6 +26,7 @@ STONES = {
     'steel-grey': None,
     'imperial-red': None,
     'orion': None,
+    'hneda-zrnita': None,
 }
 FIRST = list(STONES)[:6]
 
@@ -398,7 +399,13 @@ def orion(rng):
     rough = 96 + 24*(fine-.5)
     return rgb, rough, 62, (300, 1200)
 
+def hneda_zrnita(rng):
+    # Yellow-brown speckled granite: tan and pinkish feldspar, smoky grey quartz, a fine pepper of black mica.
+    rgb, rough = mineral_mosaic(rng, 340, [(.46,[132,112,82],[172,150,112]),(.20,[146,108,90],[178,138,116]),(.18,[104,100,94],[138,134,126]),(.16,[26,23,20],[58,50,42])])
+    return rgb, rough, 86
+
 RECIPES = {
+    'hneda-zrnita': hneda_zrnita,
     'tan-brown': tan_brown,
     'impala': impala,
     'aurora': aurora,
