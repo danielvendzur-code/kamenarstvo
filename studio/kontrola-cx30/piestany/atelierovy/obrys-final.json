@@ -1195,20 +1195,20 @@
     92.0
    ],
    "sirka": [
-    0.065,
+    0.06,
     0.047
    ],
    "hlbka": 0.012,
    "nabeh": [
-    0,
-    0
+    0.092,
+    0.075
    ],
    "pozn": "od/do = body obrysu cela v px; sirka/hlbka/nabeh v jednotkach sceny (1 = polovica sirky stely ~ 240 px)"
   }
  ],
  "kontrola": {
   "stav": "pracovné – neimportovať",
-  "neiste": "Oba spodné boky čela sa odkláňajú na doplnky. Ich okraje nie sú obrysom stély.",
+  "neiste": "Lampáš a váza zakrývajú pôvodné vedenie bokov. Pri päte je ľavý aj pravý bok odhadnutý.",
   "casti": [
    {
     "cast": "čelo",
@@ -1427,46 +1427,63 @@
    },
    {
     "cast": "skosenie 1 vnútro",
-    "max_px": 7.904,
-    "median_px": 3.516,
-    "bodov": 285,
-    "neiste": 145,
-    "nad_1": 125,
+    "max_px": 7.679,
+    "median_px": 3.91,
+    "bodov": 293,
+    "neiste": 129,
+    "nad_1": 142,
     "useky": [
      [
-      0,
-      6,
-      "okraj alebo slabý prechod"
-     ],
-     [
-      8,
-      65,
-      "okraj alebo slabý prechod"
-     ],
-     [
-      73,
-      76,
+      1,
+      72,
       "okraj alebo slabý prechod"
      ],
      [
       78,
-      212,
+      81,
       "okraj alebo slabý prechod"
      ],
      [
-      214,
-      217,
+      83,
+      84,
       "okraj alebo slabý prechod"
      ],
      [
-      223,
-      284,
+      88,
+      92,
       "okraj alebo slabý prechod"
+     ],
+     [
+      94,
+      216,
+      "okraj alebo slabý prechod"
+     ],
+     [
+      219,
+      219,
+      "okraj alebo slabý prechod"
+     ],
+     [
+      228,
+      290,
+      "okraj alebo slabý prechod"
+     ],
+     [
+      292,
+      292,
+      "odchýlka > 1 px"
      ]
     ]
    }
   ],
   "max_odchylka_px": 9.065,
-  "median_px": 0.395
+  "median_px": 0.395,
+  "skusobne_vlozky": [
+   {
+    "poradie": 1,
+    "na": "tvar",
+    "material": "zlatý"
+   }
+  ]
  }
 }
