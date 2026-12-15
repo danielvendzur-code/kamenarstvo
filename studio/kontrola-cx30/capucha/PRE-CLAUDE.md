@@ -25,7 +25,7 @@ Obe vlnky končia 13,95 px pod stredom pravého kameňa (80 + 0,55 × 279 = 233,
 
 ## 4 • Tri zapustené vlnky
 
-Nahradiť staré tri linky skutočnými V-rezmi. Nepoužiť vyvýšené vložky ani trubice ryhy. V kontrola.rezy_V_xy_sirka sú trojice x, y, celková šírka v px fotky. Pre každú trojicu vypočítaj [(x − stredX) × mierka, (pätaY − y) × mierka, šírka × mierka], mierka = výška stély v scéne / výška čela v px. Na rovinné čelo po fazete pred písmom aplikuj vyrezV(T, mesh, rezy, kov) podľa rez-v.mjs. Zlato patrí iba na steny zárezu. Skúšobná hĺbka je 0,38 šírky. Vyžaduj tri samostatné drážky a nulový presah. Modul je návrh pre špecifickú sieť tejto stély, nie všeobecná úprava Studia.
+Nahradiť staré tri linky skutočnými V-rezmi. Nepoužiť vyvýšené vložky ani trubice ryhy. V kontrola.rezy_V_xy_sirka sú trojice x, y, celková šírka v px fotky. Pre každú trojicu vypočítaj [(x − stredX) × mierka, (pätaY − y) × mierka, šírka × mierka], mierka = výška stély v scéne / výška čela v px. Na rovinné čelo po fazete pred písmom aplikuj vyrezV(T, mesh, rezy, kamen) podľa rez-v.mjs. Na steny rezov použi materiál rovnakej žuly bez zlata. Skúšobná hĺbka je 0,55 šírky. Všetky tri konce sú na y=341 px, v polovici výšky. Vyžaduj tri samostatné drážky a nulový presah. Modul je návrh pre špecifickú sieť tejto stély, nie všeobecná úprava Studia.
 
 ## 6 • Oblak
 

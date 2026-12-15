@@ -1,6 +1,6 @@
 // Len rovinné čelo bez otvorov, pred pridaním písma. Súradnice v lokálnom
 // priestore stély. Zvyšok siete vrátane fazety a pôvodných UV ostane zachovaný.
-export function vyrezV(T, mesh, rezy, kov) {
+export function vyrezV(T, mesh, rezy, kamen) {
   const geo=mesh.geometry, pos=geo.attributes.position;
   if (geo.index || !Array.isArray(mesh.material)) throw Error('Očakávam neindexovanú stélu Studia');
   const top=geo.parameters.options.depth+geo.parameters.options.bevelThickness;
@@ -34,7 +34,7 @@ export function vyrezV(T, mesh, rezy, kov) {
       const off=new T.Vector2(-d.y,d.x).multiplyScalar(width/2);
       const c=new T.Vector2(q.x,q.y);
       a.push(c.clone().add(off));b.push(c.clone().sub(off));
-      z.push([q.x,q.y,top-width*.38]);
+      z.push([q.x,q.y,top-width*.55]);
     }
     cuts.push([...a,...b.slice().reverse()]);
     const A=j=>[a[j].x,a[j].y,top],B=j=>[b[j].x,b[j].y,top];
@@ -67,6 +67,6 @@ export function vyrezV(T, mesh, rezy, kov) {
   group(0,()=>tri.forEach(f=>face(...f.map(j=>[pts[j].x,pts[j].y,top]))));
   group(mesh.material.length,()=>{for(let i=0;i<walls.length;i+=3)face(...walls.slice(i,i+3));});
   for(const [name,out] of Object.entries(data))result.setAttribute(name,new T.Float32BufferAttribute(out,name==='uv'?2:3));
-  result.parameters=geo.parameters;mesh.geometry=result;mesh.material=[...mesh.material,kov];
+  result.parameters=geo.parameters;mesh.geometry=result;mesh.material=[...mesh.material,kamen];
   return {pocet:cuts.length,nadCelom:Math.max(...walls.map(v=>v[2]-top)),hlbka:top-Math.min(...walls.map(v=>v[2])),rozdielPlochy:Math.abs(real-target)};
 }

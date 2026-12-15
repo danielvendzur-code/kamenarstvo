@@ -2433,8 +2433,8 @@
   }
  ],
  "kontrola": {
-  "stav": "pracovné – neimportovať",
-  "neiste": "Tri zbiehavé V-rezy, hĺbka 0,38 šírky je pracovný odhad. Konce pri fazete sú skrátené.",
+  "stav": "pracovné – kontrola pred importom",
+  "neiste": "Tri zapustené V-rezy do polovice výšky. Hĺbka zárezov je odhad.",
   "casti": [
    {
     "cast": "čelo",
@@ -3378,11 +3378,11 @@
    },
    {
     "cast": "skosenie 1 vnútro",
-    "max_px": 9.082,
-    "median_px": 2.966,
-    "bodov": 232,
-    "neiste": 70,
-    "nad_1": 131,
+    "max_px": 6.846,
+    "median_px": 2.097,
+    "bodov": 237,
+    "neiste": 110,
+    "nad_1": 98,
     "useky": [
      [
       0,
@@ -3400,384 +3400,69 @@
       "odchýlka > 1 px"
      ],
      [
-      16,
+      17,
       23,
       "odchýlka > 1 px"
      ],
      [
-      25,
-      25,
-      "odchýlka > 1 px"
-     ],
-     [
-      27,
-      46,
-      "odchýlka > 1 px"
-     ],
-     [
-      48,
-      53,
-      "okraj alebo slabý prechod"
-     ],
-     [
-      56,
-      61,
-      "odchýlka > 1 px"
-     ],
-     [
-      63,
-      65,
-      "odchýlka > 1 px"
-     ],
-     [
-      67,
-      67,
-      "okraj alebo slabý prechod"
-     ],
-     [
-      70,
-      74,
-      "odchýlka > 1 px"
-     ],
-     [
-      76,
-      81,
-      "okraj alebo slabý prechod"
-     ],
-     [
-      86,
-      118,
-      "okraj alebo slabý prechod"
-     ],
-     [
-      120,
-      136,
-      "okraj alebo slabý prechod"
-     ],
-     [
-      138,
-      161,
-      "okraj alebo slabý prechod"
-     ],
-     [
-      163,
-      199,
-      "okraj alebo slabý prechod"
-     ],
-     [
-      201,
-      208,
-      "okraj alebo slabý prechod"
-     ],
-     [
-      210,
-      222,
-      "okraj alebo slabý prechod"
-     ],
-     [
-      226,
-      229,
-      "odchýlka > 1 px"
-     ]
-    ]
-   },
-   {
-    "cast": "V-rez 1 okraj -1",
-    "max_px": 4.415,
-    "median_px": 1.157,
-    "bodov": 173,
-    "neiste": 0,
-    "nad_1": 97,
-    "useky": [
-     [
-      11,
-      18,
-      "odchýlka > 1 px"
-     ],
-     [
-      20,
-      20,
-      "odchýlka > 1 px"
-     ],
-     [
-      26,
-      26,
-      "odchýlka > 1 px"
-     ],
-     [
-      69,
-      141,
-      "odchýlka > 1 px"
-     ],
-     [
-      149,
-      149,
-      "odchýlka > 1 px"
-     ],
-     [
-      151,
-      151,
-      "odchýlka > 1 px"
-     ],
-     [
-      153,
-      160,
-      "odchýlka > 1 px"
-     ],
-     [
-      169,
-      172,
-      "odchýlka > 1 px"
-     ]
-    ]
-   },
-   {
-    "cast": "V-rez 1 okraj 1",
-    "max_px": 3.341,
-    "median_px": 1.419,
-    "bodov": 173,
-    "neiste": 0,
-    "nad_1": 106,
-    "useky": [
-     [
-      0,
-      5,
-      "odchýlka > 1 px"
-     ],
-     [
-      63,
-      145,
-      "odchýlka > 1 px"
-     ],
-     [
-      155,
-      155,
-      "odchýlka > 1 px"
-     ],
-     [
-      157,
-      172,
-      "odchýlka > 1 px"
-     ]
-    ]
-   },
-   {
-    "cast": "V-rez 2 okraj -1",
-    "max_px": 7.626,
-    "median_px": 1.71,
-    "bodov": 165,
-    "neiste": 1,
-    "nad_1": 101,
-    "useky": [
-     [
-      0,
-      8,
-      "odchýlka > 1 px"
-     ],
-     [
-      11,
-      11,
-      "odchýlka > 1 px"
-     ],
-     [
-      59,
-      130,
-      "odchýlka > 1 px"
-     ],
-     [
-      134,
-      134,
-      "odchýlka > 1 px"
-     ],
-     [
-      136,
-      136,
-      "odchýlka > 1 px"
-     ],
-     [
-      140,
-      140,
-      "odchýlka > 1 px"
-     ],
-     [
-      142,
-      142,
-      "odchýlka > 1 px"
-     ],
-     [
-      144,
-      152,
-      "odchýlka > 1 px"
-     ],
-     [
-      154,
-      155,
-      "okraj alebo slabý prechod"
-     ],
-     [
-      157,
-      161,
-      "odchýlka > 1 px"
-     ]
-    ]
-   },
-   {
-    "cast": "V-rez 2 okraj 1",
-    "max_px": 4.36,
-    "median_px": 1.367,
-    "bodov": 165,
-    "neiste": 0,
-    "nad_1": 112,
-    "useky": [
-     [
-      13,
-      13,
-      "odchýlka > 1 px"
-     ],
-     [
-      16,
-      39,
-      "odchýlka > 1 px"
-     ],
-     [
-      56,
-      101,
-      "odchýlka > 1 px"
-     ],
-     [
-      108,
-      127,
-      "odchýlka > 1 px"
-     ],
-     [
-      133,
-      134,
-      "odchýlka > 1 px"
-     ],
-     [
-      138,
-      146,
-      "odchýlka > 1 px"
-     ],
-     [
-      150,
-      159,
-      "odchýlka > 1 px"
-     ]
-    ]
-   },
-   {
-    "cast": "V-rez 3 okraj -1",
-    "max_px": 6.025,
-    "median_px": 1.052,
-    "bodov": 149,
-    "neiste": 0,
-    "nad_1": 85,
-    "useky": [
-     [
-      2,
-      2,
-      "odchýlka > 1 px"
-     ],
-     [
-      5,
-      8,
-      "odchýlka > 1 px"
-     ],
-     [
-      11,
-      34,
-      "odchýlka > 1 px"
-     ],
-     [
-      37,
+      28,
       38,
       "odchýlka > 1 px"
      ],
      [
-      46,
-      46,
-      "odchýlka > 1 px"
-     ],
-     [
-      50,
-      51,
-      "odchýlka > 1 px"
-     ],
-     [
-      53,
-      55,
-      "odchýlka > 1 px"
-     ],
-     [
-      75,
-      75,
-      "odchýlka > 1 px"
-     ],
-     [
-      77,
-      77,
-      "odchýlka > 1 px"
-     ],
-     [
-      79,
-      102,
-      "odchýlka > 1 px"
-     ],
-     [
-      115,
-      123,
-      "odchýlka > 1 px"
-     ],
-     [
-      132,
-      134,
-      "odchýlka > 1 px"
-     ],
-     [
-      138,
-      144,
-      "odchýlka > 1 px"
-     ],
-     [
-      146,
-      148,
-      "odchýlka > 1 px"
-     ]
-    ]
-   },
-   {
-    "cast": "V-rez 3 okraj 1",
-    "max_px": 6.207,
-    "median_px": 2.481,
-    "bodov": 149,
-    "neiste": 3,
-    "nad_1": 135,
-    "useky": [
-     [
-      0,
-      110,
-      "odchýlka > 1 px"
-     ],
-     [
-      120,
-      130,
-      "odchýlka > 1 px"
-     ],
-     [
-      132,
-      142,
+      40,
+      58,
       "okraj alebo slabý prechod"
      ],
      [
-      144,
-      148,
+      60,
+      96,
+      "okraj alebo slabý prechod"
+     ],
+     [
+      98,
+      101,
+      "okraj alebo slabý prechod"
+     ],
+     [
+      103,
+      127,
+      "okraj alebo slabý prechod"
+     ],
+     [
+      129,
+      136,
+      "okraj alebo slabý prechod"
+     ],
+     [
+      138,
+      155,
+      "okraj alebo slabý prechod"
+     ],
+     [
+      157,
+      190,
+      "okraj alebo slabý prechod"
+     ],
+     [
+      192,
+      195,
+      "okraj alebo slabý prechod"
+     ],
+     [
+      197,
+      216,
+      "okraj alebo slabý prechod"
+     ],
+     [
+      224,
+      235,
       "odchýlka > 1 px"
      ]
     ]
    }
   ],
-  "max_odchylka_px": 9.082,
+  "max_odchylka_px": 9.049,
   "median_px": 0.533,
   "skusobne_vlozky": [],
   "rezy_V_xy_sirka": [
@@ -3785,126 +3470,126 @@
     [
      433,
      42,
-     7.8
+     10
     ],
     [
-     425,
-     80,
-     7.4
+     424,
+     78,
+     10
     ],
     [
-     419,
-     145,
+     420,
+     132,
+     9
+    ],
+    [
+     422,
+     181,
+     9
+    ],
+    [
+     430,
+     228,
+     8
+    ],
+    [
+     440,
+     266,
      7
     ],
     [
-     423,
-     199,
-     6.6
+     454,
+     302,
+     5
     ],
     [
-     434,
-     248,
-     5.8
-    ],
-    [
-     449,
-     296,
-     4.7
-    ],
-    [
-     466,
-     342,
-     3.8
-    ],
-    [
-     479,
-     375,
-     1
+     471,
+     341,
+     0.4
     ]
    ],
    [
     [
      462,
      54,
-     7
+     9
     ],
     [
      451,
-     103,
-     6
-    ],
-    [
-     441,
-     164,
-     5.5
+     97,
+     9
     ],
     [
      442,
-     218,
-     5
+     151,
+     8.5
     ],
     [
-     450,
-     261,
-     4.4
+     440,
+     200,
+     8
     ],
     [
-     461,
-     307,
-     3.5
+     445,
+     241,
+     7.5
     ],
     [
-     473,
-     346,
-     2.4
+     454,
+     280,
+     6
     ],
     [
-     480.8,
-     374,
-     0.6
+     465,
+     312,
+     4
+    ],
+    [
+     474,
+     341,
+     0.4
     ]
    ],
    [
     [
-     487,
-     83,
-     5.6
+     486,
+     84,
+     7
     ],
     [
      474,
-     122,
-     5.5
-    ],
-    [
-     464,
-     172,
-     5
-    ],
-    [
-     461,
-     219,
-     4.5
+     119,
+     7
     ],
     [
      465,
-     268,
-     4
+     161,
+     7
     ],
     [
-     471,
+     460,
+     204,
+     6.5
+    ],
+    [
+     460,
+     243,
+     6
+    ],
+    [
+     465,
+     284,
+     5
+    ],
+    [
+     472,
      316,
      3
     ],
     [
-     478,
-     351,
-     2
-    ],
-    [
-     483,
-     373,
-     0.5
+     477,
+     341,
+     0.4
     ]
    ]
   ],
@@ -3913,6 +3598,11 @@
    "pocet": 3,
    "presah_nad_celo": 0,
    "max_hlbka_scena_pri_vyske_1": 0.00467508
+  },
+  "detail": {
+   "rez": "V",
+   "hlbka_k_sirke": 0.55,
+   "material": "rovnaký kameň bez zlata"
   }
  }
 }
