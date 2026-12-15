@@ -4,6 +4,8 @@
 
 Pracuj vo svojom lokálnom importe. Nasadenie čaká na kontrolu hraníc, skutočných materiálov, uložených odkazov a schválenie renderov. Zachovaj pôvodné šifrovacie kľúče, názvy, odkazy, nápisy a osadenie na sokli. Nepouži skúšobné farby ako náhradu kameňov zákazníka.
 
+[Dva pracovné varianty série B](seria-b/README.md) sú oddelené od CX30. Na ich skúšku stačí Studio 94ae004 bez patchu. Potvrdenie zoznamu na odoslanie chýba.
+
 ## Druhá kontrola šiestich stél
 
 Pri Púchove musí po zostavení nasledovať krok 4. Príznak `spojita_fazeta` zapína [výpočet spoločného rohu](puchov/fazeta.mjs) len na týchto troch stélach. Nahrádza sieť čela, ponecháva vložky a osadenie. Neaplikuj ďalšiu fazetu. Bočná textúra je rozvinutá po obvode a hĺbke. Pri výške 1 prešli všetky tri siete kontrolou orientácie párov hrán bez otvorených spojov. Na čele nevyšla krátka zmena znamienka krivosti. Všetky tri majú odchýlky nad 1 px. Hrany pod kvetmi, v odleskoch a vedľa vázy treba posúdiť na origináli.
@@ -30,7 +32,7 @@ Na Zlatej vŕbe sa mení iba prechod ľavého výrezu. Pri Šošovke končí pro
 ## Skúšobný import pre Claude
 
 1. Vstupom je obrys-final.json iba pri vyššie zmenených modeloch. Na Bánov použi banov/atelierovy/variant/obrys-final.json. Pre ostatné modely nepouži tento prevod. Fotka variantu je v nadradenom priečinku.
-2. V oddelenej kópii Studia použi [súhrnnú úpravu](revizia-studio.patch). Zahŕňa aj opravu spoja skosení z Púchova. Druhý úsek počíta polohu zo zdrojových vrcholov. Samostatnú úpravu z Púchova už nepridávaj.
+2. V oddelenej kópii Studia 94ae004 pre CX30 použi [súhrnnú úpravu](revizia-studio.patch). Zahŕňa aj opravu spoja skosení z Púchova. Druhý úsek počíta polohu zo zdrojových vrcholov. Samostatnú úpravu z Púchova už nepridávaj.
 3. Použi [geometriaVzor](revizia-detailov.mjs) s načítaným JSON. Výsledok obsahuje obrys pre setStudioProfiles. Skúška má výšku stély 1. Pri zmene výšky prepočítaj aj rozmery detailov v scéne. Prenes detaily z kontrola.detail vrátane valčekov, vypuklín a väzieb na hostiteľské diely. Ponechaj materiály firmy.
 4. Po zostavení čerstvej stély zavolaj dokoncitDetail s Three.js, sieťou stély, výsledkom geometriaVzor, výškou, materiálom žuly, svetlým materiálom a prvou vložkou. Pri svetlom oblúku je kríž na vložke. Pri pilieri je na tmavom kameni. V Čapuchovi vyžaduj tri neprenikajúce rezy, nulový presah a súhlas plochy.
 5. Prever čelo, obe strany, detail koncov a spoje na skutočných materiáloch. Skontroluj konzolu, uložený odkaz aj čistý vstup na mobile a desktope. Schválené modely porovnaj pred importom a po ňom. Vráť render a konkrétne zistenia ku každému otvorenému bodu.
