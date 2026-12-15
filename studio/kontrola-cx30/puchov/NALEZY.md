@@ -12,7 +12,7 @@ Boky sú ľavé a pravé x a šírka. Vrstvy sú x zľava doprava s rozstupmi v 
 
 Spodok orezaný, pravý bok zakrývajú kvety. Na fotke vidieť svetlý pás dobiehajúci do pravého dolného rohu. Porovnať šírku v strede a udržať úzky koniec. Spodný hrot mimo záberu nepredlžovať podľa odhadu.
 
-[Prekrytie](atelierovy/kontrola.jpg) · [Hrebeň](atelierovy/hreben.jpg) · [Fotografia](atelierovy/foto.jpg)
+[Dva zväčšené detaily](atelierovy/detaily.jpg) · [Prekrytie](atelierovy/kontrola.jpg) · [Hrebeň](atelierovy/hreben.jpg) · [Fotografia](atelierovy/foto.jpg)
 
 | Miesto | údaj z fotky ± neistota (px) | model teraz (px) | navrhnutá oprava (body v px fotky) | čo zostáva neisté |
 |---|---|---|---|---|
@@ -64,7 +64,7 @@ Spodok orezaný, pravý bok zakrývajú kvety. Na fotke vidieť svetlý pás dob
 
 Svetlá dekorácia pri kríži, sokel prekrývajú figúrky. Plameň je svetlý motív na kameni. Vpravo pri päte treba preveriť napojenie zúženia na zvislicu, vľavo pri vrchole zachovať hrot.
 
-[Prekrytie](puchov-plamen/kontrola.jpg) · [Hrebeň](puchov-plamen/hreben.jpg) · [Fotografia](puchov-plamen/foto.jpg)
+[Dva zväčšené detaily](puchov-plamen/detaily.jpg) · [Prekrytie](puchov-plamen/kontrola.jpg) · [Hrebeň](puchov-plamen/hreben.jpg) · [Fotografia](puchov-plamen/foto.jpg)
 
 | Miesto | údaj z fotky ± neistota (px) | model teraz (px) | navrhnutá oprava (body v px fotky) | čo zostáva neisté |
 |---|---|---|---|---|
@@ -108,7 +108,7 @@ Svetlá dekorácia pri kríži, sokel prekrývajú figúrky. Plameň je svetlý 
 
 Kvety zakrývajú väčšinu päty, pravá hrúbka je v perspektíve. Na pravej strane sa vlna ku koncu vyrovnáva. Skontrolovať horný pravý roh, spodok za kvetmi bez zásahu.
 
-[Prekrytie](puchov-vlna/kontrola.jpg) · [Hrebeň](puchov-vlna/hreben.jpg) · [Fotografia](puchov-vlna/foto.jpg)
+[Dva zväčšené detaily](puchov-vlna/detaily.jpg) · [Prekrytie](puchov-vlna/kontrola.jpg) · [Hrebeň](puchov-vlna/hreben.jpg) · [Fotografia](puchov-vlna/foto.jpg)
 
 | Miesto | údaj z fotky ± neistota (px) | model teraz (px) | navrhnutá oprava (body v px fotky) | čo zostáva neisté |
 |---|---|---|---|---|

@@ -6,13 +6,15 @@ Z masky je odrezaný sokel pri skoku šírky. Kotva y je päta, jednotná mierka
 
 Boky sú ľavé a pravé x a šírka. Vrstvy sú x zľava doprava s rozstupmi v hranatých zátvorkách, vpravo čítať od konca. Presnosť každého x je polovica tolerancie rozstupu. JSON zahŕňa aj skryté uzávery. Pri líniách ide o najväčší odstup od najbližšej vnútornej geometrie bez záruky totožnosti dielu. Fazeta je odhad vzdialenosti dvoch kontrastných hrán v lokálnom reze fotkou a renderom, s rovnakou toleranciou na oboch stranách. Bez čitateľného kontrastu číslo neuvádzam. Samotný rozdiel nie je dôvod na úpravu. Stav „treba opraviť“ zahŕňa aj nepotvrdené modely, pri ktorých treba doplniť kontrolu.
 
+**Pozor na verziu.** Zmena f28866d upravila prvý profil po vytvorení kontrolného balíka. Pri prvom modeli nepoužiť tieto body naslepo. Potrebný je nový výstup z konfigurátora.
+
 ## atelierovy · Hruška s krížom a lístkom
 
 **treba opraviť** · maximum siluety 36.5 px. IoU masky **88.58 %** (obal neistoty 80.0 – 94.8 %). Maska × 0.84658 + (-8, -94), render × 0.91556 + (-40, 29).
 
 Okolie kríža splýva s pozadím, úzky priezor neistý. Najprv preveriť otvor pod pravým ramenom a voľný priestor vľavo od drieku. Svetlý záhyb cez kríž nie je hrana otvoru.
 
-[Prekrytie](atelierovy/kontrola.jpg) · [Hrebeň](atelierovy/hreben.jpg) · [Fotografia](atelierovy/foto.jpg)
+[Dva zväčšené detaily](atelierovy/detaily.jpg) · [Prekrytie](atelierovy/kontrola.jpg) · [Hrebeň](atelierovy/hreben.jpg) · [Fotografia](atelierovy/foto.jpg)
 
 | Miesto | údaj z fotky ± neistota (px) | model teraz (px) | navrhnutá oprava (body v px fotky) | čo zostáva neisté |
 |---|---|---|---|---|
@@ -60,7 +62,7 @@ Okolie kríža splýva s pozadím, úzky priezor neistý. Najprv preveriť otvor
 
 Dva schody naľavo sú súčasťou obrysu, hrúbku vrchu nepočítať dvakrát. Pri schodoch zachovať obe ostré nárožia. Skontrolovať, či predný list pri päte mizne plynulo, skrytú pravú hranu zadného dielu neposúvať.
 
-[Prekrytie](majo-schody/kontrola.jpg) · [Hrebeň](majo-schody/hreben.jpg) · [Fotografia](majo-schody/foto.jpg)
+[Dva zväčšené detaily](majo-schody/detaily.jpg) · [Prekrytie](majo-schody/kontrola.jpg) · [Hrebeň](majo-schody/hreben.jpg) · [Fotografia](majo-schody/foto.jpg)
 
 | Miesto | údaj z fotky ± neistota (px) | model teraz (px) | navrhnutá oprava (body v px fotky) | čo zostáva neisté |
 |---|---|---|---|---|
@@ -102,7 +104,7 @@ Dva schody naľavo sú súčasťou obrysu, hrúbku vrchu nepočítať dvakrát. 
 
 Plot za vrcholom sťažuje rozlíšenie dvoch malých zárezov vľavo. Ľavý okraj má dva nízke výstupky. Oddeliť ich od plotu v pozadí. Pri pravom ramene overiť šírku fazety tesne za vrcholom.
 
-[Prekrytie](majo-stit/kontrola.jpg) · [Hrebeň](majo-stit/hreben.jpg) · [Fotografia](majo-stit/foto.jpg)
+[Dva zväčšené detaily](majo-stit/detaily.jpg) · [Prekrytie](majo-stit/kontrola.jpg) · [Hrebeň](majo-stit/hreben.jpg) · [Fotografia](majo-stit/foto.jpg)
 
 | Miesto | údaj z fotky ± neistota (px) | model teraz (px) | navrhnutá oprava (body v px fotky) | čo zostáva neisté |
 |---|---|---|---|---|

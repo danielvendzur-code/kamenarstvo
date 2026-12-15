@@ -12,7 +12,7 @@ Boky sú ľavé a pravé x a šírka. Vrstvy sú x zľava doprava s rozstupmi v 
 
 Spodný okraj je odrezaný. Lesklé reliéfy neprečítať ako otvory. Na pravom konci spodných stúh je v maske dlhší presah. Najprv oddeliť svetlú bočnicu od čierneho čela. Skontrolovať spoj posledných dvoch lalokov, bez posúvania celej päty.
 
-[Prekrytie](atelierovy/kontrola.jpg) · [Hrebeň](atelierovy/hreben.jpg) · [Fotografia](atelierovy/foto.jpg)
+[Dva zväčšené detaily](atelierovy/detaily.jpg) · [Prekrytie](atelierovy/kontrola.jpg) · [Hrebeň](atelierovy/hreben.jpg) · [Fotografia](atelierovy/foto.jpg)
 
 | Miesto | údaj z fotky ± neistota (px) | model teraz (px) | navrhnutá oprava (body v px fotky) | čo zostáva neisté |
 |---|---|---|---|---|
@@ -57,7 +57,7 @@ Spodný okraj je odrezaný. Lesklé reliéfy neprečítať ako otvory. Na pravom
 
 Ľalia prekrýva spoj a spodok je mimo výrezu. Plocha ľalie zakrýva členenie čela. Horné hroty ponechať ostré. Preveriť len pravé rameno a výšku špičky, kde odchýlka presahuje toleranciu aj pri vysokej IoU.
 
-[Prekrytie](orth-lalia/kontrola.jpg) · [Hrebeň](orth-lalia/hreben.jpg) · [Fotografia](orth-lalia/foto.jpg)
+[Dva zväčšené detaily](orth-lalia/detaily.jpg) · [Prekrytie](orth-lalia/kontrola.jpg) · [Hrebeň](orth-lalia/hreben.jpg) · [Fotografia](orth-lalia/foto.jpg)
 
 | Miesto | údaj z fotky ± neistota (px) | model teraz (px) | navrhnutá oprava (body v px fotky) | čo zostáva neisté |
 |---|---|---|---|---|
@@ -87,7 +87,7 @@ Spodný okraj je odrezaný. Lesklé reliéfy neprečítať ako otvory. Na pravom
 | Δ x pri 3 % | od vonkajšieho ľavého bodu | +0.0, -98.2, -251.5, -1.7 | — | najbližšie x, preveriť viditeľnosť |
 | Línia 1 | (375, 156) → (442, 902) ±18 | bez samostatného obrysu | — | koniec viditeľnej línie, overiť typ rezu |
 | Línia 2 | (165, 223) → (295, 907) ±18 | bez samostatného obrysu | — | koniec viditeľnej línie, overiť typ rezu |
-| Fazeta 5/25/50/75/95 % | svetlý okraj, rez neistý | bez skosenie v JSON | — | overiť na detaile |
+| Fazeta 5/25/50/75/95 % | svetlý okraj, rez neistý | bez parametra skosenie v JSON | — | overiť na detaile |
 
 ## orth-srdce · Stéla so srdcom (P75)
 
@@ -95,7 +95,7 @@ Spodný okraj je odrezaný. Lesklé reliéfy neprečítať ako otvory. Na pravom
 
 Pod srdcom je svetlý priezor, spodok mimo záberu. Porovnať hrot bieleho priezoru a pravý vrchol. Svetlý kosák je dekor, nie druhý otvor.
 
-[Prekrytie](orth-srdce/kontrola.jpg) · [Hrebeň](orth-srdce/hreben.jpg) · [Fotografia](orth-srdce/foto.jpg)
+[Dva zväčšené detaily](orth-srdce/detaily.jpg) · [Prekrytie](orth-srdce/kontrola.jpg) · [Hrebeň](orth-srdce/hreben.jpg) · [Fotografia](orth-srdce/foto.jpg)
 
 | Miesto | údaj z fotky ± neistota (px) | model teraz (px) | navrhnutá oprava (body v px fotky) | čo zostáva neisté |
 |---|---|---|---|---|

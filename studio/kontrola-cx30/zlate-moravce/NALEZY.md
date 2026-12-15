@@ -12,7 +12,7 @@ Boky sú ľavé a pravé x a šírka. Vrstvy sú x zľava doprava s rozstupmi v 
 
 Hrubé pixely a zakrytý pravý dolný roh. Vľavo nad krížom ide o dlhé priame skosenie obrysu. Odlišovať ho od úzkeho lemu vlny na vrchu.
 
-[Prekrytie](atelierovy/kontrola.jpg) · [Hrebeň](atelierovy/hreben.jpg) · [Fotografia](atelierovy/foto.jpg)
+[Dva zväčšené detaily](atelierovy/detaily.jpg) · [Prekrytie](atelierovy/kontrola.jpg) · [Hrebeň](atelierovy/hreben.jpg) · [Fotografia](atelierovy/foto.jpg)
 
 | Miesto | údaj z fotky ± neistota (px) | model teraz (px) | navrhnutá oprava (body v px fotky) | čo zostáva neisté |
 |---|---|---|---|---|
@@ -58,7 +58,7 @@ Hrubé pixely a zakrytý pravý dolný roh. Vľavo nad krížom ide o dlhé pria
 
 Vysoké tmavé dosky za pomníkom patria do pozadia. Svetlý pilier presahuje vrch tmavej dosky. Nepridávať vysoké pomníky v pozadí. Sklon pravého boku je citlivý na perspektívu.
 
-[Prekrytie](zm-pilier/kontrola.jpg) · [Hrebeň](zm-pilier/hreben.jpg) · [Fotografia](zm-pilier/foto.jpg)
+[Dva zväčšené detaily](zm-pilier/detaily.jpg) · [Prekrytie](zm-pilier/kontrola.jpg) · [Hrebeň](zm-pilier/hreben.jpg) · [Fotografia](zm-pilier/foto.jpg)
 
 | Miesto | údaj z fotky ± neistota (px) | model teraz (px) | navrhnutá oprava (body v px fotky) | čo zostáva neisté |
 |---|---|---|---|---|
@@ -84,7 +84,7 @@ Vysoké tmavé dosky za pomníkom patria do pozadia. Svetlý pilier presahuje vr
 | Vrstvy 3 % · y=399 | 292, 495  [Δ 203] ±16 | — | — | JSON vrátane návratov, Δ sú rozstupy |
 | Línia 1 | (162, 120) → (162, 390) ±16 | (164, 389) · Δ 2.2 | — | koniec viditeľnej línie, overiť typ rezu |
 | Línia 2 | (240, 120) → (234, 396) ±16 | (242, 381) · Δ 7.7 | — | koniec viditeľnej línie, overiť typ rezu |
-| Fazeta 5/25/50/75/95 % | bez doloženého pásu | bez skosenie v JSON | — | overiť na detaile |
+| Fazeta 5/25/50/75/95 % | bez doloženého pásu | bez parametra skosenie v JSON | — | overiť na detaile |
 
 ## zm-vlna · Čierna vlna
 
@@ -92,7 +92,7 @@ Vysoké tmavé dosky za pomníkom patria do pozadia. Svetlý pilier presahuje vr
 
 Lampy prekrývajú obe strany pri päte. Horná vlna plynulo klesá doprava. Odchýlku pri pravom dolnom rohu za lampou neprebrať do nového profilu bez čistejšej fotografie.
 
-[Prekrytie](zm-vlna/kontrola.jpg) · [Hrebeň](zm-vlna/hreben.jpg) · [Fotografia](zm-vlna/foto.jpg)
+[Dva zväčšené detaily](zm-vlna/detaily.jpg) · [Prekrytie](zm-vlna/kontrola.jpg) · [Hrebeň](zm-vlna/hreben.jpg) · [Fotografia](zm-vlna/foto.jpg)
 
 | Miesto | údaj z fotky ± neistota (px) | model teraz (px) | navrhnutá oprava (body v px fotky) | čo zostáva neisté |
 |---|---|---|---|---|

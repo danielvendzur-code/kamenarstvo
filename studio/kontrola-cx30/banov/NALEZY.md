@@ -12,7 +12,7 @@ Boky sú ľavé a pravé x a šírka. Vrstvy sú x zľava doprava s rozstupmi v 
 
 Kovové doplnky zakrývajú pätu. Vpravo dva listy. Vpravo obe svetlé krídla končia pri jednom zlome. Prednú hranu pod týmto bodom kontrolovať samostatne. Ľavé krídlo má plynulý dobeh.
 
-[Prekrytie](atelierovy/kontrola.jpg) · [Hrebeň](atelierovy/hreben.jpg) · [Fotografia](atelierovy/foto.jpg)
+[Dva zväčšené detaily](atelierovy/detaily.jpg) · [Prekrytie](atelierovy/kontrola.jpg) · [Hrebeň](atelierovy/hreben.jpg) · [Fotografia](atelierovy/foto.jpg)
 
 | Miesto | údaj z fotky ± neistota (px) | model teraz (px) | navrhnutá oprava (body v px fotky) | čo zostáva neisté |
 |---|---|---|---|---|
@@ -55,7 +55,7 @@ Kovové doplnky zakrývajú pätu. Vpravo dva listy. Vpravo obe svetlé krídla 
 
 Pravý výrez čiastočne za kvetmi, lampáš v strede. Skontrolovať nástup ľavého listu tesne pod horným schodom. Dolný pravý bok za kyticou nevyrovnávať podľa kvetov.
 
-[Prekrytie](banov-list/kontrola.jpg) · [Hrebeň](banov-list/hreben.jpg) · [Fotografia](banov-list/foto.jpg)
+[Dva zväčšené detaily](banov-list/detaily.jpg) · [Prekrytie](banov-list/kontrola.jpg) · [Hrebeň](banov-list/hreben.jpg) · [Fotografia](banov-list/foto.jpg)
 
 | Miesto | údaj z fotky ± neistota (px) | model teraz (px) | navrhnutá oprava (body v px fotky) | čo zostáva neisté |
 |---|---|---|---|---|
@@ -102,7 +102,7 @@ Pravý výrez čiastočne za kvetmi, lampáš v strede. Skontrolovať nástup ľ
 
 Pätu ukončuje výrez fotografie. Tri zárezy vľavo. Tri zárezy vľavo pod najširším bodom majú mať samostatné ukončenia. Spodné tenké línie nemodelovať ako otvory.
 
-[Prekrytie](banov-plamen/kontrola.jpg) · [Hrebeň](banov-plamen/hreben.jpg) · [Fotografia](banov-plamen/foto.jpg)
+[Dva zväčšené detaily](banov-plamen/detaily.jpg) · [Prekrytie](banov-plamen/kontrola.jpg) · [Hrebeň](banov-plamen/hreben.jpg) · [Fotografia](banov-plamen/foto.jpg)
 
 | Miesto | údaj z fotky ± neistota (px) | model teraz (px) | navrhnutá oprava (body v px fotky) | čo zostáva neisté |
 |---|---|---|---|---|

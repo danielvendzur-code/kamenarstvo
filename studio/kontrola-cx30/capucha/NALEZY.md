@@ -12,7 +12,7 @@ Boky sú ľavé a pravé x a šírka. Vrstvy sú x zľava doprava s rozstupmi v 
 
 Šikmý sokel, tri zlaté linky sú dekorácia. Tri zlaté čiary sa zbiehajú na pravom boku. Skontrolovať koniec predného krídla pod nimi. Opačný sklon päty voči vodorovnej maske je vplyv kamery.
 
-[Prekrytie](atelierovy/kontrola.jpg) · [Hrebeň](atelierovy/hreben.jpg) · [Fotografia](atelierovy/foto.jpg)
+[Dva zväčšené detaily](atelierovy/detaily.jpg) · [Prekrytie](atelierovy/kontrola.jpg) · [Hrebeň](atelierovy/hreben.jpg) · [Fotografia](atelierovy/foto.jpg)
 
 | Miesto | údaj z fotky ± neistota (px) | model teraz (px) | navrhnutá oprava (body v px fotky) | čo zostáva neisté |
 |---|---|---|---|---|
@@ -67,7 +67,7 @@ Boky sú ľavé a pravé x a šírka. Vrstvy sú x zľava doprava s rozstupmi v 
 
 Hmlistá snímka, pravú časť päty zakrývajú kvety. Vrch ľavého dielu sa stáča doprava. Porovnať výškový rozdiel medzi špičkou pravého dielu a ľavým vrcholom. Nevyplniť medzeru medzi doskami.
 
-[Prekrytie](capucha-dvojica/kontrola.jpg) · [Hrebeň](capucha-dvojica/hreben.jpg) · [Fotografia](capucha-dvojica/foto.jpg)
+[Dva zväčšené detaily](capucha-dvojica/detaily.jpg) · [Prekrytie](capucha-dvojica/kontrola.jpg) · [Hrebeň](capucha-dvojica/hreben.jpg) · [Fotografia](capucha-dvojica/foto.jpg)
 
 | Miesto | údaj z fotky ± neistota (px) | model teraz (px) | navrhnutá oprava (body v px fotky) | čo zostáva neisté |
 |---|---|---|---|---|
@@ -115,7 +115,7 @@ Hmlistá snímka, pravú časť päty zakrývajú kvety. Vrch ľavého dielu sa 
 
 Výrazne šikmý sokel, dve ustupujúce vrstvy naľavo. Naľavo preveriť len rozstupy dvoch hrán pri vrchole. Spodný pravý roh hodnotiť po zohľadnení šikmej základne. Nezužovať model podľa surovej masky.
 
-[Prekrytie](capucha-oblak/kontrola.jpg) · [Hrebeň](capucha-oblak/hreben.jpg) · [Fotografia](capucha-oblak/foto.jpg)
+[Dva zväčšené detaily](capucha-oblak/detaily.jpg) · [Prekrytie](capucha-oblak/kontrola.jpg) · [Hrebeň](capucha-oblak/hreben.jpg) · [Fotografia](capucha-oblak/foto.jpg)
 
 | Miesto | údaj z fotky ± neistota (px) | model teraz (px) | navrhnutá oprava (body v px fotky) | čo zostáva neisté |
 |---|---|---|---|---|

@@ -12,7 +12,7 @@ Boky sú ľavé a pravé x a šírka. Vrstvy sú x zľava doprava s rozstupmi v 
 
 Pravý dolný roh pri lampe, horná hrúbka viditeľná. Pri pravom konci hornej vlny preveriť iba plynulosť dobehu. Svetlejší pás viditeľný zhora môže patriť hrúbke dosky.
 
-[Prekrytie](atelierovy/kontrola.jpg) · [Hrebeň](atelierovy/hreben.jpg) · [Fotografia](atelierovy/foto.jpg)
+[Dva zväčšené detaily](atelierovy/detaily.jpg) · [Prekrytie](atelierovy/kontrola.jpg) · [Hrebeň](atelierovy/hreben.jpg) · [Fotografia](atelierovy/foto.jpg)
 
 | Miesto | údaj z fotky ± neistota (px) | model teraz (px) | navrhnutá oprava (body v px fotky) | čo zostáva neisté |
 |---|---|---|---|---|
@@ -57,7 +57,7 @@ Pravý dolný roh pri lampe, horná hrúbka viditeľná. Pri pravom konci hornej
 
 Dve šikmé krídla. Vpredu figúrky zakrývajú dolnú hranu. Šírku oboch svetlých lemov merať oddelene. Kríž za vrcholmi nepovažovať za súčasť kamenného obrysu.
 
-[Prekrytie](piestany-kridla/kontrola.jpg) · [Hrebeň](piestany-kridla/hreben.jpg) · [Fotografia](piestany-kridla/foto.jpg)
+[Dva zväčšené detaily](piestany-kridla/detaily.jpg) · [Prekrytie](piestany-kridla/kontrola.jpg) · [Hrebeň](piestany-kridla/hreben.jpg) · [Fotografia](piestany-kridla/foto.jpg)
 
 | Miesto | údaj z fotky ± neistota (px) | model teraz (px) | navrhnutá oprava (body v px fotky) | čo zostáva neisté |
 |---|---|---|---|---|
@@ -83,7 +83,7 @@ Dve šikmé krídla. Vpredu figúrky zakrývajú dolnú hranu. Šírku oboch sve
 | Vrstvy 3 % · y=513 | 77, 115, 487  [Δ 38,372] ±8 | 64, 126, 128, 140, 519, 520  [Δ 62,2,12,379,1] | — | JSON vrátane návratov, Δ sú rozstupy |
 | Δ x pri 3 % | od vonkajšieho ľavého bodu | -12.7, +11.0, +32.2 | — | najbližšie x, preveriť viditeľnosť |
 | Línia 1 | (110, 526) → (526, 162) ±8 | (168, 420) · Δ 19.6 | — | koniec viditeľnej línie, overiť typ rezu |
-| Fazeta 5/25/50/75/95 % | svetlý okraj, rez neistý | bez skosenie v JSON | — | overiť na detaile |
+| Fazeta 5/25/50/75/95 % | svetlý okraj, rez neistý | bez parametra skosenie v JSON | — | overiť na detaile |
 
 ## piestany-stupne · Vrstvené dosky s dvojkrížom
 
@@ -91,7 +91,7 @@ Dve šikmé krídla. Vpredu figúrky zakrývajú dolnú hranu. Šírku oboch sve
 
 Dva malé schody pri kríži, pravý horný roh splýva s kvetmi. Porovnať výšky dvoch krátkych schodov vľavo. Vpravo nepreberať sklon pozadia do profilu.
 
-[Prekrytie](piestany-stupne/kontrola.jpg) · [Hrebeň](piestany-stupne/hreben.jpg) · [Fotografia](piestany-stupne/foto.jpg)
+[Dva zväčšené detaily](piestany-stupne/detaily.jpg) · [Prekrytie](piestany-stupne/kontrola.jpg) · [Hrebeň](piestany-stupne/hreben.jpg) · [Fotografia](piestany-stupne/foto.jpg)
 
 | Miesto | údaj z fotky ± neistota (px) | model teraz (px) | navrhnutá oprava (body v px fotky) | čo zostáva neisté |
 |---|---|---|---|---|

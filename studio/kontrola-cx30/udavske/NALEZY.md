@@ -6,13 +6,15 @@ Z masky je odrezaný sokel pri skoku šírky. Kotva y je päta, jednotná mierka
 
 Boky sú ľavé a pravé x a šírka. Vrstvy sú x zľava doprava s rozstupmi v hranatých zátvorkách, vpravo čítať od konca. Presnosť každého x je polovica tolerancie rozstupu. JSON zahŕňa aj skryté uzávery. Pri líniách ide o najväčší odstup od najbližšej vnútornej geometrie bez záruky totožnosti dielu. Fazeta je odhad vzdialenosti dvoch kontrastných hrán v lokálnom reze fotkou a renderom, s rovnakou toleranciou na oboch stranách. Bez čitateľného kontrastu číslo neuvádzam. Samotný rozdiel nie je dôvod na úpravu. Stav „treba opraviť“ zahŕňa aj nepotvrdené modely, pri ktorých treba doplniť kontrolu.
 
+**Priorita pre opravu** — pri otvore má prednosť ručný odpočet na troch presných rezoch na konci dokumentu. Všeobecná tabuľka zachytáva aj odchýlky vonkajšieho obrysu. Pri porovnaní zachovať otvory a merať po vytvorení 3D hrany.
+
 ## atelierovy · Plamenné krídla s krížom
 
 **treba opraviť** · maximum siluety 27.2 px. IoU masky **88.39 %** (obal neistoty 77.4 – 95.7 %). Maska × 0.94635 + (-14, -216), render × 0.94635 + (-15, -61).
 
 Tri samostatné diely, škáry po stranách kríža. Pod krížom sa štrbiny v čelnej maske zužujú viac než na fotke. Skontrolovať šírku drieku a priechodnosť oboch medzier až k päte. Spodné vonkajšie rohy na fotke sú oblúkové, v rendri hranatejšie.
 
-[Prekrytie](atelierovy/kontrola.jpg) · [Hrebeň](atelierovy/hreben.jpg) · [Fotografia](atelierovy/foto.jpg)
+[Dva zväčšené detaily](atelierovy/detaily.jpg) · [Prekrytie](atelierovy/kontrola.jpg) · [Hrebeň](atelierovy/hreben.jpg) · [Fotografia](atelierovy/foto.jpg)
 
 | Miesto | údaj z fotky ± neistota (px) | model teraz (px) | navrhnutá oprava (body v px fotky) | čo zostáva neisté |
 |---|---|---|---|---|
@@ -47,7 +49,7 @@ Tri samostatné diely, škáry po stranách kríža. Pod krížom sa štrbiny v 
 | Δ x pri 8 % | od vonkajšieho ľavého bodu | -25.1, +11.8, -5.8, +6.7, +5.4, +37.8 | — | najbližšie x, preveriť viditeľnosť |
 | Vrstvy 3 % · y=494 | 150, 372, 389, 430, 446, 673  [Δ 222,17,41,16,227] ±12 | 112, 383, 399, 437, 453, 724  [Δ 271,16,38,16,271] | — | JSON vrátane návratov, Δ sú rozstupy |
 | Δ x pri 3 % | od vonkajšieho ľavého bodu | -37.4, +11.3, -5.5, +7.4, +6.8, +51.1 | — | najbližšie x, preveriť viditeľnosť |
-| Fazeta 5/25/50/75/95 % | bez doloženého pásu | bez skosenie v JSON | — | overiť na detaile |
+| Fazeta 5/25/50/75/95 % | bez doloženého pásu | bez parametra skosenie v JSON | — | overiť na detaile |
 
 ## udavske-obluk · Blok s krížom a oblúkom
 
@@ -55,7 +57,7 @@ Tri samostatné diely, škáry po stranách kríža. Pod krížom sa štrbiny v 
 
 Medzi krížom a doskou je úzka medzera, pravý bok vidno šikmo. Pravé rameno kríža má v zábere odstup od oblúka. Overiť, či v spodnej tretine medzera nezaniká priskoro. Dvojitú linku pozdĺž oblúka neposúvať ako vonkajší bok.
 
-[Prekrytie](udavske-obluk/kontrola.jpg) · [Hrebeň](udavske-obluk/hreben.jpg) · [Fotografia](udavske-obluk/foto.jpg)
+[Dva zväčšené detaily](udavske-obluk/detaily.jpg) · [Prekrytie](udavske-obluk/kontrola.jpg) · [Hrebeň](udavske-obluk/hreben.jpg) · [Fotografia](udavske-obluk/foto.jpg)
 
 | Miesto | údaj z fotky ± neistota (px) | model teraz (px) | navrhnutá oprava (body v px fotky) | čo zostáva neisté |
 |---|---|---|---|---|
@@ -103,7 +105,7 @@ Medzi krížom a doskou je úzka medzera, pravý bok vidno šikmo. Pravé rameno
 
 Odhad dvoch úzkych priezorov pri kríži, ľavý bok tieni stĺp. Udržať oba priezory vedľa drieku. Najprv overiť výšku hornej časti kríža a konce šošovky, sklon sokla nepreberať do kríža.
 
-[Prekrytie](udavske-sosovka/kontrola.jpg) · [Hrebeň](udavske-sosovka/hreben.jpg) · [Fotografia](udavske-sosovka/foto.jpg)
+[Dva zväčšené detaily](udavske-sosovka/detaily.jpg) · [Prekrytie](udavske-sosovka/kontrola.jpg) · [Hrebeň](udavske-sosovka/hreben.jpg) · [Fotografia](udavske-sosovka/foto.jpg)
 
 | Miesto | údaj z fotky ± neistota (px) | model teraz (px) | navrhnutá oprava (body v px fotky) | čo zostáva neisté |
 |---|---|---|---|---|
@@ -139,4 +141,39 @@ Odhad dvoch úzkych priezorov pri kríži, ľavý bok tieni stĺp. Udržať oba 
 | Δ x pri 3 % | od vonkajšieho ľavého bodu | -9.4, +1.5, +3.3, -60.5 | — | najbližšie x, preveriť viditeľnosť |
 | Línia 1 | (166, 184) → (299, 548) ±14 | (166, 172) · Δ 12.3 | — | koniec viditeľnej línie, overiť typ rezu |
 | Línia 2 | (327, 551) → (327, 145) ±14 | (460, 172) · Δ 13.9 | — | koniec viditeľnej línie, overiť typ rezu |
-| Fazeta 5/25/50/75/95 % | svetlý okraj, rez neistý | bez skosenie v JSON | — | overiť na detaile |
+| Fazeta 5/25/50/75/95 % | svetlý okraj, rez neistý | bez parametra skosenie v JSON | — | overiť na detaile |
+
+
+### Kontrola otvorov · atelierovy
+
+[Detail rezov](atelierovy/rezy.jpg) · súradnice x → šírka zľava doprava. Samostatný odpočet zo zväčšeného originálu, ±4 px na hranu, ±8 px na šírku. Hodnoty z masky majú navyše neistotu registrácie.
+
+| y | Foto | JSON | 3D maska |
+|---|---|---|---|
+| 340 | 373, 395, 434, 451 → 22 / 17 | 385, 398, 437, 449 → 13 / 12 | 385, 386, 436, 437 → 1 / 1 |
+| 400 | 372, 393, 431, 449 → 21 / 18 | 386, 398, 437, 449 → 12 / 12 | 385, 386, 436, 437 → 1 / 1 |
+| 460 | 371, 391, 429, 447 → 20 / 18 | 383, 398, 437, 451 → 15 / 14 | 383, 386, 436, 439 → 3 / 3 |
+
+
+### Kontrola otvorov · udavske-obluk
+
+[Detail rezov](udavske-obluk/rezy.jpg) · súradnice x → šírka zľava doprava. Samostatný odpočet zo zväčšeného originálu, ±4 px na hranu, ±8 px na šírku. Hodnoty z masky majú navyše neistotu registrácie.
+
+| y | Foto | JSON | 3D maska |
+|---|---|---|---|
+| 270 | 269, 299 → 30 | 275, 296 → 21 | 285, 297 → 12 |
+| 340 | 276, 304 → 28 | 280, 297 → 17 | 291, 298 → 7 |
+| 400 | 288, 317 → 29 | 290, 301 → 11 | uzavreté → 0 |
+
+
+### Kontrola otvorov · udavske-sosovka
+
+[Detail rezov](udavske-sosovka/rezy.jpg) · súradnice x → šírka zľava doprava. Samostatný odpočet zo zväčšeného originálu, ±4 px na hranu, ±8 px na šírku. Hodnoty z masky majú navyše neistotu registrácie.
+
+| y | Foto | JSON | 3D maska |
+|---|---|---|---|
+| 270 | 285, 298, 328, 344 → 13 / 16 | 274, 301, 328, 361 → 27 / 33 | 281, 294, 332, 352 → 13 / 20 |
+| 340 | 277, 299, 331, 357 → 22 / 26 | 272, 301, 328, 363 → 29 / 35 | 277, 294, 332, 356 → 17 / 24 |
+| 400 | 279, 301, 332, 350 → 22 / 18 | 281, 301, 328, 352 → 20 / 24 | 285, 294, 332, 345 → 9 / 13 |
+
+Pri prvom modeli overiť vnútorné boky krídel a šírku drieku oddelene. V okolí y = 400 sú odčítané x 372, 393, 431, 449. Tieto hranice sa majú objaviť na výslednej siluete. Ak sa po vložení profilu medzera zúži, najprv odmerať prírastok hrany v 3D. Nepreniesť rozdiel do vonkajšej šírky stély. Na modeli s oblúkom zachovať priechodnosť pod ramenom. Pri šošovke sú v strede obe šírky v tolerancii, dolnú ľavú časť overiť samostatne.

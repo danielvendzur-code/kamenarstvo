@@ -12,7 +12,7 @@ Boky sú ľavé a pravé x a šírka. Vrstvy sú x zľava doprava s rozstupmi v 
 
 Kmeň je ornament. Kytica zakrýva ľavú stranu. Pri hornej hrane zachovať vrchol mimo stredu. Vetvy nebrať ako ďalšiu vrstvu, najprv preveriť pravý dobeh strechy.
 
-[Prekrytie](atelierovy/kontrola.jpg) · [Hrebeň](atelierovy/hreben.jpg) · [Fotografia](atelierovy/foto.jpg)
+[Dva zväčšené detaily](atelierovy/detaily.jpg) · [Prekrytie](atelierovy/kontrola.jpg) · [Hrebeň](atelierovy/hreben.jpg) · [Fotografia](atelierovy/foto.jpg)
 
 | Miesto | údaj z fotky ± neistota (px) | model teraz (px) | navrhnutá oprava (body v px fotky) | čo zostáva neisté |
 |---|---|---|---|---|
@@ -59,7 +59,7 @@ Kmeň je ornament. Kytica zakrýva ľavú stranu. Pri hornej hrane zachovať vrc
 
 Svetlý pás pokračuje aj pred soklom. Oddeliť kryciu dosku. Svetlý pás na krycej doske do siluety nepatrí. Skontrolovať ukončenie svetlej vložky pri pravom dolnom rohu.
 
-[Prekrytie](pripko-oblucik/kontrola.jpg) · [Hrebeň](pripko-oblucik/hreben.jpg) · [Fotografia](pripko-oblucik/foto.jpg)
+[Dva zväčšené detaily](pripko-oblucik/detaily.jpg) · [Prekrytie](pripko-oblucik/kontrola.jpg) · [Hrebeň](pripko-oblucik/hreben.jpg) · [Fotografia](pripko-oblucik/foto.jpg)
 
 | Miesto | údaj z fotky ± neistota (px) | model teraz (px) | navrhnutá oprava (body v px fotky) | čo zostáva neisté |
 |---|---|---|---|---|
@@ -85,7 +85,7 @@ Svetlý pás pokračuje aj pred soklom. Oddeliť kryciu dosku. Svetlý pás na k
 | Δ x pri 3 % | od vonkajšieho ľavého bodu | -11.7, +2.7, -3.0, +15.5 | — | najbližšie x, preveriť viditeľnosť |
 | Línia 1 | (146, 108) → (399, 452) ±16 | (184, 292) · Δ 13.0 | — | koniec viditeľnej línie, overiť typ rezu |
 | Línia 2 | (86, 231) → (399, 452) ±16 | (110, 291) · Δ 11.9 | — | koniec viditeľnej línie, overiť typ rezu |
-| Fazeta 5/25/50/75/95 % | bez doloženého pásu | bez skosenie v JSON | — | overiť na detaile |
+| Fazeta 5/25/50/75/95 % | bez doloženého pásu | bez parametra skosenie v JSON | — | overiť na detaile |
 
 ## pripko-vrba · Zlatá vŕba s krížom
 
@@ -93,7 +93,7 @@ Svetlý pás pokračuje aj pred soklom. Oddeliť kryciu dosku. Svetlý pás na k
 
 Vľavo výrez pri ramene, šikmá päta. Vľavo preveriť malý zvislý úsek tesne nad šikmým výrezom. Strom na čele nie je výrez.
 
-[Prekrytie](pripko-vrba/kontrola.jpg) · [Hrebeň](pripko-vrba/hreben.jpg) · [Fotografia](pripko-vrba/foto.jpg)
+[Dva zväčšené detaily](pripko-vrba/detaily.jpg) · [Prekrytie](pripko-vrba/kontrola.jpg) · [Hrebeň](pripko-vrba/hreben.jpg) · [Fotografia](pripko-vrba/foto.jpg)
 
 | Miesto | údaj z fotky ± neistota (px) | model teraz (px) | navrhnutá oprava (body v px fotky) | čo zostáva neisté |
 |---|---|---|---|---|

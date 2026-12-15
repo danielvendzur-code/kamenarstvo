@@ -12,7 +12,7 @@ Boky sú ľavé a pravé x a šírka. Vrstvy sú x zľava doprava s rozstupmi v 
 
 Rúško prekrýva napojenie kríža, spodok je orezaný. Ľavý previs látky a krátke rameno kríža treba odlíšiť od kamennej hrany. Pravý oblúk porovnať až po oddelení hornej hrúbky.
 
-[Prekrytie](atelierovy/kontrola.jpg) · [Hrebeň](atelierovy/hreben.jpg) · [Fotografia](atelierovy/foto.jpg)
+[Dva zväčšené detaily](atelierovy/detaily.jpg) · [Prekrytie](atelierovy/kontrola.jpg) · [Hrebeň](atelierovy/hreben.jpg) · [Fotografia](atelierovy/foto.jpg)
 
 | Miesto | údaj z fotky ± neistota (px) | model teraz (px) | navrhnutá oprava (body v px fotky) | čo zostáva neisté |
 |---|---|---|---|---|
@@ -51,9 +51,9 @@ Rúško prekrýva napojenie kríža, spodok je orezaný. Ľavý previs látky a 
 
 **treba opraviť** · maximum siluety 40.7 px. IoU masky **92.20 %** (obal neistoty 86.6 – 95.6 %). Maska × 0.96673 + (-43, -58), render × 1.25740 + (-173, 2).
 
-Tmavá stuha na päte, odlesk môže meniť polohu predelu. Odraz na sokli končí mimo stély. Päta je pri spodnom konci krátkeho čierneho dielu. Do behu spodnej stuhy nezahrnúť tieň pod ňou. Overiť malý schod vpravo nad srdcom.
+Tmavá stuha na päte, odlesk môže meniť polohu predelu. Odraz na sokli končí mimo stély. Päta je pri spodnom konci krátkeho čierneho dielu. Dobehu spodnej stuhy nezahrnúť tieň pod ňou. Overiť malý schod vpravo nad srdcom.
 
-[Prekrytie](sanik-stuha/kontrola.jpg) · [Hrebeň](sanik-stuha/hreben.jpg) · [Fotografia](sanik-stuha/foto.jpg)
+[Dva zväčšené detaily](sanik-stuha/detaily.jpg) · [Prekrytie](sanik-stuha/kontrola.jpg) · [Hrebeň](sanik-stuha/hreben.jpg) · [Fotografia](sanik-stuha/foto.jpg)
 
 | Miesto | údaj z fotky ± neistota (px) | model teraz (px) | navrhnutá oprava (body v px fotky) | čo zostáva neisté |
 |---|---|---|---|---|
@@ -101,7 +101,7 @@ Tmavá stuha na päte, odlesk môže meniť polohu predelu. Odraz na sokli konč
 
 Ľavé listy zanikajú pri (78, 699). Ľavé dva listy sa na fotke zbiehajú skôr, než dosiahnu spodný oblúk. Skontrolovať viditeľnú dĺžku zadného listu v perspektíve, nie jeho skrytý uzáver v JSON.
 
-[Prekrytie](sanik-vrstvy/kontrola.jpg) · [Hrebeň](sanik-vrstvy/hreben.jpg) · [Fotografia](sanik-vrstvy/foto.jpg)
+[Dva zväčšené detaily](sanik-vrstvy/detaily.jpg) · [Prekrytie](sanik-vrstvy/kontrola.jpg) · [Hrebeň](sanik-vrstvy/hreben.jpg) · [Fotografia](sanik-vrstvy/foto.jpg)
 
 | Miesto | údaj z fotky ± neistota (px) | model teraz (px) | navrhnutá oprava (body v px fotky) | čo zostáva neisté |
 |---|---|---|---|---|
