@@ -2594,28 +2594,46 @@
  "skosenie": [
   {
    "od": [
+    521.237,
+    256.701
+   ],
+   "do": [
+    541.0,
+    155.0
+   ],
+   "sirka": [
+    0.001,
+    0.023
+   ],
+   "nabeh": [
+    0.14,
+    0
+   ],
+   "hlbka": 0.005
+  },
+  {
+   "od": [
     541.0,
     155.0
    ],
    "do": [
-    312.0,
-    62.0
+    209.0,
+    91.0
    ],
    "sirka": [
-    0.048,
-    0.007
+    0.023,
+    0.003
    ],
-   "hlbka": 0.012,
    "nabeh": [
-    0.052,
-    0.09
+    0,
+    0.07
    ],
-   "pozn": "od/do = body obrysu cela v px; sirka/hlbka/nabeh v jednotkach sceny (1 = polovica sirky stely ~ 178 px)"
+   "hlbka": 0.005
   }
  ],
  "kontrola": {
-  "stav": "pracovné – neimportovať",
-  "neiste": "Vľavo sú dva stupne, pozadie obsahuje iné hroby.",
+  "stav": "pracovné – kontrola pred importom",
+  "neiste": "Najširšia fazeta vpravo hore, krátky zúžený dobeh na boku. Skrytý bok je odhad.",
   "casti": [
    {
     "cast": "čelo",
@@ -3204,46 +3222,51 @@
    },
    {
     "cast": "skosenie 1 vnútro",
-    "max_px": 9.212,
-    "median_px": 2.465,
-    "bodov": 152,
-    "neiste": 29,
-    "nad_1": 107,
+    "max_px": 9.127,
+    "median_px": 2.462,
+    "bodov": 61,
+    "neiste": 19,
+    "nad_1": 27,
     "useky": [
      [
-      1,
-      71,
+      15,
+      60,
+      "okraj alebo slabý prechod"
+     ]
+    ]
+   },
+   {
+    "cast": "skosenie 2 vnútro",
+    "max_px": 9.128,
+    "median_px": 3.933,
+    "bodov": 197,
+    "neiste": 56,
+    "nad_1": 125,
+    "useky": [
+     [
+      0,
+      5,
       "okraj alebo slabý prechod"
      ],
      [
-      74,
-      75,
-      "odchýlka > 1 px"
-     ],
-     [
-      82,
-      82,
-      "odchýlka > 1 px"
-     ],
-     [
-      86,
-      145,
+      8,
+      58,
       "okraj alebo slabý prechod"
      ],
      [
-      149,
-      149,
-      "odchýlka > 1 px"
+      62,
+      63,
+      "okraj alebo slabý prechod"
      ],
      [
-      151,
-      151,
-      "odchýlka > 1 px"
+      69,
+      190,
+      "okraj alebo slabý prechod"
      ]
     ]
    }
   ],
-  "max_odchylka_px": 9.212,
+  "max_odchylka_px": 9.185,
   "median_px": 0.466,
   "skusobne_vlozky": [
    {

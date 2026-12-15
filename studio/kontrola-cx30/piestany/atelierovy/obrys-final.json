@@ -1187,28 +1187,84 @@
  "skosenie": [
   {
    "od": [
+    534.866,
+    288.1
+   ],
+   "do": [
     555.0,
     110.0
+   ],
+   "sirka": [
+    0.002,
+    0.039
+   ],
+   "nabeh": [
+    0.33,
+    0
+   ],
+   "hlbka": 0.009
+  },
+  {
+   "od": [
+    555.0,
+    110.0
+   ],
+   "do": [
+    218.917,
+    60.511
+   ],
+   "sirka": [
+    0.039,
+    0.014
+   ],
+   "nabeh": [
+    0,
+    0
+   ],
+   "hlbka": 0.009
+  },
+  {
+   "od": [
+    218.917,
+    60.511
    ],
    "do": [
     72.0,
     92.0
    ],
    "sirka": [
-    0.06,
-    0.047
+    0.014,
+    0.039
    ],
-   "hlbka": 0.012,
    "nabeh": [
-    0.092,
-    0.075
+    0,
+    0
    ],
-   "pozn": "od/do = body obrysu cela v px; sirka/hlbka/nabeh v jednotkach sceny (1 = polovica sirky stely ~ 240 px)"
+   "hlbka": 0.009
+  },
+  {
+   "od": [
+    72.0,
+    92.0
+   ],
+   "do": [
+    73.068,
+    258.073
+   ],
+   "sirka": [
+    0.039,
+    0.002
+   ],
+   "nabeh": [
+    0,
+    0.35
+   ],
+   "hlbka": 0.009
   }
  ],
  "kontrola": {
-  "stav": "pracovné – neimportovať",
-  "neiste": "Lampáš a váza zakrývajú pôvodné vedenie bokov. Pri päte je ľavý aj pravý bok odhadnutý.",
+  "stav": "pracovné – kontrola pred importom",
+  "neiste": "Na ramenách široké, na temene jemnejšie, po bokoch plynulý dobeh. Šírka za lampášom je odhad.",
   "casti": [
    {
     "cast": "čelo",
@@ -1427,56 +1483,126 @@
    },
    {
     "cast": "skosenie 1 vnútro",
-    "max_px": 7.679,
-    "median_px": 3.91,
-    "bodov": 293,
-    "neiste": 129,
-    "nad_1": 142,
+    "max_px": 9.189,
+    "median_px": 2.176,
+    "bodov": 105,
+    "neiste": 36,
+    "nad_1": 41,
     "useky": [
      [
-      1,
-      72,
-      "okraj alebo slabý prechod"
-     ],
-     [
-      78,
-      81,
-      "okraj alebo slabý prechod"
-     ],
-     [
-      83,
-      84,
-      "okraj alebo slabý prechod"
-     ],
-     [
-      88,
-      92,
-      "okraj alebo slabý prechod"
-     ],
-     [
+      27,
       94,
-      216,
       "okraj alebo slabý prechod"
      ],
      [
-      219,
-      219,
+      96,
+      104,
+      "okraj alebo slabý prechod"
+     ]
+    ]
+   },
+   {
+    "cast": "skosenie 2 vnútro",
+    "max_px": 7.379,
+    "median_px": 1.301,
+    "bodov": 197,
+    "neiste": 71,
+    "nad_1": 75,
+    "useky": [
+     [
+      0,
+      85,
       "okraj alebo slabý prechod"
      ],
      [
-      228,
-      290,
+      87,
+      90,
       "okraj alebo slabý prechod"
      ],
      [
-      292,
-      292,
+      95,
+      95,
+      "okraj alebo slabý prechod"
+     ],
+     [
+      116,
+      118,
+      "okraj alebo slabý prechod"
+     ],
+     [
+      122,
+      123,
       "odchýlka > 1 px"
+     ],
+     [
+      126,
+      128,
+      "odchýlka > 1 px"
+     ],
+     [
+      130,
+      137,
+      "okraj alebo slabý prechod"
+     ],
+     [
+      140,
+      142,
+      "odchýlka > 1 px"
+     ],
+     [
+      144,
+      151,
+      "okraj alebo slabý prechod"
+     ],
+     [
+      161,
+      161,
+      "okraj alebo slabý prechod"
+     ],
+     [
+      169,
+      174,
+      "okraj alebo slabý prechod"
+     ],
+     [
+      176,
+      196,
+      "okraj alebo slabý prechod"
+     ]
+    ]
+   },
+   {
+    "cast": "skosenie 3 vnútro",
+    "max_px": 7.973,
+    "median_px": 6.019,
+    "bodov": 89,
+    "neiste": 52,
+    "nad_1": 37,
+    "useky": [
+     [
+      0,
+      88,
+      "okraj alebo slabý prechod"
+     ]
+    ]
+   },
+   {
+    "cast": "skosenie 4 vnútro",
+    "max_px": 8.244,
+    "median_px": 1.882,
+    "bodov": 97,
+    "neiste": 39,
+    "nad_1": 31,
+    "useky": [
+     [
+      0,
+      69,
+      "okraj alebo slabý prechod"
      ]
     ]
    }
   ],
-  "max_odchylka_px": 9.065,
+  "max_odchylka_px": 9.189,
   "median_px": 0.395,
   "skusobne_vlozky": [
    {
