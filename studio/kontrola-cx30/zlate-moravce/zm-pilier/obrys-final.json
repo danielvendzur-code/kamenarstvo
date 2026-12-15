@@ -869,24 +869,20 @@
   {
    "body": [
     [
-     162.0,
-     390.0,
-     0
+     162,
+     390
     ],
     [
-     163.0,
-     41.0,
-     0
+     162,
+     41
     ],
     [
-     242.0,
-     41.0,
-     0
+     243,
+     41
     ],
     [
-     233.0,
-     390.0,
-     0
+     243,
+     390
     ]
    ],
    "vystup": 0.03
@@ -1235,8 +1231,8 @@
  ],
  "skosenie": [],
  "kontrola": {
-  "stav": "pracovné – neimportovať",
-  "neiste": "Sklon piliera na snímke obsahuje perspektívu. Ignorovať pomníky v pozadí.",
+  "stav": "pracovné – kontrola pred importom",
+  "neiste": "Svetlý pilier je biely v celej hrúbke. Zadná plocha na fotke chýba.",
   "casti": [
    {
     "cast": "čelo",
@@ -1460,11 +1456,11 @@
    },
    {
     "cast": "vlozky 1",
-    "max_px": 5.604,
-    "median_px": 0.928,
-    "bodov": 381,
-    "neiste": 6,
-    "nad_1": 147,
+    "max_px": 9.192,
+    "median_px": 1.177,
+    "bodov": 385,
+    "neiste": 56,
+    "nad_1": 175,
     "useky": [
      [
       0,
@@ -1477,23 +1473,8 @@
       "odchýlka > 1 px"
      ],
      [
-      6,
-      6,
-      "odchýlka > 1 px"
-     ],
-     [
       13,
       13,
-      "odchýlka > 1 px"
-     ],
-     [
-      22,
-      22,
-      "odchýlka > 1 px"
-     ],
-     [
-      28,
-      28,
       "odchýlka > 1 px"
      ],
      [
@@ -1502,163 +1483,33 @@
       "odchýlka > 1 px"
      ],
      [
-      38,
-      40,
+      46,
+      46,
       "odchýlka > 1 px"
      ],
      [
-      43,
-      43,
+      48,
+      48,
       "odchýlka > 1 px"
      ],
      [
-      45,
-      55,
+      50,
+      50,
       "odchýlka > 1 px"
      ],
      [
-      57,
-      59,
+      54,
+      54,
       "odchýlka > 1 px"
      ],
      [
-      63,
-      64,
-      "odchýlka > 1 px"
-     ],
-     [
-      68,
-      68,
-      "odchýlka > 1 px"
-     ],
-     [
-      70,
-      71,
-      "odchýlka > 1 px"
-     ],
-     [
-      74,
-      74,
-      "odchýlka > 1 px"
-     ],
-     [
-      80,
-      81,
-      "odchýlka > 1 px"
-     ],
-     [
-      85,
-      89,
-      "odchýlka > 1 px"
-     ],
-     [
-      91,
-      93,
-      "odchýlka > 1 px"
-     ],
-     [
-      95,
-      97,
-      "odchýlka > 1 px"
-     ],
-     [
-      100,
-      102,
-      "odchýlka > 1 px"
-     ],
-     [
-      104,
-      104,
-      "odchýlka > 1 px"
-     ],
-     [
-      106,
-      107,
-      "odchýlka > 1 px"
-     ],
-     [
-      115,
-      115,
-      "odchýlka > 1 px"
-     ],
-     [
-      156,
+      123,
       156,
       "odchýlka > 1 px"
      ],
      [
       192,
-      192,
-      "odchýlka > 1 px"
-     ],
-     [
-      203,
-      219,
-      "odchýlka > 1 px"
-     ],
-     [
-      226,
-      227,
-      "odchýlka > 1 px"
-     ],
-     [
-      242,
-      246,
-      "odchýlka > 1 px"
-     ],
-     [
-      249,
-      249,
-      "odchýlka > 1 px"
-     ],
-     [
-      264,
-      269,
-      "odchýlka > 1 px"
-     ],
-     [
-      271,
-      282,
-      "okraj alebo slabý prechod"
-     ],
-     [
-      292,
-      292,
-      "odchýlka > 1 px"
-     ],
-     [
-      295,
-      308,
-      "odchýlka > 1 px"
-     ],
-     [
-      315,
-      315,
-      "okraj alebo slabý prechod"
-     ],
-     [
-      326,
-      326,
-      "odchýlka > 1 px"
-     ],
-     [
-      328,
-      329,
-      "odchýlka > 1 px"
-     ],
-     [
-      331,
-      338,
-      "odchýlka > 1 px"
-     ],
-     [
-      340,
-      341,
-      "odchýlka > 1 px"
-     ],
-     [
-      349,
-      376,
+      380,
       "okraj alebo slabý prechod"
      ]
     ]
@@ -1814,7 +1665,7 @@
     ]
    }
   ],
-  "max_odchylka_px": 7.537,
+  "max_odchylka_px": 9.192,
   "median_px": 1.13,
   "skusobne_vlozky": [
    {
@@ -1825,8 +1676,11 @@
    {
     "poradie": 2,
     "na": "tvar",
-    "material": "zlatý"
+    "material": "podľa foto"
    }
-  ]
+  ],
+  "detail": {
+   "biele_boky": 0
+  }
  }
 }
