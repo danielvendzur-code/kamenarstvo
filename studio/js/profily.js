@@ -96,7 +96,7 @@ export const layered={vrstveny:2,...Object.fromEntries(Object.entries(obrysy).fi
 
 // Smooth runs between sharp corners. Backing slab `step` of `count` steps out by its share of the
 // photographed reveal (ox,oy), so it shows only where the catalogue photo shows it.
-function tracedOutline(shape,half,h,traced,step=0,count=1){
+function tracedOutline(shape,half,h,traced,step=0,count=1,grow=0){
   const share=step/count;
   const at=([x,y,,ox=0,oy=0])=>new Vector2((x+ox*share)*half,Math.max(0,y+oy*share)*h);
   // Follows points from the path's current position: smooth runs, broken at sharp corners.
@@ -112,13 +112,30 @@ function tracedOutline(shape,half,h,traced,step=0,count=1){
       }
     });
   };
-  const pts=traced.points,first=at(pts[0]),last=at(pts.at(-1));
+  // `grow`: the extrusion's rounded edge widens the stone by its width all round. The traced contour is therefore
+  // offset inward by it (and openings outward), so the finished stone matches the photograph, and narrow gaps
+  // between a cross and its wings stay open instead of filling in. The bottom stays on the base.
+  const offset=(src,d,closed)=>{
+    if(!d)return src;
+    const n=src.length,P=src.map(([x,y])=>[x*half,y*h]);
+    let area=0;for(let i=0;i<n;i++){const a=P[i],b=P[(i+1)%n];area+=a[0]*b[1]-b[0]*a[1];}
+    const sign=area>0?1:-1;
+    return src.map((p,i)=>{
+      const foot=!closed&&(i===0||i===n-1);
+      const a=foot&&i===0?P[0]:P[(i-1+n)%n],b=foot&&i===n-1?P[n-1]:P[(i+1)%n];
+      const tx=b[0]-a[0],ty=b[1]-a[1],l=Math.hypot(tx,ty)||1,nx=sign*ty/l,ny=-sign*tx/l;
+      // A foot slides along the base, so the side above it moves by the full width.
+      if(foot)return [(P[i][0]+Math.sign(nx)*d/Math.max(Math.abs(nx),.3))/half,0,...p.slice(2)];
+      return [(P[i][0]+nx*d)/half,(P[i][1]+ny*d-(grow?grow:0))/h,...p.slice(2)];
+    });
+  };
+  const pts=offset(traced.points,-grow,false),first=at(pts[0]),last=at(pts.at(-1));
   shape.moveTo(last.x,0);shape.lineTo(first.x,0);shape.lineTo(first.x,first.y);
   trace(shape,pts.slice(1));
   shape.closePath();
   // Openings through the stone, such as the drop-shaped window of the catalogue's TV04.
-  if(!step)for(const hole of traced.holes??[]){
-    const path=new Path(),start=at(hole[0]);
+  if(!step)for(const raw of traced.holes??[]){
+    const hole=offset(raw,grow,true),path=new Path(),start=at(hole[0]);
     path.moveTo(start.x,start.y);trace(path,[...hole.slice(1),hole[0]]);
     shape.holes.push(path);
   }
@@ -130,9 +147,11 @@ export function layerOutline(width,height,profile,step){
   return tracedOutline(new Shape(),width/2,height,traced,step,traced.layers);
 }
 
-export function outline(width,height,profile){
+// `grow`: the width of the extrusion's rounded edge, which the drawn outline leaves room for.
+export function outline(width,height,profile,grow=0){
+  if(obrysy[profile])return tracedOutline(new Shape(),width/2,height,obrysy[profile],0,1,grow);
+  width-=2*grow;height-=2*grow;
   const shape=new Shape(),half=width/2,h=height;
-  if(obrysy[profile])return tracedOutline(shape,half,h,obrysy[profile]);
   const custom=studioProfiles[profile];
   const foot=custom?.foot??feet[profile]??1;
   shape.moveTo(-half*(profile==='monolit'?.46:foot),0);shape.lineTo(half*foot,0);

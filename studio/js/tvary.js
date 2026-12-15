@@ -482,7 +482,7 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
       // A rock stele (skala) has a polished face and split, pale, rough sides with a broken outline.
       const rock=signature?.skala;
       const faceEdge=rock?.003:fan?.018:.008,stepEdge=.012;
-      const path=outline(sw-2*faceEdge,h-2*faceEdge,shape);
+      const path=outline(sw,h,shape,faceEdge);
       // A layered stone is one block cut in even steps: the face slab and the steps behind it share the thickness,
       // so from the side it reads as a stack of matching slabs, not one thick stone with thin plates behind.
       const faceDepth=fan?depth*.62:depth;
