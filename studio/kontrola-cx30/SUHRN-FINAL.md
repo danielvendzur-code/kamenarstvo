@@ -27,7 +27,7 @@ Rendery vznikli lokálne cez setStudioProfiles, pomnik a Three.js zo studio/js. 
 |9|[banov · Plameň so stuhami](banov/banov-plamen/porovnanie-final.jpg)|8.741 / 0.403|0|Tri oblé vystupujúce stuhy bez širokej fazety. Hĺbka reliéfu je odhad.|
 |10|[pripko · Strom rodiny s mesiacom](pripko/atelierovy/porovnanie-final.jpg)|9.155 / 1.046|1|Iba základné zaoblenie leštenej hrany bez širokej fazety. Spodok za dekorom je odhad.|
 |11|[pripko · Svetlý oblúk s krížom](pripko/pripko-oblucik/porovnanie-final.jpg)|8.898 / 0.705|0|Svetlý oblúk pokračuje po bočnej ploche. Hĺbka farebného prechodu je odhad.|
-|12|[pripko · Zlatá vŕba s krížom](pripko/pripko-vrba/porovnanie-final.jpg)|7.854 / 1.175|0|Mierne zaoblený ľavý horný roh. Bez širokej fazety. Polomer je odhad.|
+|12|[pripko · Zlatá vŕba s krížom](pripko/pripko-vrba/porovnanie-final.jpg)|7.854 / 1.142|0|Plynulý ľavý výrez bez ostrých zlomov. Polomer prechodu je odhad.|
 |13|[zlate-moravce · Šikmá stéla so zlatým krížom](zlate-moravce/atelierovy/porovnanie-final.jpg)|7.479 / 0.83|0|Plynulá koruna rastie v šírke skosenia doprava. Zvislica bez fazety. Päta za predmetmi je odhad.|
 |14|[zlate-moravce · Svetlý pilier s krížom](zlate-moravce/zm-pilier/porovnanie-final.jpg)|7.537 / 1.13|0|Svetlý pilier je biely v celej hrúbke. Zadná plocha na fotke chýba.|
 |15|[zlate-moravce · Čierna vlna](zlate-moravce/zm-vlna/porovnanie-final.jpg)|7.248 / 0.578|0|Zaoblený pravý bok s najširšou fazetou pri pravom hornom rohu. Dolná časť zakrytá lampášom.|
@@ -36,16 +36,29 @@ Rendery vznikli lokálne cez setStudioProfiles, pomnik a Three.js zo studio/js. 
 |18|[orth · Stéla so srdcom (P75)](orth/orth-srdce/porovnanie-final.jpg)|8.867 / 0.148|1|Oblé srdce s mäkkým zárezom a zaobleným spodným otvorom. Výška vypukliny je odhad.|
 |19|[udavske · Plamenné krídla s krížom](udavske/atelierovy/porovnanie-final.jpg)|9.144 / 0.669|0|Pozadie medzi ramenami mení kontrast. Spodné oblúky čela sú na fotke oblejšie než v JSON. Pozri rezy novej masky.|
 |20|[udavske · Blok s krížom a oblúkom](udavske/udavske-obluk/porovnanie-final.jpg)|7.367 / 0.542|0|Plynulý nábeh po boku a dobeh pred oblúkom. Hĺbka drážok je odhad.|
-|21|[udavske · Kríž so šošovkou](udavske/udavske-sosovka/porovnanie-final.jpg)|9.209 / 0.867|0|Variant s okrúhlym driekom a priečkou. Spoločný otvor za krížom a hĺbka osadenia sú odhad.|
+|21|[udavske · Kríž so šošovkou](udavske/udavske-sosovka/porovnanie-final.jpg)|9.209 / 0.852|0|Ľavá strana končí za priečkou. Zakrytý spoj a hĺbka otvoru sú odhad.|
 |22|[sanik · Oblá stéla s krížom a stuhou](sanik/atelierovy/porovnanie-final.jpg)|7.389 / 0.623|0|Samostatný tmavý kríž s priečnym ramenom pod prehodenou látkou. Zakrytý prienik a štyri záhyby sú odhad.|
 |23|[sanik · Vlna s prehodenou stuhou](sanik/sanik-stuha/porovnanie-final.jpg)|9.122 / 1.826|0|Jedna vlna za pravým bokom. Spodné stuhy sa zbiehajú pri pravej päte. Hĺbku tieňov odhadujem.|
 |24|[sanik · Trojitá vlna](sanik/sanik-vrstvy/porovnanie-final.jpg)|9.249 / 1.825|0|Tri súvislé vlny sa stretnú pred dolným oblúkom. Hĺbka zadných platní je odhad.|
-|25|[puchov · Červená stéla so šikmou stuhou](puchov/atelierovy/porovnanie-final.jpg)|9.211 / 0.588|0|Jemná rovnomerná fazeta iba na vrchu. Zvislica ostáva bez fazety. Šírka je odhad.|
-|26|[puchov · Kvapka s plameňom a krížom](puchov/puchov-plamen/porovnanie-final.jpg)|8.386 / 0.717|0|Od hrotu sa fazeta rozširuje po oba najširšie body a nižšie zaniká. Spodok zakrývajú kvety.|
-|27|[puchov · Vlna s ružou a krížom](puchov/puchov-vlna/porovnanie-final.jpg)|9.073 / 0.554|0|Obe ramená širšie ako temeno. Po bokoch sa fazeta stráca. Hĺbka je odhad.|
+|25|[puchov · Červená stéla so šikmou stuhou](puchov/atelierovy/porovnanie-final.jpg)|8.767 / 0.727|0|Jemná rovnomerná fazeta iba na vrchu. Zvislica ostáva bez fazety. Šírka je odhad.|
+|26|[puchov · Kvapka s plameňom a krížom](puchov/puchov-plamen/porovnanie-final.jpg)|7.543 / 0.356|0|Od hrotu sa fazeta rozširuje po oba najširšie body a nižšie zaniká. Spodok zakrývajú kvety.|
+|27|[puchov · Vlna s ružou a krížom](puchov/puchov-vlna/porovnanie-final.jpg)|9.122 / 0.666|0|Obe ramená širšie ako temeno. Po bokoch sa fazeta stráca. Hĺbka je odhad.|
 |28|[majo · Hruška s krížom a lístkom](majo/atelierovy/porovnanie-final.jpg)|9.246 / 1.344|44|Záhyby pozri v zahyby.json. Svetlé záblesky na hrane kríža nezamieňať s výrezom.|
 |29|[majo · Stupňovaný štít](majo/majo-schody/porovnanie-final.jpg)|9.239 / 0.644|1|Širšie brucho a zúžená päta. Dva stupne končia na ľavom oblúku. Ľavý spodok pri lampáši je odhad.|
 |30|[majo · Štít s hrotom](majo/majo-stit/porovnanie-final.jpg)|6.935 / 0.534|1|Dve vystupujúce špičky za štítom, prehnuté boky a vypuklá dolná časť. Hĺbka vrstiev a päta sú odhady.|
+
+## Kontrola najväčších odchýlok šiestich čiel
+
+[Výrezy 4×](maxima-kontrola.jpg) ukazujú v každej dvojici fotografiu a červenú čiaru čela. Stred výrezu zodpovedá polohe maxima. Poradie je zľava doprava po riadkoch. Ide o lokálne farebné prechody, ktoré treba skontrolovať pred importom.
+
+|Model|Bod na čele x, y (px)|Čo treba rozlíšiť|
+|---|---|---|
+|Udavské · šošovka|635,4 • 403,2|Svetlý pravý bok pri tráve a hrana čela. Mimo opravy ľavého ramena.|
+|Púchov · stuha|30,4 • 452,2|Okraj stuhy a tmavý bok v tieni.|
+|Púchov · kvapka|487,2 • 374,3|Pravú pätu zakrýva lampáš.|
+|Púchov · vlna|649,9 • 129,0|Horný okraj a svetlá čiara v pozadí.|
+|Prípko · strom|112,7 • 518,0|Tmavý ľavý bok, tieň a čelo.|
+|Prípko · vŕba|140,2 • 75,2|Odlesk na vrchnej ploche nad výrezom.|
 
 ## Dodatočný variant
 
@@ -100,28 +113,10 @@ Na strane 31 je [samostatný návrh krídel Bánov](banov/atelierovy/variant/por
 |[banov/banov-list](banov/banov-list/obrys-final.json)|skosenie 2 vnútro|9.227|4.158|127|232 / 370|otvorené|
 |[banov/banov-plamen](banov/banov-plamen/obrys-final.json)|čelo|8.741|0.403|194|39 / 1031|otvorené|
 |[pripko/atelierovy](pripko/atelierovy/obrys-final.json)|čelo|9.155|1.046|264|299 / 809|otvorené|
-|[pripko/atelierovy](pripko/atelierovy/obrys-final.json)|vlozky 1|8.921|1.172|271|312 / 802|otvorené|
-|[pripko/atelierovy](pripko/atelierovy/obrys-final.json)|vlozky 2|7.792|1.832|66|90 / 190|otvorené|
-|[pripko/atelierovy](pripko/atelierovy/obrys-final.json)|vlozky 3|8.619|2.479|42|103 / 158|otvorené|
-|[pripko/atelierovy](pripko/atelierovy/obrys-final.json)|vlozky 4|8.802|1.141|28|40 / 87|otvorené|
-|[pripko/atelierovy](pripko/atelierovy/obrys-final.json)|vlozky 5|7.071|1.962|56|38 / 116|otvorené|
-|[pripko/atelierovy](pripko/atelierovy/obrys-final.json)|vlozky 6|7.742|2.422|34|51 / 99|otvorené|
-|[pripko/atelierovy](pripko/atelierovy/obrys-final.json)|vlozky 7|8.93|2.128|58|123 / 206|otvorené|
-|[pripko/atelierovy](pripko/atelierovy/obrys-final.json)|vlozky 8|8.183|1.529|64|55 / 155|otvorené|
-|[pripko/atelierovy](pripko/atelierovy/obrys-final.json)|vlozky 9|3.087|0.902|43|6 / 106|otvorené|
 |[pripko/pripko-oblucik](pripko/pripko-oblucik/obrys-final.json)|čelo|8.898|0.705|238|81 / 659|otvorené|
 |[pripko/pripko-oblucik](pripko/pripko-oblucik/obrys-final.json)|vlozky 1|9.194|2.401|377|106 / 549|otvorené|
 |[pripko/pripko-oblucik](pripko/pripko-oblucik/obrys-final.json)|vlozky 2|8.633|2.605|55|77 / 161|otvorené|
-|[pripko/pripko-vrba](pripko/pripko-vrba/obrys-final.json)|čelo|7.854|1.175|322|135 / 736|otvorené|
-|[pripko/pripko-vrba](pripko/pripko-vrba/obrys-final.json)|vlozky 1|7.441|1.011|150|35 / 332|otvorené|
-|[pripko/pripko-vrba](pripko/pripko-vrba/obrys-final.json)|vlozky 2|5.465|1.535|63|6 / 100|otvorené|
-|[pripko/pripko-vrba](pripko/pripko-vrba/obrys-final.json)|vlozky 3|9.227|1.874|104|25 / 163|otvorené|
-|[pripko/pripko-vrba](pripko/pripko-vrba/obrys-final.json)|vlozky 4|6.134|1.5|120|19 / 198|otvorené|
-|[pripko/pripko-vrba](pripko/pripko-vrba/obrys-final.json)|vlozky 5|8.608|1.971|101|46 / 183|otvorené|
-|[pripko/pripko-vrba](pripko/pripko-vrba/obrys-final.json)|vlozky 6|7.342|2.182|59|30 / 114|otvorené|
-|[pripko/pripko-vrba](pripko/pripko-vrba/obrys-final.json)|vlozky 7|8.435|1.758|32|7 / 53|otvorené|
-|[pripko/pripko-vrba](pripko/pripko-vrba/obrys-final.json)|vlozky 8|7.995|1.617|39|6 / 66|otvorené|
-|[pripko/pripko-vrba](pripko/pripko-vrba/obrys-final.json)|vlozky 9|7.728|2.14|42|10 / 69|otvorené|
+|[pripko/pripko-vrba](pripko/pripko-vrba/obrys-final.json)|čelo|7.854|1.142|315|137 / 739|otvorené|
 |[zlate-moravce/atelierovy](zlate-moravce/atelierovy/obrys-final.json)|čelo|7.479|0.83|305|131 / 869|otvorené|
 |[zlate-moravce/atelierovy](zlate-moravce/atelierovy/obrys-final.json)|vlozky 1|5.476|0.693|113|1 / 329|otvorené|
 |[zlate-moravce/atelierovy](zlate-moravce/atelierovy/obrys-final.json)|skosenie 1 vnútro|8.458|3.237|86|121 / 223|otvorené|
@@ -154,7 +149,7 @@ Na strane 31 je [samostatný návrh krídel Bánov](banov/atelierovy/variant/por
 |[udavske/udavske-obluk](udavske/udavske-obluk/obrys-final.json)|vlozky 2|6.367|1.197|176|33 / 330|otvorené|
 |[udavske/udavske-obluk](udavske/udavske-obluk/obrys-final.json)|vlozky 3|4.864|0.841|101|23 / 279|otvorené|
 |[udavske/udavske-obluk](udavske/udavske-obluk/obrys-final.json)|skosenie 1 vnútro|8.091|3.671|291|63 / 384|otvorené|
-|[udavske/udavske-sosovka](udavske/udavske-sosovka/obrys-final.json)|čelo|9.209|0.867|272|139 / 783|otvorené|
+|[udavske/udavske-sosovka](udavske/udavske-sosovka/obrys-final.json)|čelo|9.209|0.852|274|127 / 790|otvorené|
 |[udavske/udavske-sosovka](udavske/udavske-sosovka/obrys-final.json)|diery 1|8.156|2.498|211|49 / 307|otvorené|
 |[sanik/atelierovy](sanik/atelierovy/obrys-final.json)|čelo|7.389|0.623|262|61 / 910|otvorené|
 |[sanik/atelierovy](sanik/atelierovy/obrys-final.json)|vlozky 1|8.854|2.213|128|44 / 216|otvorené|
@@ -171,32 +166,21 @@ Na strane 31 je [samostatný návrh krídel Bánov](banov/atelierovy/variant/por
 |[sanik/sanik-vrstvy](sanik/sanik-vrstvy/obrys-final.json)|zadne 1|8.612|1.727|174|326 / 582|otvorené|
 |[sanik/sanik-vrstvy](sanik/sanik-vrstvy/obrys-final.json)|zadne 2|8.56|2.532|229|189 / 494|otvorené|
 |[sanik/sanik-vrstvy](sanik/sanik-vrstvy/obrys-final.json)|skosenie 1 vnútro|9.242|6.613|202|105 / 332|otvorené|
-|[puchov/atelierovy](puchov/atelierovy/obrys-final.json)|čelo|9.211|0.588|439|288 / 1589|otvorené|
-|[puchov/atelierovy](puchov/atelierovy/obrys-final.json)|vlozky 1|9.115|2.064|450|719 / 1366|otvorené|
-|[puchov/atelierovy](puchov/atelierovy/obrys-final.json)|vlozky 2|9.195|1.782|143|76 / 289|otvorené|
-|[puchov/atelierovy](puchov/atelierovy/obrys-final.json)|vlozky 3|7.749|1.943|97|32 / 170|otvorené|
-|[puchov/atelierovy](puchov/atelierovy/obrys-final.json)|vlozky 4|8.419|2.588|56|92 / 160|otvorené|
-|[puchov/atelierovy](puchov/atelierovy/obrys-final.json)|vlozky 5|7.586|5.109|9|64 / 73|otvorené|
-|[puchov/atelierovy](puchov/atelierovy/obrys-final.json)|vlozky 6|8.463|2.767|34|36 / 82|otvorené|
-|[puchov/atelierovy](puchov/atelierovy/obrys-final.json)|skosenie 1 vnútro|9.163|4.487|133|230 / 373|otvorené|
-|[puchov/puchov-plamen](puchov/puchov-plamen/obrys-final.json)|čelo|8.386|0.717|214|129 / 677|otvorené|
-|[puchov/puchov-plamen](puchov/puchov-plamen/obrys-final.json)|vlozky 1|8.875|1.464|375|36 / 589|otvorené|
-|[puchov/puchov-plamen](puchov/puchov-plamen/obrys-final.json)|vlozky 2|5.767|0.714|51|4 / 251|otvorené|
-|[puchov/puchov-plamen](puchov/puchov-plamen/obrys-final.json)|skosenie 1 vnútro|9.242|5.774|73|12 / 89|otvorené|
-|[puchov/puchov-plamen](puchov/puchov-plamen/obrys-final.json)|skosenie 2 vnútro|9.11|3.053|124|139 / 281|otvorené|
-|[puchov/puchov-plamen](puchov/puchov-plamen/obrys-final.json)|skosenie 3 vnútro|8.999|2.089|97|40 / 145|otvorené|
-|[puchov/puchov-plamen](puchov/puchov-plamen/obrys-final.json)|skosenie 4 vnútro|9.113|4.781|67|23 / 101|otvorené|
-|[puchov/puchov-vlna](puchov/puchov-vlna/obrys-final.json)|čelo|9.073|0.554|294|186 / 953|otvorené|
-|[puchov/puchov-vlna](puchov/puchov-vlna/obrys-final.json)|vlozky 1|7.823|0.989|181|4 / 376|otvorené|
-|[puchov/puchov-vlna](puchov/puchov-vlna/obrys-final.json)|vlozky 2|7.338|1.707|159|9 / 223|otvorené|
-|[puchov/puchov-vlna](puchov/puchov-vlna/obrys-final.json)|vlozky 3|6.625|1.415|98|12 / 167|otvorené|
-|[puchov/puchov-vlna](puchov/puchov-vlna/obrys-final.json)|vlozky 4|7.266|1.714|82|2 / 124|otvorené|
-|[puchov/puchov-vlna](puchov/puchov-vlna/obrys-final.json)|vlozky 5|6.202|1.756|33|11 / 55|otvorené|
-|[puchov/puchov-vlna](puchov/puchov-vlna/obrys-final.json)|vlozky 6|7.904|1.507|38|5 / 64|otvorené|
-|[puchov/puchov-vlna](puchov/puchov-vlna/obrys-final.json)|skosenie 1 vnútro|8.982|4.168|68|119 / 197|otvorené|
-|[puchov/puchov-vlna](puchov/puchov-vlna/obrys-final.json)|skosenie 2 vnútro|9.198|3.574|99|151 / 261|otvorené|
-|[puchov/puchov-vlna](puchov/puchov-vlna/obrys-final.json)|skosenie 3 vnútro|8.69|5.353|106|42 / 161|otvorené|
-|[puchov/puchov-vlna](puchov/puchov-vlna/obrys-final.json)|skosenie 4 vnútro|9.069|2.478|57|106 / 185|otvorené|
+|[puchov/atelierovy](puchov/atelierovy/obrys-final.json)|čelo|8.767|0.727|718|429 / 2185|otvorené|
+|[puchov/atelierovy](puchov/atelierovy/obrys-final.json)|vlozky 1|9.206|2.413|476|586 / 1213|otvorené|
+|[puchov/atelierovy](puchov/atelierovy/obrys-final.json)|skosenie 1 vnútro|9.06|3.991|193|301 / 521|otvorené|
+|[puchov/puchov-plamen](puchov/puchov-plamen/obrys-final.json)|čelo|7.543|0.356|127|176 / 947|otvorené|
+|[puchov/puchov-plamen](puchov/puchov-plamen/obrys-final.json)|vlozky 1|8.912|1.603|331|34 / 530|otvorené|
+|[puchov/puchov-plamen](puchov/puchov-plamen/obrys-final.json)|vlozky 2|8.281|1.23|111|6 / 191|otvorené|
+|[puchov/puchov-plamen](puchov/puchov-plamen/obrys-final.json)|skosenie 1 vnútro|9.103|5.376|94|22 / 129|otvorené|
+|[puchov/puchov-plamen](puchov/puchov-plamen/obrys-final.json)|skosenie 2 vnútro|9.248|3.016|186|177 / 389|otvorené|
+|[puchov/puchov-plamen](puchov/puchov-plamen/obrys-final.json)|skosenie 3 vnútro|9.191|4.587|141|56 / 203|otvorené|
+|[puchov/puchov-plamen](puchov/puchov-plamen/obrys-final.json)|skosenie 4 vnútro|9.229|5.102|110|19 / 141|otvorené|
+|[puchov/puchov-vlna](puchov/puchov-vlna/obrys-final.json)|čelo|9.122|0.666|422|215 / 1329|otvorené|
+|[puchov/puchov-vlna](puchov/puchov-vlna/obrys-final.json)|skosenie 1 vnútro|9.231|4.246|102|157 / 273|otvorené|
+|[puchov/puchov-vlna](puchov/puchov-vlna/obrys-final.json)|skosenie 2 vnútro|9.228|3.73|103|246 / 363|otvorené|
+|[puchov/puchov-vlna](puchov/puchov-vlna/obrys-final.json)|skosenie 3 vnútro|9.032|5.173|149|61 / 227|otvorené|
+|[puchov/puchov-vlna](puchov/puchov-vlna/obrys-final.json)|skosenie 4 vnútro|9.035|2.687|75|148 / 257|otvorené|
 |[majo/atelierovy](majo/atelierovy/obrys-final.json)|čelo|9.246|1.344|570|90 / 1075|referencia|
 |[majo/atelierovy](majo/atelierovy/obrys-final.json)|diery 1|8.899|2.402|201|64 / 298|referencia|
 |[majo/atelierovy](majo/atelierovy/obrys-final.json)|vlozky 1|8.934|2.957|162|111 / 318|referencia|

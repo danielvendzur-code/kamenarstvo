@@ -4,6 +4,14 @@
 
 Pracuj vo svojom lokálnom importe. Nasadenie čaká na kontrolu hraníc, skutočných materiálov, uložených odkazov a schválenie renderov. Zachovaj pôvodné šifrovacie kľúče, názvy, odkazy, nápisy a osadenie na sokli. Nepouži skúšobné farby ako náhradu kameňov zákazníka.
 
+## Druhá kontrola šiestich stél
+
+Pri Púchove musí po zostavení nasledovať krok 4. Príznak `spojita_fazeta` zapína [výpočet spoločného rohu](puchov/fazeta.mjs) len na týchto troch stélach. Nahrádza sieť čela, ponecháva vložky a osadenie. Neaplikuj ďalšiu fazetu. Bočná textúra je rozvinutá po obvode a hĺbke. Pri výške 1 prešli všetky tri siete kontrolou orientácie párov hrán bez otvorených spojov. Na čele nevyšla krátka zmena znamienka krivosti. Všetky tri majú odchýlky nad 1 px. Hrany pod kvetmi, v odleskoch a vedľa vázy treba posúdiť na origináli.
+
+Súbory `ornament.png` slúžia iba na lokálne porovnanie. Strom s mesiacom a ruža s krížom vychádzajú z príslušných render.jpg, vŕba z import-celny.jpg a ruža na červenom kameni z foto.jpg. Polohu v pixeloch udáva kontrola.detail.rytiny[].box v poradí ľavý, horný, pravý, dolný okraj. Pred snímkou počkaj na decalsReady(). Pri ostrom importe zachovaj pôvodné rytiny klienta vrátane ich materiálov a väzieb. Nepridávaj k nim pracovné masky alebo staré polygónové náčrty. Ak originál nesedí, vráť detail vedľa fotky na posúdenie.
+
+Na Zlatej vŕbe sa mení iba prechod ľavého výrezu. Pri Šošovke končí profil pod ľavou priečkou. Ostatné body oboch obrysov sú zachované. Tieto zmeny sú pracovné, nevydávať bez kontroly.
+
 ## Zmeny podľa firmy
 
 | Firma | Predmet kontroly |
