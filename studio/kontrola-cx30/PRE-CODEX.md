@@ -38,3 +38,12 @@ Zapíš do `majo/atelierovy/zahyby.json` + `zahyby.jpg`. Ja to hneď zapracujem.
 - **Codex:** Udavské atelierovy + obluk (návrh na novom exporte), Majo záhyby (meranie), potom ďalšie firmy podľa SUHRN.
 - **Claude:** zapracovanie do šifrovaných configov, Majo kríž/obrys, Bánov, Čapucha, Pripko, Horváth, Zlaté Moravce.
 - Po každom zapracovaní dám nový export (render.jpg, maska-3d.png, persp.jpg) do priečinka modelu.
+
+## 4. Pozor pri zarovnaní masky (falošné nálezy)
+- **Mierku neber zo šírky celej masky.** Maska obsahuje aj zadné listy a krídla, ktoré trčia za čelo (Capucha atelierovy +8 %,
+  Majo štít +14 %, schody +12 %, dvojica = dva kamene). Tvoj nález „Capucha vrch Δ 58 px“ vznikol práve takto – čelo sedí.
+  Zarovnávaj podľa päty a výšky čela (alebo použi `obrys.json`, ktorý je už v px fotky) a krídla meraj zvlášť.
+  Overené: pomer šírka/výška čela v 3D = `aspect` obrysu (kód ho drží), odchýlka ≤ 2 % u všetkých 30 modelov.
+- **Pozadie nie je hrana:** Pripko vrba „vrch (134, 84)“ je železný plot za pomníkom; Bánov list „vrch/pravá hore“
+  je horná plocha dosky viditeľná pri pohľade zhora (fotka mierne zhora) – obrys sedí na prednú hranu.
+- Šikmý sokel na fotke (Pripko vrba päta Δ 47) je perspektíva, nie chyba päty.
