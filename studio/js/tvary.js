@@ -1047,9 +1047,10 @@ function tracedDetails(stela,sw,h,spec,stoneMats,path,second){
   const hosts={tvar:{mesh:carrier,z:face.z}};
   const V=([x,y])=>new T.Vector2(X(x),Y(y));
   // Long straight runs (the foot) are subdivided, so a step line meets the edge where it is drawn, not at the corner.
-  const ring=(()=>{const r=path.getPoints();if(r.length>1&&r[0].distanceTo(r.at(-1))<1e-6)r.pop();
+  const outline=shape=>{const r=shape.getPoints();if(r.length>1&&r[0].distanceTo(r.at(-1))<1e-6)r.pop();
     const out=[];r.forEach((p,i)=>{const q=r[(i+1)%r.length],n=Math.ceil(p.distanceTo(q)/.008);
-      for(let k=0;k<n;k++)out.push(p.clone().lerp(q,k/n));});return out;})();
+      for(let k=0;k<n;k++)out.push(p.clone().lerp(q,k/n));});return out;};
+  const ring=outline(path);
   const nearest=(pts,p)=>{let best=0,d=Infinity;pts.forEach((q,i)=>{const e=q.distanceToSquared(p);if(e<d){d=e;best=i;}});return best;};
   const area=pts=>pts.reduce((s,p,i)=>{const q=pts[(i+1)%pts.length];return s+p.x*q.y-q.x*p.y;},0)/2;
   // Steps cut into the face, not through the stone: each line splits off the smaller part of the face,
@@ -1108,34 +1109,57 @@ function tracedDetails(stela,sw,h,spec,stoneMats,path,second){
     hosts.vyrez=hosts.stupen1;
   }
   // A chamfer along part of the edge: the face is cut back at an angle there instead of the plain rounded arris.
-  // `skosenie` may also be a list, e.g. the same chamfer down both sides.
-  const bevels=[spec.skosenie??[]].flat(),unmoved=bevels.length?stela.geometry.attributes.position.array.slice():null;
-  for(const bevel of bevels){
-    const g=stela.geometry,opts=g.parameters.options,b=opts.bevelThickness,front=opts.depth;
+  // `skosenie` may also be a list, e.g. the same chamfer down both sides; a piece behind the stele (`zadne`) may
+  // carry its own.
+  const chamfer=(g,ring,bevels)=>{
+    if(!bevels.length)return;
+    const unmoved=g.attributes.position.array.slice(),opts=g.parameters.options,b=opts.bevelThickness,front=opts.depth;
     const s=[0];for(let i=1;i<ring.length;i++)s.push(s[i-1]+ring[i].distanceTo(ring[i-1]));
-    // The chamfer runs forward along the outline from `od` to `do`, across the start of the outline if need be.
-    const L=s.at(-1)+ring.at(-1).distanceTo(ring[0]),ia=nearest(ring,V(bevel.od)),ib=nearest(ring,V(bevel.do));
-    const along=t=>((t-s[ia])%L+L)%L,span=along(s[ib]);
-    const run=bevel.nabeh??.05,deep=bevel.hlbka??.025,sign=area(ring)>0?1:-1;
-    // `sirka` may be [from,to]: the chamfer widens or narrows evenly along its run.
-    const sir=[bevel.sirka??.03].flat(),wideAt=t=>sir.length>1?sir[0]+(sir[1]-sir[0])*Math.min(1,along(t)/span):sir[0];
-    // `nabeh` may be [start,end]: 0 at an end lets the chamfer run out at full width there, e.g. up to the top edge.
-    const [r0,r1=r0]=[run].flat(),weight=t=>{const a=along(t);if(a>span)return 0;const u=Math.max(0,Math.min(r0>0?a/r0:1,r1>0?(span-a)/r1:1));return u>=1?1:u*u*(3-2*u);};
+    const L=s.at(-1)+ring.at(-1).distanceTo(ring[0]),sign=area(ring)>0?1:-1;
     const inward=ring.map((p,i)=>{const q=ring[Math.min(ring.length-1,i+8)],o=ring[Math.max(0,i-8)];
       return new T.Vector2(-(q.y-o.y),q.x-o.x).normalize().multiplyScalar(sign);});
-    const pos=g.attributes.position,p=new T.Vector2();
-    for(let v=0;v<pos.count;v++){
-      const z=pos.getZ(v);if(z<front-1e-5)continue;
-      p.set(pos.getX(v),pos.getY(v));const i=nearest(ring,p),w=weight(s[i]);if(!w)continue;
-      const t=Math.min(1,Math.max(0,(z-front)/b));
-      const wide=wideAt(s[i]);pos.setXYZ(v,p.x+inward[i].x*wide*w*t,p.y+inward[i].y*wide*w*t,z-deep*w*(1-t));
+    for(const bevel of bevels){
+      // The chamfer runs forward along the outline from `od` to `do`, across the start of the outline if need be.
+      const ia=nearest(ring,V(bevel.od)),ib=nearest(ring,V(bevel.do));
+      const along=t=>((t-s[ia])%L+L)%L,span=along(s[ib])||L;
+      // `sirka` and `hlbka` may be a profile along the run: points [u,value] (u = 0 at `od`, 1 at `do`) or
+      // [x,y,value] on the outline itself. The value follows a smooth curve through them that never overshoots,
+      // flat at both ends, so the chamfer comes in and runs out gently instead of appearing all at once.
+      const curve=v=>{
+        if(!Array.isArray(v)||!Array.isArray(v[0]))return null;
+        const k=v.map(q=>[q.length>2?Math.min(1,along(s[nearest(ring,V(q))])/span):q[0],q.at(-1)]).sort((a,c)=>a[0]-c[0]);
+        if(k.length<2)return()=>k[0][1];
+        const n=k.length,d=[];for(let i=0;i<n-1;i++)d.push((k[i+1][1]-k[i][1])/Math.max(1e-9,k[i+1][0]-k[i][0]));
+        const m=k.map((_,i)=>i===0||i===n-1||d[i-1]*d[i]<=0?0:(d[i-1]+d[i])/2);
+        for(let i=0;i<n-1;i++){if(!d[i]){m[i]=m[i+1]=0;continue;}const a=m[i]/d[i],c=m[i+1]/d[i],r=a*a+c*c;
+          if(r>9){const f=3/Math.sqrt(r);m[i]=f*a*d[i];m[i+1]=f*c*d[i];}}
+        return u=>{
+          if(u<=k[0][0])return k[0][1];if(u>=k[n-1][0])return k[n-1][1];
+          let i=0;while(u>k[i+1][0])i++;
+          const h=Math.max(1e-9,k[i+1][0]-k[i][0]),t=(u-k[i][0])/h,t2=t*t,t3=t2*t;
+          return (2*t3-3*t2+1)*k[i][1]+(t3-2*t2+t)*h*m[i]+(-2*t3+3*t2)*k[i+1][1]+(t3-t2)*h*m[i+1];
+        };
+      };
+      const sirka=bevel.sirka??.03,wc=curve(sirka),dc=curve(bevel.hlbka);
+      // `sirka` may also be [from,to]: the chamfer widens or narrows evenly along its run.
+      const sir=[sirka].flat(),wideAt=u=>wc?Math.max(0,wc(u)):sir.length>1?sir[0]+(sir[1]-sir[0])*Math.min(1,u):sir[0];
+      // With a width profile a plain `hlbka` is the depth at the widest point; the cut grows shallower with the width.
+      const wmax=wc?Math.max(1e-9,...sirka.map(q=>q.at(-1))):1,deepAt=u=>dc?Math.max(0,dc(u)):wc?(bevel.hlbka??.025)*wideAt(u)/wmax:bevel.hlbka??.025;
+      // `nabeh` may be [start,end]: 0 at an end lets the chamfer run out at full width there, e.g. up to the top edge.
+      // A width profile does its own easing, so it needs none unless asked for.
+      const [r0,r1=r0]=[bevel.nabeh??(wc?0:.05)].flat(),weight=t=>{const a=along(t);if(a>span)return 0;const u=Math.max(0,Math.min(r0>0?a/r0:1,r1>0?(span-a)/r1:1));return u>=1?1:u*u*(3-2*u);};
+      const pos=g.attributes.position,p=new T.Vector2();
+      for(let v=0;v<pos.count;v++){
+        const z=pos.getZ(v);if(z<front-1e-5)continue;
+        p.set(pos.getX(v),pos.getY(v));const i=nearest(ring,p),w=weight(s[i]);if(!w)continue;
+        const t=Math.min(1,Math.max(0,(z-front)/b)),u=Math.min(1,along(s[i])/span);
+        const wide=wideAt(u),deep=deepAt(u);pos.setXYZ(v,p.x+inward[i].x*wide*w*t,p.y+inward[i].y*wide*w*t,z-deep*w*(1-t));
+      }
+      pos.needsUpdate=true;g.computeVertexNormals();
     }
-    pos.needsUpdate=true;g.computeVertexNormals();
-  }
-  // The front face is laid out afresh over its moved rim: the old triangles, stretched over a wide chamfer near a
-  // corner, would fold over it and hide it there.
-  if(unmoved){
-    const g=stela.geometry,pos=g.attributes.position,uv=g.attributes.uv,o=g.parameters.options,top=o.depth+o.bevelThickness;
+    // The front face is laid out afresh over its moved rim: the old triangles, stretched over a wide chamfer near a
+    // corner, would fold over it and hide it there.
+    const pos=g.attributes.position,uv=g.attributes.uv,top=front+b;
     const tris=[],rim=new Map();
     for(let v=0;v<pos.count;v+=3){
       if(![0,1,2].every(k=>Math.abs(unmoved[(v+k)*3+2]-top)<1e-6))continue;
@@ -1143,20 +1167,30 @@ function tracedDetails(stela,sw,h,spec,stoneMats,path,second){
       for(let k=0;k<3;k++){const i=(v+k)*3,key=unmoved[i].toFixed(5)+','+unmoved[i+1].toFixed(5);
         if(!rim.has(key))rim.set(key,{at:nearest(ring,new T.Vector2(unmoved[i],unmoved[i+1])),p:new T.Vector2(pos.getX(v+k),pos.getY(v+k))});}
     }
-    const contour=[...rim.values()].sort((a,b)=>a.at-b.at).map(r=>r.p),faces=T.ShapeUtils.triangulateShape(contour,[]);
+    const contour=[...rim.values()].sort((a,c)=>a.at-c.at).map(r=>r.p),faces=T.ShapeUtils.triangulateShape(contour,[]);
     if(faces.length===tris.length){
       faces.forEach((f,j)=>{
-        const [a,b,c]=f.map(i=>contour[i]),turn=(b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x),q=turn<0?[a,c,b]:[a,b,c];
-        q.forEach((p,k)=>{pos.setXYZ(tris[j]+k,p.x,p.y,top);uv?.setXY(tris[j]+k,p.x,p.y);});
+        const [a,c,e]=f.map(i=>contour[i]),turn=(c.x-a.x)*(e.y-a.y)-(c.y-a.y)*(e.x-a.x),q=turn<0?[a,e,c]:[a,c,e];
+        q.forEach((pt,k)=>{pos.setXYZ(tris[j]+k,pt.x,pt.y,top);uv?.setXY(tris[j]+k,pt.x,pt.y);});
       });
       pos.needsUpdate=true;if(uv)uv.needsUpdate=true;g.computeVertexNormals();
     }
-  }
+  };
+  chamfer(stela.geometry,ring,[spec.skosenie??[]].flat());
   // A raised part: buried 4 mm in the surface under it, standing out by `out`, with a small polished arris.
   const raise=(shape,out,host,materials,edge=.0035)=>{
     const m=new T.Mesh(sheet(shape,out+.004,edge),materials);
     m.position.z=host.z-.004+edge;m.castShadow=m.receiveShadow=true;host.mesh.add(m);
     return {mesh:m,z:out+.004-edge};
+  };
+  // The outline moved out by `g` all round (a piece made a hair larger than the stone it covers).
+  const grown=(shape,g)=>{
+    const p=shape.getPoints();if(p.length>1&&p[0].distanceTo(p.at(-1))<1e-9)p.pop();
+    const sg=T.ShapeUtils.isClockWise(p)?-1:1,n=p.length,out=new T.Shape();
+    const nrm=(a,b)=>{const d=b.clone().sub(a).normalize();return new T.Vector2(d.y*sg,-d.x*sg);};
+    p.forEach((q,i)=>{const a=nrm(p[(i+n-1)%n],q),b=nrm(q,p[(i+1)%n]),m=a.clone().add(b).normalize();
+      const r=q.clone().addScaledVector(m,g/Math.max(.35,m.dot(a)));i?out.lineTo(r.x,r.y):out.moveTo(r.x,r.y);});
+    out.closePath();return out;
   };
   const ellipse=([x,y,rx,ry],grow=0)=>{const e=new T.Shape();e.absellipse(X(x),Y(y),X(rx)+grow,Y(ry)+grow,0,Math.PI*2,false,0);return e;};
   const m=spec.medailon;
@@ -1243,6 +1277,8 @@ function tracedDetails(stela,sw,h,spec,stoneMats,path,second){
       // `druhy`: a leaf cut from the companion stone (pale wings behind a dark stele).
       const m=new T.Mesh(sheet(leaf,t,e),z.druhy&&second?second:mats);
       m.position.z=min.z+e;m.castShadow=m.receiveShadow=true;stela.add(m);
+      // `skosenie` on the piece: its own chamfer, set out like the stele's (od/do on its outline, sirka, hlbka...).
+      if(z.skosenie)chamfer(m.geometry,outline(leaf),[z.skosenie].flat());
       // A separate stone beside the stele (a narrow cross stone) can carry its own ornament: rytiny with na:"zadne1".
       hosts['zadne'+(i+1)]={mesh:m,z:t-e};
     });
@@ -1253,7 +1289,30 @@ function tracedDetails(stela,sw,h,spec,stoneMats,path,second){
     const band=new T.Shape(v.body.map(([x,y])=>new T.Vector2(X(x),Y(y))));
     // `druhy`: the piece is cut from the companion stone (a black panel behind pale wings), not a paler cut of the face.
     const pieceStone=v.druhy&&second?second:stoneMats;
-    hosts['vlozka'+(i+1)]=raise(band,v.vystup??.0015,hosts[v.na??'tvar']??hosts.tvar,pieceStone.map(mm=>lighter(mm,v.svetlost??(v.druhy?0:1))),v.hrana??.001);
+    const out=v.vystup??.0015,host=hosts[v.na??'tvar']??hosts.tvar,pm=pieceStone.map(mm=>lighter(mm,v.svetlost??(v.druhy?0:1)));
+    if(v.skrz&&host===hosts.tvar&&host.mesh===stela){
+      // `skrz`: the piece goes right through the stone (a white pillar set into a grey stele), so its own colour shows
+      // on the sides and the back too. It is the stele's own shell over that part, with the same rounded arris, made
+      // a hair larger so it covers the stone under it.
+      stela.geometry.computeBoundingBox();
+      const e=stela.geometry.parameters.options.bevelThickness,zb=stela.geometry.boundingBox.min.z-.0006,zf=host.z+(v.vystup??.0006);
+      const m=new T.Mesh(sheet(grown(band,.0006),zf-zb,e),pm);
+      m.position.z=zb+e;m.castShadow=m.receiveShadow=true;host.mesh.add(m);
+      hosts['vlozka'+(i+1)]={mesh:m,z:zf-zb-e};
+    }else if(v.oble){
+      // `oble`: a piece with a round cross-section and no edge anywhere (a cross of round bars): its side rolls over
+      // in a quarter circle of this radius, widest where it is drawn; a radius near half the arm's width rounds it
+      // fully, and with `vystup` about the same the bar is half a round rod.
+      // `oble: true` takes the radius from the piece itself: half the width of its arms (area over perimeter).
+      const bp=band.getPoints(),half=Math.abs(T.ShapeUtils.area(bp))/bp.reduce((t,q,j)=>t+q.distanceTo(bp[(j+1)%bp.length]),0);
+      const r=v.oble===true?half*.96:Math.min(v.oble,half*.98),geo=new T.ExtrudeGeometry(band,{depth:.001,bevelThickness:out,bevelSize:r,
+        bevelOffset:-r,bevelSegments:14,steps:1,curveSegments:96});
+      // The half below the face is never seen; it is pressed flat so a deep piece does not reach out of the back.
+      const pz=geo.attributes.position;for(let k=0;k<pz.count;k++)if(pz.getZ(k)<-.003)pz.setZ(k,-.003);
+      geo.computeVertexNormals();
+      const m=new T.Mesh(geo,pm);m.position.z=host.z-.001;m.castShadow=m.receiveShadow=true;host.mesh.add(m);
+      hosts['vlozka'+(i+1)]={mesh:m,z:.001+out};
+    }else hosts['vlozka'+(i+1)]=raise(band,out,host,pm,v.hrana??.001);
     // `plocha`: the piece carries the lettering (a heart set in front of the block that holds it).
     if(v.plocha&&face){
       const hm=hosts['vlozka'+(i+1)];
@@ -1314,6 +1373,36 @@ function tracedDetails(stela,sw,h,spec,stoneMats,path,second){
   }
   for(const r of spec.ryhy??[]){
     const host=hosts[r.na??'tvar']??hosts.tvar,wd=r.sirka??.005;
+    if(r.rez){
+      // `rez`: a real V-cut (the grooves of an atelier stone, gilded or bare): two narrow facets that slope into the
+      // stone, one catching the light and one in shade, instead of a painted line. `rez` may give the slope in degrees.
+      const pts=r.elipsa?ellipse(r.elipsa).getPoints(96).map(q=>new T.Vector3(q.x,q.y,0)):r.body.map(([x,y])=>new T.Vector3(X(x),Y(y),0));
+      const closed=Boolean(r.uzavrete||r.elipsa),curve=new T.CatmullRomCurve3(pts,closed),N=Math.max(24,Math.ceil(curve.getLength()/.003));
+      const A=(typeof r.rez==='number'?r.rez:50)*Math.PI/180,pos=[],nor=[],idx=[],c=new T.Vector3(),tg=new T.Vector3();
+      // A third value on the points is the cut's width there (in the units of x), so it can run out as it was measured.
+      const ws=!r.elipsa&&r.body[0].length>2?r.body.map(q=>X(q[2])):null,cl=[0];
+      for(let j=1;j<pts.length;j++)cl.push(cl[j-1]+pts[j].distanceTo(pts[j-1]));
+      const widthAt=t=>{if(!ws)return wd;const a=t*cl.at(-1);let j=1;while(j<cl.length-1&&cl[j]<a)j++;
+        const k=Math.min(1,Math.max(0,(a-cl[j-1])/Math.max(1e-9,cl[j]-cl[j-1])));return ws[j-1]+(ws[j]-ws[j-1])*k;};
+      for(let i=0;i<=N;i++){
+        const t=i/N;curve.getPointAt(t,c);curve.getTangentAt(t,tg);const nx=-tg.y,ny=tg.x;
+        const f=r.zuzenie!=null?r.zuzenie+(1-r.zuzenie)*Math.sin(Math.PI*t):1,h=widthAt(t)/2*f;
+        // left rim, centre (twice, one per facet), right rim; each facet leans toward the groove's middle.
+        pos.push(c.x+nx*h,c.y+ny*h,0, c.x,c.y,0, c.x,c.y,0, c.x-nx*h,c.y-ny*h,0);
+        nor.push(-nx*Math.sin(A),-ny*Math.sin(A),Math.cos(A), -nx*Math.sin(A),-ny*Math.sin(A),Math.cos(A),
+          nx*Math.sin(A),ny*Math.sin(A),Math.cos(A), nx*Math.sin(A),ny*Math.sin(A),Math.cos(A));
+      }
+      for(let i=0;i<N;i++){const a=i*4,b=a+4;idx.push(a,b+1,b,a,a+1,b+1, a+2,b+3,b+2,a+2,a+3,b+3);}
+      const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+      geo.setAttribute('normal',new T.Float32BufferAttribute(nor,3));geo.setIndex(idx);
+      // A bare cut shows by its two facets alone, in the stone's own tone without its grain (the facets are too narrow
+      // for it); a gilded one keeps its metal.
+      const hm=host.mesh.material,base=Array.isArray(hm)?hm[1]??hm[0]:hm,lu=base?.userData?.luma??.3,
+        mat=r.farba?tone(r.farba).clone():new T.MeshStandardMaterial({color:new T.Color().setRGB(...Array(3).fill(Math.min(.85,lu*.95+.03+(r.svetlost??0))),T.SRGBColorSpace),roughness:.5,metalness:0});
+      mat.polygonOffset=true;mat.polygonOffsetFactor=-2;mat.polygonOffsetUnits=-2;
+      const m=new T.Mesh(geo,mat);m.position.z=host.z+.0003;m.receiveShadow=true;host.mesh.add(m);
+      continue;
+    }
     let geo;
     if(r.elipsa){const ring=ellipse(r.elipsa);ring.holes.push(ellipse(r.elipsa,-wd));geo=new T.ShapeGeometry(ring,96);}
     else{
