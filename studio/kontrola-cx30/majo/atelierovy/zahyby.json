@@ -1,0 +1,598 @@
+{
+  "metoda": "Osi širokých mäkkých polí, rezy každých 20 % dĺžky. Šírka je odhad z rozstupu rozhraní v px, tieň je rozdiel 90. a 10. percentilu L* v stredných 80 % rezu. Z lesku nemožno určiť fyzickú hĺbku ani znamienko reliéfu. Neimportovať bez dohody.",
+  "vejar": {
+    "zbiehanie": [
+      268.0,
+      267.0
+    ],
+    "profil": "mäkké pásy, vysoká neistota rozhraní",
+    "zahyby": [
+      {
+        "cislo": 1,
+        "rezy": [
+          {
+            "percent": 0,
+            "os": [
+              289.5,
+              83.5
+            ],
+            "sirka_px": 29.832,
+            "tien_delta_L": 17.42,
+            "neiste": "odlesk okraja"
+          },
+          {
+            "percent": 20,
+            "os": [
+              298.178,
+              120.429
+            ],
+            "sirka_px": 25.573,
+            "tien_delta_L": 3.806,
+            "neiste": "nízky kontrast medzi záhybmi"
+          },
+          {
+            "percent": 40,
+            "os": [
+              299.463,
+              158.412
+            ],
+            "sirka_px": 22.604,
+            "tien_delta_L": 4.853,
+            "neiste": "nízky kontrast medzi záhybmi"
+          },
+          {
+            "percent": 60,
+            "os": [
+              294.242,
+              195.887
+            ],
+            "sirka_px": 17.163,
+            "tien_delta_L": 19.558,
+            "neiste": "nízky kontrast medzi záhybmi"
+          },
+          {
+            "percent": 80,
+            "os": [
+              283.383,
+              232.283
+            ],
+            "sirka_px": 6.913,
+            "tien_delta_L": 9.42,
+            "neiste": "nízky kontrast medzi záhybmi"
+          },
+          {
+            "percent": 100,
+            "os": [
+              268.0,
+              267.0
+            ],
+            "sirka_px": 0.0,
+            "tien_delta_L": null,
+            "neiste": "zbiehanie"
+          }
+        ]
+      },
+      {
+        "cislo": 2,
+        "rezy": [
+          {
+            "percent": 0,
+            "os": [
+              318.5,
+              77.0
+            ],
+            "sirka_px": 29.516,
+            "tien_delta_L": 24.815,
+            "neiste": "odlesk okraja"
+          },
+          {
+            "percent": 20,
+            "os": [
+              323.493,
+              117.493
+            ],
+            "sirka_px": 25.213,
+            "tien_delta_L": 5.001,
+            "neiste": "nízky kontrast medzi záhybmi"
+          },
+          {
+            "percent": 40,
+            "os": [
+              321.123,
+              158.276
+            ],
+            "sirka_px": 18.904,
+            "tien_delta_L": 5.388,
+            "neiste": "nízky kontrast medzi záhybmi"
+          },
+          {
+            "percent": 60,
+            "os": [
+              310.137,
+              197.502
+            ],
+            "sirka_px": 13.438,
+            "tien_delta_L": 2.259,
+            "neiste": "nízky kontrast medzi záhybmi"
+          },
+          {
+            "percent": 80,
+            "os": [
+              292.194,
+              234.15
+            ],
+            "sirka_px": 6.322,
+            "tien_delta_L": 1.427,
+            "neiste": "nízky kontrast medzi záhybmi"
+          },
+          {
+            "percent": 100,
+            "os": [
+              268.0,
+              267.0
+            ],
+            "sirka_px": 0.0,
+            "tien_delta_L": null,
+            "neiste": "zbiehanie"
+          }
+        ]
+      },
+      {
+        "cislo": 3,
+        "rezy": [
+          {
+            "percent": 0,
+            "os": [
+              347.0,
+              72.5
+            ],
+            "sirka_px": 28.027,
+            "tien_delta_L": 36.672,
+            "neiste": "odlesk okraja"
+          },
+          {
+            "percent": 20,
+            "os": [
+              347.411,
+              116.214
+            ],
+            "sirka_px": 22.459,
+            "tien_delta_L": 1.911,
+            "neiste": "nízky kontrast medzi záhybmi"
+          },
+          {
+            "percent": 40,
+            "os": [
+              339.203,
+              159.084
+            ],
+            "sirka_px": 16.544,
+            "tien_delta_L": 3.579,
+            "neiste": "nízky kontrast medzi záhybmi"
+          },
+          {
+            "percent": 60,
+            "os": [
+              322.959,
+              199.597
+            ],
+            "sirka_px": 11.001,
+            "tien_delta_L": 2.897,
+            "neiste": "nízky kontrast medzi záhybmi"
+          },
+          {
+            "percent": 80,
+            "os": [
+              298.387,
+              235.649
+            ],
+            "sirka_px": 3.243,
+            "tien_delta_L": 0.815,
+            "neiste": "zbiehanie"
+          },
+          {
+            "percent": 100,
+            "os": [
+              268.0,
+              267.0
+            ],
+            "sirka_px": 0.0,
+            "tien_delta_L": null,
+            "neiste": "zbiehanie"
+          }
+        ]
+      },
+      {
+        "cislo": 4,
+        "rezy": [
+          {
+            "percent": 0,
+            "os": [
+              368.0,
+              68.0
+            ],
+            "sirka_px": 13.059,
+            "tien_delta_L": 27.409,
+            "neiste": "odlesk okraja"
+          },
+          {
+            "percent": 20,
+            "os": [
+              361.739,
+              113.817
+            ],
+            "sirka_px": 6.541,
+            "tien_delta_L": 7.033,
+            "neiste": "nízky kontrast medzi záhybmi"
+          },
+          {
+            "percent": 40,
+            "os": [
+              351.807,
+              158.916
+            ],
+            "sirka_px": 8.136,
+            "tien_delta_L": 1.701,
+            "neiste": "nízky kontrast medzi záhybmi"
+          },
+          {
+            "percent": 60,
+            "os": [
+              330.856,
+              200.065
+            ],
+            "sirka_px": 3.173,
+            "tien_delta_L": 0.119,
+            "neiste": "zbiehanie"
+          },
+          {
+            "percent": 80,
+            "os": [
+              302.934,
+              236.84
+            ],
+            "sirka_px": 4.374,
+            "tien_delta_L": 0.31,
+            "neiste": "nízky kontrast medzi záhybmi"
+          },
+          {
+            "percent": 100,
+            "os": [
+              268.0,
+              267.0
+            ],
+            "sirka_px": 0.0,
+            "tien_delta_L": null,
+            "neiste": "zbiehanie"
+          }
+        ]
+      }
+    ],
+    "spodna_hranica": [
+      [
+        268.0,
+        267.0
+      ],
+      [
+        302.0,
+        241.0
+      ],
+      [
+        334.0,
+        198.0
+      ],
+      [
+        359.0,
+        150.0
+      ],
+      [
+        366.0,
+        108.0
+      ],
+      [
+        375.0,
+        65.0
+      ]
+    ],
+    "pri_priezore": [
+      268,
+      267
+    ],
+    "poznamka": "Pravý pás je najneistejší. Tmavá plocha pri ňom zahŕňa odraz. Spodná hranica je len posledný úsek okraja pri priezore."
+  },
+  "listok": {
+    "zbiehanie": [
+      162.0,
+      396.0
+    ],
+    "profil": "mäkké pásy, vysoká neistota rozhraní",
+    "zahyby": [
+      {
+        "cislo": 1,
+        "rezy": [
+          {
+            "percent": 0,
+            "os": [
+              94.5,
+              269.0
+            ],
+            "sirka_px": 21.31,
+            "tien_delta_L": 43.863,
+            "neiste": "odlesk okraja"
+          },
+          {
+            "percent": 20,
+            "os": [
+              112.905,
+              291.436
+            ],
+            "sirka_px": 18.841,
+            "tien_delta_L": 26.689,
+            "neiste": "nízky kontrast medzi záhybmi"
+          },
+          {
+            "percent": 40,
+            "os": [
+              128.988,
+              315.591
+            ],
+            "sirka_px": 14.971,
+            "tien_delta_L": 45.197,
+            "neiste": "nízky kontrast medzi záhybmi"
+          },
+          {
+            "percent": 60,
+            "os": [
+              142.115,
+              341.469
+            ],
+            "sirka_px": 8.022,
+            "tien_delta_L": 34.595,
+            "neiste": "nízky kontrast medzi záhybmi"
+          },
+          {
+            "percent": 80,
+            "os": [
+              152.575,
+              368.541
+            ],
+            "sirka_px": 3.504,
+            "tien_delta_L": 0.725,
+            "neiste": "zbiehanie"
+          },
+          {
+            "percent": 100,
+            "os": [
+              162.0,
+              396.0
+            ],
+            "sirka_px": 0.0,
+            "tien_delta_L": null,
+            "neiste": "zbiehanie"
+          }
+        ]
+      },
+      {
+        "cislo": 2,
+        "rezy": [
+          {
+            "percent": 0,
+            "os": [
+              77.0,
+              284.5
+            ],
+            "sirka_px": 26.61,
+            "tien_delta_L": 18.727,
+            "neiste": "odlesk okraja"
+          },
+          {
+            "percent": 20,
+            "os": [
+              98.683,
+              302.764
+            ],
+            "sirka_px": 17.002,
+            "tien_delta_L": 4.911,
+            "neiste": "nízky kontrast medzi záhybmi"
+          },
+          {
+            "percent": 40,
+            "os": [
+              118.077,
+              323.443
+            ],
+            "sirka_px": 11.018,
+            "tien_delta_L": 1.834,
+            "neiste": "nízky kontrast medzi záhybmi"
+          },
+          {
+            "percent": 60,
+            "os": [
+              135.003,
+              346.187
+            ],
+            "sirka_px": 6.929,
+            "tien_delta_L": 3.932,
+            "neiste": "nízky kontrast medzi záhybmi"
+          },
+          {
+            "percent": 80,
+            "os": [
+              149.603,
+              370.496
+            ],
+            "sirka_px": 1.758,
+            "tien_delta_L": null,
+            "neiste": "zbiehanie"
+          },
+          {
+            "percent": 100,
+            "os": [
+              162.0,
+              396.0
+            ],
+            "sirka_px": 0.0,
+            "tien_delta_L": null,
+            "neiste": "zbiehanie"
+          }
+        ]
+      },
+      {
+        "cislo": 3,
+        "rezy": [
+          {
+            "percent": 0,
+            "os": [
+              66.5,
+              311.0
+            ],
+            "sirka_px": 30.301,
+            "tien_delta_L": 15.954,
+            "neiste": "odlesk okraja"
+          },
+          {
+            "percent": 20,
+            "os": [
+              90.434,
+              321.419
+            ],
+            "sirka_px": 22.626,
+            "tien_delta_L": 4.876,
+            "neiste": "nízky kontrast medzi záhybmi"
+          },
+          {
+            "percent": 40,
+            "os": [
+              111.888,
+              336.281
+            ],
+            "sirka_px": 14.367,
+            "tien_delta_L": 3.488,
+            "neiste": "nízky kontrast medzi záhybmi"
+          },
+          {
+            "percent": 60,
+            "os": [
+              131.085,
+              353.99
+            ],
+            "sirka_px": 8.37,
+            "tien_delta_L": 3.631,
+            "neiste": "nízky kontrast medzi záhybmi"
+          },
+          {
+            "percent": 80,
+            "os": [
+              147.757,
+              374.1
+            ],
+            "sirka_px": 4.194,
+            "tien_delta_L": 1.765,
+            "neiste": "nízky kontrast medzi záhybmi"
+          },
+          {
+            "percent": 100,
+            "os": [
+              162.0,
+              396.0
+            ],
+            "sirka_px": 0.0,
+            "tien_delta_L": null,
+            "neiste": "zbiehanie"
+          }
+        ]
+      },
+      {
+        "cislo": 4,
+        "rezy": [
+          {
+            "percent": 0,
+            "os": [
+              61.5,
+              338.5
+            ],
+            "sirka_px": 24.848,
+            "tien_delta_L": 11.13,
+            "neiste": "odlesk okraja"
+          },
+          {
+            "percent": 20,
+            "os": [
+              84.241,
+              345.085
+            ],
+            "sirka_px": 25.304,
+            "tien_delta_L": 5.97,
+            "neiste": "nízky kontrast medzi záhybmi"
+          },
+          {
+            "percent": 40,
+            "os": [
+              106.414,
+              353.38
+            ],
+            "sirka_px": 20.082,
+            "tien_delta_L": 4.674,
+            "neiste": "nízky kontrast medzi záhybmi"
+          },
+          {
+            "percent": 60,
+            "os": [
+              127.68,
+              363.761
+            ],
+            "sirka_px": 9.856,
+            "tien_delta_L": 3.67,
+            "neiste": "nízky kontrast medzi záhybmi"
+          },
+          {
+            "percent": 80,
+            "os": [
+              146.289,
+              378.32
+            ],
+            "sirka_px": 2.827,
+            "tien_delta_L": null,
+            "neiste": "zbiehanie"
+          },
+          {
+            "percent": 100,
+            "os": [
+              162.0,
+              396.0
+            ],
+            "sirka_px": 0.0,
+            "tien_delta_L": null,
+            "neiste": "zbiehanie"
+          }
+        ]
+      }
+    ],
+    "spodna_hranica": [
+      [
+        162.0,
+        396.0
+      ],
+      [
+        146.0,
+        380.0
+      ],
+      [
+        130.0,
+        371.0
+      ],
+      [
+        108.0,
+        365.0
+      ],
+      [
+        83.0,
+        358.0
+      ],
+      [
+        60.0,
+        351.0
+      ]
+    ]
+  }
+}
