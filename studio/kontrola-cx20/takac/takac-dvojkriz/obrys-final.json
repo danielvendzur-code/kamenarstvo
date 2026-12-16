@@ -11,6 +11,11 @@
    1
   ],
   [
+   547.552,
+   123.776,
+   1
+  ],
+  [
    545.455,
    44.056,
    1
@@ -688,14 +693,19 @@
  "skosenie": [
   {
    "od": [
-    545.455,
-    44.056
+    547.552,
+    123.776
    ],
    "do": [
     188.811,
     146.853
    ],
    "sirka": [
+    [
+     547.552,
+     123.776,
+     0.0
+    ],
     [
      545.455,
      44.056,
@@ -724,11 +734,11 @@
   "neiste": "Tri priečky podľa predlohy. Kríž na vystúpenej ľavej doske. Váza zakrýva spodný koniec. Preveriť nábeh na pravom hornom rohu.",
   "neistota_px": 3,
   "zakryte_px": 18,
-  "median_px": 1.308,
+  "median_px": 1.214,
   "max_odchylka_px": 8.186,
-  "vzorky": 807,
+  "vzorky": 808,
   "slaby_prechod": 317,
-  "nad_1": 300,
+  "nad_1": 281,
   "povodne_poznamky": ""
  },
  "id": "takac-dvojkriz",

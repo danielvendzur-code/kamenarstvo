@@ -16,6 +16,6 @@ Rámčeky udávajú odhad z fotografie v px. Čísla v zátvorkách sú šírky 
 |Miesto|údaj z fotky ± neistota (px)|model teraz|oprava|čo zostáva neisté|
 |---|---|---|---|---|
 |Čelo, rámček x₀ y₀ x₁ y₁|78 44 558 648 ± 3|80 58 556 645|[Obrys](./takac-dvojkriz/obrys-final.json) · [prekrytie](./takac-dvojkriz/kontrola.jpg)|Tri priečky podľa predlohy. Kríž na vystúpenej ľavej doske. Váza zakrýva spodný koniec. Preveriť nábeh na pravom hornom rohu. Zakryté úseky približne ± 18 px.|
-|Fazeta 1|545 44 (18.9) → 383 116 (8.4) → 189 147 (0.0) ± 3|0 v exporte|plynulá šírka|Priestorová hĺbka je odhad.|
+|Fazeta 1|548 124 (0.0) → 545 44 (18.9) → 383 116 (8.4) → 189 147 (0.0) ± 3|0 v exporte|plynulá šírka|Priestorová hĺbka je odhad.|
 |Vložka 1|78 130 231 646 ± 3|1 v exporte|oblý reliéf|Priestorová hĺbka je odhad.|
 |Vložka 2|99 260 197 462 ± 3|1 v exporte|oblý reliéf|Priestorová hĺbka je odhad.|
