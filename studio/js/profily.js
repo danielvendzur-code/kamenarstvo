@@ -25,9 +25,12 @@ export function tabletSize(model,type,shape){
   if(traced){
     // The photographed stones stand on a plinth about 7% wider on each side: leave room for it.
     // A standing stone cross beside the stele counts in the width the grave has to hold.
-    const span=crossSpan(traced)*(traced.reach??1);
+    // A centred pair occupies its actual span, without a mirrored gap on the right.
+    const pair=model.centrovatDvojicu && traced.pair;
+    const span=pair ? pair.span : crossSpan(traced)*(traced.reach??1);
     const height=Math.min(model.vyskaStely*1.05,model.sirka*.92/(traced.aspect*span));
-    return {width:height*traced.aspect,height};
+    const width=height*traced.aspect;
+    return {width,height,offsetX:pair ? pair.offset*width : 0};
   }
   // An open book is always wider than tall; on the narrow default it read as two pillars.
   const proportions=(model.tvarPodlaVyhotovenia||shape==='kniha')&&catalogueProportions[shape];
@@ -77,9 +80,13 @@ export function setStudioProfiles(profiles){
     // Its backing steps may reach past the face: the grave has to hold the whole width.
     // A traced stele whose photo shows a wide plinth (lantern and vase beside it) keeps that room: `reach`.
     // A separate stone standing beside the stele (`zadne` with `samostatny`) counts in that width too.
-    const apart=(profile.obrys.detaily?.zadne??[]).filter(z=>z.samostatny).flatMap(z=>z.body.map(([x])=>Math.abs(x)));
-    const reach=Math.max(profile.obrys.reach??1,...profile.obrys.points.map(([x,,,ox=0])=>Math.abs(x+ox)),...apart);
+    const apart=(profile.obrys.detaily?.zadne??[]).filter(z=>z.samostatny).flatMap(z=>z.body.map(([x])=>x));
+    const reach=Math.max(profile.obrys.reach??1,...profile.obrys.points.map(([x,,,ox=0])=>Math.abs(x+ox)),...apart.map(Math.abs));
     obrysy[id]={...profile.obrys,reach};
+    if(apart.length){
+      const left=Math.min(-1,...apart),right=Math.max(1,...apart);
+      obrysy[id].pair={span:(right-left)/2,offset:-(left+right)/4};
+    }
     if(profile.obrys.layers)layered[id]=profile.obrys.layers;
   }
 }

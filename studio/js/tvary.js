@@ -408,7 +408,7 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
     }
   }
   function addTablet(depth,bottom,z,tilt){
-    const {width:sw,height:h}=tabletSize(model,type,shape);
+    const {width:sw,height:h,offsetX=0}=tabletSize(model,type,shape);
     const second=model.druhyKamen?[vytvorZulu(model.druhyKamen),vytvorZulu(model.druhyKamen,{satin:true})]:faces;
     if(!tilt&&type!=='pamatna'&&exclusiveMonument(shape,{sw,h,depth,bottom,z,faces,second,group,type}))return;
     const pair=signature?.dvojstela;
@@ -515,6 +515,7 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
         }
       }
       // With a standing cross on its left, the stele moves right so the pair sits centred on the plinth.
+      stela.position.x+=offsetX;
       if(crossSpan(obrysy[shape])>1)stela.position.x+=sw/2*(crossSpan(obrysy[shape])*2-2)/2;
       {
         // The bedding joint: a dark hairline where the stele stands on its plinth, as on every real monument.
@@ -941,6 +942,7 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
     face.userData.coverField={left:cx-fieldWidth/2,right:cx+fieldWidth/2,height:fieldHeight,bottom:cy-fieldHeight/2};
   face.rotation.x=-Math.PI/2;face.position.y=top;group.add(face);
   const z=-d/2+.195,baseHeight=model.vyskaPodstavca;
+  const plinthDepth=assembly?.hlbkaPodstavca??model.hlbkaPodstavca??.24;
   // The plinth always reaches past the stone on both sides, as on every photographed grave.
   // A standing stone cross beside the stele stands on the same plinth, so the plinth reaches under it too.
   const standing=obrysy[shape]?.cross?.style==='stone'?obrysy[shape].cross:null;
@@ -950,17 +952,19 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
   // the plinth then spans both stones, 3 cm past each outer edge, and sits off-centre under the pair.
   const apart=(obrysy[shape]?.detaily?.zadne??[]).filter(z=>z.samostatny).flatMap(z=>z.body.map(([x])=>x));
   let plinth=assembly?.podstavec!=null?w*assembly.podstavec:Math.min(w*.985,Math.max(tabletSize(model,type,shape).width+.06,reach*2+.06));
+  if(model.minPodstavec)plinth=Math.max(plinth,w*model.minPodstavec);
   // Some catalogue stones stand off-centre on their plinth (the photo shows more plinth on one side).
   let plinthShift=model.posunPodstavca??0;
   if(apart.length){
-    const half=tabletSize(model,type,shape).width/2,lo=Math.min(-1,...apart)*half,hi=Math.max(1,...apart)*half;
-    plinth=hi-lo+.06;plinthShift=(lo+hi)/2;
+    const {width,offsetX=0}=tabletSize(model,type,shape);
+    const half=width/2,lo=Math.min(-1,...apart)*half,hi=Math.max(1,...apart)*half;
+    plinth=hi-lo+.06;plinthShift=(lo+hi)/2+offsetX;
   }
   // A stele set straight into the head of the grave (plinth height 0) has no plinth at all.
   if(baseHeight>0){
-    block(plinth,baseHeight,assembly?.hlbkaPodstavca??.24,top,z,signature?.tmavyPodstavec?tabletFaces:faces).position.x=plinthShift;
+    block(plinth,baseHeight,plinthDepth,top,z,signature?.tmavyPodstavec?tabletFaces:faces).position.x=plinthShift;
     // Occlusion under the plinth on the cover and under the stele on the plinth.
-    group.add(contactShade(plinth*.98,(assembly?.hlbkaPodstavca??.24)*.96,top+.0009,z,.07,.42));
+    group.add(contactShade(plinth*.98,plinthDepth*.96,top+.0009,z,.07,.42));
     group.children.at(-1).position.x=plinthShift;
   }
   {
@@ -985,8 +989,8 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
   // Decorations read the free surfaces of the grave from here.
   // A wide plinth (`nesieDoplnky`: the lantern's distance from the axis, in grave widths) carries the vase and lantern;
   // `vymenDoplnky` puts the lantern on the left, as some photos show.
-  const carries=baseHeight>0&&assembly?.nesieDoplnky?{top:top+baseHeight,front:z+(assembly?.hlbkaPodstavca??.24)/2,x:assembly.nesieDoplnky,swap:!!assembly.vymenDoplnky}:null;
-  group.userData.surface={top,plinth:carries,lift:bookLift,pedestalFront:z+(assembly?.hlbkaPodstavca??.24)/2,
+  const carries=baseHeight>0&&assembly?.nesieDoplnky?{top:top+baseHeight,front:z+plinthDepth/2,x:assembly.nesieDoplnky,swap:!!assembly.vymenDoplnky}:null;
+  group.userData.surface={top,plinth:carries,lift:bookLift,pedestalFront:z+plinthDepth/2,
     gravelFrom:gravelBed?-halfD+slabDepth:null,gravelTop:shoulder+.004,
     recess:cover==='kvety'?{x0:-w*.29,x1:w*.29,z0:d*.08,z1:d*.35}
       :sBed?{x0:-w*.04,x1:w*.38,z0:-d*.38,z1:d*.47}
@@ -1046,6 +1050,26 @@ function tracedDetails(stela,sw,h,spec,stoneMats,path,second){
   const tone=c=>c==='zlata'?gold:c==='tmava'?dark:c==='seda'?groove:cut;
   const hosts={tvar:{mesh:carrier,z:face.z}};
   const V=([x,y])=>new T.Vector2(X(x),Y(y));
+  // Project the same photographed grain across the insert and all its raised veins.
+  const relief=spec.vlozky?.find(v=>v.razba?.obraz)?.razba;
+  let reliefMaterial;
+  if(relief){
+    const image=new Image(),map=new T.Texture(image);
+    map.colorSpace=T.SRGBColorSpace;
+    reliefMaterial=new T.MeshStandardMaterial({color:0x485448,roughness:.55});
+    image.src=relief.obraz;
+    const ready=image.decode().then(()=>{
+      map.needsUpdate=true;
+      reliefMaterial.color.set(0xffffff);
+      reliefMaterial.map=map;
+      reliefMaterial.bumpMap=map;
+      reliefMaterial.bumpScale=.002;
+      reliefMaterial.needsUpdate=true;
+      window.dispatchEvent(new Event('studio-redraw'));
+    },()=>{});
+    pendingDecals.add(ready);
+    ready.finally(()=>pendingDecals.delete(ready));
+  }
   // Long straight runs (the foot) are subdivided, so a step line meets the edge where it is drawn, not at the corner.
   const outline=shape=>{const r=shape.getPoints();if(r.length>1&&r[0].distanceTo(r.at(-1))<1e-6)r.pop();
     const out=[];r.forEach((p,i)=>{const q=r[(i+1)%r.length],n=Math.ceil(p.distanceTo(q)/.008);
@@ -1343,6 +1367,15 @@ function tracedDetails(stela,sw,h,spec,stoneMats,path,second){
       const m=new T.Mesh(geo,pm);m.position.z=host.z-.001;m.castShadow=m.receiveShadow=true;host.mesh.add(m);
       hosts['vlozka'+(i+1)]={mesh:m,z:.001+out};
     }else hosts['vlozka'+(i+1)]=raise(band,out,host,pm,v.hrana??.001);
+    if(v.razba && reliefMaterial){
+      const mesh=hosts['vlozka'+(i+1)].mesh;
+      const {position,uv}=mesh.geometry.attributes;
+      const [cx,cy,sx,sy]=relief.uv;
+      for(let j=0;j<position.count;j++){
+        uv.setXY(j,cx+position.getX(j)*2*sx/sw,cy+position.getY(j)*sy/h);
+      }
+      mesh.material[0]=reliefMaterial;
+    }
     // `plocha`: the piece carries the lettering (a heart set in front of the block that holds it).
     if(v.plocha&&face){
       const hm=hosts['vlozka'+(i+1)];

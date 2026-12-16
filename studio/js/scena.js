@@ -141,7 +141,8 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
   controls.enableDamping=!matchMedia('(prefers-reduced-motion:reduce)').matches;controls.dampingFactor=.09;
   controls.rotateSpeed=.75;controls.zoomSpeed=.8;
   controls.minPolarAngle=0.14;controls.maxPolarAngle=Math.PI*.49;
-  const target=new T.Vector3(0,selection.type==='urna'?.13:selection.type==='pamatna'?.99:.39,
+  const focusHeight=type=>type==='urna'?.13:type==='pamatna'?.99:(model.vyskaZaberu??.39);
+  const target=new T.Vector3(0,focusHeight(selection.type),
     ['urna','pamatna'].includes(selection.type)?0:.03);
   const directions={angle:[1.65,1.13,2.22],front:[0,0.48,3],side:[3,0.8,0]};
   function distance(){
@@ -389,7 +390,13 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     }
     const plaque=['urna','pamatna'].includes(next.type);
     controls.minDistance=plaque?.65:1.65;
-    target.set(0,next.type==='urna'?.13:next.type==='pamatna'?.99:.39,plaque?0:.03);
+    const dy=focusHeight(next.type)-target.y;
+    target.set(0,focusHeight(next.type),plaque?0:.03);
+    // Keep the selected viewing angle when switching to a taller profile.
+    if(!typeChanged && dy){
+      controls.target.y+=dy;
+      camera.position.y+=dy;
+    }
     contact.scale.set(next.type==='pamatna'?.76:model.sirka,next.type==='pamatna'?.09:model.dlzka/2,1);
     renderer.shadowMap.needsUpdate=true;
     if(typeChanged)view('angle');
