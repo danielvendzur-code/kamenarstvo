@@ -30,7 +30,9 @@ async function start(){
   const base='./klienti/'+slug+'/';
   let config;
   try {
-    config=await openConfig(await json(base+'config.json'));
+    // Old private links keep their original envelope and key.
+    const file=new URLSearchParams(location.search).get('cx30')==='1'?'cx30.json':'config.json';
+    config=await openConfig(await json(base+file));
   } catch (error) {
     if(error.message!=='private-preview')throw error;
     el('loader').hidden=true;el('error').textContent=t.privateAccess;el('error').hidden=false;
