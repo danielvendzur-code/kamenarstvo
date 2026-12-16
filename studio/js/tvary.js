@@ -1315,7 +1315,11 @@ function tracedDetails(stela,sw,h,spec,stoneMats,path,second){
     const band=new T.Shape(v.body.map(([x,y])=>new T.Vector2(X(x),Y(y))));
     // `druhy`: the piece is cut from the companion stone (a black panel behind pale wings), not a paler cut of the face.
     const pieceStone=v.druhy&&second?second:stoneMats;
-    const out=v.vystup??.0015,host=hosts[v.na??'tvar']??hosts.tvar,pm=pieceStone.map(mm=>lighter(mm,v.svetlost??(v.druhy?0:1)));
+    const out=v.vystup??.0015,host=hosts[v.na??'tvar']??hosts.tvar;
+    // Explicit relief finishes also cover the sides of through-stone inserts.
+    const finish=v.povrch==='zlata'?gold:/^#[0-9a-f]{6}$/i.test(v.povrch??'')?
+      new T.MeshStandardMaterial({color:v.povrch,roughness:.48}):null;
+    const pm=pieceStone.map(mm=>finish??lighter(mm,v.svetlost??(v.druhy?0:1)));
     if(v.skrz&&host===hosts.tvar&&host.mesh===stela){
       // `skrz`: the piece goes right through the stone (a white pillar set into a grey stele), so its own colour shows
       // on the sides and the back too. It is the stele's own shell over that part, with the same rounded arris, made
