@@ -1272,7 +1272,33 @@ function tracedDetails(stela,sw,h,spec,stoneMats,path,second){
     const {min,max}=stela.geometry.boundingBox;
     spec.zadne.forEach((z,i)=>{
       const pts=z.body.map(V),leaf=new T.Shape();
-      leaf.moveTo(pts[0].x,pts[0].y);leaf.splineThru(pts.slice(1));leaf.closePath();
+      leaf.moveTo(pts[0].x,pts[0].y);
+      if(z.presnost>0 && pts.length>2){
+        // Pôvodná vzorkovaná krivka. Na každom úseku zachovaj najväčšiu
+        // odchýlku do zadanej tolerancie v jednotkách scény.
+        const samples=new T.SplineCurve(pts).getPoints(96*pts.length);
+        const queue=[];
+        const guard=z.presnost<1e-5?Math.min(384,Math.floor(samples.length/3)):0;
+        const end=samples.length-1;
+        for(let i=end;i>end-guard;i--)queue.push([i-1,i]);
+        queue.push([guard,end-guard]);
+        for(let i=guard;i>0;i--)queue.push([i-1,i]);
+        while(queue.length){
+          const [i,j]=queue.pop(),a=samples[i],b=samples[j];
+          if(i===j)continue;
+          const dx=b.x-a.x,dy=b.y-a.y,len=dx*dx+dy*dy;
+          let max=z.presnost*z.presnost,split=-1;
+          for(let k=i+1;k<j;k++){
+            const x=samples[k].x-a.x,y=samples[k].y-a.y;
+            const t=len?Math.max(0,Math.min(1,(x*dx+y*dy)/len)):0;
+            const d=(x-t*dx)**2+(y-t*dy)**2;
+            if(d>max){split=k;max=d;}
+          }
+          if(split<0)leaf.lineTo(b.x,b.y);
+          else if(z.presnost>1e-5)queue.push([split,j],[i,split]);
+          else queue.push([Math.min(j,split+1),j],[split,Math.min(j,split+1)],[Math.max(i,split-1),split],[i,Math.max(i,split-1)]);
+        }
+      }else leaf.splineThru(pts.slice(1));leaf.closePath();
       const e=z.hrana??.012,t=Math.max(2*e+.004,max.z-(z.ustup??.02)-min.z);
       // `druhy`: a leaf cut from the companion stone (pale wings behind a dark stele).
       const m=new T.Mesh(sheet(leaf,t,e),z.druhy&&second?second:mats);
