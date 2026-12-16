@@ -408,7 +408,7 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
     }
   }
   function addTablet(depth,bottom,z,tilt){
-    const {width:sw,height:h}=tabletSize(model,type,shape);
+    const {width:sw,height:h,offsetX=0}=tabletSize(model,type,shape);
     const second=model.druhyKamen?[vytvorZulu(model.druhyKamen),vytvorZulu(model.druhyKamen,{satin:true})]:faces;
     if(!tilt&&type!=='pamatna'&&exclusiveMonument(shape,{sw,h,depth,bottom,z,faces,second,group,type}))return;
     const pair=signature?.dvojstela;
@@ -515,6 +515,7 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
         }
       }
       // With a standing cross on its left, the stele moves right so the pair sits centred on the plinth.
+      stela.position.x+=offsetX;
       if(crossSpan(obrysy[shape])>1)stela.position.x+=sw/2*(crossSpan(obrysy[shape])*2-2)/2;
       {
         // The bedding joint: a dark hairline where the stele stands on its plinth, as on every real monument.
@@ -953,8 +954,9 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
   // Some catalogue stones stand off-centre on their plinth (the photo shows more plinth on one side).
   let plinthShift=model.posunPodstavca??0;
   if(apart.length){
-    const half=tabletSize(model,type,shape).width/2,lo=Math.min(-1,...apart)*half,hi=Math.max(1,...apart)*half;
-    plinth=hi-lo+.06;plinthShift=(lo+hi)/2;
+    const {width,offsetX=0}=tabletSize(model,type,shape);
+    const half=width/2,lo=Math.min(-1,...apart)*half,hi=Math.max(1,...apart)*half;
+    plinth=hi-lo+.06;plinthShift=(lo+hi)/2+offsetX;
   }
   // A stele set straight into the head of the grave (plinth height 0) has no plinth at all.
   if(baseHeight>0){
