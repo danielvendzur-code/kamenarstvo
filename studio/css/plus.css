@@ -509,3 +509,8 @@ html.logo-dark #loader #load-name{color:#f1eee8}
   #loader :is(.intro-firm,.load-kicker,#private-intro){opacity:1}
   #loader .firm-rule{transform:none}
 }
+/* A firm's encrypted theme may provide its own 3D views of the four grave types. */
+html.plus.client-preview #product input[value="jednohrob"] + img{content:var(--typ-jednohrob,normal)}
+html.plus.client-preview #product input[value="dvojhrob"] + img{content:var(--typ-dvojhrob,normal)}
+html.plus.client-preview #product input[value="urnovy"] + img{content:var(--typ-urnovy,normal)}
+html.plus.client-preview #product input[value="detsky"] + img{content:var(--typ-detsky,normal)}
