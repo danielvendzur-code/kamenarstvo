@@ -139,7 +139,7 @@ html.plus :is(#product,#profile,#cover).cards label::after,html.plus #samples bu
 html.plus :is(#product,#profile,#cover).cards label:has(:checked),html.plus #samples button[aria-pressed=true]{border-color:var(--d-accent);box-shadow:none;background:transparent}
 html.plus :is(#product,#profile,#cover) img,html.plus #samples button img{display:block;width:100%;height:auto;margin:0 0 10px;outline:0!important;border:0;
   border-radius:calc(var(--d-r) * .6);background:var(--d-surface);mix-blend-mode:normal;object-fit:cover}
-html.plus #product img{aspect-ratio:1.02}
+html.plus #product img{aspect-ratio:1.02;object-fit:var(--typ-fit,cover)}
 html.plus #profile img{aspect-ratio:1.1}
 html.plus #cover img{aspect-ratio:1.56}
 html.plus #samples button img{aspect-ratio:1.3}
