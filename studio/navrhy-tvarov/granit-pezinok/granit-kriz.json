@@ -1,0 +1,47 @@
+{
+  "id": "granit-kriz",
+  "nazov": "Široká stéla so skalným krížom",
+  "zdroj": "http://kamenarstvo-granit.sk/images/img_01.jpg",
+  "obrys": {
+    "aspect": 1.5597,
+    "layers": 0,
+    "points": [
+      [0.904306, 0.0, 1],
+      [1.0, 0.962687, 1],
+      [-1.0, 1.0, 1],
+      [-0.952153, 0.0, 1]
+    ],
+    "textLeft": -0.18
+  },
+  "detaily": {
+    "kriz": {
+      "x": -0.569378,
+      "y": [0.074627, 0.91791],
+      "ramenoY": 0.634328,
+      "rameno": 0.3157894736842105,
+      "sirka": 0.15311004784688995,
+      "styl": "vypukly",
+      "vystup": 0.037
+    },
+    "rytiny": [
+      {
+        "obraz": "data:image/webp;base64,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",
+        "x": [-0.894737, -0.263158],
+        "y": [0.067164, 0.902985],
+        "relief": 0.006,
+        "nad": 0.037
+      }
+    ]
+  },
+  "kamen": "olive-green",
+  "poznamky": "Pod kamenným krížom zostala súvislá plocha bez otvoru. Vystúpenie kríža je odhad.",
+  "material": {
+    "textura": "olive-green",
+    "nazov": "Zelenosivá žula",
+    "farba": "#535554",
+    "kontrast": 0.55,
+    "mierkaZrna": 1.8,
+    "zosvetlenie": -0.25,
+    "odporucanePismo": "biela"
+  }
+}
