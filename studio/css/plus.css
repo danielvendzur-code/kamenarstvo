@@ -514,3 +514,9 @@ html.plus.client-preview #product input[value="jednohrob"] + img{content:var(--t
 html.plus.client-preview #product input[value="dvojhrob"] + img{content:var(--typ-dvojhrob,normal)}
 html.plus.client-preview #product input[value="urnovy"] + img{content:var(--typ-urnovy,normal)}
 html.plus.client-preview #product input[value="detsky"] + img{content:var(--typ-detsky,normal)}
+
+/* Until a private render has decoded, keep the actual profile in the same card footprint. */
+html.plus #profile.cards label svg.silhouette{
+  width:100%;max-width:100%;height:auto;aspect-ratio:1.15;flex:none;
+  background:#eeeae2;fill:#514f48;margin:0 0 10px;border-radius:max(calc(var(--d-r) - 2px),6px);
+}

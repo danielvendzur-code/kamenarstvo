@@ -28,11 +28,15 @@ async function start(){
   const slug=brandedHost?.[1]??new URLSearchParams(location.search).get('k')??'vzor';
   if(!/^[a-z0-9-]+$/.test(slug))throw new Error('slug');
   const base='./klienti/'+slug+'/';
-  let config;
+  const cx30=new URLSearchParams(location.search).get('cx30')==='1';
+  let config, revision;
+  // Fetch the encrypted gallery alongside the model. A failed gallery must never block the editor.
+  const gallery=cx30?json(base+'profily.json').then(openConfig).catch(()=>null):null;
   try {
     // Old private links keep their original envelope and key.
-    const file=new URLSearchParams(location.search).get('cx30')==='1'?'cx30.json':'config.json';
-    config=await openConfig(await json(base+file));
+    const envelope=await json(base+(cx30?'cx30.json':'config.json'));
+    config=await openConfig(envelope);
+    revision=envelope.iv;
   } catch (error) {
     if(error.message!=='private-preview')throw error;
     el('loader').hidden=true;el('error').textContent=t.privateAccess;el('error').hidden=false;
@@ -175,7 +179,14 @@ async function start(){
       if(ukazka.zostava)initialCard.querySelector('span').textContent=ukazka.profil.nazov;
     }
   }
-  const profileThumbs={};
+  const profileThumbs={...ukazka?.nahladyProfilov};
+  function showThumb(id){
+    const label=Array.from(profile.container.children).find(l=>l.querySelector('input')?.value===id);
+    const old=label?.querySelector('svg,img');
+    if(!old||!profileThumbs[id])return;
+    const image=new Image();image.alt='';
+    image.onload=()=>old.replaceWith(image);image.src=profileThumbs[id];
+  }
   const profile=choiceSet(el('profile'),[],t,'profiles');
   // At least five covers: the firm's own first, then the universal ones.
   const coverIds=plus?[...new Set([...(katalog.krycieDosky??[]),'cela','delena','otvorena-kniha','vlnita-skara','sikma-skara','dvojfarebna','oblukova-dvojfarebna','zahon-kvapka','esovity-zahon','priecne-delena','polovicna','strk','kvety'])]:katalog.krycieDosky??['cela'];
@@ -227,7 +238,7 @@ async function start(){
     showShapePart('profile');
     if(plus)for(const label of profile.container.children){
       const id=label.querySelector('input').value,image=document.createElement('img');image.alt='';
-      const ownImage=isStudioProfile(id)?profileThumbs[id]??'./assets/profily/prazdny.webp':null;
+      const ownImage=isStudioProfile(id)?profileThumbs[id]:null;
       if(ownImage||!isStudioProfile(id)){
         const catalogueImage='./assets/profily/'+id+'.webp';
         if(!ownImage&&variants&&sculpturalProfiles.includes(id)&&product.value==='dvojhrob'){
@@ -245,6 +256,18 @@ async function start(){
     el('shape-tools').hidden=katalog.dosky?.includes(product.value);
   }
   profiles(start?.shape);
+  if(plus&&gallery)gallery.then(pack=>{
+    // A changed model gets a fresh IV. Never show a photograph of an older profile.
+    const index=pack?.versions?.[revision];
+    if(!index)return;
+    for(const id of Object.keys(custom)){
+      const src=pack.images?.[index[id]];
+      if(src?.startsWith('data:image/webp;base64,')){
+        profileThumbs[id]=src;
+        showThumb(id);
+      }
+    }
+  });
   const offered=id=>[...profile.container.querySelectorAll('input')].some(input=>input.value===id);
   if(offered(start?.shape))profile.select(start.shape);
   else if(!restored){
@@ -291,7 +314,7 @@ async function start(){
   const neighbourStones=['absolute-black','impala','viscont-white'].map(id=>catalog.kamene[id]).filter(Boolean);
   await Promise.all(neighbourStones.map(loadStone));
   const viewer=scena(el('viewport'),modelFor(),catalog.kamene[stoneId],()=>mark(null),selection(),neighbourStones);
-  if(plus&&ukazka&&catalog.kamene.impala){
+  if(!cx30&&plus&&ukazka&&catalog.kamene.impala){
     // Firm profiles are photographed here, off screen, in the catalogue's framing and all in grey impala.
     // A photo once taken is kept in the browser, so it is never made twice. The rest are taken only after the
     // opening, one at a time, while the visitor is not turning the view or scrolling, so nothing they do stutters.
@@ -300,12 +323,9 @@ async function start(){
       for(let i=0;i<text.length;i++)h=Math.imul(h^text.charCodeAt(i),16777619);
       return 'studio-nahlad:'+slug+':'+id+':'+(h>>>0).toString(36);
     };
-    const showThumb=id=>{
-      const card=profile.container.querySelector(`input[value="${id}"]`)?.closest('label')?.querySelector('img');
-      if(card)card.src=profileThumbs[id];
-    };
     const missing=[];
     for(const id of Object.keys(custom)){
+      if(profileThumbs[id])continue;
       let kept=null;try{kept=localStorage.getItem(thumbKey(id));}catch{}
       if(kept){profileThumbs[id]=kept;showThumb(id);}else missing.push(id);
     }
