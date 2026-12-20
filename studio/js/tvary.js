@@ -1039,6 +1039,95 @@ function lighter(material,lift){
   m.userData={...material.userData};return m;
 }
 
+// Fixed-colour sandblasted inlays keep their fine mineral texture on the edges as well.
+function mineralFinish(color,polished){
+  const mat=new T.MeshStandardMaterial({color,roughness:polished?.19:.61});
+  mat.onBeforeCompile=shader=>{
+    shader.vertexShader='varying vec3 mineralPoint;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\nmineralPoint=position;');
+    shader.fragmentShader='varying vec3 mineralPoint;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
+      #include <color_fragment>
+      vec3 cell=floor(mineralPoint*355.);
+      vec3 n=fract(cell*vec3(.1031,.1030,.0973));
+      n+=dot(n,n.yzx+33.33);
+      float grit=fract((n.x+n.y)*n.z)-.5;
+      float fade=1.-smoothstep(.002,.007,length(fwidth(mineralPoint)));
+      diffuseColor.rgb*=1.+grit*fade*.72;
+    `);
+  };
+  return mat;
+}
+
+// Sweep a rounded stone profile between two measured boundaries, bottom to top.
+// Rows carry the two endpoints, local crown height and its position across the roll.
+function rolledStone(rows,X,Y,front,back){
+  const pos=[],steps=20;
+  for(const rear of [false,true]){
+    for(const [a,b,c,d,r,peak] of rows){
+      for(let j=0;j<=steps;j++){
+        const f=j/steps,u=(1-Math.cos(Math.PI*f))/2;
+        const t=u<peak?u/peak:(1-u)/(1-peak);
+        const lift=r*Math.sqrt(Math.max(0,t*(2-t)));
+        pos.push(X(a+(c-a)*u),Y(b+(d-b)*u),rear?back:front+lift);
+      }
+    }
+  }
+  return closedGrid(pos,steps,rows.length);
+}
+
+// The fan is one continuous stone. Adjacent ribs share their valley vertices,
+// and the scallops at the free end run through the whole thickness.
+function stoneFan(spec,X,Y,front,back){
+  const rails=spec.drahy.map(path=>new T.CubicBezierCurve(...path.map(([x,y])=>new T.Vector2(X(x),Y(y)))));
+  const pos=[],steps=12,rows=76;
+  for(const rear of [false,true]){
+    for(let i=0;i<rows;i++){
+      const t=i/rows,section=rails.map(path=>path.getPoint(t));
+      for(let k=0;k<section.length-1;k++){
+        const a=section[k],b=section[k+1];
+        const width=a.distanceTo(b);
+        for(let j=k?1:0;j<=steps;j++){
+          const u=j/steps,round=4*u*(1-u);
+          const edge=round*spec.obluk[k]*(1-t)**4;
+          const lift=Math.min(spec.vyska,width*.44)*round*(1-t*t);
+          pos.push(a.x+(b.x-a.x)*u-edge,a.y+(b.y-a.y)*u,rear?back:front+lift);
+        }
+      }
+    }
+  }
+  return closedGrid(pos,steps*(rails.length-1),rows);
+}
+
+function closedGrid(pos,steps,rows){
+  const idx=[],stride=steps+1,layer=stride*rows;
+  const quad=(a,b,c,d)=>idx.push(a,b,d,b,c,d);
+  for(let i=0;i<layer-stride;i++){
+    if(i%stride===steps)continue;
+    quad(i,i+1,i+stride+1,i+stride);
+    quad(layer+i,layer+i+stride,layer+i+stride+1,layer+i+1);
+  }
+  // Duplicate the rim so the polished face and the square-cut ends shade separately.
+  const sides=new Map();
+  function side(i){
+    if(!sides.has(i)){
+      sides.set(i,pos.length/3);
+      pos.push(pos[3*i],pos[3*i+1],pos[3*i+2]);
+    }
+    return sides.get(i);
+  }
+  const seal=(a,b)=>quad(side(b),side(a),side(a+layer),side(b+layer));
+  for(let i=0;i<layer-stride;i+=stride){
+    seal(i+stride,i);seal(i+steps,i+stride+steps);
+  }
+  for(let j=0;j<steps;j++){
+    seal(j,j+1);seal(layer-steps+j,layer-stride+j);
+  }
+  const g=new T.BufferGeometry();
+  g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+  g.setIndex(idx);g.computeVertexNormals();
+  return g;
+}
+
 // Use the x distance as a lower bound when projecting many vertices onto one rim.
 // Equal distances must resolve to the first original point, as in a linear scan.
 function contourLookup(ring){
@@ -1324,6 +1413,15 @@ function tracedDetails(stela,sw,h,spec,stoneMats,path,second){
     stela.geometry.computeBoundingBox();
     const {min,max}=stela.geometry.boundingBox;
     spec.zadne.forEach((z,i)=>{
+      if(z.profilVlny){
+        const front=max.z-z.ustup;
+        const geometry=rolledStone(z.profilVlny,X,Y,front,min.z+.0005);
+        const material=lighter(mats[1],z.svetlost??0);
+        const mesh=new T.Mesh(geometry,material);
+        mesh.castShadow=mesh.receiveShadow=true;stela.add(mesh);
+        hosts['zadne'+(i+1)]={mesh,z:front};
+        return;
+      }
       const pts=z.body.map(V),leaf=new T.Shape();
       leaf.moveTo(pts[0].x,pts[0].y);
       if(z.presnost>0 && pts.length>2){
@@ -1364,13 +1462,25 @@ function tracedDetails(stela,sw,h,spec,stoneMats,path,second){
   }
   // Inlays: a band of paler stone set flush into the face, such as a grey sweep between two dark parts.
   // A raised piece (vystup) is a separate front layer: a scroll end or a wave laid over the stone; ornaments may hang on it as vlozka1, vlozka2...
+  if(spec.vejar){
+    stela.geometry.computeBoundingBox();
+    const g=stoneFan(spec.vejar,X,Y,face.z+.001,stela.geometry.boundingBox.min.z);
+    const mesh=new T.Mesh(g,mineralFinish(spec.vejar.farba,false));
+    mesh.castShadow=mesh.receiveShadow=true;stela.add(mesh);
+  }
+  for(const rows of spec.valy??[]){
+    const g=rolledStone(rows,X,Y,face.z-.0004,face.z-.004);
+    const mesh=new T.Mesh(g,lighter(mats[0],.065));
+    mesh.castShadow=mesh.receiveShadow=true;stela.add(mesh);
+  }
   (spec.vlozky??[]).forEach((v,i)=>{
     const band=new T.Shape(v.body.map(([x,y])=>new T.Vector2(X(x),Y(y))));
+    for(const hole of v.diery??[])band.holes.push(new T.Path(hole.map(V)));
     // `druhy`: the piece is cut from the companion stone (a black panel behind pale wings), not a paler cut of the face.
     const pieceStone=v.druhy&&second?second:stoneMats;
     const out=v.vystup??.0015,host=hosts[v.na??'tvar']??hosts.tvar;
     // Explicit relief finishes also cover the sides of through-stone inserts.
-    const finish=v.povrch==='zlata'?gold:/^#[0-9a-f]{6}$/i.test(v.povrch??'')?
+    const finish=v.zrno?mineralFinish(v.povrch,v.lestene):v.povrch==='zlata'?gold:/^#[0-9a-f]{6}$/i.test(v.povrch??'')?
       new T.MeshStandardMaterial({color:v.povrch,roughness:.48}):null;
     const pm=pieceStone.map(mm=>finish??lighter(mm,v.svetlost??(v.druhy?0:1)));
     if(v.skrz&&host===hosts.tvar&&host.mesh===stela){
