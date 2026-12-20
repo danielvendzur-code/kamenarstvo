@@ -1039,6 +1039,29 @@ function lighter(material,lift){
   m.userData={...material.userData};return m;
 }
 
+// Use the x distance as a lower bound when projecting many vertices onto one rim.
+// Equal distances must resolve to the first original point, as in a linear scan.
+function contourLookup(ring){
+  const order=ring.map((_,i)=>i).sort((a,b)=>ring[a].x-ring[b].x);
+  return p=>{
+    let lo=0,hi=order.length;
+    while(lo<hi){
+      const mid=(lo+hi)>>>1;
+      if(ring[order[mid]].x<p.x)lo=mid+1;else hi=mid;
+    }
+    let best=0,d=Infinity;
+    for(let step=-1;step<=1;step+=2){
+      for(let j=step<0?lo-1:lo;j>=0&&j<order.length;j+=step){
+        const i=order[j],q=ring[i],dx=q.x-p.x;
+        if(dx*dx>d)break;
+        const e=q.distanceToSquared(p);
+        if(e<d||(e===d&&i<best)){best=i;d=e;}
+      }
+    }
+    return best;
+  };
+}
+
 // Details read off a firm's photograph, all in the traced contour's units (x: -1..1 of the half-width, y: 0..1 of
 // the height): a raised medallion that carries the lettering, engraved rings, a cross, a raised central strip
 // ending in a point, and a raised wing. Each sits on the surface it belongs to.
@@ -1142,6 +1165,7 @@ function tracedDetails(stela,sw,h,spec,stoneMats,path,second){
   // carry its own.
   const chamfer=(g,ring,bevels)=>{
     if(!bevels.length)return;
+    const nearestOnRing=contourLookup(ring);
     const unmoved=g.attributes.position.array.slice(),opts=g.parameters.options,b=opts.bevelThickness,front=opts.depth;
     const s=[0];for(let i=1;i<ring.length;i++)s.push(s[i-1]+ring[i].distanceTo(ring[i-1]));
     const L=s.at(-1)+ring.at(-1).distanceTo(ring[0]),sign=area(ring)>0?1:-1;
@@ -1149,14 +1173,14 @@ function tracedDetails(stela,sw,h,spec,stoneMats,path,second){
       return new T.Vector2(-(q.y-o.y),q.x-o.x).normalize().multiplyScalar(sign);});
     for(const bevel of bevels){
       // The chamfer runs forward along the outline from `od` to `do`, across the start of the outline if need be.
-      const ia=nearest(ring,V(bevel.od)),ib=nearest(ring,V(bevel.do));
+      const ia=nearestOnRing(V(bevel.od)),ib=nearestOnRing(V(bevel.do));
       const along=t=>((t-s[ia])%L+L)%L,span=along(s[ib])||L;
       // `sirka` and `hlbka` may be a profile along the run: points [u,value] (u = 0 at `od`, 1 at `do`) or
       // [x,y,value] on the outline itself. The value follows a smooth curve through them that never overshoots,
       // flat at both ends, so the chamfer comes in and runs out gently instead of appearing all at once.
       const curve=v=>{
         if(!Array.isArray(v)||!Array.isArray(v[0]))return null;
-        const k=v.map(q=>[q.length>2?Math.min(1,along(s[nearest(ring,V(q))])/span):q[0],q.at(-1)]).sort((a,c)=>a[0]-c[0]);
+        const k=v.map(q=>[q.length>2?Math.min(1,along(s[nearestOnRing(V(q))])/span):q[0],q.at(-1)]).sort((a,c)=>a[0]-c[0]);
         if(k.length<2)return()=>k[0][1];
         const n=k.length,d=[];for(let i=0;i<n-1;i++)d.push((k[i+1][1]-k[i][1])/Math.max(1e-9,k[i+1][0]-k[i][0]));
         const m=k.map((_,i)=>i===0||i===n-1||d[i-1]*d[i]<=0?0:(d[i-1]+d[i])/2);
@@ -1180,7 +1204,7 @@ function tracedDetails(stela,sw,h,spec,stoneMats,path,second){
       const pos=g.attributes.position,p=new T.Vector2();
       for(let v=0;v<pos.count;v++){
         const z=pos.getZ(v);if(z<front-1e-5)continue;
-        p.set(pos.getX(v),pos.getY(v));const i=nearest(ring,p),w=weight(s[i]);if(!w)continue;
+        p.set(pos.getX(v),pos.getY(v));const i=nearestOnRing(p),w=weight(s[i]);if(!w)continue;
         const t=Math.min(1,Math.max(0,(z-front)/b)),u=Math.min(1,along(s[i])/span);
         const wide=wideAt(u),deep=deepAt(u);pos.setXYZ(v,p.x+inward[i].x*wide*w*t,p.y+inward[i].y*wide*w*t,z-deep*w*(1-t));
       }
@@ -1194,7 +1218,7 @@ function tracedDetails(stela,sw,h,spec,stoneMats,path,second){
       if(![0,1,2].every(k=>Math.abs(unmoved[(v+k)*3+2]-top)<1e-6))continue;
       tris.push(v);
       for(let k=0;k<3;k++){const i=(v+k)*3,key=unmoved[i].toFixed(5)+','+unmoved[i+1].toFixed(5);
-        if(!rim.has(key))rim.set(key,{at:nearest(ring,new T.Vector2(unmoved[i],unmoved[i+1])),p:new T.Vector2(pos.getX(v+k),pos.getY(v+k))});}
+        if(!rim.has(key))rim.set(key,{at:nearestOnRing(new T.Vector2(unmoved[i],unmoved[i+1])),p:new T.Vector2(pos.getX(v+k),pos.getY(v+k))});}
     }
     const contour=[...rim.values()].sort((a,c)=>a.at-c.at).map(r=>r.p),faces=T.ShapeUtils.triangulateShape(contour,[]);
     if(faces.length===tris.length){
