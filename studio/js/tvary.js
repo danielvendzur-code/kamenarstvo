@@ -611,6 +611,11 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
       if(stela.userData.face)stela.userData.face.contour=lettered?lettered.map(([x,y])=>new T.Vector2(x*sw/2,y*h)):path.getPoints(40);
       const letterFace=stela.userData.face??stela.userData.nesie?.userData.face;
       if(letterFace&&obrysy[shape]?.textPas)letterFace.pas=obrysy[shape].textPas;
+      // A central ornament can divide a single face into two writing areas.
+      const columns=obrysy[shape]?.textStlpce;
+      if(letterFace&&type==='dvojhrob'&&columns?.length===2){
+        letterFace.columns=columns.map(([l,r])=>[l*sw/2,r*sw/2]);
+      }
       stela.rotation.x=tilt;
     }
   }

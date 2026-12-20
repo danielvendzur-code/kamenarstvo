@@ -26,8 +26,8 @@ function fitColumn(contour,low,high,left,right){
 
 // Both canvases use the same glyph outlines. Successively narrower strokes
 // lower the middle of each cut, leaving a sloping polished lip.
-function engraving(mesh,lines,font,finish,anisotropy,resolution){
-  const field=mesh.userData.coverField??mesh.userData.face,{left,right,height:h}=field,w=right-left;
+function engraving(mesh,lines,font,finish,anisotropy,resolution,field=mesh.userData.coverField??mesh.userData.face){
+  const {left,right,height:h}=field,w=right-left;
   // Lines share the face's height unless the model letters only a band of it (inside a carved frame).
   const [low,high]=field.pas??[.08,.80],top=1-high,band=high-low;
   const mask=document.createElement('canvas'),height=document.createElement('canvas');
@@ -35,6 +35,8 @@ function engraving(mesh,lines,font,finish,anisotropy,resolution){
   mask.height=height.height=Math.max(256,Math.round(resolution*Math.min(1,h/w)));
   const ctx=mask.getContext('2d'),cut=height.getContext('2d');
   cut.fillStyle='white';cut.fillRect(0,0,height.width,height.height);
+  // Fit each row before painting so paired names use the same letter height.
+  const layout=[],rowSize=new Map();
   for(const [text,y,size,center,span] of lines){
     if(!text)continue;
     let px=size*band*mask.height;
@@ -50,6 +52,11 @@ function engraving(mesh,lines,font,finish,anisotropy,resolution){
       x=((a+b)/2-left)*mask.width/w;
     }
     px*=Math.min(1,available*.82/Math.max(metrics.width,metrics.actualBoundingBoxLeft+metrics.actualBoundingBoxRight,1));
+    rowSize.set(y,Math.min(rowSize.get(y)??px,px));
+    layout.push({text,x,y});
+  }
+  for(const {text,x,y} of layout){
+    const px=rowSize.get(y);
     for(const c of [ctx,cut]){c.font=px+'px '+font;c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';}
     const baseline=(top+y*band)*mask.height;
     // The V-cut's shaded walls frame each gilded letter, which is what makes it read on a busy granite.
@@ -183,13 +190,21 @@ export function personalizuj(monument,state,selection,model,aniso,resolution,sto
     const {left,right,height,z}=mesh.userData.face;
     const surface=new T.Group();surface.applyMatrix4(monument.matrixWorld.clone().invert().multiply(mesh.matrixWorld));group.add(surface);
     const lettering=[];
+    const columns=double&&!book&&people.length===2?mesh.userData.face.columns:null;
+    // Keep a single inscription and its ornaments in the original field.
+    // Two names share one texture. The verse stays below the second name.
+    const field=columns?{...mesh.userData.face,left:columns[0][0],right:columns[1][1]}:mesh.userData.face;
+    function column(i){
+      const [a,b]=columns[i],width=field.right-field.left;
+      return [((a+b)/2-field.left)/width,(b-a)/width];
+    }
     // A shared line on a carved book spans two adjacent engraving canvases.
     const sharedCenter=book&&!separate?1-index:.5,sharedSpan=book&&!separate?2:1;
     people.forEach((person,i)=>{
       if(!onLeaf(nameAt,index,0)||(book&&people.length===2&&i!==index)||(separate&&double&&people.length===1&&index!==0))return;
       const shared=double&&people.length===1;
-      const center=shared?sharedCenter:book?.5:(i+.5)/people.length;
-      const span=shared?sharedSpan:book?1:1/people.length;
+      const [center,span]=columns?column(i):
+        shared?[sharedCenter,sharedSpan]:book?[.5,1]:[(i+.5)/people.length,1/people.length];
       const dates=datesOf(person);
       lettering.push([person.first,.30,.15,center,span],[person.last,.47,.16,center,span],[dates,.64,.082,center,span]);
     });
@@ -197,10 +212,11 @@ export function personalizuj(monument,state,selection,model,aniso,resolution,sto
     const verseLeaf=separate&&!double?0:1;
     if(onLeaf(verseAt,index,verseLeaf)&&(!separate||!double||index===1)){
       const soloLeaf=book&&!double&&!separate;
+      const [verseCenter,verseSpan]=columns?column(1):soloLeaf?[.5,1]:[sharedCenter,sharedSpan];
       state.epitaph.split(/\r?\n/).slice(0,2).forEach((line,i)=>lettering.push(
-        [line,soloLeaf&&!onLeaf(nameAt,index,0)?.44+i*.14:.78+i*.10,soloLeaf?.12:.084,soloLeaf?.5:sharedCenter,soloLeaf?1:sharedSpan]));
+        [line,soloLeaf&&!onLeaf(nameAt,index,0)?.44+i*.14:.78+i*.10,soloLeaf?.12:.084,verseCenter,verseSpan]));
     }
-    if(lettering.some(([value])=>value))group.userData.release.push(engraving(mesh,lettering,state.font,state.finish,aniso,resolution));
+    if(lettering.some(([value])=>value))group.userData.release.push(engraving(mesh,lettering,state.font,state.finish,aniso,resolution,field));
     if(index===0){
       const contour=mesh.userData.face.contour;
       const [decorLeft,decorRight]=contour?fitColumn(contour,height*.67,height*.85,left,right):[left,right];
