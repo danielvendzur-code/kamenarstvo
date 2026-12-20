@@ -1060,8 +1060,8 @@ function mineralFinish(color,polished){
 
 // Sweep a rounded stone profile between two measured boundaries, bottom to top.
 // Rows carry the two endpoints, local crown height and its position across the roll.
-function rolledStone(rows,X,Y,front,back,cut){
-  const pos=[],steps=cut?48:24;
+function rolledStone(rows,X,Y,front,back,cut,steps=cut?48:24){
+  const pos=[];
   for(const rear of [false,true]){
     for(const [a,b,c,d,r,peak] of rows){
       const width=Math.hypot(X(c-a),Y(d-b)),height=(b+d)/2;
@@ -1520,13 +1520,25 @@ function tracedDetails(stela,sw,h,spec,stoneMats,path,second){
     const finish=v.zrno?mineralFinish(v.povrch,v.lestene):v.povrch==='zlata'?gold:/^#[0-9a-f]{6}$/i.test(v.povrch??'')?
       new T.MeshStandardMaterial({color:v.povrch,roughness:.48}):null;
     const pm=pieceStone.map(mm=>finish??lighter(mm,v.svetlost??(v.druhy?0:1)));
-    if(v.skrz&&host===hosts.tvar&&host.mesh===stela){
+    if(v.list){
+      // A leaf narrows in depth as well as width. Its edges meet the host
+      // while the rounded central ridge catches light above the surface.
+      const geometry=rolledStone(v.list,X,Y,host.z+.0005,host.z-.002,null,12);
+      geometry.setAttribute('uv',new T.BufferAttribute(new Float32Array(2*geometry.attributes.position.count),2));
+      geometry.addGroup(0,geometry.index.count,0);
+      const mesh=new T.Mesh(geometry,pm);
+      mesh.castShadow=mesh.receiveShadow=true;host.mesh.add(mesh);
+      hosts['vlozka'+(i+1)]={mesh,z:host.z+out+.0005};
+    }else if(v.skrz&&host===hosts.tvar&&host.mesh===stela){
       // `skrz`: the piece goes right through the stone (a white pillar set into a grey stele), so its own colour shows
       // on the sides and the back too. It is the stele's own shell over that part, with the same rounded arris, made
       // a hair larger so it covers the stone under it.
       stela.geometry.computeBoundingBox();
-      const e=stela.geometry.parameters.options.bevelThickness,zb=stela.geometry.boundingBox.min.z-.0006,zf=host.z+(v.vystup??.0006);
-      const m=new T.Mesh(sheet(grown(band,.0006),zf-zb,e),pm);
+      const e=v.hranaSkrz??stela.geometry.parameters.options.bevelThickness,zb=stela.geometry.boundingBox.min.z-.0006,zf=host.z+(v.vystup??.0006);
+      // Offset only the outside. A carved opening must stay clear all the way to the back.
+      const shell=grown(band,.0006);
+      shell.holes=band.holes;
+      const m=new T.Mesh(sheet(shell,zf-zb,e),pm);
       m.position.z=zb+e;m.castShadow=m.receiveShadow=true;host.mesh.add(m);
       hosts['vlozka'+(i+1)]={mesh:m,z:zf-zb-e};
     }else if(v.oble){
