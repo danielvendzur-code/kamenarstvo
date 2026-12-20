@@ -1060,14 +1060,18 @@ function mineralFinish(color,polished){
 
 // Sweep a rounded stone profile between two measured boundaries, bottom to top.
 // Rows carry the two endpoints, local crown height and its position across the roll.
-function rolledStone(rows,X,Y,front,back){
-  const pos=[],steps=20;
+function rolledStone(rows,X,Y,front,back,cut){
+  const pos=[],steps=cut?48:24;
   for(const rear of [false,true]){
     for(const [a,b,c,d,r,peak] of rows){
+      const width=Math.hypot(X(c-a),Y(d-b)),height=(b+d)/2;
+      const depth=cut?cut.hlbka*T.MathUtils.smoothstep(Math.min(height,cut.vrch-height),0,.06):0;
       for(let j=0;j<=steps;j++){
         const f=j/steps,u=(1-Math.cos(Math.PI*f))/2;
         const t=u<peak?u/peak:(1-u)/(1-peak);
-        const lift=r*Math.sqrt(Math.max(0,t*(2-t)));
+        // Keep the V-cut at a fixed physical width on the narrowing rib.
+        const groove=cut?Math.max(0,1-Math.abs(u-cut.os)*width/cut.polomer):0;
+        const lift=r*Math.sqrt(Math.max(0,t*(2-t)))-depth*groove;
         pos.push(X(a+(c-a)*u),Y(b+(d-b)*u),rear?back:front+lift);
       }
     }
@@ -1317,6 +1321,36 @@ function tracedDetails(stela,sw,h,spec,stoneMats,path,second){
       });
       pos.needsUpdate=true;if(uv)uv.needsUpdate=true;g.computeVertexNormals();
     }
+    // A shallow, tapered cut in a solid front. Replace the cap with a ring and
+    // two sloping facets that meet below the original surface, using its stone.
+    if(g===stela.geometry&&spec.zarez&&!path.holes.length&&faces.length===tris.length&&tris.length){
+      const {okraj,hlbka}=spec.zarez;
+      const lip=okraj.map(V),outline=contour.concat(lip);
+      const cap=T.ShapeUtils.triangulateShape(contour,[lip]).map(f=>f.map(i=>outline[i]));
+      const centre=lip[0].clone().lerp(lip[2],.5);
+      // The midpoint of the two ends defines the valley. The lip is a narrow diamond.
+      for(let i=0;i<4;i++)cap.push([lip[i],lip[(i+1)%4],centre]);
+      const vertices=[],tex=[];
+      for(const [a,b,c] of cap){
+        const ccw=(b.x-a.x)*(c.y-a.y)>(b.y-a.y)*(c.x-a.x);
+        for(const v of ccw?[a,b,c]:[a,c,b]){
+          vertices.push(v.x,v.y,top-(v===centre?hlbka:0));tex.push(v.x,v.y);
+        }
+      }
+      // The cap triangles need not be contiguous in ExtrudeGeometry.
+      const extra=cap.length-tris.length;
+      if(extra<0)return;
+      const xyz=new Float32Array(pos.array.length+extra*9),st=new Float32Array(uv.array.length+extra*6);
+      xyz.set(pos.array);st.set(uv.array);
+      cap.forEach((_,i)=>{
+        const start=tris[i]??pos.count+(i-tris.length)*3;
+        xyz.set(vertices.slice(i*9,i*9+9),3*start);st.set(tex.slice(i*6,i*6+6),2*start);
+      });
+      g.setAttribute('position',new T.BufferAttribute(xyz,3));
+      g.setAttribute('uv',new T.BufferAttribute(st,2));
+      g.deleteAttribute('normal');g.computeVertexNormals();
+      if(extra>0)g.addGroup(pos.count,extra*3,0);
+    }
   };
   chamfer(stela.geometry,ring,[spec.skosenie??[]].flat());
   // A raised part: buried 4 mm in the surface under it, standing out by `out`, with a small polished arris.
@@ -1415,8 +1449,11 @@ function tracedDetails(stela,sw,h,spec,stoneMats,path,second){
     spec.zadne.forEach((z,i)=>{
       if(z.profilVlny){
         const front=max.z-z.ustup;
-        const geometry=rolledStone(z.profilVlny,X,Y,front,min.z+.0005);
-        const material=lighter(mats[1],z.svetlost??0);
+        const geometry=rolledStone(z.profilVlny,X,Y,front,min.z+.0005,z.rytie);
+        // Ground flutes have the same grain and colour as the face. Only
+        // the wider specular lobe distinguishes the curved finish.
+        const material=z.rovnakyKamen?lighter(mats[0],0):lighter(mats[1],z.svetlost??0);
+        if(z.rovnakyKamen)material.roughness=.39;
         const mesh=new T.Mesh(geometry,material);
         mesh.castShadow=mesh.receiveShadow=true;stela.add(mesh);
         hosts['zadne'+(i+1)]={mesh,z:front};
