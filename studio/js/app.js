@@ -44,6 +44,8 @@ async function start(){
   const plus=(ukazka?.dizajn??config.dizajn??(ukazka?'plus':''))==='plus';
   const collection=plus&&Array.isArray(ukazka?.kolekcia)&&ukazka.kolekcia.length?ukazka.kolekcia:null;
   if(collection)document.documentElement.classList.add('collection');
+  const largeGallery=collection&&ukazka.velkaGaleria;
+  if(largeGallery)document.documentElement.classList.add('large-gallery');
   if(plus){
     document.documentElement.classList.add('plus');
     // One call to action in the header: straight to the summary with the enquiry. Not in the private previews.
@@ -311,6 +313,7 @@ async function start(){
     const missing=[];
     for(const id of Object.keys(custom)){
       if(profileThumbs[id])continue;
+      if(largeGallery&&!offered(id))continue;
       let kept=null;try{kept=localStorage.getItem(thumbKey(id));}catch{}
       if(kept){profileThumbs[id]=kept;showThumb(id);}else missing.push(id);
     }
@@ -434,6 +437,7 @@ async function start(){
   let manualStone=Boolean(restored);
   const stoneOptions=new Map();
   profile.container.onchange=()=>{
+    if(largeGallery&&vstep===0)el('step-title').textContent=t[profile.value];
     if(collection&&!manualStone){
       const recommended=ukazka.kameneTvarov?.[profile.value]??preset?.stone;
       const select=stoneOptions.get(recommended);
@@ -564,12 +568,13 @@ async function start(){
     if(v===2&&noCover())v+=direction;
     v=Math.max(0,Math.min(6,v));vstep=v;
     const {p,part}=vsteps[v];
+    if(largeGallery)layout.classList.toggle('choosing-model',part==='profile');
     go(p,move);
     el('back').hidden=v===0;
     if(collection)el('review').hidden=v===6;
     if(part){showShapePart(part);stepHint.textContent=part==='cover'?t.coverHint:t.stepHints[1];}
     if(collection&&part==='profile'){
-      el('step-title').textContent=t.collectionTitle;
+      el('step-title').textContent=largeGallery?t[profile.value]:t.collectionTitle;
       stepHint.textContent=t.collectionHint;
     }
     tabs.forEach((tab,j)=>{

@@ -565,6 +565,35 @@ html.plus.collection #result>#to-inquiry{margin:0 0 18px}
   html.plus.collection #summary div{grid-template-columns:minmax(0,1fr) auto}
 }
 
+
+/* Compact six-model collection. Keep the radio names for assistive technology. */
+html.large-gallery .choosing-model :is(#step-kicker,#step-hint,#next-hint,.measure){display:none}
+html.large-gallery .choosing-model #profile.cards label span{
+  position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+html.large-gallery .choosing-model #step-title{
+  font-size:clamp(26px,2.25vw,36px);line-height:1.12;text-wrap:balance;margin:0 0 18px}
+html.large-gallery .choosing-model #step-scroll{padding-block:20px}
+html.large-gallery .choosing-model #profile.cards{gap:12px}
+html.large-gallery .choosing-model #profile.cards label{padding:5px;border-radius:var(--d-r);min-width:0}
+html.large-gallery .choosing-model #profile.cards label img{
+  width:100%;height:clamp(115px,calc((100dvh - 380px)/3),195px);margin:0;object-fit:contain}
+html.large-gallery .choosing-model #profile.cards label:has(:checked){
+  border-color:var(--d-fill);background:var(--d-fill);box-shadow:none}
+html.large-gallery .choosing-model #profile.cards label:has(:focus-visible){
+  outline:3px solid var(--d-accent);outline-offset:3px}
+html.large-gallery .choosing-model #next{width:100%;font-size:17px}
+@media(max-width:760px){
+  html.plus.large-gallery .layout.choosing-model{grid-template-rows:minmax(210px,45dvh) minmax(0,1fr)}
+  html.plus.large-gallery .layout.choosing-model #step-scroll{padding:10px 14px}
+  html.plus.large-gallery .layout.choosing-model #step-title{font-size:22px;line-height:25px;margin-bottom:10px}
+  html.plus.large-gallery:root .layout.choosing-model #profile.cards{
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px}
+  html.plus.large-gallery:root .layout.choosing-model #profile.cards label{min-height:0;padding:3px}
+  html.plus.large-gallery:root .layout.choosing-model #profile.cards label img{
+    width:100%;height:clamp(68px,calc(26dvh - 116px),130px);margin:0}
+  html.plus.large-gallery .layout.choosing-model #step-track{display:none}
+}
+
 /* A firm's encrypted theme may provide its own 3D views of the four grave types. */
 html.plus.client-preview #product input[value="jednohrob"] + img{content:var(--typ-jednohrob,normal)}
 html.plus.client-preview #product input[value="dvojhrob"] + img{content:var(--typ-dvojhrob,normal)}
