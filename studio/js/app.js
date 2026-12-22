@@ -42,6 +42,8 @@ async function start(){
   // The second visual generation is opt-in, so earlier previews keep their look.
   // Every private preview now shares the workshop design; a config may still opt out with "klasik".
   const plus=(ukazka?.dizajn??config.dizajn??(ukazka?'plus':''))==='plus';
+  const collection=plus&&Array.isArray(ukazka?.kolekcia)&&ukazka.kolekcia.length?ukazka.kolekcia:null;
+  if(collection)document.documentElement.classList.add('collection');
   if(plus){
     document.documentElement.classList.add('plus');
     // One call to action in the header: straight to the summary with the enquiry. Not in the private previews.
@@ -57,7 +59,7 @@ async function start(){
     root.setProperty('--d-br',parseFloat(tema.buttonRadius)>=20?'999px':r+'px');
     root.setProperty('--d-serif',['Playfair','Cinzel'].includes(tema.pismoNadpis)?tema.pismoNadpis:'Cormorant');
     // On phones the header sits above the scene; on wider screens it floats over a blurred strip.
-    if(matchMedia('(max-width:760px)').matches)document.querySelector('.layout').before(document.querySelector('.scene-header'));
+    if(collection||matchMedia('(max-width:760px)').matches)document.querySelector('.layout').before(document.querySelector('.scene-header'));
   }
   // Further firm profiles arrive either keyed by id or as a list with ids; both read the same.
   if(Array.isArray(ukazka?.dalsieProfily))ukazka.dalsieProfily=Object.fromEntries(ukazka.dalsieProfily.map(v=>[v.id,v]));
@@ -183,6 +185,7 @@ async function start(){
   const restored=readDesign();
   // A firm may open on its own typical build instead of the bare default.
   const preset=restored?null:ukazka?.navrh??config.navrh??null;
+  Object.assign(profileThumbs,ukazka?.nahladyProfilov);
   const start=restored??preset;
   if(types.includes(start?.type))product.select(start.type);
   let stoneId=katalog.kamene.includes(start?.stone)?start.stone:katalog.kamene[0];
@@ -219,6 +222,7 @@ async function start(){
       const curated=ukazka.zdielane??['zvon','kvapka','vlna-prierez','cibula','kniha','okno','srdce-polmesiac','srdce-zlate','stit-kriz','plachta-ruze','stela-kriz','priroda-kriz','kala','luk','dvojvlna','portal-obluk','kniha-podstavec','srdce-dvoch','lalia','vlnovka','plachta','mussla','ovalna-mussla'];
       // A firm's own catalogue shapes lead, then its custom models, then the shared collection.
       sculpted=[...new Set([...(ukazka.prve??[]).filter(id=>available.includes(id)),...own,...curated])];
+      if(collection&&hasFirmProfiles(product.value))sculpted=collection.filter(id=>available.includes(id));
       const savedIsAvailable=available.includes(savedShape)||
         (variants&&[...retiredProfiles,...universal].includes(savedShape));
       if(savedIsAvailable&&!sculpted.includes(savedShape))sculpted.push(savedShape);
@@ -306,6 +310,7 @@ async function start(){
     };
     const missing=[];
     for(const id of Object.keys(custom)){
+      if(profileThumbs[id])continue;
       let kept=null;try{kept=localStorage.getItem(thumbKey(id));}catch{}
       if(kept){profileThumbs[id]=kept;showThumb(id);}else missing.push(id);
     }
@@ -371,8 +376,9 @@ async function start(){
   const initial=allowed.includes(urlLight)?urlLight:allowed.includes('rano')?'rano':allowed.includes(requested)?requested:allowed[0];
   const group=el('environments');
   let last=0,environmentId=initial,ready=false,pendingStone,pendingEnvironment;
-  const showResult=resultPanel(t,dopyt,catalog,i=>{
-    if(plus)goV([0,1,3,4,5][i]);else go(i);
+  const showResult=resultPanel(t,dopyt,catalog,(i,part)=>{
+    if(plus)goV(vsteps.findIndex(item=>item.p===i&&item.part===part));
+    else{go(i);if(part)showShapePart(part);}
     const visible=selector=>[...panels[i].querySelectorAll(selector)].find(node=>node.getClientRects().length);
     const target=visible('[aria-pressed="true"],input:checked')??visible('button,input')??el('step-title');
     target.focus({preventScroll:true});
@@ -424,8 +430,15 @@ async function start(){
   }
   const syncEditor=editor(katalog,t,product,viewer,detail,persist,()=>profile.value,()=>viewer.hasCoverField());
 
-  product.container.onchange=()=>{profiles();syncEditor();syncEditor.recommend(recommendedInk());apply();syncEditor();syncEditor.flush();mark('angle');};
+  product.container.onchange=()=>{profiles(collection?profile.value:undefined);syncEditor();syncEditor.recommend(recommendedInk());apply();syncEditor();syncEditor.flush();mark('angle');};
+  let manualStone=Boolean(restored);
+  const stoneOptions=new Map();
   profile.container.onchange=()=>{
+    if(collection&&!manualStone){
+      const recommended=ukazka.kameneTvarov?.[profile.value]??preset?.stone;
+      const select=stoneOptions.get(recommended);
+      if(select)pendingStone=select();
+    }
     // Choosing a shape keeps the visitor's granite: only the thumbnails show the stone of the firm's photograph.
     apply();syncEditor();syncEditor.recommend(recommendedInk());syncEditor.flush();};
   el('letters').addEventListener('change',event=>{
@@ -447,7 +460,8 @@ async function start(){
       if(job!==materialRequest)return;
       stoneId=id;syncEditor.recommend(recommendedInk());apply();
     }
-    button.onclick=()=>pendingStone=selectStone();
+    stoneOptions.set(id,selectStone);
+    button.onclick=()=>{manualStone=true;pendingStone=selectStone();};
   }
   let accentRequest=0;
   for(const id of ['',...katalog.kamene]){
@@ -495,18 +509,43 @@ async function start(){
   }).observe(frame.parentElement);
   async function renderResult(){
     const revision=++resultVersion;
+    el('to-inquiry').disabled=true;
     await Promise.all([pendingStone,pendingEnvironment]);
     await syncEditor.flush();
     if(step!==5||revision!==resultVersion)return;
     const design=state();showResult(design,designLink(design));
-    refreshPrint();frame.hidden=false;
+    refreshPrint();frame.hidden=false;el('to-inquiry').disabled=false;
   }
   const panels=[...document.querySelectorAll('[data-step]')];
   const stepViews=['angle','angle','angle','angle','angle','front'];
   // The second generation splits the shape into profile and cover; the result closes the guide.
   const vsteps=[{p:0},{p:1,part:'profile'},{p:1,part:'cover'},{p:2},{p:3},{p:4},{p:5}];
+  const labels=[...t.plusTabs];
+  if(collection){
+    [vsteps[0],vsteps[1]]=[vsteps[1],vsteps[0]];
+    [labels[0],labels[1]]=[t.models,labels[0]];
+    el('review').textContent=t.designInquiry;
+    el('result').prepend(el('to-inquiry'));
+    if(!dopyt?.emailjs)el('to-inquiry').textContent=t.previewInquiry;
+    if(firma.web?.startsWith('https://')&&ukazka.menu){
+      const nav=document.createElement('nav');
+      nav.className='firm-nav';
+      nav.setAttribute('aria-label',firma.nazov);
+      for(const [key,path] of Object.entries(ukazka.menu)){
+        const url=new URL(path,firma.web);
+        if(url.origin!==new URL(firma.web).origin||!t.firmMenu[key])continue;
+        const link=document.createElement('a');
+        link.href=url.href;
+        link.target='_blank';
+        link.rel='noopener noreferrer';
+        link.textContent=t.firmMenu[key];
+        nav.append(link);
+      }
+      el('review').before(nav);
+    }
+  }
   let vstep=0;
-  const tabs=(plus?t.plusTabs:t.editTabs).map((label,i)=>{
+  const tabs=(plus?labels:t.editTabs).map((label,i)=>{
     const button=document.createElement('button');button.type='button';
     button.textContent=label;
     button.onclick=()=>plus?goV(i):go(i);el('step-track').append(button);return button;
@@ -518,7 +557,7 @@ async function start(){
     stepKicker=document.createElement('p');stepKicker.id='step-kicker';el('step-title').before(stepKicker);
     nextHint=document.createElement('span');nextHint.id='next-hint';el('next').before(nextHint);
   }
-  el('review').onclick=()=>go(5);
+  el('review').onclick=()=>plus?goV(6):go(5);
   el('next').onclick=()=>plus?goV(vstep+1):go(step+1);el('back').onclick=()=>plus?goV(vstep-1,true,-1):go(step-1);
   const noCover=()=>Boolean(katalog.dosky?.includes(product.value));
   function goV(v,move=true,direction=1){
@@ -526,7 +565,13 @@ async function start(){
     v=Math.max(0,Math.min(6,v));vstep=v;
     const {p,part}=vsteps[v];
     go(p,move);
+    el('back').hidden=v===0;
+    if(collection)el('review').hidden=v===6;
     if(part){showShapePart(part);stepHint.textContent=part==='cover'?t.coverHint:t.stepHints[1];}
+    if(collection&&part==='profile'){
+      el('step-title').textContent=t.collectionTitle;
+      stepHint.textContent=t.collectionHint;
+    }
     tabs.forEach((tab,j)=>{
       tab.setAttribute('aria-pressed',String(j===v));tab.toggleAttribute('data-done',j<v);
       j===v?tab.setAttribute('aria-current','step'):tab.removeAttribute('aria-current');
@@ -535,7 +580,7 @@ async function start(){
     el('step-track').style.setProperty('--step',v);
     stepKicker.textContent=v===6?t.design:t.stepOf.replace('{n}',v+1);
     const following=v===1&&noCover()?3:v+1;
-    nextHint.textContent=v<5?t.nextStep.replace('{krok}',t.plusTabs[following]):v===5?t.nextStep.replace('{krok}',t.review):'';
+    nextHint.textContent=v<5?t.nextStep.replace('{krok}',labels[following]):v===5?t.nextStep.replace('{krok}',t.review):'';
     nextLabel.textContent=v===5?t.finish:t.next;
     requestAnimationFrame(fitCards);
   }
@@ -578,7 +623,12 @@ async function start(){
     if(move){const view=i===3&&syncEditor.focus()==='slab'?'slab':stepViews[i];viewer.view(view);mark(view);}
   }
   const inquiryDialog=el('inquiry-dialog');
-  el('to-inquiry').onclick=()=>{inquiryDialog.showModal();el('inquiry').elements.name.focus();};
+  el('to-inquiry').onclick=()=>{
+    if(!el('sample-order').hidden)el('sample-image').src=el('rendered').src;
+    inquiryDialog.showModal();
+    inquiryDialog.scrollTop=0;
+    if(!el('inquiry').hidden)el('inquiry').elements.name.focus();
+  };
   if(plus){
     const download=el('download');download.hidden=false;
     download.onclick=()=>{
@@ -602,7 +652,7 @@ async function start(){
   // so the scene is smooth from its first moment. Then the loading screen fades; the camera stays still.
   await viewer.warm();
   const loader=el('loader');
-  if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
+  if(!collection&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
     // The scene is ready and the main thread idle: the interface is laid out under the black frame first,
     // then the titles play with nothing else competing for the frame, and the curtain opens on the scene.
     const wait=ms=>new Promise(done=>setTimeout(done,ms)),frame=()=>new Promise(done=>requestAnimationFrame(()=>done()));
