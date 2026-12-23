@@ -32,6 +32,7 @@ STONES = {
     'viscon-zilkovany': None,
     'impala-jemna': None,
     'cervenohneda': None,
+    'oranzova-pasova': None,
 }
 FIRST = list(STONES)[:6]
 
@@ -459,6 +460,21 @@ def indian_aurora(rng):
     rgb = at_rgb(rgb, x, y) + rng.normal(0,1,(N,N)).astype('f')[...,None]*1.8
     return rgb, 94 + 20*(crystals(rng,650,x,y,.8)-.5), 82, (700, 700)
 
+def oranzova_pasova(rng):
+    # Beige-grey granite with soft salmon-orange swaths running one way and a fine black mica grain gathered in drifts.
+    v=Y+.05*flow(rng,2,2,Y,X)+.012*flow(rng,7,6,Y,X); u=X+.04*flow(rng,2,2,Y,X)
+    grain=crystals(rng,430,X,Y,.8); fine=crystals(rng,820,X,Y,.6)
+    swath=flow(rng,7,3,v,u)+.8*flow(rng,18,8,v,u); edge=.9*(grain-.5)
+    warm=np.clip((swath+edge-.05)*1.1,0,1); hot=np.clip((flow(rng,9,3,v,u)+edge-.95)*1.3,0,1)
+    rgb=blend(np.broadcast_to(np.array([140,126,100],'f'),(N,N,3)).copy(),warm*.75,[166,108,58])
+    rgb=blend(rgb,hot*.55,[176,92,54])
+    rgb+=(40*(grain-.5)+30*(fine-.5))[...,None]
+    drift=flow(rng,8,4,v,u)
+    mica=np.clip((fine-(.90-.09*np.clip(drift,-.6,1.6)))*14,0,1)
+    rgb=blend(rgb,mica*.72,[58,50,44])
+    pale=np.clip((grain-.93)*14,0,1); rgb=blend(rgb,pale*.35,[214,202,180])
+    return rgb, 94+18*(grain-.5), 82, (700, 700)
+
 def viscon_zilkovany(rng):
     # Cool white gneissic granite: a fine even grain, faint level clouding and scattered short dark mica
     # streaks, thin and broken, all running one way.
@@ -494,6 +510,7 @@ RECIPES = {
     'vanga-red': vanga_red,
     'indian-aurora': indian_aurora,
     'viscon-zilkovany': viscon_zilkovany,
+    'oranzova-pasova': oranzova_pasova,
     'impala-jemna': impala_jemna,
     'cervenohneda': cervenohneda,
     'hneda-zrnita': hneda_zrnita,
