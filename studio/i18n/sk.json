@@ -42,6 +42,8 @@
   "kvety": "S otvorom na kvety",
   "product": "Vyhotovenie",
   "firmMenu": {"home":"Úvod","gallery":"Galéria","contact":"Kontakt"},
+  "expandScene": "Zväčšiť 3D pohľad",
+  "restorePanel": "Späť na výber",
   "models": "Model",
   "collectionTitle": "Naše pomníky",
   "collectionHint": "Vyberte si model a otočte ho prstom alebo myšou.",

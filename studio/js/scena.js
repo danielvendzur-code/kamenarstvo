@@ -29,6 +29,7 @@ function studioReflection(outdoor=false){
 
 export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob',shape:'rovny',cover:'cela'},neighbourStones=[]){
   let selection={...initialSelection};
+  const gallery=document.documentElement.classList.contains('large-gallery');
   const mobile=matchMedia('(max-width:760px)').matches;
   const renderer=new T.WebGLRenderer({antialias:true,powerPreference:mobile?'low-power':'high-performance'});
   // Sharpness first: phones render at up to twice their CSS size, so lettering and grain stay crisp.
@@ -151,7 +152,7 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     // Phones frame the grave closer so the stone and its lettering fill the small view.
     // The studio has nothing around the grave, so it frames it closer than the cemetery does.
     const studioFrame=active==='atelier'?(mobile?1.0:.84):1;
-    return Math.max(4.72,4.74/camera.aspect)*fit*(mobile?.84:1)*studioFrame;
+    return Math.max(4.72,4.74/camera.aspect)*fit*(mobile?(gallery?.98:.84):1)*studioFrame;
   }
   let flight=0;
   function view(key,duration=640,easing='out'){
@@ -165,9 +166,9 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     const focus=detail?bounds.getCenter(new T.Vector3()):target.clone();
     // On phones the view controls float over the foot of the scene: aim a little nearer the foot,
     // which lifts the whole grave above them.
-    if(mobile&&!detail&&!plaque&&key!=='front')focus.add(new T.Vector3(.08,-.1,.32));
+    if(mobile&&!detail&&!plaque&&key!=='front')focus.add(new T.Vector3(.08,gallery?.09:-.1,.32));
     // On a phone the view controls float over the foot of the scene: lift the face clear of them.
-    if(detail&&mobile)focus.y-=bounds.getSize(new T.Vector3()).y*.08;
+    if(detail&&mobile&&!gallery)focus.y-=bounds.getSize(new T.Vector3()).y*.08;
     const size=bounds.getSize(new T.Vector3());
     const direction=slab?[0,2.5,1]:detail?(selection.type==='urna'?[0,2,.8]:[0,.025,1]):outside&&key==='angle'?[1.57,.54,2.55]:directions[key];
     const available=Math.max(1,host.clientWidth-24);
@@ -257,8 +258,12 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
   }
   let previousAspect;
   function resize(){
+    if(!host.clientWidth||!host.clientHeight)return;
     const aspect=host.clientWidth/host.clientHeight;
-    if(mobile&&previousAspect&&aspect!==previousAspect){
+    // Allow a portrait canvas to retain the full width of a double grave.
+    if(gallery)controls.maxDistance=7/Math.min(1,aspect);
+    if((mobile||gallery)&&previousAspect&&aspect!==previousAspect){
+      if(gallery)cancelAnimationFrame(flight);
       // Keep the stone's horizontal framing as the sheet changes the canvas height.
       const offset=camera.position.clone().sub(controls.target);
       offset.multiplyScalar(Math.min(previousAspect,1)/Math.min(aspect,1));

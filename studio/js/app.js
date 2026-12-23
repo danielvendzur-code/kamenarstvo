@@ -370,6 +370,27 @@ async function start(){
     if(button.dataset.action==='reset'){viewer.view('angle');mark('angle');}
     else{viewer.zoom(button.dataset.action==='plus'?1/1.18:1.18);mark(null);}
   };
+  if(largeGallery){
+    const expand=document.createElement('button');
+    expand.type='button';
+    expand.className='expand-scene';
+    expand.setAttribute('aria-controls','viewport');
+    const toggle=active=>{
+      layout.classList.toggle('expanded-scene',active);
+      expand.title=active?t.restorePanel:t.expandScene;
+      expand.setAttribute('aria-label',expand.title);
+    };
+    toggle(false);
+    expand.onclick=()=>toggle(!layout.classList.contains('expanded-scene'));
+    document.querySelector('.zoom').append(expand);
+    document.addEventListener('keydown',event=>{
+      if(event.key==='Escape'&&layout.classList.contains('expanded-scene')){
+        toggle(false);
+        expand.focus({preventScroll:true});
+      }
+    });
+    el('review').addEventListener('click',()=>toggle(false));
+  }
   const supported=['rano','podvecer','atelier'];
   const allowed=[...new Set(prostredia?.povolene??['atelier'])].filter(id=>supported.includes(id));
   if(!allowed.length)allowed.push('atelier');
@@ -429,6 +450,7 @@ async function start(){
     // A pale stone always takes dark lettering, whatever else is suggested.
     const hex=parseInt((stone.farba??'#000000').slice(1),16);
     const light=(.2126*(hex>>16&255)+.7152*(hex>>8&255)+.0722*(hex&255))/255>.45;
+    if(largeGallery&&stone===catalog.kamene['blue-pearl']&&stone.odporucanePismo==='strieborna')return 'biela';
     return light?'cierna':stone.odporucanePismo;
   }
   const syncEditor=editor(katalog,t,product,viewer,detail,persist,()=>profile.value,()=>viewer.hasCoverField());
@@ -564,11 +586,27 @@ async function start(){
   el('review').onclick=()=>plus?goV(6):go(5);
   el('next').onclick=()=>plus?goV(vstep+1):go(step+1);el('back').onclick=()=>plus?goV(vstep-1,true,-1):go(step-1);
   const noCover=()=>Boolean(katalog.dosky?.includes(product.value));
+  // The same profile, shown on each available grave footprint. Older links can
+  // restore a shape outside the collection and must not inherit another preview.
+  function showTypePreviews(){
+    if(!largeGallery)return;
+    const previews=ukazka.nahladyTypov?.[profile.value];
+    for(const input of product.container.querySelectorAll('input')){
+      const img=input.closest('label').querySelector('img');
+      const src=previews?.[input.value];
+      img.hidden=!src;
+      if(src&&img.getAttribute('src')!==src)img.src=src;
+    }
+  }
   function goV(v,move=true,direction=1){
     if(v===2&&noCover())v+=direction;
     v=Math.max(0,Math.min(6,v));vstep=v;
     const {p,part}=vsteps[v];
-    if(largeGallery)layout.classList.toggle('choosing-model',part==='profile');
+    if(largeGallery){
+      layout.classList.toggle('choosing-model',part==='profile');
+      layout.classList.toggle('choosing-type',p===0&&!!ukazka.nahladyTypov);
+      if(p===0&&ukazka.nahladyTypov)showTypePreviews();
+    }
     go(p,move);
     el('back').hidden=v===0;
     if(collection)el('review').hidden=v===6;
