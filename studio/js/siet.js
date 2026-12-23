@@ -50,7 +50,7 @@ export function solid(pack,crease=32,scale=1){
 }
 
 const metals={zlato:{color:0xc49a4a,metalness:.72,roughness:.34},striebro:{color:0xc4c8ca,metalness:.6,roughness:.36},
-  starozlato:{color:0x94713c,metalness:.66,roughness:.42},bronz:{color:0x6d5a37,metalness:.62,roughness:.46},biela:{color:0xf1efe8,metalness:0,roughness:.75},spara:{color:0x15120f,metalness:0,roughness:1}};
+  svetlozlato:{color:0xe6c56c,metalness:.32,roughness:.5},starozlato:{color:0x94713c,metalness:.66,roughness:.42},bronz:{color:0x6d5a37,metalness:.62,roughness:.46},biela:{color:0xf1efe8,metalness:0,roughness:.75},spara:{color:0x15120f,metalness:0,roughness:1}};
 
 // `tien` [[y,h,s],…] deepens the part where another one rests on it: from height y the light returns over h metres
 // (h below zero: downwards, as under an overhanging cover) and s is the share lost at the contact.
