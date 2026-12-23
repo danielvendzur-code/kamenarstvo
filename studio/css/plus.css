@@ -655,3 +655,11 @@ html.plus.client-preview #product input[value="detsky"] + img{content:var(--typ-
 html.single-weight{font-synthesis:none}
 html.single-weight.plus.collection :is(#step-title,#review,.firm-nav a){font-family:var(--d-head)}
 @media(min-width:761px){html.single-weight.plus.collection .layout #step-scroll{padding-inline:var(--d-pad)}}
+
+/* An upright tablet: a scene beside the panel would be a sliver, so the panel goes under it. */
+@media(min-width:761px) and (max-width:1100px) and (orientation:portrait){
+  html.plus:root .layout,html.plus:root .layout.show-result{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,54fr) minmax(0,46fr)}
+  html.plus:root .layout>aside,html.plus:root .layout.show-result>aside{border-left:0;border-top:1px solid var(--d-line)}
+  html.plus:root :is(#profile,#cover){grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  html.plus:root #samples{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+}

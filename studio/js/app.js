@@ -486,7 +486,9 @@ async function start(){
     const twoStone=isStudioProfile(profile.value) && syncEditor.state().nameAt!=='slab' && definition(product.value,profile.value).dvojfarebny;
     const material=twoStone?steleStone():null;
     const stone=material||catalog.kamene[stoneId];
-    // A pale stone always takes dark lettering, whatever else is suggested.
+    // The firm's own work can settle it: a stone marked `pismoPevne` keeps the lettering seen on the photograph.
+    if(stone.pismoPevne)return stone.odporucanePismo;
+    // Otherwise a pale stone takes dark lettering, whatever else is suggested.
     const hex=parseInt((stone.farba??'#000000').slice(1),16);
     const light=(.2126*(hex>>16&255)+.7152*(hex>>8&255)+.0722*(hex&255))/255>.45;
     if(largeGallery&&stone===catalog.kamene['blue-pearl']&&stone.odporucanePismo==='strieborna')return 'biela';
