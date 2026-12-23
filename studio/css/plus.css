@@ -663,3 +663,20 @@ html.single-weight.plus.collection :is(#step-title,#review,.firm-nav a){font-fam
   html.plus:root :is(#profile,#cover){grid-template-columns:repeat(3,minmax(0,1fr))!important}
   html.plus:root #samples{grid-template-columns:repeat(5,minmax(0,1fr))!important}
 }
+
+/* Keep the six models or four footprints visible beneath a portrait tablet scene. */
+@media(min-width:761px) and (max-width:1100px) and (orientation:portrait){
+  html.plus.large-gallery:root .layout:is(.choosing-model,.choosing-type):not(.expanded-scene){
+    grid-template-rows:minmax(0,1fr) clamp(390px,46dvh,580px)}
+  html.plus.large-gallery:root .layout:is(.choosing-model,.choosing-type) #step-scroll{padding-block:12px}
+  html.plus.large-gallery:root .layout:is(.choosing-model,.choosing-type) #step-title{
+    font-size:26px;line-height:1.15;margin-bottom:12px}
+  html.plus.large-gallery:root .choosing-model #profile.cards{
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px}
+  html.plus.large-gallery:root .choosing-model #profile.cards label img{
+    height:clamp(72px,calc(23dvh - 128px),162px)}
+  html.plus.large-gallery:root .choosing-type #product.cards{
+    grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:10px}
+  html.plus.large-gallery:root .choosing-type #product.cards label img{
+    height:clamp(92px,calc(46dvh - 292px),192px);aspect-ratio:auto}
+}

@@ -11,7 +11,12 @@ export function choiceSet(container,ids,t,kind,photos={}){
       const label=document.createElement('label'),input=document.createElement('input'),caption=document.createElement('span');
       input.type='radio';input.name=name;input.value=id;input.checked=values.includes(previous)?id===previous:i===0;
       caption.textContent=t[id];label.append(input);
-      if(name==='profile')label.append(profileIcon(id,dimensions));
+      if(name==='profile'){
+        // Measured profiles can have only a 3D mesh, with no outline for the legacy SVG.
+        if(typeof photos==='function'){
+          const image=document.createElement('img');image.alt='';image.src=photos(id);label.append(image);
+        }else label.append(profileIcon(id,dimensions));
+      }
       if(name==='product'||name==='cover'){
         const folder=name==='product'?'vyhotovenia':'dosky';
         const image=document.createElement('img');image.alt='';image.src=photos[id]??new URL('../assets/'+folder+'/'+id+'.webp',import.meta.url).href;

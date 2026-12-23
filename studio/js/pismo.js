@@ -221,8 +221,11 @@ export function personalizuj(monument,state,selection,model,aniso,resolution,sto
       const verse=verseAt==='face'?state.epitaph.replace(/\s*\r?\n\s*/g,' '):'',named=nameAt==='face'?people:[],nameOf=p=>[p.first,p.last].filter(Boolean).join(' ');
       lettering.length=0;
       if(named.length>1){
-        named.forEach((p,i)=>lettering.push([nameOf(p),.22,.30,(i+.5)/named.length,1/named.length],[datesOf(p),.53,.19,(i+.5)/named.length,1/named.length]));
-        lettering.push([verse,.83,.19,.5,1]);
+        named.forEach((p,i)=>{
+          const [center,span]=columns?column(i):[(i+.5)/named.length,1/named.length];
+          lettering.push([nameOf(p),.22,.30,center,span],[datesOf(p),.53,.19,center,span]);
+        });
+        lettering.push([verse,.83,.19,...(columns?column(1):[.5,1])]);
       }else if(named.length){
         const [p]=named,dated=p.birth||p.death,[c,w]=dated?[.35,.70]:[.5,1];
         lettering.push([nameOf(p),verse?.30:.5,.40,c,w],[p.birth&&'* '+p.birth,.3001,.26,.85,.30],[p.death&&'† '+p.death,.7401,.26,.85,.30],[verse,.74,.27,c,w]);

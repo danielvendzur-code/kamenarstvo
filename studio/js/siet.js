@@ -17,34 +17,57 @@ function points(pack){
   return data;
 }
 
-// Smooth normals across curved surfaces, sharp ones where two faces meet at more than `crease` degrees.
-export function solid(pack,crease=32,scale=1){
-  const {p,i:index}=points(pack),tri=index.length/3,normal=new Float32Array(index.length),around=new Map();
-  const a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3();
-  for(let t=0;t<tri;t++){
-    const [ia,ib,ic]=[index[t*3],index[t*3+1],index[t*3+2]];
-    a.fromArray(p,ia*3);b.fromArray(p,ib*3);c.fromArray(p,ic*3);
-    b.sub(a);c.sub(a);b.cross(c);
-    // Area-weighted: a sliver never bends the light of the broad face beside it.
-    b.toArray(normal,t*3);
-    for(const v of [ia,ib,ic]){const list=around.get(v);if(list)list.push(t);else around.set(v,[t]);}
-  }
-  const unit=new Float32Array(normal.length);
-  for(let t=0;t<tri;t++){a.fromArray(normal,t*3).normalize();a.toArray(unit,t*3);}
-  const limit=Math.cos(crease*Math.PI/180),pos=new Float32Array(index.length*3),nor=new Float32Array(index.length*3);
-  for(let k=0;k<index.length;k++){
-    const t=Math.floor(k/3),v=index[k];let x=0,y=0,z=0;
-    for(const o of around.get(v)){
-      if(unit[t*3]*unit[o*3]+unit[t*3+1]*unit[o*3+1]+unit[t*3+2]*unit[o*3+2]<limit)continue;
-      x+=normal[o*3];y+=normal[o*3+1];z+=normal[o*3+2];
+// Weight each face by its corner angle. Splitting a quad diagonally must not
+// lean the highlights of a curved bevel towards one end of the diagonal.
+function cornerNormals(p,index,crease){
+  const first=new Int32Array(p.length/3).fill(-1),next=new Int32Array(index.length);
+  const unit=new Float32Array(index.length),angle=new Float32Array(index.length);
+  const a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3(),cross=new T.Vector3();
+  for(let i=0;i<index.length;i+=3){
+    a.fromArray(p,index[i]*3);
+    b.fromArray(p,index[i+1]*3).sub(a);
+    c.fromArray(p,index[i+2]*3).sub(a);
+    cross.crossVectors(b,c);
+    const area=cross.length();
+    if(!area)continue;
+    cross.multiplyScalar(1/area).toArray(unit,i);
+    const dot=b.dot(c);
+    angle[i]=Math.atan2(area,dot);
+    angle[i+1]=Math.atan2(area,b.lengthSq()-dot);
+    angle[i+2]=Math.atan2(area,c.lengthSq()-dot);
+    for(let k=i;k<i+3;k++){
+      const v=index[k];next[k]=first[v];first[v]=k;
     }
-    const l=Math.hypot(x,y,z)||1;
-    nor[k*3]=x/l;nor[k*3+1]=y/l;nor[k*3+2]=z/l;
-    for(let j=0;j<3;j++)pos[k*3+j]=p[v*3+j]*scale;
+  }
+  const limit=Math.cos(crease*Math.PI/180),nor=new Float32Array(index.length*3);
+  for(let k=0;k<index.length;k++){
+    const t=k-k%3;
+    a.fromArray(unit,t);
+    b.set(0,0,0);
+    for(let j=first[index[k]];j!==-1;j=next[j]){
+      const other=j-j%3;
+      c.fromArray(unit,other);
+      if(t===other||a.dot(c)>=limit)b.addScaledVector(c,angle[j]);
+    }
+    b.normalize().toArray(nor,k*3);
+  }
+  return nor;
+}
+
+export function solid(pack,crease=32,scale=1){
+  const data=points(pack),{p,i:index}=data;
+  // A change of stone or uniform scale leaves the surface directions intact.
+  if(data.crease!==crease){
+    data.normals=cornerNormals(p,index,crease);
+    data.crease=crease;
+  }
+  const pos=new Float32Array(index.length*3);
+  for(let k=0;k<index.length;k++){
+    for(let j=0;j<3;j++)pos[k*3+j]=p[index[k]*3+j]*scale;
   }
   const geometry=new T.BufferGeometry();
   geometry.setAttribute('position',new T.BufferAttribute(pos,3));
-  geometry.setAttribute('normal',new T.BufferAttribute(nor,3));
+  geometry.setAttribute('normal',new T.BufferAttribute(data.normals,3));
   geometry.addGroup(0,index.length,0);
   return geometry;
 }
@@ -56,12 +79,12 @@ const metals={zlato:{color:0xc49a4a,metalness:.72,roughness:.34},striebro:{color
 // (h below zero: downwards, as under an overhanging cover) and s is the share lost at the contact.
 // Carved covers also take a wider normal bias, so a shallow cut never catches the raster of its own shadow.
 const CONTACTS=8;
-function grounded(base,{tien,kryt}){
+function grounded(base,{tien,kryt},scale){
   if(!tien&&!kryt||!base.isMeshPhysicalMaterial)return base;
   const material=base.clone();material.userData={...base.userData};
   const key=base.customProgramCacheKey();
   // The values travel as uniforms, so every model shares one compiled program.
-  const contacts=(tien??[]).slice(0,CONTACTS).map(([y,h,s])=>new T.Vector3(y,h,s));
+  const contacts=(tien??[]).filter(([,h])=>h!==0).slice(0,CONTACTS).map(([y,h,s])=>new T.Vector3(y*scale,h*scale,s));
   const code=contacts.length?`for(int i=0;i<${CONTACTS};i++)outgoingLight*=1.-contacts[i].z*pow(1.-clamp((vStone.y-contacts[i].x)/contacts[i].y,0.,1.),2.);`:'';
   while(code&&contacts.length<CONTACTS)contacts.push(new T.Vector3(0,1,0));
   material.customProgramCacheKey=()=>key+(code?'t':'')+(kryt?'k':'');
@@ -80,19 +103,25 @@ function grounded(base,{tien,kryt}){
 export function build(parts,{stones,coverFace,scale=1}){
   const group=new T.Group();
   for(const part of parts){
-    if(part.druh==='strk'){group.add(gravel(part));continue;}
+    if(part.druh==='strk'){
+      const bed=gravel(part);
+      bed.scale.setScalar(scale);
+      group.add(bed);
+      continue;
+    }
     const metal=metals[part.kamen];
-    const material=metal?new T.MeshStandardMaterial(metal):grounded(stones(part.kamen,!part.lesk,part.svetlost??0),part);
+    const material=metal?new T.MeshStandardMaterial(metal):grounded(stones(part.kamen,!part.lesk,part.svetlost??0),part,scale);
     const mesh=new T.Mesh(solid(part.siet,part.zlom,scale),[material,material]);
     if(part.poz)mesh.position.fromArray(part.poz).multiplyScalar(scale);
     if(part.rx)mesh.rotation.x=part.rx;
     mesh.castShadow=!metal;mesh.receiveShadow=true;if(!metal)mesh.userData.part=part.kryt?'cover':'stone';
+    if(part.lice)mesh.userData.lice=true;
     group.add(mesh);
     if(part.hore){
       // The flat top is one plane: it mirrors the stele and the sky as a polished slab does.
       // `odraz` is how strongly, 1 being the usual polish.
       const top=solid(part.hore,part.zlom,scale);top.clearGroups();
-      const face=part.odraz?coverFace(top,part.odraz):new T.Mesh(top,material);
+      const face=part.odraz?coverFace(top,part.odraz,part):new T.Mesh(top,material);
       face.position.copy(mesh.position);face.rotation.copy(mesh.rotation);face.receiveShadow=true;
       face.userData.part='cover';
       if(part.pole)face.userData.coverField=Object.fromEntries(Object.entries(part.pole).map(([k,v])=>[k,v*scale]));
@@ -114,14 +143,16 @@ function gravel({obrys,y,zrno=.008,farby=['#a9a49a','#d8d5cc','#77736b'],hustota
   const chips=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),new T.MeshStandardMaterial({roughness:.7}),count);
   let seed=2963;const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
   const chip=new T.Object3D(),tones=farby.map(f=>new T.Color(f)),tone=new T.Color();
+  let placed=0;
   for(let i=0;i<count;i++){
     let x,z,tries=0;do{x=box.min.x+random()*size.x;z=-(box.min.y+random()*size.y);}while(!inside(x,z)&&++tries<30);
+    if(tries===30)continue;
     const r=zrno*(.42+random()*.42);
     chip.position.set(x,y-r*.4+random()*zrno*.35,z);chip.rotation.set(random()*3,random()*3,random()*3);
-    chip.scale.set(r,r*.68,r*.86);chip.updateMatrix();chips.setMatrixAt(i,chip.matrix);
-    tone.copy(tones[Math.floor(random()*tones.length)]).multiplyScalar(.8+random()*.35);chips.setColorAt(i,tone);
+    chip.scale.set(r,r*.68,r*.86);chip.updateMatrix();chips.setMatrixAt(placed,chip.matrix);
+    tone.copy(tones[Math.floor(random()*tones.length)]).multiplyScalar(.8+random()*.35);chips.setColorAt(placed++,tone);
   }
-  chips.receiveShadow=true;bed.add(chips);return bed;
+  chips.count=placed;chips.receiveShadow=true;bed.add(chips);return bed;
 }
 
 export function graniteSource(faces,tabletFaces,named={}){

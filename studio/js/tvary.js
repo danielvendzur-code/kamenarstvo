@@ -307,7 +307,7 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
   const assembly=model.zostava;
   const coverAssembly=model.kryciaZostava??assembly;
   const signature=isStudioProfile(shape)?assembly:null;
-  const tabletFaces=signature && model.kamenStely
+  const tabletFaces=(signature||model.diely?.stela) && model.kamenStely
     ? [vytvorZulu(model.kamenStely),vytvorZulu(model.kamenStely,{satin:true})] : faces;
   function add(geo,mat,x,y,z){
     const mesh=new T.Mesh(geo,mat);
@@ -415,7 +415,7 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
     const stela=build(diely,{stones:granite,coverFace:makeCoverFace,scale});
     // Local z runs from the back (0) to the face, as on every other stele.
     stela.position.set(place.x??0,bottom,place.z!=null?place.z-hrubka*scale:z-hrubka*scale/2);
-    const face=stela.children.find((mesh,i)=>diely[i].lice)??stela.children[0];
+    const face=stela.children.find(mesh=>mesh.userData.lice)??stela.children.find(mesh=>mesh.isMesh);
     const points=list=>list.map(([x,y])=>new T.Vector2(x*scale,y*scale));
     face.userData.face={left:lice.lava*scale,right:lice.prava*scale,height:lice.vyska*scale,z:lice.z*scale,contour:points([...lice.obrys,lice.obrys[0]]),
       ...(lice.pas?{pas:lice.pas}:{}),...(lice.siroke?{siroke:true}:{}),
@@ -680,8 +680,10 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
   const measured=cover==='realizacia'&&model.diely?.zaklady?.[type];
   if(measured){
     group.add(build(measured.diely,{stones:granite,coverFace:makeCoverFace}));
-    const {x=0,y,z,mierka=1}=measured.stela;
-    if(model.diely.stela&&!(type==='urna'||type==='pamatna'))addMeasuredTablet(y,0,{x,z,mierka});
+    if(model.diely.stela){
+      const {x=0,y,z,mierka=1}=measured.stela;
+      addMeasuredTablet(y,0,{x,z,mierka});
+    }
     const {vrch,predokPodstavca,doplnky,vyrez}=measured.povrch;
     group.userData.surface={top:vrch,pedestalFront:predokPodstavca,stand:vrch,lift:null,gravelFrom:null,gravelTop:vrch,
       plinth:doplnky?{top:doplnky.y,front:doplnky.z+.075,x:doplnky.x/w,swap:!!doplnky.vymena}:null,

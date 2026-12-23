@@ -3,21 +3,23 @@ import * as T from 'three';
 const root=new URL('../assets/kamene/',import.meta.url);
 const loader=new T.TextureLoader(), maps=new Map();
 export function vzorka(stone){return stone.vzorka??new URL(stone.textura+'-vzorka.webp',root).href;}
-export function loadStone(stone){
-  const id=stone.textura;
-  if(!maps.has(id)){
-    const pending=Promise.all(['','-drsnost'].map(async suffix=>{
-      const texture=suffix?(stone.drsnostTextura??id):id;
-      const map=await loader.loadAsync(new URL(texture+suffix+'.webp',root).href);
+function loadMap(id,rough){
+  const filename=id+(rough?'-drsnost':'')+'.webp';
+  if(!maps.has(filename)){
+    const pending=loader.loadAsync(new URL(filename,root).href).then(map=>{
       map.wrapS=map.wrapT=T.RepeatWrapping;map.anisotropy=8;map.minFilter=T.LinearMipmapLinearFilter;
-      if(!suffix)map.colorSpace=T.SRGBColorSpace;
+      if(!rough)map.colorSpace=T.SRGBColorSpace;
       return map;
-    })).catch(error=>{maps.delete(id);throw error;});
-    maps.set(id,pending);
+    }).catch(error=>{maps.delete(filename);throw error;});
+    maps.set(filename,pending);
   }
-  return maps.get(id).then(pair=>{stone.maps=pair;});
+  return maps.get(filename);
 }
-export function vytvorZulu(stone,{satin=false,mirror=null,strength=1}={}){
+export async function loadStone(stone){
+  // Finishes may share their colour image but use different roughness maps.
+  stone.maps=await Promise.all([loadMap(stone.textura,false),loadMap(stone.drsnostTextura??stone.textura,true)]);
+}
+export function vytvorZulu(stone,{satin=false,mirror=null,strength=1,lift=0}={}){
   // Dark granites polish to a near mirror (their beauty is the reflection); lighter ones keep a softer
   // polish so their grain and the lettering stay readable.
   const hex=parseInt((stone.farba??'#555555').slice(1),16);
@@ -30,7 +32,7 @@ export function vytvorZulu(stone,{satin=false,mirror=null,strength=1}={}){
   material.userData.mirrorsGarden=dark&&!satin;material.userData.luma=luma;
   material.customProgramCacheKey=()=>mirror?'granite-planar':satin?'granite-satin':'granite-polished';
   material.onBeforeCompile=shader=>{
-    shader.uniforms.stoneLift={value:stone.zosvetlenie??0};
+    shader.uniforms.stoneLift={value:(stone.zosvetlenie??0)+lift};
     shader.uniforms.stoneScale={value:stone.mierkaZrna??1};
     // `kontrast` below 1 calms the veining toward the stone's own colour (`farba`), e.g. a soft blue-grey Vizag.
     shader.uniforms.stoneContrast={value:stone.kontrast??1};shader.uniforms.stoneMid={value:new T.Color(stone.farba??'#808080')};

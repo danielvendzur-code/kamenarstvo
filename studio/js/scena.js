@@ -48,23 +48,29 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
   scene.background=panorama;scene.backgroundBlurriness=0.17;
   scene.fog=new T.FogExp2(0xeee8dc,.12);
   let fastMotion=false;
-  function coverFace(geometry,strength=1){
+  let reflecting=false;
+  function coverFace(geometry,strength=1,part){
     // The cover's mirror renders the whole cemetery again; on the matte polish 1024 is as sharp as 2048 and four times cheaper.
     const size=mobile?640:1024;
     const face=new Reflector(geometry,{
       textureWidth:size,textureHeight:size,clipBias:0,multisample:0
     });
     const captureMaterial=face.material;
-    face.material=vytvorZulu(stone,{mirror:captureMaterial.uniforms,strength});
+    // A polished top belongs to the stone underneath, including fixed accent granites.
+    const granite=model.dielyKamene?.[part?.kamen]??(part?.kamen==='stela'?model.kamenStely:null)??stone;
+    face.material=vytvorZulu(granite,{mirror:captureMaterial.uniforms,strength,lift:part?.svetlost});
     captureMaterial.dispose();
     const capture=face.onBeforeRender;
     face.onBeforeRender=(renderer,scene,camera)=>{
       // The mirror is captured every frame, moving or not: a reused capture trailed behind the camera
       // and the reflected stele seemed to lag. The grass blades rest while moving (motionDetail).
+      // Multiple polished slabs must not start recursive captures of each other.
+      if(reflecting)return;
+      reflecting=true;
       const backgroundBlur=scene.backgroundBlurriness;
       scene.backgroundBlurriness=0;
       try{capture(renderer,scene,camera);}
-      finally{scene.backgroundBlurriness=backgroundBlur;}
+      finally{reflecting=false;scene.backgroundBlurriness=backgroundBlur;}
     };
     face.receiveShadow=true;
     return face;
@@ -78,8 +84,13 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
   // A footprint-shaped falloff anchors the rails between directional shadows.
   const ctx=surface(256,512);
   ctx.filter='blur(11px)';ctx.fillStyle='rgba(31,29,25,.54)';ctx.fillRect(24,29,208,454);
-  const contact=new T.Mesh(new T.PlaneGeometry(model.sirka*1.28,model.dlzka*1.20),
+  const contact=new T.Mesh(new T.PlaneGeometry(1.28,1.20),
     new T.MeshBasicMaterial({color:0x000000,map:new T.CanvasTexture(ctx.canvas),transparent:true,opacity:.36,depthWrite:false,fog:false,toneMapped:false}));
+  function sizeContact(){
+    if(selection.type==='pamatna')contact.scale.set(.76,.18,1);
+    else contact.scale.set(model.sirka,model.dlzka,1);
+  }
+  sizeContact();
   contact.renderOrder=1;contact.rotation.x=-Math.PI/2;contact.position.y=0.001;scene.add(contact);
   const hemi=new T.HemisphereLight(0xffffff,0x909090,0.6);
   scene.add(hemi);
@@ -390,6 +401,8 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     previous.traverse(mesh=>{
       if(!mesh.isMesh)return;
       mesh.geometry.dispose();mesh.getRenderTarget?.().dispose();
+      // Instance transforms and colours live on the mesh, not on its geometry.
+      if(mesh.isInstancedMesh)mesh.dispose();
       for(const mat of [mesh.material].flat())oldMaterials.add(mat);
     });
     for(const mat of oldMaterials){receivers.delete(mat);mat.dispose();}
@@ -409,7 +422,7 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
       controls.target.y+=dy;
       camera.position.y+=dy;
     }
-    contact.scale.set(next.type==='pamatna'?.76:model.sirka,next.type==='pamatna'?.09:model.dlzka/2,1);
+    sizeContact();
     renderer.shadowMap.needsUpdate=true;
     if(typeChanged)view('angle');
     if(design)decorate(design);
