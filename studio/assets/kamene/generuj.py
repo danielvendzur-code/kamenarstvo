@@ -34,6 +34,15 @@ STONES = {
     'cervenohneda': None,
     'oranzova-pasova': None,
     'perla-tmava': None,
+    'multicolor-losos': None,
+    'multicolor-tmavy': None,
+    'paradiso-tmave': None,
+    'zelena-vlnita': None,
+    'biela-dymova': None,
+    'ruzova-skvrnita': None,
+    'impala-svetla': None,
+    'paradiso-piesok': None,
+    'rosa-porrino': None,
 }
 FIRST = list(STONES)[:6]
 
@@ -518,7 +527,84 @@ def cervenohneda(rng):
     rgb, rough = mineral_mosaic(rng, 470, [(.62,[88,46,42],[124,70,63]),(.12,[128,84,76],[160,112,101]),(.10,[140,80,54],[176,108,74]),(.16,[36,22,22],[66,40,38])], (1,1.2), grain_jitter=.0010)
     return rgb, rough, 78
 
+def migmatit(rng, ground, vein, bodies, wisps, warp=(.10,.030,.009), shape=(5,3), fine=(34,12), blotch=.5, grain=520, fleck=.10):
+    """Folded gneiss: a grainy ground with dark swirling bodies and thin wisps that thicken and vanish.
+    ground, vein: (dark rgb, light rgb). bodies: threshold of the broad dark masses (higher = fewer, None = none);
+    wisps: (share of the slab they cross, width). Every grain decides on its own side, so no edge looks drawn."""
+    a, b = flow(rng,2,2,Y,X), flow(rng,2,2,Y,X)
+    v = Y + warp[0]*a + warp[1]*flow(rng,5,4,Y,X) + warp[2]*flow(rng,15,11,Y,X)
+    u = X + warp[0]*b + warp[1]*flow(rng,4,4,Y,X)
+    x, y = jittered(rng, .0010)
+    ids, _ = cells(rng, grain, (1.2, 1)); tone, kind, pick = per_cell(rng, ids, 3)
+    soft = flow(rng,9,7,v,u)
+    rgb = lerp(*ground, .5 + .46*(tone-.5)*1.9 + .10*soft)
+    dark = np.zeros((N,N),'f')
+    if bodies is not None:
+        mass = flow(rng,*shape,v,u) + blotch*flow(rng,shape[0]*4,shape[1]*3,v,u)*.6
+        streak = flow(rng,fine[0]*2,fine[1],v,u)
+        dark = 1/(1+np.exp(-(mass + .30*streak + .16*(tone-.5) - bodies).clip(-3,3)/.055))
+    share, width = wisps
+    here = np.clip((flow(rng,4,3,v,u) + share)*1.6, 0, 1)
+    for k in range(3):
+        line = np.abs(flow(rng,fine[0]//(3-k),fine[1]//(3-k)+1,v,u) + .22*flow(rng,90,60,Y,X))
+        thick = width*np.clip(.55 + .8*flow(rng,22,18,Y,X), .05, 1.7)
+        dark = np.maximum(dark, np.clip(1.25-line/np.maximum(thick,1e-3),0,1)*here*(.45+.55*(pick>.22)))
+    dark = seed_value(gaussian_filter(dark,.8,mode='wrap'), ids)*.55 + dark*.45
+    mineral = lerp(*vein, tone)
+    rgb = rgb*(1-dark[...,None]) + mineral*dark[...,None]
+    # Black mica in the ground, pale feldspar in the veins.
+    mica = np.clip((kind-(1-fleck))*22,0,1)*(1-dark); rgb = blend(rgb, mica*.72, np.asarray(vein[0])*.9)
+    pale = np.clip((.035-kind)*40,0,1); rgb = blend(rgb, pale*.38, np.asarray(ground[1])*1.12)
+    rgb = np.stack([gaussian_filter(rgb[...,c],.6,mode='wrap') for c in range(3)],-1)
+    rgb = at_rgb(rgb,x,y) + rng.normal(0,1,(N,N)).astype('f')[...,None]*2
+    return rgb, 92 + 16*(crystals(rng,640,x,y,.8)-.5), 82, (700,700)
+
+def multicolor_losos(rng):
+    # Salmon ground crossed by broken black threads, here and there drawn together into a dark cloud.
+    return migmatit(rng, ([124,58,42],[200,118,92]), ([30,31,35],[62,60,62]), 2.6, (1.05,.30), warp=(.15,.055,.012), shape=(16,7), fine=(62,16), fleck=.13)
+
+def multicolor_tmavy(rng):
+    # Black swirling masses in a rusty rose ground (stele and slab of the heart grave, the wave slab).
+    return migmatit(rng, ([74,44,38],[148,98,84]), ([18,20,22],[44,45,47]), .22, (.60,.15), warp=(.11,.045,.014), shape=(10,6), fine=(56,24), blotch=.75, fleck=.16)
+
+def paradiso_tmave(rng):
+    # Dark Paradiso: fine wavy bedding, brown rose against charcoal, no large plain field.
+    return migmatit(rng, ([66,46,46],[132,92,86]), ([32,29,33],[60,54,58]), .30, (.98,.26), warp=(.07,.040,.016), shape=(24,6), fine=(110,26), blotch=.9, fleck=.18)
+
+def zelena_vlnita(rng):
+    # Verde: deep green with pale silky streaks that flow one way.
+    return migmatit(rng, ([62,84,80],[134,156,150]), ([17,29,29],[44,60,58]), -.12, (.95,.20), warp=(.05,.030,.012), shape=(30,9), fine=(110,34), blotch=.9, fleck=.12)
+
+def biela_dymova(rng):
+    # Smoky white: light grey crystals with faint drifts of black dust.
+    return migmatit(rng, ([150,154,157],[214,217,217]), ([58,62,66],[118,122,125]), 1.95, (.55,.15), warp=(.12,.05,.012), shape=(8,4), fine=(34,12), blotch=.6, fleck=.17)
+
+def ruzova_skvrnita(rng):
+    # Rose-grey with coarse white feldspar and black mica, evenly scattered.
+    return *mineral_mosaic(rng, 330, [(.44,[128,106,104],[172,150,146]),(.30,[176,166,162],[220,214,208]),(.12,[104,84,86],[132,112,112]),(.14,[42,38,40],[78,72,74])]), 82, (700,700)
+
+def paradiso_piesok(rng):
+    # New Paradiso: sandy rose ground with long wavy charcoal beds.
+    return migmatit(rng, ([150,120,106],[208,184,168]), ([50,48,52],[98,92,94]), 1.35, (1.05,.34), warp=(.07,.040,.012), shape=(22,3), fine=(96,12), blotch=.8, fleck=.17)
+
+def rosa_porrino(rng):
+    # Coarse salmon feldspar, grey quartz and black mica.
+    return *mineral_mosaic(rng, 210, [(.56,[186,128,104],[216,164,140]),(.20,[168,156,142],[212,202,188]),(.12,[112,102,92],[146,134,120]),(.12,[30,29,30],[62,58,56])]), 84, (700,700)
+
+def impala_svetla(rng):
+    # Africa Impala, light cut: grey laths interlocked with black pyroxene.
+    return *mineral_mosaic(rng, 300, [(.40,[92,97,95],[142,147,144]),(.22,[128,133,130],[182,186,182]),(.38,[26,29,29],[62,66,65])], (1.25,1)), 84, (700,700)
+
 RECIPES = {
+    'multicolor-losos': multicolor_losos,
+    'multicolor-tmavy': multicolor_tmavy,
+    'paradiso-tmave': paradiso_tmave,
+    'zelena-vlnita': zelena_vlnita,
+    'biela-dymova': biela_dymova,
+    'ruzova-skvrnita': ruzova_skvrnita,
+    'impala-svetla': impala_svetla,
+    'paradiso-piesok': paradiso_piesok,
+    'rosa-porrino': rosa_porrino,
     'vanga-red': vanga_red,
     'indian-aurora': indian_aurora,
     'viscon-zilkovany': viscon_zilkovany,

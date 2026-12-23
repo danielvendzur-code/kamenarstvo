@@ -665,3 +665,8 @@ html.firm-head.plus.collection #step-title{font-family:var(--d-head);font-weight
   html.plus:root :is(#profile,#cover){grid-template-columns:repeat(3,minmax(0,1fr))!important}
   html.plus:root #samples{grid-template-columns:repeat(5,minmax(0,1fr))!important}
 }
+
+/* Header and titles in the typeface of the firm's website (tema.hlavickaPismo), its logo at tema.logoVyska. */
+html.firm-type.plus.collection :is(#step-title,#review,.firm-nav a){font-family:var(--hlavickaPismo),system-ui,sans-serif}
+html.firm-type.plus.collection .brand #logo{height:var(--logoVyska,40px);max-width:none}
+@media(max-width:760px){html.firm-type.plus.collection .brand #logo{height:var(--logoVyskaMobil,32px)}}

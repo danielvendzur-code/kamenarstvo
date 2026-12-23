@@ -51,7 +51,7 @@ def stav():
     cfg=dict(firma=dict(FI['firma'],logo=logo()),
       tema=FI['tema'],
       katalog=dict(zaklad='zaklad',pomniky=['jednohrob','dvojhrob','urnovy'],dosky=[],tvary=['atelierovy']+ids[1:],kamene=KAMENE,
-        pisma=['cinzel','playfair','great-vibes','manrope'],farbyPisma=['zlata','strieborna','biela','cierna','piesokovana'],
+        pisma=FI.get('pisma',['cinzel','playfair','great-vibes','manrope']),farbyPisma=['zlata','strieborna','biela','cierna','piesokovana'],
         doplnky=['vaza','lampas','fotokeramika','kahance','zardiniera','kamenny-lampas','kriz','ornament-ruza','holubica'],krycieDosky=['cela','delena'],
         vzorNapisu=dict(osoby=[dict(first='Anna',last='Šimková',birth='1932',death='2020'),dict(first='Jozef',last='Šimko',birth='1930',death='2014')],epitaf='S láskou spomíname')),
       ceny=None,dopyt=dict(emailjs=None,gdprUrl='#'),prostredia=dict(povolene=['rano','podvecer','atelier'],predvolene='rano'),ukazka=uk)
