@@ -265,9 +265,16 @@ export function personalizuj(monument,state,selection,model,aniso,resolution,sto
   const grave=!['urna','pamatna'].includes(selection.type),bed=monument.userData.surface;
   // Small graves bring the pedestal forward; keep the vase and lantern in front of it.
   const headZ=grave?Math.max(-model.dlzka*.23,(bed?.pedestalFront??-Infinity)+.09):.075;
+  // Keep the entire footprint on the raised slab, including on an offset panel.
+  function support(x,z,dx,dz){
+    const p=bed?.platform;
+    if(!p)return [x,z];
+    return [T.MathUtils.clamp(x,p.left+dx,p.right-dx),T.MathUtils.clamp(z,p.rear+dz,p.front-dz)];
+  }
   for(const [id,side] of [['vaza',-1],['lampas',1]])if(state.extras.has(id)){
     const obj=standingAccessory(id);
-    obj.position.set(side*(grave?model.sirka*.365:model.sirka*.50+.038),grave?.035+model.vyskaObruby+model.hrubkaDosky+(bed?.lift?.(side*model.sirka*.365,-headZ)??0):.058,headZ);
+    const [x,z]=support(side*(grave?model.sirka*.365:model.sirka*.50+.038),headZ,.075,.075);
+    obj.position.set(x,grave?bed.top+(bed.lift?.(x,-z)??0):.058,z);
     if(selection.type==='pamatna')obj.position.y=.755;
     // On a plinth that carries them they stand on it, beside the stele, as on the firm's photo.
     if(grave&&bed?.plinth)obj.position.set((bed.plinth.swap?-side:side)*model.sirka*bed.plinth.x,bed.plinth.top,bed.plinth.front-.075);
@@ -284,19 +291,19 @@ export function personalizuj(monument,state,selection,model,aniso,resolution,sto
     if(bed.recess)blocked.push([bed.recess.x0-.02,bed.recess.x1+.02,bed.recess.z0-.02,bed.recess.z1+.02]);
     const slabText=cover&&((nameAt==='slab'&&people.length)||(verseAt==='slab'&&state.epitaph.trim()));
     if(slabText){const f=cover.userData.coverField;blocked.push([f.left,f.right,-(f.bottom+f.height),-f.bottom]);}
-    if(state.extras.has('vaza'))blocked.push(rect(-w*.365,headZ,.07,.07));
-    if(state.extras.has('lampas'))blocked.push(rect(w*.365,headZ,.07,.07));
+    if(state.extras.has('vaza'))blocked.push(rect(...support(-w*.365,headZ,.075,.075),.07,.07));
+    if(state.extras.has('lampas'))blocked.push(rect(...support(w*.365,headZ,.075,.075),.07,.07));
     const slots={F:[0,.40*d],FL:[-.28*w,.38*d],FR:[.28*w,.38*d],ML:[-.30*w,.10*d],MR:[.30*w,.10*d],HL:[-.365*w,headZ],HR:[.365*w,headZ]};
     for(const [,build,order] of loose){
       const obj=build(faces),[fx,fz]=obj.userData.footprint;
       let spot;
       for(const key of order){
-        const x=T.MathUtils.clamp(slots[key][0],-w/2+fx+.02,w/2-fx-.02);
-        const z=T.MathUtils.clamp(slots[key][1],bed.pedestalFront+fz+.03,d/2-fz-.02);
+        const [x,z]=support(T.MathUtils.clamp(slots[key][0],-w/2+fx+.02,w/2-fx-.02),
+          T.MathUtils.clamp(slots[key][1],bed.pedestalFront+fz+.03,d/2-fz-.02),fx+.01,fz+.01);
         const r=rect(x,z,fx,fz);
         if(!blocked.some(b=>overlaps(b,r))){spot=[x,z,r];break;}
       }
-      if(!spot){const [x,z]=slots[order[0]];spot=[x,z,rect(x,z,fx,fz)];}
+      if(!spot){const [x,z]=support(...slots[order[0]],fx+.01,fz+.01);spot=[x,z,rect(x,z,fx,fz)];}
       blocked.push(spot[2]);
       const onGravel=bed.gravelFrom!=null&&spot[1]-fz>bed.gravelFrom;
       obj.position.set(spot[0],onGravel?bed.gravelTop:bed.top+(bed.lift?.(spot[0],-spot[1])??0),spot[1]);group.add(obj);

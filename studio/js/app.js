@@ -200,6 +200,21 @@ async function start(){
   }
   function showShapePart(part){
     el('profile-field').hidden=part!=='profile';el('cover-field').hidden=part!=='cover';
+    if(part==='cover'&&largeGallery){
+      const base=definition(product.value,profile.value).spodok;
+      const preview=ukazka.nahladyTypov?.[profile.value]?.[product.value];
+      for(const input of cover.container.querySelectorAll('input')){
+        const img=input.closest('label').querySelector('img');
+        if(!img)continue;
+        if(base&&preview&&input.value===(base.doska??'cela')){
+          img.dataset.original??=img.src;
+          img.src=preview;
+        }else if(img.dataset.original){
+          img.src=img.dataset.original;
+          delete img.dataset.original;
+        }
+      }
+    }
     const customCover=cover.container.querySelector('input[value="kvety"]')?.parentElement;
     if(part==='cover'&&customCover&&ukazka?.nazovVyrez){
       const signature=definition(product.value).kryciaZostava?.dvojityZahon;
@@ -258,7 +273,14 @@ async function start(){
     if(firmDefault)profile.select(firmDefault);
     else if(offered('zvon'))profile.select('zvon');
   }
+  // A workshop's photographed slab follows the model until the visitor chooses one.
+  let manualCover=Boolean(restored?.cover);
+  function defaultCover(){
+    const id=definition(product.value,profile.value).spodok?.doska;
+    if(!manualCover&&ukazka?.doskyPodlaTvaru&&coverIds.includes(id??'cela'))cover.select(id??'cela');
+  }
   if(coverIds.includes(start?.cover))cover.select(start.cover);
+  else defaultCover();
   function describe(){
     if(ukazka)document.querySelector('.studio').textContent=catalog.kamene[stoneId].nazov;
     const m=definition(product.value,profile.value);
@@ -272,7 +294,7 @@ async function start(){
     for(const b of el('accent').children)b.setAttribute('aria-pressed',String(b.value===(accentId??'')));
   }
   function usesAccent(){
-    return ['dvojfarebna','oblukova-dvojfarebna'].includes(cover.value)||accentShapes.includes(profile.value)||
+    return Boolean(definition(product.value,profile.value).spodok?.kontrast)||['dvojfarebna','oblukova-dvojfarebna'].includes(cover.value)||accentShapes.includes(profile.value)||
       Boolean(isStudioProfile(profile.value)&&definition(product.value,profile.value).dvojfarebny);
   }
   const layout=document.querySelector('.layout');
@@ -287,10 +309,13 @@ async function start(){
     const light=((hex>>16&255)*.2126+(hex>>8&255)*.7152+(hex&255)*.0722)/255>.42;
     return catalog.kamene[light?'absolute-black':'viscont-white']??catalog.kamene[stoneId];
   }
+  function tabletStone(model){
+    return catalog.kamene[accentId??(model.zostava?.vlastnyKamen?model.zostava.kamenStely:null)];
+  }
   const modelFor=()=>{
     const model={...definition(product.value,profile.value),druhyKamen:companion(),remeslo:plus};
     // A firm's two-stone model takes the chosen accent for its stele.
-    if(accentId&&model.dvojfarebny)model.kamenStely=catalog.kamene[accentId];
+    if(model.dvojfarebny)model.kamenStely=tabletStone(model);
     return model;
   };
   // The neighbouring graves are cut from the two granites most seen on Slovak cemeteries.
@@ -445,7 +470,7 @@ async function start(){
   }
   function recommendedInk(){
     const twoStone=isStudioProfile(profile.value) && syncEditor.state().nameAt!=='slab' && definition(product.value,profile.value).dvojfarebny;
-    const material=twoStone&&accentId?catalog.kamene[accentId]:null;
+    const material=twoStone?tabletStone(definition(product.value,profile.value)):null;
     const stone=material||catalog.kamene[stoneId];
     // A pale stone always takes dark lettering, whatever else is suggested.
     const hex=parseInt((stone.farba??'#000000').slice(1),16);
@@ -459,6 +484,7 @@ async function start(){
   let manualStone=Boolean(restored);
   const stoneOptions=new Map();
   profile.container.onchange=()=>{
+    defaultCover();
     if(largeGallery&&vstep===0)el('step-title').textContent=t[profile.value];
     if(collection&&!manualStone){
       const recommended=ukazka.kameneTvarov?.[profile.value]??preset?.stone;
@@ -471,7 +497,7 @@ async function start(){
     if(event.target.matches('[data-placement=nameAt]'))syncEditor.recommend(recommendedInk());
   });
   // Gravel covers can remove the lettering field, so placements follow the new cover.
-  cover.container.onchange=()=>{apply();syncEditor();syncEditor.flush();};
+  cover.container.onchange=()=>{manualCover=true;apply();syncEditor();syncEditor.flush();};
   let materialRequest=0,requestedStone=stoneId;
   for(const id of katalog.kamene){
     const button=document.createElement('button'),img=document.createElement('img');
