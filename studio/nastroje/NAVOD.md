@@ -50,6 +50,8 @@ Potom `F=<firma> nahlady.py`, `konfig.py <firma>`, `matica.cjs`, `okraj.cjs`, `d
 ## Čo konfigurátor robí sám
 Firma s vlastnými modelmi (`ukazka.siete`, nastaví `konfig.py`) dostane automaticky zarámovanie kamery podľa skutočného tvaru hrobu, karty s názvami modelov a zlaté svetlo pri „Podvečer“, prirodzený trávnik a betónovú dlažbu. Keď sa pohľad zastaví, `js/fotografia.js` zloží z mnohých snímok fotografiu s hladkými hranami a skutočným zatienením v spojoch. Na snímky pre majiteľa otvor adresu s `&foto=1` a počkaj na `canvas[data-foto]`. Názov modelu má byť krátky (do 16 znakov) a má pomenovať to, čo majiteľ na svojom pomníku vidí. Po zmene geometrie alebo kameňa vždy znova spusti `nahlady.py` aj `konfig.py`, inak karty ukazujú starú verziu.
 
+Nový vzhľad (tmavé ovládanie, názov modelu v obraze, väčšia plocha) aj fotografický obraz sú v spoločnom kóde. **Pred každou firmou si stiahni najnovšiu verziu:** `git fetch origin claude/inspiring-meitner-8uyxkn && git merge --no-edit FETCH_HEAD`.
+
 ## Nikdy
 - Do repozitára nešifrovaná konfigurácia, kľúč, súkromný odkaz, kontakty ani fotografie. Commituje sa len výstup `konfig.py`.
 - Mená, portréty a dátumy zosnulých v modeli ani v podkladoch. Rozmaž ich cez `rozmaz`, aj na susedných hroboch.

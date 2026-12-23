@@ -115,7 +115,8 @@ export function fotografia({renderer,scene,camera,sun,mobile,forced=false,occlus
       if(mine!==run)return;
       const gap=now-last;last=now;
       // A device that needs too long for one picture keeps the ordinary frame.
-      if(!forced&&i>1&&gap>140&&++slow>3){off=true;return;}
+      // One very long picture is enough to tell; the first sky picture is excused, it compiles its shader.
+      if(!forced&&i>1&&i!==pictures+1&&(gap>420||gap>140&&++slow>3)){off=true;return;}
       if(i<pictures){
         picture(i,i?shot:before);add.uniforms.picture.value=(i?shot:before).texture;add.uniforms.share.value=1/pictures;paint(add,light,i===0);
       }else if(i<pictures+skies){

@@ -689,3 +689,26 @@ html.own-models.single-weight.large-gallery .choosing-model #profile.cards label
   html.own-models.plus.large-gallery:root .layout.choosing-model #profile.cards label img{width:100%!important;height:clamp(62px,calc(26dvh - 132px),120px);aspect-ratio:auto!important;object-fit:contain}
   html.own-models.plus.large-gallery:root .layout.choosing-model #profile.cards label span{padding:5px 6px 6px;font-size:12px;line-height:15px;text-align:center}
 }
+
+/* Own models, desktop: the grave gets the larger stage and carries its name; the controls step back into dark glass. */
+.scene-caption{display:none}
+@media(min-width:761px){
+  html.own-models.plus:root{--d-pad:34px}
+  html.own-models .viewer::after{content:'';position:absolute;inset:auto 0 0;height:210px;background:linear-gradient(rgba(12,15,11,0),rgba(12,15,11,.72));pointer-events:none;z-index:1}
+  html.own-models .scene-caption{display:block;position:absolute;left:26px;bottom:90px;z-index:2;color:#fff;pointer-events:none;text-shadow:0 1px 14px rgba(0,0,0,.5)}
+  html.own-models .scene-caption span{display:block;font-size:14px;line-height:20px;margin-bottom:2px}
+  html.own-models .scene-caption strong{display:block;font:400 clamp(32px,3.1vw,54px)/1.08 var(--d-head)}
+  html.own-models.plus:root .viewer :is(.zoom,#environments,.tools){background:rgba(16,20,14,.82);border-color:rgba(255,255,255,.16);z-index:3}
+  html.own-models.plus:root .viewer :is(.zoom,#environments,.tools) button{color:#fff!important;background:none;border-color:transparent}
+  html.own-models.plus:root .viewer .tools button:is([aria-pressed="true"],.active){box-shadow:inset 0 -2px #fff}
+  html.own-models.plus:root .viewer #environments button:is([aria-pressed="true"],.active){background:#fff!important;color:#151814!important}
+  html.own-models.plus:root .viewer :is(.zoom,#environments,.tools) button:focus-visible{outline:2px solid #fff;outline-offset:-4px}
+  html.own-models.large-gallery .layout.choosing-model #step-title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+}
+@media(min-width:1101px),(min-width:761px) and (orientation:landscape){
+  html.own-models.plus:root .layout:not(.expanded-scene),html.own-models.plus:root .layout.show-result:not(.expanded-scene){grid-template-columns:minmax(0,1fr) clamp(400px,30.5vw,560px)}
+}
+@media(min-width:761px) and (max-width:1100px) and (orientation:portrait){
+  html.own-models.large-gallery .choosing-model #profile.cards label img{height:clamp(84px,calc(20dvh - 118px),150px)}
+  html.own-models.plus.collection.large-gallery:root #profile.cards{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}

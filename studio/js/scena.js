@@ -206,10 +206,10 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     const available=Math.max(1,host.clientWidth-24);
     const tangent=Math.tan(T.MathUtils.degToRad(camera.fov/2));
     const detailDistance=.5*1.26*Math.max(size.x/(available/host.clientHeight),size.y,size.z)/tangent+size.z*.4;
-    const own=model.diely&&!detail&&!plaque?fitted(key==='angle'&&outside?[1.5,.74,2.55]:direction):null;
+    const own=model.diely&&!detail&&!plaque?fitted(key==='angle'&&outside?[1.5,1.16,2.55]:direction):null;
     if(own)focus.copy(own.focus);
     controls.maxDistance=own?Math.max(7,own.distance*1.2):7;
-    const end=new T.Vector3().fromArray(own&&key==='angle'&&outside?[1.5,.74,2.55]:direction).normalize()
+    const end=new T.Vector3().fromArray(own&&key==='angle'&&outside?[1.5,1.16,2.55]:direction).normalize()
       .multiplyScalar(detail?detailDistance*(mobile?1.24:1):own?own.distance:distance());
     const fromFocus=controls.target.clone(), from=new T.Spherical().setFromVector3(camera.position.clone().sub(fromFocus));
     const to=new T.Spherical().setFromVector3(end);
