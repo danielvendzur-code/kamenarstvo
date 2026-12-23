@@ -1,0 +1,52 @@
+# Ako vzniká ukážka z fotografie
+
+Cieľ: majiteľ kamenárstva na prvý pohľad spozná vlastnú realizáciu a nenájde chybu. Radšej dve výnimočné firmy ako desať priemerných.
+
+## Príprava
+- Súkromný pracovný priečinok mimo repozitára: `export STUDIO_PRACA=/cesta/praca`. V ňom kľúče (`kluce/`), fotky, zdroje modelov, rendery a výstupy. **Nič z neho sa necommituje.**
+- Python: `numpy scipy opencv-python-headless pillow shapely manifold3d mapbox_earcut cryptography`. Prehliadač a Playwright sú v prostredí.
+- Server: `cd studio && python3 -m http.server 8123 --bind 127.0.0.1` (skripty rátajú s portom 8123).
+- Vyskúšaj `python3 studio/nastroje/vzor_model.py skuska`, vzniknú tri rendery vymysleného modelu. Zdroj je zároveň vzor formátu.
+
+## Priečinok firmy `STUDIO_PRACA/<firma>/`
+| súbor | obsah |
+|---|---|
+| `foto/<č>.jpg` | fotografia realizácie v plnom rozlíšení |
+| `m/<model>.py` | zdroj modelu |
+| `<model>.siet.json`, `<model>.kam.json` | exportovaná sieť a kamera fotky (`nk(c,KAM)` z `uloha.py`) |
+| `modely.json` | zoznam: `siet, id, nazov, foto, kamen, stela?, pismo, rozmaz:[[x0,y0,x1,y1]]` |
+| `materialy*.json`, `kamene.json` | recepty kameňov a poradie v ponuke |
+| `firma.json` | `slug, logo, firma{nazov,telefon,email,web,adresa}, tema{…}, menu{home,gallery,contact}` |
+| `pdf.json` | texty do porovnávacích PDF |
+
+## Postup pre jeden model
+1. **Kamera** (`kalib.py`): z pravých uhlov spodnej stavby. X vpravo, Y hore, Z k nohám, šírka dosky = 1.
+2. **Obrys** (`rekt.py`, `crop.py`): vyrovnaj rovinu čela, málo riadiacich bodov, skutočné rohy ako rohy. Over `drat.py` a `meraj.py` (medián, P95, max, IoU). Zakryté miesta maskuj a priznaj.
+3. **Celý hrob**: stela, soklík, doska s nameranou hranou, telo, soklová platňa, škáry. Žiadna univerzálna spodná stavba. Aj dvojhrob a urnový.
+4. **Reliéf ako geometria** (`geo.py`): presné booleovské rezy, klenby, vrstvy. Nikdy plochá silueta.
+5. **Kameň** (nižšie).
+6. `kontrola.py <firma> <model> [a|b]` vytvorí 13 kontrolných záberov, `par.py` dá fotku vedľa renderu.
+7. Oprava a znova, kým vidno odstrániteľnú chybu.
+
+Potom `F=<firma> nahlady.py`, `konfig.py <firma>`, `matica.cjs`, `okraj.cjs`, `dopyt.cjs` a `pdf.py`.
+
+## Na čo prišli audity
+- Rovné čelo musí byť samostatný diel s `lice:1`, inak chýba nápis. `lice.obrys` nesmie zasiahnuť ornament. `lice.pas:[dole,hore]` posúva nápis, `lice.siroke:1` je pre nízky široký kameň.
+- Hrany dosiek a stely zaobli alebo zraz podľa fotky. Ostrý kváder vyzerá ako hračka.
+- Skosenie nikdy nevzorkuj nahrubo, vznikajú zuby. Rež booleovsky.
+- `odraz` patrí práve jednej ploche, tej, v ktorej sa na fotke zrkadlí stela. Číslo je sila odrazu (1 bežne, 2 až 3 pri tmavej leštenej doske).
+- `tien` je len jemný dotyk dvoch dielov, nikdy nie na celej tenkej platni.
+- Najčastejšia výhrada bola rozdielny odtieň dosky, soklíka a bokov. Rieši ju `"lesk": true` v recepte kameňa.
+- Smer žíl over na fotke zvlášť na doske a zvlášť na stele: `smer` v recepte, `smer` pri diele stely.
+- Farbu kameňa porovnaj číselne: medián RGB na rovnakých miestach fotky a renderu.
+- Druh písma a farbu nápisu urči podľa fotky (`pismo` v `modely.json`).
+- Odlesk, tieň, kvety a lampáše nie sú geometria.
+
+## Recept kameňa
+`textura` (z `assets/kamene`), `mierkaZrna` (väčšie = jemnejšie), `kontrast`, `sytost`, `zosvetlenie`, `smer`, `farba`, `lesk`. Ak textúra nesedí, doplň generátor v `assets/kamene/generuj.py`. Používaj obchodný názov kameňa z webu firmy; ak sa nedá overiť, neutrálny názov podľa vzhľadu.
+
+## Nikdy
+- Do repozitára nešifrovaná konfigurácia, kľúč, súkromný odkaz, kontakty ani fotografie. Commituje sa len výstup `konfig.py`.
+- Mená, portréty a dátumy zosnulých v modeli ani v podkladoch. Rozmaž ich cez `rozmaz`, aj na susedných hroboch.
+- Vymyslené kontakty, odoslané e-maily, zmena DNS alebo nasadenie bez súhlasu majiteľa projektu.
+- Zmena spoločného renderera bez regresie: `regres.cjs 8123 <výstup> vzor` pred zmenou a po nej, rozdiel musí byť 0.

@@ -71,8 +71,10 @@ function engraving(mesh,lines,font,finish,anisotropy,resolution,field=mesh.userD
   function texture(canvas){
     const map=new T.CanvasTexture(canvas);map.anisotropy=anisotropy;return map;
   }
-  const [color,metalness,roughness]=finishes[finish]??finishes.zlata;
   const original=mesh.material,base=Array.isArray(original)?original[0]:original,material=base.clone();
+  // On a pale polished stone the gilding is read by its depth: old gold instead of bright.
+  const pale=base.userData.gloss&&base.userData.luma>.5;
+  const [color,metalness,roughness]=pale&&finish==='zlata'?[0x8a5a14,.22,.42]:finishes[finish]??finishes.zlata;
   const maps=[texture(mask),texture(height)];
   material.customProgramCacheKey=()=>base.customProgramCacheKey()+'-engraved';
   material.onBeforeCompile=(shader,renderer)=>{

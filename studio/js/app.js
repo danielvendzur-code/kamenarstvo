@@ -59,9 +59,10 @@ async function start(){
     const root=document.documentElement.style,round=Number(tema.zaoblenie)||0,r=round<=4?0:Math.min(Math.round(round*.7),10);
     root.setProperty('--d-r',r+'px');
     root.setProperty('--d-br',parseFloat(tema.buttonRadius)>=20?'999px':r+'px');
-    root.setProperty('--d-serif',['Playfair','Cinzel','Marcellus'].includes(tema.pismoNadpis)?tema.pismoNadpis:'Cormorant');
+    root.setProperty('--d-serif',['Playfair','Cinzel','Marcellus','Georgia'].includes(tema.pismoNadpis)?tema.pismoNadpis:'Cormorant');
     // A typeface with a single weight is never thickened by the browser; it also carries the collection's titles.
     if(tema.pismoNadpis==='Marcellus')document.documentElement.classList.add('single-weight');
+    if(tema.pismoNadpis==='Georgia')document.documentElement.classList.add('firm-head');
     // On phones the header sits above the scene; on wider screens it floats over a blurred strip.
     if(collection||matchMedia('(max-width:760px)').matches)document.querySelector('.layout').before(document.querySelector('.scene-header'));
   }

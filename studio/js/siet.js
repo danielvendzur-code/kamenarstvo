@@ -56,8 +56,9 @@ const metals={zlato:{color:0xc49a4a,metalness:.72,roughness:.34},striebro:{color
 // (h below zero: downwards, as under an overhanging cover) and s is the share lost at the contact.
 // Carved covers also take a wider normal bias, so a shallow cut never catches the raster of its own shadow.
 const CONTACTS=8;
-function grounded(base,{tien,kryt}){
-  if(!tien&&!kryt||!base.isMeshPhysicalMaterial)return base;
+// `smer` (degrees) turns the grain of this one part, as when the stele was cut from another block than the cover.
+function grounded(base,{tien,kryt,smer}){
+  if(!tien&&!kryt&&smer==null||!base.isMeshPhysicalMaterial)return base;
   const material=base.clone();material.userData={...base.userData};
   const key=base.customProgramCacheKey();
   // The values travel as uniforms, so every model shares one compiled program.
@@ -67,6 +68,7 @@ function grounded(base,{tien,kryt}){
   material.customProgramCacheKey=()=>key+(code?'t':'')+(kryt?'k':'');
   material.onBeforeCompile=(shader,renderer)=>{
     base.onBeforeCompile(shader,renderer);
+    if(smer!=null)shader.uniforms.stoneTurn={value:smer*Math.PI/180};
     if(kryt)shader.vertexShader=shader.vertexShader.replace('#include <shadowmap_vertex>',T.ShaderChunk.shadowmap_vertex.replaceAll('directionalLightShadows[ i ].shadowNormalBias','0.0045'));
     if(code){
       shader.uniforms.contacts={value:contacts};

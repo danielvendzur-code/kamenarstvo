@@ -22,13 +22,14 @@ export function vytvorZulu(stone,{satin=false,mirror=null,strength=1}={}){
   // polish so their grain and the lettering stay readable.
   const hex=parseInt((stone.farba??'#555555').slice(1),16);
   const luma=(.2126*(hex>>16&255)+.7152*(hex>>8&255)+.0722*(hex&255))/255;
-  const dark=luma<.09;
+  // `lesk` gives a lighter stone the same full polish on every face, plinth and sides included.
+  const gloss=stone.lesk===true,dark=luma<.09||gloss;
   const material=new T.MeshPhysicalMaterial({
     color:0xffffff,roughness:satin?.85:dark?.075:.19,ior:1.53,metalness:0,
     clearcoat:satin?.02:dark?.42:.16,clearcoatRoughness:.05,fog:false
   });
-  material.userData.mirrorsGarden=dark&&!satin;material.userData.luma=luma;
-  material.customProgramCacheKey=()=>mirror?'granite-planar':satin?'granite-satin':'granite-polished';
+  material.userData.mirrorsGarden=dark&&!satin;material.userData.luma=luma;material.userData.gloss=gloss;
+  material.customProgramCacheKey=()=>(mirror?'granite-planar':satin?'granite-satin':'granite-polished')+(gloss&&!mirror&&!satin?'-gloss':'');
   material.onBeforeCompile=shader=>{
     shader.uniforms.stoneLift={value:stone.zosvetlenie??0};
     shader.uniforms.stoneScale={value:stone.mierkaZrna??1};
@@ -77,6 +78,7 @@ export function vytvorZulu(stone,{satin=false,mirror=null,strength=1}={}){
         'vec4 envMapColor = textureCubeUV( envMap, reflectVec, roughness );',
         `vec4 envMapColor=textureCubeUV(envMap,reflectVec,roughness);
          float upright=1.0-abs(inverseTransformDirection(normal,viewMatrix).y);
+         ${gloss?'envMapColor.rgb=mix(vec3(dot(envMapColor.rgb,vec3(.2126,.7152,.0722))),envMapColor.rgb,.45);':''}
          envMapColor.rgb*=mix(.38,1.25,upright);`);
       shader.fragmentShader=shader.fragmentShader.replace('#include <envmap_physical_pars_fragment>',ibl);
     }

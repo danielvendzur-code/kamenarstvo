@@ -460,28 +460,25 @@ def indian_aurora(rng):
     return rgb, 94 + 20*(crystals(rng,650,x,y,.8)-.5), 82, (700, 700)
 
 def viscon_zilkovany(rng):
-    # Viscon White: milky blue-grey feldspar with soft grey clouds and thin frayed mica veins, all running one way.
-    warp = flow(rng,2,2,Y,X)
-    v = Y + .035*warp + .006*flow(rng,7,5,Y,X)
-    u = X + .05*flow(rng,2,2,Y,X)
-    cloud, beds = flow(rng,7,1,v,u), flow(rng,30,2,v,u)
-    vein, hair, gate = flow(rng,46,2,v,u), flow(rng,105,5,v,u), flow(rng,8,5,v,u)
-    x, y = jittered(rng, .0013)
-    ids, _ = cells(rng, 420, (1.8, 1))
-    fine_ids, _ = cells(rng, 900, (1.8, 1))
-    tone, = per_cell(rng, ids, 1)
-    f_tone, f_kind = per_cell(rng, fine_ids, 2)
-    rgb = lerp([172,178,184], [214,218,221], .70*tone + .30*np.clip(.55 + .3*beds, 0, 1))
-    grey = np.clip((seed_value(.8*cloud + .7*beds, ids) + .5*(tone-.5) - .25)/1.5, 0, 1)
-    rgb = blend(rgb, grey*.70, [138,146,154])
-    # Veins are the crests of a strongly stretched field; the gate opens them only here and there, so they swell and die out.
-    near = .8*np.clip((vein + .6*gate - 1.75)/1.0, 0, .75) + .75*np.clip((hair + .7*gate - 1.2)/1.0, 0, 1)
-    dark = np.clip((seed_value(near, fine_ids) + .75*(f_kind-.5) - .42)*2.6, 0, 1)
-    pepper = np.clip((f_kind - (.915 - .07*grey))*30, 0, 1)*.6
-    m = gaussian_filter(np.maximum(dark*.46, pepper), .7, mode='wrap')
-    rgb = blend(rgb, m, 0) + m[...,None]*lerp([66,72,78], [118,124,129], f_tone)
-    rgb = at_rgb(rgb, x, y) + rng.normal(0,1,(N,N)).astype('f')[...,None]*1.6
-    return rgb, 94 + 20*(crystals(rng,650,x,y,.8)-.5), 82, (700, 700)
+    # Cool white gneissic granite: a fine even grain, faint level clouding and scattered short dark mica
+    # streaks, thin and broken, all running one way.
+    warp=.012*fbm(rng,3,3,Y,X); y,x=Y+warp,X+.5*warp
+    grain=crystals(rng,520,X,Y,.7); fine=crystals(rng,900,X,Y,.6)
+    cloud=gaussian_filter(rng.standard_normal((N,N)).astype('f'),(16,120),mode='wrap'); cloud/=cloud.std()
+    rgb=np.array([178,192,208],'f')+(26*(grain-.5)+14*(fine-.5)+6*cloud)[...,None]
+    mica=np.clip((grain-.93)*12,0,1)*.45
+    rgb+=mica[...,None]*(np.array([104,110,116])-rgb)
+    def streaks(thin,length,level,sharp):
+        f=gaussian_filter(rng.standard_normal((N,N)).astype('f'),(thin,length),mode='wrap'); f/=f.std()
+        f=map_coordinates(f,[(y%1)*N,(x%1)*N],order=1,mode='grid-wrap')
+        # Streaks gather in loose swarms rather than covering the slab evenly.
+        swarm=gaussian_filter(rng.standard_normal((N,N)).astype('f'),(70,150),mode='wrap'); swarm/=swarm.std()
+        return np.clip((f-level+.55*swarm)*sharp,0,1)
+    dark=np.maximum(streaks(2.4,50,2.25,1.1),.8*streaks(3.8,95,2.6,1.0))*(.55+.45*grain)
+    soft=streaks(7,130,1.5,.55)
+    rgb+=(.22*soft)[...,None]*(np.array([142,152,163])-rgb)
+    rgb+=(.66*dark)[...,None]*(np.array([72,79,90])-rgb)
+    return rgb, 94 + 20*(grain-.5), 82, (700, 700)
 
 def impala_jemna(rng):
     # Impala of the fine, neutral kind: even blue-grey plagioclase and black pyroxene, two to three millimetres.
