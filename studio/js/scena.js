@@ -48,14 +48,14 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
   scene.background=panorama;scene.backgroundBlurriness=0.17;
   scene.fog=new T.FogExp2(0xeee8dc,.12);
   let fastMotion=false;
-  function coverFace(geometry){
+  function coverFace(geometry,strength=1){
     // The cover's mirror renders the whole cemetery again; on the matte polish 1024 is as sharp as 2048 and four times cheaper.
     const size=mobile?640:1024;
     const face=new Reflector(geometry,{
       textureWidth:size,textureHeight:size,clipBias:0,multisample:0
     });
     const captureMaterial=face.material;
-    face.material=vytvorZulu(stone,{mirror:captureMaterial.uniforms});
+    face.material=vytvorZulu(stone,{mirror:captureMaterial.uniforms,strength});
     captureMaterial.dispose();
     const capture=face.onBeforeRender;
     face.onBeforeRender=(renderer,scene,camera)=>{

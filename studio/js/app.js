@@ -486,8 +486,9 @@ async function start(){
     const twoStone=isStudioProfile(profile.value) && syncEditor.state().nameAt!=='slab' && definition(product.value,profile.value).dvojfarebny;
     const material=twoStone?steleStone():null;
     const stone=material||catalog.kamene[stoneId];
-    // The firm's own work can settle it: a stone marked `pismoPevne` keeps the lettering seen on the photograph.
-    if(stone.pismoPevne)return stone.odporucanePismo;
+    // In the stone it was photographed in, a measured model keeps the lettering of the photograph.
+    const own=ukazka?.pismoTvarov?.[profile.value];
+    if(own&&stoneId===ukazka.kameneTvarov?.[profile.value])return own;
     // Otherwise a pale stone takes dark lettering, whatever else is suggested.
     const hex=parseInt((stone.farba??'#000000').slice(1),16);
     const light=(.2126*(hex>>16&255)+.7152*(hex>>8&255)+.0722*(hex&255))/255>.45;

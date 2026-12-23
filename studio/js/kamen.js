@@ -17,7 +17,7 @@ export function loadStone(stone){
   }
   return maps.get(id).then(pair=>{stone.maps=pair;});
 }
-export function vytvorZulu(stone,{satin=false,mirror=null}={}){
+export function vytvorZulu(stone,{satin=false,mirror=null,strength=1}={}){
   // Dark granites polish to a near mirror (their beauty is the reflection); lighter ones keep a softer
   // polish so their grain and the lettering stay readable.
   const hex=parseInt((stone.farba??'#555555').slice(1),16);
@@ -84,14 +84,15 @@ export function vytvorZulu(stone,{satin=false,mirror=null}={}){
       // The reflected scene replaces incident specular radiance. The physical
       // shader still applies its dielectric Fresnel, grain and clear coat once.
       shader.uniforms.reflectedScene=mirror.tDiffuse;
+      shader.uniforms.mirrorStrength={value:.40*strength};
       shader.uniforms.mirrorMatrix=mirror.textureMatrix;
       shader.vertexShader='uniform mat4 mirrorMatrix; varying vec4 mirrorUV;\n'+
         shader.vertexShader.replace('#include <begin_vertex>',
           '#include <begin_vertex>\nmirrorUV=mirrorMatrix*vec4(position,1.0);');
       const ibl=T.ShaderChunk.envmap_physical_pars_fragment.replace(
         'vec4 envMapColor = textureCubeUV( envMap, reflectVec, roughness );',
-        'vec4 envMapColor = texture2DProj(reflectedScene,mirrorUV) * 0.40;');
-      shader.fragmentShader='uniform sampler2D reflectedScene; varying vec4 mirrorUV;\n'+
+        'vec4 envMapColor = texture2DProj(reflectedScene,mirrorUV)*mirrorStrength;');
+      shader.fragmentShader='uniform sampler2D reflectedScene; uniform float mirrorStrength; varying vec4 mirrorUV;\n'+
         shader.fragmentShader.replace('#include <envmap_physical_pars_fragment>',ibl);
     }
   };

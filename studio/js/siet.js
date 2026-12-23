@@ -90,8 +90,9 @@ export function build(parts,{stones,coverFace,scale=1}){
     group.add(mesh);
     if(part.hore){
       // The flat top is one plane: it mirrors the stele and the sky as a polished slab does.
+      // `odraz` is how strongly, 1 being the usual polish.
       const top=solid(part.hore,part.zlom,scale);top.clearGroups();
-      const face=part.odraz?coverFace(top):new T.Mesh(top,material);
+      const face=part.odraz?coverFace(top,part.odraz):new T.Mesh(top,material);
       face.position.copy(mesh.position);face.rotation.copy(mesh.rotation);face.receiveShadow=true;
       face.userData.part='cover';
       if(part.pole)face.userData.coverField=Object.fromEntries(Object.entries(part.pole).map(([k,v])=>[k,v*scale]));
