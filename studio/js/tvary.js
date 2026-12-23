@@ -417,8 +417,8 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
     stela.position.set(place.x??0,bottom,place.z!=null?place.z-hrubka*scale:z-hrubka*scale/2);
     const face=stela.children.find((mesh,i)=>diely[i].lice)??stela.children[0];
     const points=list=>list.map(([x,y])=>new T.Vector2(x*scale,y*scale));
-    face.userData.face={left:lice.lava*scale,right:lice.prava*scale,height:lice.vyska*scale,z:lice.z*scale,contour:points(lice.obrys),
-      ...(lice.pas?{pas:lice.pas}:{}),
+    face.userData.face={left:lice.lava*scale,right:lice.prava*scale,height:lice.vyska*scale,z:lice.z*scale,contour:points([...lice.obrys,lice.obrys[0]]),
+      ...(lice.pas?{pas:lice.pas}:{}),...(lice.siroke?{siroke:true}:{}),
       ...(type==='dvojhrob'&&lice.stlpce?{columns:lice.stlpce.map(([a,b])=>[a*scale,b*scale])}:{})};
     group.add(stela);
     return stela;

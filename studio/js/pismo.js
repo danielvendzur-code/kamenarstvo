@@ -216,6 +216,18 @@ export function personalizuj(monument,state,selection,model,aniso,resolution,sto
       state.epitaph.split(/\r?\n/).slice(0,2).forEach((line,i)=>lettering.push(
         [line,soloLeaf&&!onLeaf(nameAt,index,0)?.44+i*.14:.78+i*.10,soloLeaf?.12:.084,verseCenter,verseSpan]));
     }
+    if(field.siroke){
+      // A low, wide block (a plinth that carries the text) reads as rows: name and verse left, dates right.
+      const verse=verseAt==='face'?state.epitaph.replace(/\s*\r?\n\s*/g,' '):'',named=nameAt==='face'?people:[],nameOf=p=>[p.first,p.last].filter(Boolean).join(' ');
+      lettering.length=0;
+      if(named.length>1){
+        named.forEach((p,i)=>lettering.push([nameOf(p),.22,.30,(i+.5)/named.length,1/named.length],[datesOf(p),.53,.19,(i+.5)/named.length,1/named.length]));
+        lettering.push([verse,.83,.19,.5,1]);
+      }else if(named.length){
+        const [p]=named,dated=p.birth||p.death,[c,w]=dated?[.35,.70]:[.5,1];
+        lettering.push([nameOf(p),verse?.30:.5,.40,c,w],[p.birth&&'* '+p.birth,.3001,.26,.85,.30],[p.death&&'† '+p.death,.7401,.26,.85,.30],[verse,.74,.27,c,w]);
+      }else lettering.push([verse,.5,.34,.5,1]);
+    }
     if(lettering.some(([value])=>value))group.userData.release.push(engraving(mesh,lettering,state.font,state.finish,aniso,resolution,field));
     if(index===0){
       const contour=mesh.userData.face.contour;

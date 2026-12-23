@@ -1,4 +1,11 @@
 @font-face {
+  font-family: 'Marcellus';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../fonts/Marcellus.woff2') format('woff2');
+}
+@font-face {
   font-family: 'Raleway';
   font-style: normal;
   font-weight: 400 800;
@@ -536,7 +543,7 @@ html.plus.collection #review{text-transform:none;letter-spacing:0;border-bottom-
 html.plus.collection aside:has([data-step="1"]:not([hidden]) #profile-field:not([hidden])){
   --ink:var(--hlavickaText);--d-paper:var(--hlavicka);--d-muted:color-mix(in srgb,var(--ink) 76%,var(--d-paper));
   --d-line:color-mix(in srgb,var(--ink) 19%,var(--d-paper));--d-accent:var(--hlavickaLinka);
-  --d-fill:var(--hlavickaText);--d-fill-ink:var(--hlavicka);color:var(--ink);background:var(--d-paper)}
+  --d-fill:var(--panelVypln,var(--hlavickaText));--d-fill-ink:var(--panelVyplnText,var(--hlavicka));color:var(--ink);background:var(--d-paper)}
 html.plus.collection #profile.cards label{background:color-mix(in srgb,var(--hlavickaText) 9%,var(--hlavicka));color:var(--hlavickaText)}
 html.plus.collection #profile.cards label span{color:inherit}
 html.plus.collection #profile.cards label:has(:checked){background:var(--buttonFill);border-color:var(--hlavickaLinka)}
@@ -643,3 +650,8 @@ html.plus.client-preview #product input[value="jednohrob"] + img{content:var(--t
 html.plus.client-preview #product input[value="dvojhrob"] + img{content:var(--typ-dvojhrob,normal)}
 html.plus.client-preview #product input[value="urnovy"] + img{content:var(--typ-urnovy,normal)}
 html.plus.client-preview #product input[value="detsky"] + img{content:var(--typ-detsky,normal)}
+
+/* A firm whose website runs on one single-weight typeface keeps it through the whole configurator. */
+html.single-weight{font-synthesis:none}
+html.single-weight.plus.collection :is(#step-title,#review,.firm-nav a){font-family:var(--d-head)}
+@media(min-width:761px){html.single-weight.plus.collection .layout #step-scroll{padding-inline:var(--d-pad)}}

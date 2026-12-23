@@ -27,6 +27,11 @@ STONES = {
     'imperial-red': None,
     'orion': None,
     'hneda-zrnita': None,
+    'vanga-red': None,
+    'indian-aurora': None,
+    'viscon-zilkovany': None,
+    'impala-jemna': None,
+    'cervenohneda': None,
 }
 FIRST = list(STONES)[:6]
 
@@ -404,7 +409,89 @@ def hneda_zrnita(rng):
     rgb, rough = mineral_mosaic(rng, 340, [(.46,[132,112,82],[172,150,112]),(.20,[146,108,90],[178,138,116]),(.18,[104,100,94],[138,134,126]),(.16,[26,23,20],[58,50,42])])
     return rgb, rough, 86
 
+def vanga_red(rng):
+    # Vanga: orange-red microcline packed tightly, smoky quartz and short black mica streaks that all lie one way.
+    x, y = jittered(rng, .0010)
+    # A larger row spacing keeps every crystal low and long: the grain runs level, without reading as bands.
+    ids, edge = cells(rng, 330, (2.3, 1), 160)
+    fine_ids, _ = cells(rng, 620, (2.0, 1))
+    tone, kind = per_cell(rng, ids, 2)
+    f_tone, f_kind = per_cell(rng, fine_ids, 2)
+    drift = flow(rng, 26, 7, Y + .03*X, X)
+    rgb = lerp([116,42,29], [178,78,54], .7*tone + .3*f_tone + .07*drift)
+    quartz = (kind > .80)*1.
+    rgb = blend(rgb, quartz*.75, 0) + (quartz*.75)[...,None]*lerp([88,54,48], [128,88,78], f_tone)
+    mica = np.clip((f_kind - (.86 - .035*seed_value(drift, fine_ids)))*30, 0, 1)
+    clot = np.clip((.062 + .018*seed_value(drift, ids) - kind)*60, 0, 1)
+    dark = gaussian_filter(np.maximum(mica*.8, clot*.9), .6, mode='wrap')
+    rgb = blend(rgb, dark, 0) + dark[...,None]*lerp([28,17,17], [66,36,33], f_tone)
+    rgb = blend(rgb, gaussian_filter(edge, .7, mode='wrap')*.12, [40,16,12])
+    rgb = at_rgb(rgb, x, y) + rng.normal(0,1,(N,N)).astype('f')[...,None]*1.8
+    return rgb, 94 + 20*(crystals(rng,700,x,y,.8)-.5), 82
+
+def indian_aurora(rng):
+    # Indian Aurora: a mauve-grey fine gneiss crossed by frayed salmon veins and a little dark mica.
+    warp = flow(rng,2,2,Y,X)
+    v = Y + .030*warp + .006*flow(rng,6,5,Y,X)
+    u = X + .05*flow(rng,2,2,Y,X)
+    broad, veins, thin = flow(rng,6,1,v,u), flow(rng,24,2,v,u), flow(rng,80,5,v,u)
+    x, y = jittered(rng, .0012)
+    ids, _ = cells(rng, 430, (1.7, 1))
+    fine_ids, _ = cells(rng, 820, (1.5, 1))
+    tone, = per_cell(rng, ids, 1)
+    f_tone, f_kind = per_cell(rng, fine_ids, 2)
+    rgb = lerp([104,90,89], [148,131,128], .6*tone + .4*np.clip(.5 + .25*thin, 0, 1))
+    # Colour soaks in gradually; single crystals decide where it ends, so no vein has a drawn outline.
+    salmon = np.clip((seed_value(.62*broad + .75*veins + .30*thin, ids) + .7*(tone-.5) - .28)/1.05, 0, 1)
+    rgb = blend(rgb, salmon*.86, 0) + (salmon*.86)[...,None]*lerp([122,70,60], [172,112,98], f_tone)
+    pale = np.clip((seed_value(-.5*broad + .7*thin, ids) + .6*(tone-.5) - .75)/1.1, 0, 1)*(1-salmon)
+    rgb = blend(rgb, pale*.30, [182,170,166])
+    mica = np.clip((f_kind - (.90 - .05*np.clip(seed_value(-veins - .6*broad, fine_ids), -1, 1.4)))*22, 0, 1)*(1-.5*salmon)
+    rgb = blend(rgb, mica*.75, 0) + (mica*.75)[...,None]*lerp([52,45,46], [92,80,80], f_tone)
+    rgb = np.stack([gaussian_filter(rgb[...,c], .6, mode='wrap') for c in range(3)], -1)
+    rgb = at_rgb(rgb, x, y) + rng.normal(0,1,(N,N)).astype('f')[...,None]*1.8
+    return rgb, 94 + 20*(crystals(rng,650,x,y,.8)-.5), 82, (700, 700)
+
+def viscon_zilkovany(rng):
+    # Viscon White: milky blue-grey feldspar with soft grey clouds and thin frayed mica veins, all running one way.
+    warp = flow(rng,2,2,Y,X)
+    v = Y + .035*warp + .006*flow(rng,7,5,Y,X)
+    u = X + .05*flow(rng,2,2,Y,X)
+    cloud, beds = flow(rng,7,1,v,u), flow(rng,30,2,v,u)
+    vein, hair, gate = flow(rng,46,2,v,u), flow(rng,105,5,v,u), flow(rng,8,5,v,u)
+    x, y = jittered(rng, .0013)
+    ids, _ = cells(rng, 420, (1.8, 1))
+    fine_ids, _ = cells(rng, 900, (1.8, 1))
+    tone, = per_cell(rng, ids, 1)
+    f_tone, f_kind = per_cell(rng, fine_ids, 2)
+    rgb = lerp([186,191,195], [220,223,225], .62*tone + .38*np.clip(.55 + .3*beds, 0, 1))
+    grey = np.clip((seed_value(.8*cloud + .7*beds, ids) + .5*(tone-.5) - .25)/1.5, 0, 1)
+    rgb = blend(rgb, grey*.62, [140,147,153])
+    # Veins are the crests of a strongly stretched field; the gate opens them only here and there, so they swell and die out.
+    near = .8*np.clip((vein + .6*gate - 1.75)/1.0, 0, .75) + .75*np.clip((hair + .7*gate - 1.2)/1.0, 0, 1)
+    dark = np.clip((seed_value(near, fine_ids) + .75*(f_kind-.5) - .42)*2.6, 0, 1)
+    pepper = np.clip((f_kind - (.955 - .05*grey))*30, 0, 1)*.6
+    m = gaussian_filter(np.maximum(dark*.62, pepper), .7, mode='wrap')
+    rgb = blend(rgb, m, 0) + m[...,None]*lerp([66,72,78], [118,124,129], f_tone)
+    rgb = at_rgb(rgb, x, y) + rng.normal(0,1,(N,N)).astype('f')[...,None]*1.6
+    return rgb, 94 + 20*(crystals(rng,650,x,y,.8)-.5), 82, (700, 700)
+
+def impala_jemna(rng):
+    # Impala of the fine, neutral kind: even blue-grey plagioclase and black pyroxene, two to three millimetres.
+    rgb, rough = mineral_mosaic(rng, 540, [(.60,[62,65,69],[98,102,107]),(.06,[112,116,121],[140,144,149]),(.34,[24,25,28],[48,50,54])], (1,1.25), grain_jitter=.0009)
+    return rgb, rough, 74
+
+def cervenohneda(rng):
+    # An even brown-red granite: wine-brown feldspar, a few paler pink grains, fine black mica.
+    rgb, rough = mineral_mosaic(rng, 470, [(.70,[88,46,42],[124,70,63]),(.12,[128,84,76],[160,112,101]),(.18,[36,22,22],[66,40,38])], (1,1.2), grain_jitter=.0010)
+    return rgb, rough, 78
+
 RECIPES = {
+    'vanga-red': vanga_red,
+    'indian-aurora': indian_aurora,
+    'viscon-zilkovany': viscon_zilkovany,
+    'impala-jemna': impala_jemna,
+    'cervenohneda': cervenohneda,
     'hneda-zrnita': hneda_zrnita,
     'tan-brown': tan_brown,
     'impala': impala,

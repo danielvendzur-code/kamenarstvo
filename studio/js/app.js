@@ -59,7 +59,9 @@ async function start(){
     const root=document.documentElement.style,round=Number(tema.zaoblenie)||0,r=round<=4?0:Math.min(Math.round(round*.7),10);
     root.setProperty('--d-r',r+'px');
     root.setProperty('--d-br',parseFloat(tema.buttonRadius)>=20?'999px':r+'px');
-    root.setProperty('--d-serif',['Playfair','Cinzel'].includes(tema.pismoNadpis)?tema.pismoNadpis:'Cormorant');
+    root.setProperty('--d-serif',['Playfair','Cinzel','Marcellus'].includes(tema.pismoNadpis)?tema.pismoNadpis:'Cormorant');
+    // A typeface with a single weight is never thickened by the browser; it also carries the collection's titles.
+    if(tema.pismoNadpis==='Marcellus')document.documentElement.classList.add('single-weight');
     // On phones the header sits above the scene; on wider screens it floats over a blurred strip.
     if(collection||matchMedia('(max-width:760px)').matches)document.querySelector('.layout').before(document.querySelector('.scene-header'));
   }
@@ -319,10 +321,15 @@ async function start(){
     const light=((hex>>16&255)*.2126+(hex>>8&255)*.7152+(hex&255)*.0722)/255>.42;
     return catalog.kamene[light?'absolute-black':'viscont-white']??catalog.kamene[stoneId];
   }
+  // The second granite of a measured realization is the one in its photograph, until the visitor picks another.
+  const steleStone=()=>{
+    const own=profile.value==='atelierovy'?ukazka:variants?.[profile.value];
+    return catalog.kamene[accentId??(own?.diely?own.zostava?.kamenStely:null)];
+  };
   const modelFor=()=>{
     const model={...definition(product.value,profile.value),druhyKamen:companion(),remeslo:plus};
     // A firm's two-stone model takes the chosen accent for its stele.
-    if(accentId&&model.dvojfarebny)model.kamenStely=catalog.kamene[accentId];
+    if(model.dvojfarebny)model.kamenStely=steleStone();
     return model;
   };
   // The neighbouring graves are cut from the two granites most seen on Slovak cemeteries.
@@ -442,7 +449,7 @@ async function start(){
     // The second stone, when the design has one: the firm's stele or the chosen accent.
     const own=isStudioProfile(state.shape)&&definition(state.type,state.shape).dvojfarebny;
     const chosen=state.accent&&catalog.kamene[state.accent];
-    if(own){if(!chosen)return null;const name=chosen.nazov;return name===catalog.kamene[state.stone].nazov?null:t.face+' '+name;}
+    if(own){const stele=chosen||steleStone();if(!stele)return null;const name=stele.nazov;return name===catalog.kamene[state.stone].nazov?null:t.face+' '+name;}
     if(chosen&&(['dvojfarebna','oblukova-dvojfarebna'].includes(state.cover)||accentShapes.includes(state.shape)))return t.accent+' '+chosen.nazov;
     return null;
   });
@@ -477,7 +484,7 @@ async function start(){
   }
   function recommendedInk(){
     const twoStone=isStudioProfile(profile.value) && syncEditor.state().nameAt!=='slab' && definition(product.value,profile.value).dvojfarebny;
-    const material=twoStone&&accentId?catalog.kamene[accentId]:null;
+    const material=twoStone?steleStone():null;
     const stone=material||catalog.kamene[stoneId];
     // A pale stone always takes dark lettering, whatever else is suggested.
     const hex=parseInt((stone.farba??'#000000').slice(1),16);
@@ -629,6 +636,9 @@ async function start(){
       const src=previews?.[input.value];
       img.hidden=!src;
       if(src&&img.getAttribute('src')!==src)img.src=src;
+      // A measured realization states its own footprint, not the catalogue's.
+      const size=realization(profile.value,input.value)?.rozmery,dim=input.closest('label').querySelector('small');
+      if(size&&dim)dim.textContent=[size.sirka,size.dlzka].map(v=>Math.round(v*100)).join(' × ')+' '+t.unit;
     }
   }
   function goV(v,move=true,direction=1){
