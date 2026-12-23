@@ -666,6 +666,29 @@ html.firm-head.plus.collection #step-title{font-family:var(--d-head);font-weight
   html.plus:root #samples{grid-template-columns:repeat(5,minmax(0,1fr))!important}
 }
 
+/* Models measured from the firm's own graves: every card carries its name, one clear ring marks the choice and the
+   cards stand on the same edges as the steps above and the button below. */
+html.own-models.large-gallery .choosing-model #profile.cards label{
+  position:relative;display:flex;flex-direction:column;padding:0;overflow:hidden;border:1px solid var(--d-line);
+  background:var(--nahladPozadie);color:var(--ink);box-shadow:none}
+html.own-models.large-gallery .choosing-model #profile.cards label img{border-radius:0;object-fit:contain;background:var(--nahladPozadie)}
+html.own-models.large-gallery .choosing-model #profile.cards label span{
+  position:static;width:auto;height:auto;clip-path:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;align-self:stretch;
+  padding:8px 10px 9px;background:var(--hlavicka);color:var(--hlavickaText);font:600 14px/18px var(--d-text);text-align:left}
+html.own-models.large-gallery .choosing-model #profile.cards label:has(:checked){
+  border-color:var(--buttonFill);background:var(--nahladPozadie);box-shadow:0 0 0 2px var(--buttonFill);outline:0}
+html.own-models.large-gallery .choosing-model #profile.cards label:has(:checked) span{background:var(--buttonFill);color:var(--buttonInk,#fff)}
+html.own-models.large-gallery .choosing-model #profile.cards label:has(:focus-visible){outline:3px solid var(--d-accent);outline-offset:4px}
+html.own-models.single-weight.large-gallery .choosing-model #profile.cards label span{font-weight:400}
+@media(min-width:761px){
+  html.own-models.plus.large-gallery .layout #step-scroll{padding-inline:var(--d-pad)}
+  html.own-models.large-gallery .choosing-model #profile.cards label img{height:clamp(104px,calc((100dvh - 480px)/3),210px)}
+}
+@media(max-width:760px){
+  html.own-models.plus.large-gallery:root .layout.choosing-model #profile.cards label{padding:0;display:flex!important;flex-direction:column!important;align-items:stretch}
+  html.own-models.plus.large-gallery:root .layout.choosing-model #profile.cards label img{width:100%!important;height:clamp(62px,calc(26dvh - 132px),120px);aspect-ratio:auto!important;object-fit:contain}
+  html.own-models.plus.large-gallery:root .layout.choosing-model #profile.cards label span{padding:5px 6px 6px;font-size:12px;line-height:15px;text-align:center}
+}
 /* Header and titles in the typeface of the firm's website (tema.hlavickaPismo), its logo at tema.logoVyska. */
 html.firm-type.plus.collection :is(#step-title,#review,.firm-nav a){font-family:var(--hlavickaPismo),system-ui,sans-serif}
 html.firm-type.plus.collection .brand #logo{height:var(--logoVyska,40px);max-width:none}
