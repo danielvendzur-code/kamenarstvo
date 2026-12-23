@@ -199,9 +199,14 @@ async function start(){
     }
   }
   const profileThumbs={};
-  const profile=choiceSet(el('profile'),[],t,'profiles');
+  function profileImage(id){
+    if(isStudioProfile(id))return profileThumbs[id]??'./assets/profily/prazdny.webp';
+    const double=variants&&sculpturalProfiles.includes(id)&&product.value==='dvojhrob';
+    return './assets/profily/'+(double?'dvojhrob/':'')+id+'.webp';
+  }
+  const profile=choiceSet(el('profile'),[],t,'profiles',plus?profileImage:null);
   // At least five covers: the firm's own first, then the universal ones.
-  const measuredCovers=Object.keys(custom).some(id=>realization(id,featuredType));
+  const measuredCovers=Object.keys(custom).some(id=>types.some(type=>realization(id,type)));
   const coverIds=plus?[...new Set([...(measuredCovers?['realizacia']:[]),...(katalog.krycieDosky??[]),'cela','delena','otvorena-kniha','vlnita-skara','sikma-skara','dvojfarebna','oblukova-dvojfarebna','zahon-kvapka','esovity-zahon','priecne-delena','polovicna','strk','kvety'])]:katalog.krycieDosky??['cela'];
   const cover=choiceSet(el('cover'),coverIds,t,'profiles',measuredCovers?{realizacia:'./assets/dosky/cela.webp'}:{});
   chosenCover=()=>cover.value;
@@ -212,8 +217,9 @@ async function start(){
     if(!card)return;
     const own=realization(profile.value,product.value);
     card.hidden=!own;
-    const photo=ukazka.nahladyRealizacii?.[profile.value];
-    if(own&&photo&&card.querySelector('img').getAttribute('src')!==photo)card.querySelector('img').src=photo;
+    card.querySelector('input').disabled=!own;
+    const photo=ukazka.nahladyRealizacii?.[profile.value]??ukazka.nahladyTypov?.[profile.value]?.[product.value]??'./assets/dosky/cela.webp';
+    if(own&&card.querySelector('img').getAttribute('src')!==photo)card.querySelector('img').src=photo;
     if(!own&&cover.value==='realizacia')cover.select('cela');
     else if(own&&!manualCover)cover.select('realizacia');
   }
@@ -264,17 +270,6 @@ async function start(){
     }
     profile.fill(sculpted.length ? sculpted : available,tabletSize(definition(product.value),product.value));
     showShapePart('profile');
-    if(plus)for(const label of profile.container.children){
-      const id=label.querySelector('input').value,image=document.createElement('img');image.alt='';
-      const ownImage=isStudioProfile(id)?profileThumbs[id]??'./assets/profily/prazdny.webp':null;
-      if(ownImage||!isStudioProfile(id)){
-        const catalogueImage='./assets/profily/'+id+'.webp';
-        if(!ownImage&&variants&&sculpturalProfiles.includes(id)&&product.value==='dvojhrob'){
-          image.src='./assets/profily/dvojhrob/'+id+'.webp';
-        }else image.src=ownImage??catalogueImage;
-        label.querySelector('svg')?.replaceWith(image);
-      }
-    }
     if(ukazka?.nahladyDosiek&&!plus){
       for(const label of cover.container.children){
         const id=label.querySelector('input').value;
@@ -292,7 +287,7 @@ async function start(){
     else if(offered('zvon'))profile.select('zvon');
   }
   if(coverIds.includes(start?.cover))cover.select(start.cover);
-  manualCover=Boolean(restored);offerRealization();
+  manualCover=Boolean(restored?.cover&&restored.cover!=='realizacia');offerRealization();
   function describe(){
     if(ukazka)document.querySelector('.studio').textContent=catalog.kamene[stoneId].nazov;
     const m=definition(product.value,profile.value);
@@ -483,12 +478,15 @@ async function start(){
     describe();persist();
   }
   function recommendedInk(){
-    const twoStone=isStudioProfile(profile.value) && syncEditor.state().nameAt!=='slab' && definition(product.value,profile.value).dvojfarebny;
+    const face=syncEditor.state().nameAt!=='slab';
+    const twoStone=face&&isStudioProfile(profile.value)&&definition(product.value,profile.value).dvojfarebny;
     const material=twoStone?steleStone():null;
     const stone=material||catalog.kamene[stoneId];
     // In the stone it was photographed in, a measured model keeps the lettering of the photograph.
     const own=ukazka?.pismoTvarov?.[profile.value];
-    if(own&&stoneId===ukazka.kameneTvarov?.[profile.value])return own;
+    const variant=profile.value==='atelierovy'?ukazka:variants?.[profile.value];
+    const original=twoStone&&variant?.diely?variant.zostava?.kamenStely:null;
+    if(face&&own&&katalog.farbyPisma?.includes(own)&&stone===catalog.kamene[original??ukazka.kameneTvarov?.[profile.value]])return own;
     // Otherwise a pale stone takes dark lettering, whatever else is suggested.
     const hex=parseInt((stone.farba??'#000000').slice(1),16);
     const light=(.2126*(hex>>16&255)+.7152*(hex>>8&255)+.0722*(hex&255))/255>.45;
@@ -497,7 +495,7 @@ async function start(){
   }
   const syncEditor=editor(katalog,t,product,viewer,detail,persist,()=>profile.value,()=>viewer.hasCoverField());
 
-  product.container.onchange=()=>{profiles(collection?profile.value:undefined);offerRealization();syncEditor();syncEditor.recommend(recommendedInk());apply();syncEditor();syncEditor.flush();mark('angle');};
+  product.container.onchange=()=>{profiles(collection?profile.value:undefined);offerRealization();apply();syncEditor();syncEditor.recommend(recommendedInk());syncEditor.flush();mark('angle');};
   let manualStone=Boolean(restored);
   const stoneOptions=new Map();
   profile.container.onchange=()=>{
@@ -514,7 +512,7 @@ async function start(){
     if(event.target.matches('[data-placement=nameAt]'))syncEditor.recommend(recommendedInk());
   });
   // Gravel covers can remove the lettering field, so placements follow the new cover.
-  cover.container.onchange=()=>{manualCover=true;apply();syncEditor();syncEditor.flush();};
+  cover.container.onchange=()=>{manualCover=cover.value!=='realizacia';apply();syncEditor();syncEditor.recommend(recommendedInk());syncEditor.flush();};
   let materialRequest=0,requestedStone=stoneId;
   for(const id of katalog.kamene){
     const button=document.createElement('button'),img=document.createElement('img');
@@ -532,20 +530,21 @@ async function start(){
     stoneOptions.set(id,selectStone);
     button.onclick=()=>{manualStone=true;pendingStone=selectStone();};
   }
-  let accentRequest=0;
+  let accentRequest=0,pendingAccent;
   for(const id of ['',...katalog.kamene]){
     const button=document.createElement('button'),swatch=document.createElement('span'),name=document.createElement('span');
     button.type='button';button.value=id;swatch.className='swatch';name.textContent=id?catalog.kamene[id].nazov:t.accentAuto;
     if(id)swatch.style.backgroundImage='url('+vzorka(catalog.kamene[id])+')';else swatch.classList.add('auto');
     button.title=name.textContent;button.setAttribute('aria-label',t.accent+': '+name.textContent);
     button.append(swatch,name);el('accent').append(button);
-    button.onclick=async()=>{
+    button.onclick=()=>pendingAccent=selectAccent();
+    async function selectAccent(){
       const job=++accentRequest;
       try{if(id)await loadStone(catalog.kamene[id]);}
-      catch(error){console.error(error);el('error').hidden=false;return;}
+      catch(error){if(job===accentRequest){console.error(error);el('error').hidden=false;}return;}
       if(job!==accentRequest)return;
       accentId=id||null;syncEditor.recommend(recommendedInk());apply();
-    };
+    }
   }
   if(accentId)await loadStone(catalog.kamene[accentId]);
   let step=0,resultVersion=0;
@@ -557,7 +556,8 @@ async function start(){
       if(!start)return;
       const dx=e.clientX-start[0],dy=e.clientY-start[1];start=null;
       if(Math.abs(dx)<40||Math.abs(dx)<Math.abs(dy)*1.4)return;
-      const items=[...group.querySelectorAll(options?'input':'button')];
+      const items=[...group.querySelectorAll(options?'input:enabled':'button:enabled')];
+      if(!items.length)return;
       const index=items.findIndex(item=>item.value===(options?options.value:requestedStone));
       items[(index+(dx<0?1:-1)+items.length)%items.length].click();swiped=true;
     });
@@ -579,7 +579,7 @@ async function start(){
   async function renderResult(){
     const revision=++resultVersion;
     el('to-inquiry').disabled=true;
-    await Promise.all([pendingStone,pendingEnvironment]);
+    await Promise.all([pendingStone,pendingAccent,pendingEnvironment]);
     await syncEditor.flush();
     if(step!==5||revision!==resultVersion)return;
     const design=state();showResult(design,designLink(design));
@@ -632,16 +632,21 @@ async function start(){
   // The same profile, shown on each available grave footprint. Older links can
   // restore a shape outside the collection and must not inherit another preview.
   function showTypePreviews(){
-    if(!largeGallery)return;
     const previews=ukazka.nahladyTypov?.[profile.value];
     for(const input of product.container.querySelectorAll('input')){
       const img=input.closest('label').querySelector('img');
       const src=previews?.[input.value];
-      img.hidden=!src;
-      if(src&&img.getAttribute('src')!==src)img.src=src;
-      // A measured realization states its own footprint, not the catalogue's.
-      const size=realization(profile.value,input.value)?.rozmery,dim=input.closest('label').querySelector('small');
-      if(size&&dim)dim.textContent=[size.sirka,size.dlzka].map(v=>Math.round(v*100)).join(' × ')+' '+t.unit;
+      if(largeGallery&&ukazka.nahladyTypov){
+        img.hidden=!src;
+        if(src&&img.getAttribute('src')!==src)img.src=src;
+      }
+      // A different model or a hand-picked cover can restore the standard footprint.
+      if(measuredCovers){
+        const model=definition(input.value,profile.value);
+        const size=!manualCover&&realization(profile.value,input.value)?.rozmery;
+        const dims=[size?.sirka??model.sirka,input.value==='pamatna'?model.vyskaStely:(size?.dlzka??model.dlzka)];
+        input.closest('label').querySelector('small').textContent=dims.map(v=>Math.round(v*100)).join(' × ')+' '+t.unit;
+      }
     }
   }
   function goV(v,move=true,direction=1){
@@ -651,8 +656,8 @@ async function start(){
     if(largeGallery){
       layout.classList.toggle('choosing-model',part==='profile');
       layout.classList.toggle('choosing-type',p===0&&!!ukazka.nahladyTypov);
-      if(p===0&&ukazka.nahladyTypov)showTypePreviews();
     }
+    if(p===0&&(measuredCovers||largeGallery&&ukazka.nahladyTypov))showTypePreviews();
     go(p,move);
     el('back').hidden=v===0;
     if(collection)el('review').hidden=v===6;
@@ -732,7 +737,7 @@ async function start(){
     await choose('atelier');el('error').textContent=t.retryEnv;el('error').hidden=false;
   }
   if(restored)await syncEditor.restore(restored);
-  else if(preset)await syncEditor.preset(preset);
+  else if(preset)await syncEditor.preset(ukazka?.pismoTvarov?.[profile.value]?{...preset,finish:recommendedInk()}:preset);
   ready=true;
   if(restored){history.replaceState(null,'',designLink(state()));plus?goV(6):go(5);}
   window.addEventListener('hashchange',()=>location.reload());
@@ -755,4 +760,4 @@ async function start(){
   el('loader').hidden=true;introDone();
   mark(restored?'front':'angle');
 }
-start().catch(error=>{console.error(error);el('error').hidden=false;});
+start().catch(error=>{console.error(error);el('loader').hidden=true;el('error').hidden=false;});
