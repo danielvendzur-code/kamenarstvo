@@ -90,6 +90,8 @@ async function start(){
     // A firm may present shared catalogue shapes that come from its own catalogue under its own names.
     for(const [id,name] of Object.entries(ukazka.nazvy??{}))t[id]=name;
     document.documentElement.classList.add('client-preview');
+    // Models measured from the firm's own graves: named cards and a camera fitted to every grave.
+    if(ukazka.siete)document.documentElement.classList.add('own-models');
   }
   const catalog=await json('./katalog/'+encodeURIComponent(katalog.zaklad)+'.json');
   for(const [key,value] of Object.entries(tema)){

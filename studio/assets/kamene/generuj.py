@@ -473,19 +473,21 @@ def perla_tmava(rng):
     return rgb, 92+16*(fine-.5), 82, (700, 700)
 
 def oranzova_pasova(rng):
-    # Beige-grey granite with soft salmon-orange swaths running one way and a fine black mica grain gathered in drifts.
-    v=Y+.05*flow(rng,2,2,Y,X)+.012*flow(rng,7,6,Y,X); u=X+.04*flow(rng,2,2,Y,X)
-    grain=crystals(rng,430,X,Y,.8); fine=crystals(rng,820,X,Y,.6)
-    swath=flow(rng,7,3,v,u)+.8*flow(rng,18,8,v,u); edge=.9*(grain-.5)
-    warm=np.clip((swath+edge-.05)*1.1,0,1); hot=np.clip((flow(rng,9,3,v,u)+edge-.95)*1.3,0,1)
-    rgb=blend(np.broadcast_to(np.array([140,126,100],'f'),(N,N,3)).copy(),warm*.75,[166,108,58])
-    rgb=blend(rgb,hot*.55,[176,92,54])
-    rgb+=(40*(grain-.5)+30*(fine-.5))[...,None]
-    drift=flow(rng,8,4,v,u)
-    mica=np.clip((fine-(.90-.09*np.clip(drift,-.6,1.6)))*14,0,1)
-    rgb=blend(rgb,mica*.72,[58,50,44])
-    pale=np.clip((grain-.93)*14,0,1); rgb=blend(rgb,pale*.35,[214,202,180])
-    return rgb, 94+18*(grain-.5), 82, (700, 700)
+    # Beige-grey gneissic granite that turns orange grain by grain: no colour field has an edge, only the share of
+    # orange feldspar among the grey grains drifts. Black mica peppers all of it and gathers in broken flecks.
+    v=Y+.035*flow(rng,2,2,Y,X)+.010*flow(rng,6,5,Y,X); u=X+.03*flow(rng,2,2,Y,X)
+    grain=crystals(rng,400,X,Y,.55); pick=crystals(rng,470,X,Y,.5); fine=crystals(rng,760,X,Y,.45); pepper=crystals(rng,620,u,v,.5)
+    swath=.62*flow(rng,6,3,v,u)+.55*flow(rng,14,6,v,u)+.18*flow(rng,40,16,v,u)
+    share=1/(1+np.exp(-1.35*(swath+.10)))
+    own=np.clip((share-pick)*3+.5,0,1); warm=.52*share+.48*own*(.35+.65*share)
+    rgb=lerp([142,126,108],[164,122,88],warm*1.25); rgb=blend(rgb,np.clip((warm-.55)*1.9,0,1)*.6,[172,100,64])
+    vein=flow(rng,7,2,v,u); line=np.exp(-(vein/.045)**2)*np.clip(flow(rng,5,5,Y,X)+.1,0,1); rgb=blend(rgb,line*.22,[184,92,72])
+    rgb*=(.80+.26*grain+.18*fine)[...,None]
+    pale=np.clip((fine-.86)*9,0,1)*np.clip((grain-.3)*2,0,1); rgb=blend(rgb,pale*.38,[208,186,156])
+    drift=flow(rng,9,4,v,u); rgb=blend(rgb,np.clip((pepper-(.77-.05*drift))*9,0,1)*.62,[62,52,42])
+    fleck=np.clip((crystals(rng,190,u,v,.6)-.70)*5,0,1)*np.clip((drift-1.25)*1.5,0,1)*np.clip((pepper-.25)*3,0,1)
+    rgb=blend(rgb,fleck*.85,[38,35,31])
+    return rgb, 94+18*(grain-.5), 84, (700, 700)
 
 def viscon_zilkovany(rng):
     # Cool white gneissic granite: a fine even grain, faint level clouding and scattered short dark mica

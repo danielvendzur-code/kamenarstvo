@@ -28,7 +28,7 @@ Cieľ: majiteľ kamenárstva na prvý pohľad spozná vlastnú realizáciu a nen
 6. `kontrola.py <firma> <model> [a|b]` vytvorí 13 kontrolných záberov, `par.py` dá fotku vedľa renderu.
 7. Oprava a znova, kým vidno odstrániteľnú chybu.
 
-Potom `F=<firma> nahlady.py`, `konfig.py <firma>`, `matica.cjs`, `okraj.cjs`, `dopyt.cjs` a `pdf.py`.
+Potom `F=<firma> nahlady.py`, `konfig.py <firma>`, `matica.cjs`, `okraj.cjs`, `dopyt.cjs`, `pohlad.cjs` (zábery ľubovoľného modelu a pohľadu) a `pdf.py`.
 
 ## Na čo prišli audity
 - Rovné čelo musí byť samostatný diel s `lice:1`, inak chýba nápis. `lice.obrys` nesmie zasiahnuť ornament. `lice.pas:[dole,hore]` posúva nápis, `lice.siroke:1` je pre nízky široký kameň.
@@ -44,6 +44,11 @@ Potom `F=<firma> nahlady.py`, `konfig.py <firma>`, `matica.cjs`, `okraj.cjs`, `d
 
 ## Recept kameňa
 `textura` (z `assets/kamene`), `mierkaZrna` (väčšie = jemnejšie), `kontrast`, `sytost`, `zosvetlenie`, `smer`, `farba`, `lesk`. Ak textúra nesedí, doplň generátor v `assets/kamene/generuj.py`. Používaj obchodný názov kameňa z webu firmy; ak sa nedá overiť, neutrálny názov podľa vzhľadu.
+
+**Najčastejšia chyba kameňa je „maskáč“:** farebné škvrny s ostrým okrajom. V skutočnej žule sa farba mení po jednotlivých zrnách, mení sa iba ich podiel. Vzor je recept `oranzova_pasova` v `generuj.py`: podiel oranžových zŕn, čierna sľuda, bledé zrná. Zhodu over mediánom RGB na tých istých miestach fotky a renderu (cieľ do 5 na každý kanál na hlavnej ploche) a zväčšeným výrezom vedľa fotky.
+
+## Čo konfigurátor robí sám
+Firma s vlastnými modelmi (`ukazka.siete`, nastaví `konfig.py`) dostane automaticky zarámovanie kamery podľa skutočného tvaru hrobu, karty s názvami modelov a zlaté svetlo pri „Podvečer“, prirodzený trávnik a betónovú dlažbu. Keď sa pohľad zastaví, `js/fotografia.js` zloží z mnohých snímok fotografiu s hladkými hranami a skutočným zatienením v spojoch. Na snímky pre majiteľa otvor adresu s `&foto=1` a počkaj na `canvas[data-foto]`. Názov modelu má byť krátky (do 16 znakov) a má pomenovať to, čo majiteľ na svojom pomníku vidí. Po zmene geometrie alebo kameňa vždy znova spusti `nahlady.py` aj `konfig.py`, inak karty ukazujú starú verziu.
 
 ## Nikdy
 - Do repozitára nešifrovaná konfigurácia, kľúč, súkromný odkaz, kontakty ani fotografie. Commituje sa len výstup `konfig.py`.

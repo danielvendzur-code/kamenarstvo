@@ -1,3 +1,4 @@
+import {betonove} from './prostredie.js';
 import * as T from 'three';
 import {vytvorZulu} from './kamen.js';
 import {exclusiveMonument} from './exkluzivne.js';
@@ -665,6 +666,7 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
   // Outdoors the grave stands in a paved surround of concrete tiles, as on a real cemetery.
   {
     const paving=new T.MeshStandardMaterial({color:0x99958c,roughness:.93,envMapIntensity:.55});
+    if(model.diely)betonove(paving);
     const apron=new T.Group();apron.userData.apron=true;group.add(apron);
     apron.add(contactShade(w*1.0,d*1.0,.0215,0,.14,.5));
     const band=.26,joint=.006,x0=-w/2-band,x1=w/2+band,z0=-d/2-band,z1=d/2+band;
