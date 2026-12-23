@@ -1,4 +1,4 @@
-"""konfig.py <firma> -> zasifrovany config.json + modely.json v klienti/<slug>/ (kluc ostava v STUDIO_PRACA/kluce).
+"""konfig.py <firma> [model…] -> zasifrovany config.json + modely.json v klienti/<slug>/ (kluc ostava v STUDIO_PRACA/kluce).
 Cita <firma>/firma.json (slug, firma, tema, menu, logo), modely.json, materialy*.json, kamene.json, nahl/."""
 import sys,json,base64,io,os,importlib,glob
 S=os.environ['STUDIO_PRACA'].rstrip('/');Q=sys.argv[1];sys.path[:0]=[os.path.dirname(os.path.abspath(__file__))]
@@ -23,7 +23,7 @@ def obrys(D):
     g=unary_union(T);g=max(g.geoms,key=lambda x:x.area) if g.geom_type!='Polygon' else g
     x0,y0,x1,y1=g.bounds;c=np.array(Polygon(g.exterior).simplify(.0015).exterior.coords)[:-1]
     return dict(points=[[round(2*(x-x0)/(x1-x0)-1,4),round((y-y0)/(y1-y0),4),1] for x,y in c],aspect=round((x1-x0)/(y1-y0),4)),y1-y0
-MODELY=[m for m in json.load(open(f'{S}/{Q}/modely.json')) if os.path.exists(f"{S}/{Q}/{m['siet']}.siet.json")]
+MODELY=[m for m in json.load(open(f'{S}/{Q}/modely.json')) if os.path.exists(f"{S}/{Q}/{m['siet']}.siet.json") and (not sys.argv[2:] or m['siet'] in sys.argv[2:])]
 mat={k:v for g in sorted(glob.glob(f'{S}/{Q}/materialy*.json')) for k,v in json.load(open(g)).items()}
 KAMENE=json.load(open(f'{S}/{Q}/kamene.json'))
 def obr(p):
