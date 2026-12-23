@@ -267,7 +267,7 @@ export function personalizuj(monument,state,selection,model,aniso,resolution,sto
   const headZ=grave?Math.max(-model.dlzka*.23,(bed?.pedestalFront??-Infinity)+.09):.075;
   for(const [id,side] of [['vaza',-1],['lampas',1]])if(state.extras.has(id)){
     const obj=standingAccessory(id);
-    obj.position.set(side*(grave?model.sirka*.365:model.sirka*.50+.038),grave?.035+model.vyskaObruby+model.hrubkaDosky+(bed?.lift?.(side*model.sirka*.365,-headZ)??0):.058,headZ);
+    obj.position.set(side*(grave?model.sirka*.365:model.sirka*.50+.038),grave?(bed?.stand??.035+model.vyskaObruby+model.hrubkaDosky)+(bed?.lift?.(side*model.sirka*.365,-headZ)??0):.058,headZ);
     if(selection.type==='pamatna')obj.position.y=.755;
     // On a plinth that carries them they stand on it, beside the stele, as on the firm's photo.
     if(grave&&bed?.plinth)obj.position.set((bed.plinth.swap?-side:side)*model.sirka*bed.plinth.x,bed.plinth.top,bed.plinth.front-.075);

@@ -3,6 +3,7 @@ import {vytvorZulu} from './kamen.js';
 import {exclusiveMonument} from './exkluzivne.js';
 import {outline,layerOutline,tabletSize,bookLeaf,layered,isStudioProfile,twinLeaves,crossSpan} from './profily.js';
 import {obrysy} from './obrysy.js';
+import {build,graniteSource} from './siet.js';
 
 // A single closed perimeter avoids coincident end faces and seams at the corners.
 // Photographed ornaments decode asynchronously; off-screen thumbnails wait for them.
@@ -407,7 +408,23 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
       face.left=-sw*.20;
     }
   }
+  // A stele measured from the firm's photograph arrives as exact solids; `place` is where its own base holds it.
+  const granite=graniteSource(faces,tabletFaces,model.dielyKamene);
+  function addMeasuredTablet(bottom,z,place={}){
+    const {diely,lice,hrubka,vyska}=model.diely.stela,scale=place.mierka??tabletSize(model,type,shape).height/vyska;
+    const stela=build(diely,{stones:granite,coverFace:makeCoverFace,scale});
+    // Local z runs from the back (0) to the face, as on every other stele.
+    stela.position.set(place.x??0,bottom,place.z!=null?place.z-hrubka*scale:z-hrubka*scale/2);
+    const face=stela.children.find((mesh,i)=>diely[i].lice)??stela.children[0];
+    const points=list=>list.map(([x,y])=>new T.Vector2(x*scale,y*scale));
+    face.userData.face={left:lice.lava*scale,right:lice.prava*scale,height:lice.vyska*scale,z:lice.z*scale,contour:points(lice.obrys),
+      ...(lice.pas?{pas:lice.pas}:{}),
+      ...(type==='dvojhrob'&&lice.stlpce?{columns:lice.stlpce.map(([a,b])=>[a*scale,b*scale])}:{})};
+    group.add(stela);
+    return stela;
+  }
   function addTablet(depth,bottom,z,tilt){
+    if(model.diely?.stela&&!tilt&&!['urna','pamatna'].includes(type))return addMeasuredTablet(bottom,z);
     const {width:sw,height:h,offsetX=0}=tabletSize(model,type,shape);
     const second=model.druhyKamen?[vytvorZulu(model.druhyKamen),vytvorZulu(model.druhyKamen,{satin:true})]:faces;
     if(!tilt&&type!=='pamatna'&&exclusiveMonument(shape,{sw,h,depth,bottom,z,faces,second,group,type}))return;
@@ -658,6 +675,18 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
     const run=(a,b,fn)=>{const n=Math.max(1,Math.round((b-a)/.5));for(let i=0;i<n;i++)fn(a+(b-a)*i/n,a+(b-a)*(i+1)/n);};
     run(x0,x1,(a,b)=>{tile(a,b,z0,z0+band);tile(a,b,z1-band,z1);});
     run(z0+band,z1-band,(c,e2)=>{tile(x0,x0+band,c,e2);tile(x1-band,x1,c,e2);});
+  }
+  // The complete photographed assembly: its own body, cover, plinth and base, none of them from the shared kit.
+  const measured=cover==='realizacia'&&model.diely?.zaklady?.[type];
+  if(measured){
+    group.add(build(measured.diely,{stones:granite,coverFace:makeCoverFace}));
+    const {x=0,y,z,mierka=1}=measured.stela;
+    if(model.diely.stela&&!(type==='urna'||type==='pamatna'))addMeasuredTablet(y,0,{x,z,mierka});
+    const {vrch,predokPodstavca,doplnky,vyrez}=measured.povrch;
+    group.userData.surface={top:vrch,pedestalFront:predokPodstavca,stand:vrch,lift:null,gravelFrom:null,gravelTop:vrch,
+      plinth:doplnky?{top:doplnky.y,front:doplnky.z+.075,x:doplnky.x/w,swap:!!doplnky.vymena}:null,
+      recess:vyrez?{x0:vyrez[0],x1:vyrez[1],z0:vyrez[2],z1:vyrez[3]}:null};
+    return group;
   }
   // A firm may stand the grave on a taller polished plinth (sokel) and build the body in its second stone.
   const bevel=model.zrazenie, footing=coverAssembly?.sokelVyska??.035, shoulder=footing+model.vyskaObruby;

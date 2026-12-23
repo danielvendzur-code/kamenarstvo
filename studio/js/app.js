@@ -64,6 +64,14 @@ async function start(){
     if(collection||matchMedia('(max-width:760px)').matches)document.querySelector('.layout').before(document.querySelector('.scene-header'));
   }
   // Further firm profiles arrive either keyed by id or as a list with ids; both read the same.
+  // Exact solids measured from the firm's photographs travel in their own envelope, opened with the same key.
+  if(ukazka?.siete&&/^[a-z0-9-]+\.json$/.test(ukazka.siete)){
+    const measured=await openConfig(await json(base+ukazka.siete));
+    for(const [id,parts] of Object.entries(measured)){
+      const own=id==='atelierovy'?ukazka:Array.isArray(ukazka.dalsieProfily)?ukazka.dalsieProfily.find(v=>v.id===id):ukazka.dalsieProfily?.[id];
+      if(own)own.diely=parts;
+    }
+  }
   if(Array.isArray(ukazka?.dalsieProfily))ukazka.dalsieProfily=Object.fromEntries(ukazka.dalsieProfily.map(v=>[v.id,v]));
   const custom=ukazka?Object.fromEntries([
     ['atelierovy',ukazka.profil],
@@ -136,6 +144,9 @@ async function start(){
     types.unshift(featuredType);
   }
   if(ukazka?.materialy)Object.assign(catalog.kamene,ukazka.materialy);
+  // `realizacia` is the photographed assembly of the chosen model; the shared covers stay available beside it.
+  let chosenCover=()=>null;
+  const realization=(shape,type)=>hasFirmProfiles(type)?(shape==='atelierovy'?ukazka:variants?.[shape])?.diely?.zaklady?.[type]:null;
   function definition(id,shape='atelierovy'){
     const baseModel=catalog.pomniky[id]??catalog.dosky[id];
     if(!ukazka||!hasFirmProfiles(id))return variants?{...baseModel,tvarPodlaVyhotovenia:true}:baseModel;
@@ -144,6 +155,7 @@ async function start(){
     // One firm model may stand on its own base (a wide plinth carrying the lantern and vase).
     const ownAssembly=ukazka.zostavaTvarov?.[shape];
     const {vyskaStely,hrubkaStely}=variant?.rozmery??{};
+    const measured=chosenCover()==='realizacia'?realization(shape,id):null;
     return {...baseModel,...ukazka.rozmery,
       // Per-shape sizes from the firm's photos (e.g. a taller base under one catalogue stele).
       ...(ukazka.rozmeryTvarov?.[shape]??{}),
@@ -153,10 +165,15 @@ async function start(){
       // The firm's own models keep the two-stone pairing of their photographs (a black stele on a coloured grave).
       // The firm's models are built in the stone chosen for the whole grave; a second stone only on request (accent).
       kamenStely:undefined,dvojfarebny:Boolean(assembly?.kamenStely??(assembly?.tmavyPodstavec?ukazka.zostava?.kamenStely:undefined)),
-      detailStely:variant?.detailStely};
+      detailStely:variant?.detailStely,
+      ...(variant?.diely?{diely:variant.diely,dielyKamene:catalog.kamene}:{}),...(measured?.rozmery??{})};
   }
   const accented=[ukazka?.zostava,...Object.values(variants??{}).map(v=>v.zostava)];
   await Promise.all([...new Set(accented.map(a=>catalog.kamene[a?.kamenStely]).filter(Boolean))].map(loadStone));
+  // Granites that belong to one part of a photographed grave whatever stone is chosen (a grey plinth under a brown cover).
+  const fixedStones=[ukazka,...Object.values(variants??{})].flatMap(v=>v?.diely?[v.diely.stela,...Object.values(v.diely.zaklady??{})]:[])
+    .flatMap(p=>p?.diely??[]).map(d=>catalog.kamene[d.kamen]).filter(Boolean);
+  await Promise.all([...new Set(fixedStones)].map(loadStone));
   const product=choiceSet(el('product'),types,typeLabels,'profiles',featuredImage?{[featuredType]:featuredImage}:{});
 
   for(const label of product.container.children){
@@ -182,8 +199,22 @@ async function start(){
   const profileThumbs={};
   const profile=choiceSet(el('profile'),[],t,'profiles');
   // At least five covers: the firm's own first, then the universal ones.
-  const coverIds=plus?[...new Set([...(katalog.krycieDosky??[]),'cela','delena','otvorena-kniha','vlnita-skara','sikma-skara','dvojfarebna','oblukova-dvojfarebna','zahon-kvapka','esovity-zahon','priecne-delena','polovicna','strk','kvety'])]:katalog.krycieDosky??['cela'];
-  const cover=choiceSet(el('cover'),coverIds,t,'profiles');
+  const measuredCovers=Object.keys(custom).some(id=>realization(id,featuredType));
+  const coverIds=plus?[...new Set([...(measuredCovers?['realizacia']:[]),...(katalog.krycieDosky??[]),'cela','delena','otvorena-kniha','vlnita-skara','sikma-skara','dvojfarebna','oblukova-dvojfarebna','zahon-kvapka','esovity-zahon','priecne-delena','polovicna','strk','kvety'])]:katalog.krycieDosky??['cela'];
+  const cover=choiceSet(el('cover'),coverIds,t,'profiles',measuredCovers?{realizacia:'./assets/dosky/cela.webp'}:{});
+  chosenCover=()=>cover.value;
+  // The model opens as photographed; a cover the visitor picked by hand stays through later changes.
+  let manualCover=false;
+  function offerRealization(){
+    const card=cover.container.querySelector('input[value="realizacia"]')?.closest('label');
+    if(!card)return;
+    const own=realization(profile.value,product.value);
+    card.hidden=!own;
+    const photo=ukazka.nahladyRealizacii?.[profile.value];
+    if(own&&photo&&card.querySelector('img').getAttribute('src')!==photo)card.querySelector('img').src=photo;
+    if(!own&&cover.value==='realizacia')cover.select('cela');
+    else if(own&&!manualCover)cover.select('realizacia');
+  }
   const restored=readDesign();
   // A firm may open on its own typical build instead of the bare default.
   const preset=restored?null:ukazka?.navrh??config.navrh??null;
@@ -259,6 +290,7 @@ async function start(){
     else if(offered('zvon'))profile.select('zvon');
   }
   if(coverIds.includes(start?.cover))cover.select(start.cover);
+  manualCover=Boolean(restored);offerRealization();
   function describe(){
     if(ukazka)document.querySelector('.studio').textContent=catalog.kamene[stoneId].nazov;
     const m=definition(product.value,profile.value);
@@ -455,11 +487,12 @@ async function start(){
   }
   const syncEditor=editor(katalog,t,product,viewer,detail,persist,()=>profile.value,()=>viewer.hasCoverField());
 
-  product.container.onchange=()=>{profiles(collection?profile.value:undefined);syncEditor();syncEditor.recommend(recommendedInk());apply();syncEditor();syncEditor.flush();mark('angle');};
+  product.container.onchange=()=>{profiles(collection?profile.value:undefined);offerRealization();syncEditor();syncEditor.recommend(recommendedInk());apply();syncEditor();syncEditor.flush();mark('angle');};
   let manualStone=Boolean(restored);
   const stoneOptions=new Map();
   profile.container.onchange=()=>{
     if(largeGallery&&vstep===0)el('step-title').textContent=t[profile.value];
+    offerRealization();
     if(collection&&!manualStone){
       const recommended=ukazka.kameneTvarov?.[profile.value]??preset?.stone;
       const select=stoneOptions.get(recommended);
@@ -471,7 +504,7 @@ async function start(){
     if(event.target.matches('[data-placement=nameAt]'))syncEditor.recommend(recommendedInk());
   });
   // Gravel covers can remove the lettering field, so placements follow the new cover.
-  cover.container.onchange=()=>{apply();syncEditor();syncEditor.flush();};
+  cover.container.onchange=()=>{manualCover=true;apply();syncEditor();syncEditor.flush();};
   let materialRequest=0,requestedStone=stoneId;
   for(const id of katalog.kamene){
     const button=document.createElement('button'),img=document.createElement('img');

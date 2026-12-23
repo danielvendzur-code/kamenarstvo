@@ -464,5 +464,6 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     renderer.shadowMap.needsUpdate=true;draw();
     await new Promise(done=>requestAnimationFrame(()=>done()));
   }
-  return {view,zoom,canvas,environment,change,decorate,frontImage,hasCoverField,warm};
+  // `jadro` lets the control renders place the camera exactly where a photograph was taken.
+  return {view,zoom,canvas,environment,change,decorate,frontImage,hasCoverField,warm,jadro:{scene,camera,renderer}};
 }
