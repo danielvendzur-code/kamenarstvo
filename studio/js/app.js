@@ -750,6 +750,7 @@ async function start(){
   advance(4);await document.fonts.ready;
   // Every shader is compiled and the first frame drawn while the loading screen still shows,
   // so the scene is smooth from its first moment. Then the loading screen fades; the camera stays still.
+  if(plate)plate.textContent=t[profile.value];
   await viewer.warm();
   const loader=el('loader');
   if(!collection&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
