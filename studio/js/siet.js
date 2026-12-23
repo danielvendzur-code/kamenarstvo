@@ -55,16 +55,23 @@ const metals={zlato:{color:0xc49a4a,metalness:.72,roughness:.34},striebro:{color
 // `tien` [[y,h,s],…] deepens the part where another one rests on it: from height y the light returns over h metres
 // (h below zero: downwards, as under an overhanging cover) and s is the share lost at the contact.
 // Carved covers also take a wider normal bias, so a shallow cut never catches the raster of its own shadow.
+const CONTACTS=8;
 function grounded(base,{tien,kryt}){
   if(!tien&&!kryt||!base.isMeshPhysicalMaterial)return base;
   const material=base.clone();material.userData={...base.userData};
   const key=base.customProgramCacheKey();
-  const code=(tien??[]).map(([y,h,s])=>`outgoingLight*=1.-${s.toFixed(3)}*pow(1.-clamp((vStone.y-(${y.toFixed(4)}))/(${h.toFixed(4)}),0.,1.),2.);`).join('');
-  material.customProgramCacheKey=()=>key+code+(kryt?'k':'');
+  // The values travel as uniforms, so every model shares one compiled program.
+  const contacts=(tien??[]).slice(0,CONTACTS).map(([y,h,s])=>new T.Vector3(y,h,s));
+  const code=contacts.length?`for(int i=0;i<${CONTACTS};i++)outgoingLight*=1.-contacts[i].z*pow(1.-clamp((vStone.y-contacts[i].x)/contacts[i].y,0.,1.),2.);`:'';
+  while(code&&contacts.length<CONTACTS)contacts.push(new T.Vector3(0,1,0));
+  material.customProgramCacheKey=()=>key+(code?'t':'')+(kryt?'k':'');
   material.onBeforeCompile=(shader,renderer)=>{
     base.onBeforeCompile(shader,renderer);
     if(kryt)shader.vertexShader=shader.vertexShader.replace('#include <shadowmap_vertex>',T.ShaderChunk.shadowmap_vertex.replaceAll('directionalLightShadows[ i ].shadowNormalBias','0.0045'));
-    if(code)shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',code+'\n#include <opaque_fragment>');
+    if(code){
+      shader.uniforms.contacts={value:contacts};
+      shader.fragmentShader=`uniform vec3 contacts[${CONTACTS}];\n`+shader.fragmentShader.replace('#include <opaque_fragment>',code+'\n#include <opaque_fragment>');
+    }
   };
   return material;
 }

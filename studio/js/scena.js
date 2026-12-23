@@ -371,8 +371,15 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     if(extras!==shadowExtras)renderer.shadowMap.needsUpdate=true;
     shadowExtras=extras;invalidate();
   }
+  // Compiled programs outlive the materials that used them: another model shares the same shaders,
+  // so holding one extra reference each makes switching immediate. The set is small and bounded.
+  const kept=new WeakSet();
+  let keptCount=0;
+  function keepPrograms(){
+    for(const program of renderer.info.programs)if(!kept.has(program)&&keptCount<160){kept.add(program);keptCount++;program.usedTimes++;}
+  }
   function change(next,newModel,newStone){
-    snapshot();
+    snapshot();keepPrograms();
     const typeChanged=selection.type!==next.type;
     selection={...next};model=newModel;stone=newStone;
     odstran(decoration);decoration=null;
