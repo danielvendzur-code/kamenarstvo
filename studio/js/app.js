@@ -435,6 +435,13 @@ async function start(){
     });
     el('review').addEventListener('click',()=>toggle(false));
   }
+  // The model's name stands in the scene itself, as a caption under a photograph.
+  let plate;
+  if(document.documentElement.classList.contains('own-models')){
+    const caption=document.createElement('div'),kicker=document.createElement('span');
+    caption.className='scene-caption';caption.setAttribute('aria-hidden','true');kicker.textContent=t.ownWork;
+    plate=document.createElement('strong');caption.append(kicker,plate);el('viewport').after(caption);
+  }
   const supported=['rano','podvecer','atelier'];
   const allowed=[...new Set(prostredia?.povolene??['atelier'])].filter(id=>supported.includes(id));
   if(!allowed.length)allowed.push('atelier');
@@ -484,6 +491,7 @@ async function start(){
     group.append(button);
   }
   function apply(){
+    if(plate)plate.textContent=t[profile.value];
     viewer.change(selection(),modelFor(),catalog.kamene[stoneId]);
     describe();persist();
   }
@@ -744,6 +752,7 @@ async function start(){
   advance(4);await document.fonts.ready;
   // Every shader is compiled and the first frame drawn while the loading screen still shows,
   // so the scene is smooth from its first moment. Then the loading screen fades; the camera stays still.
+  if(plate)plate.textContent=t[profile.value];
   await viewer.warm();
   const loader=el('loader');
   if(!collection&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
