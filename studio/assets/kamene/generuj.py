@@ -430,24 +430,31 @@ def vanga_red(rng):
     return rgb, 94 + 20*(crystals(rng,700,x,y,.8)-.5), 82
 
 def indian_aurora(rng):
-    # Indian Aurora: a mauve-grey fine gneiss crossed by frayed salmon veins and a little dark mica.
+    # Indian Aurora: a speckled grey-rose ground with soft smears of salmon and slate blue, and few thin dark veins.
     warp = flow(rng,2,2,Y,X)
-    v = Y + .030*warp + .006*flow(rng,6,5,Y,X)
+    v = Y + .045*warp + .012*flow(rng,5,4,Y,X)
     u = X + .05*flow(rng,2,2,Y,X)
-    broad, veins, thin = flow(rng,6,1,v,u), flow(rng,24,2,v,u), flow(rng,80,5,v,u)
+    warm, wisps = flow(rng,13,3,v,u), flow(rng,38,7,v,u)
+    cool, cool_wisps = flow(rng,14,3,v,u), flow(rng,42,8,v,u)
+    vein = np.abs(flow(rng,7,2,v,u) + .10*flow(rng,40,14,v,u))
+    present = np.clip(flow(rng,4,3,Y,X)-.35, 0, 1)
     x, y = jittered(rng, .0012)
-    ids, _ = cells(rng, 430, (1.7, 1))
-    fine_ids, _ = cells(rng, 820, (1.5, 1))
+    ids, _ = cells(rng, 460, (1.35, 1))
+    fine_ids, _ = cells(rng, 860, (1.25, 1))
     tone, = per_cell(rng, ids, 1)
     f_tone, f_kind = per_cell(rng, fine_ids, 2)
-    rgb = lerp([104,90,89], [148,131,128], .6*tone + .4*np.clip(.5 + .25*thin, 0, 1))
-    # Colour soaks in gradually; single crystals decide where it ends, so no vein has a drawn outline.
-    salmon = np.clip((seed_value(.62*broad + .75*veins + .30*thin, ids) + .7*(tone-.5) - .28)/1.05, 0, 1)
-    rgb = blend(rgb, salmon*.86, 0) + (salmon*.86)[...,None]*lerp([122,70,60], [172,112,98], f_tone)
-    pale = np.clip((seed_value(-.5*broad + .7*thin, ids) + .6*(tone-.5) - .75)/1.1, 0, 1)*(1-salmon)
-    rgb = blend(rgb, pale*.30, [182,170,166])
-    mica = np.clip((f_kind - (.90 - .05*np.clip(seed_value(-veins - .6*broad, fine_ids), -1, 1.4)))*22, 0, 1)*(1-.5*salmon)
-    rgb = blend(rgb, mica*.75, 0) + (mica*.75)[...,None]*lerp([52,45,46], [92,80,80], f_tone)
+    rgb = lerp([110,97,101], [159,143,147], tone)
+    # Colour soaks in gradually; single crystals decide where it ends, so no smear has a drawn outline.
+    salmon = np.clip((seed_value(.55*warm + .60*wisps, ids) + .9*(tone-.5) + .05)/1.7, 0, 1)*.80
+    rgb = blend(rgb, salmon, 0) + salmon[...,None]*lerp([138,88,82], [181,130,122], f_tone)
+    slate = np.clip((seed_value(.55*cool + .60*cool_wisps - .25*warm, ids) + .9*(tone-.5) - .10)/1.4, 0, 1)*(1-.7*salmon)*.78
+    rgb = blend(rgb, slate, 0) + slate[...,None]*lerp([88,92,102], [136,140,149], f_tone)
+    dark = np.clip(1-vein/.045, 0, 1)*present*(.45+.55*tone)
+    rgb = blend(rgb, dark*.55, [70,68,78])
+    mica = np.clip((f_kind - .925)*22, 0, 1)*(1-.4*salmon)
+    rgb = blend(rgb, mica*.62, 0) + (mica*.62)[...,None]*lerp([58,52,54], [96,86,87], f_tone)
+    quartz = np.clip((.045 - f_kind)*30, 0, 1)
+    rgb = blend(rgb, quartz*.35, [198,188,184])
     rgb = np.stack([gaussian_filter(rgb[...,c], .6, mode='wrap') for c in range(3)], -1)
     rgb = at_rgb(rgb, x, y) + rng.normal(0,1,(N,N)).astype('f')[...,None]*1.8
     return rgb, 94 + 20*(crystals(rng,650,x,y,.8)-.5), 82, (700, 700)
@@ -464,14 +471,14 @@ def viscon_zilkovany(rng):
     fine_ids, _ = cells(rng, 900, (1.8, 1))
     tone, = per_cell(rng, ids, 1)
     f_tone, f_kind = per_cell(rng, fine_ids, 2)
-    rgb = lerp([186,191,195], [220,223,225], .62*tone + .38*np.clip(.55 + .3*beds, 0, 1))
+    rgb = lerp([172,178,184], [214,218,221], .70*tone + .30*np.clip(.55 + .3*beds, 0, 1))
     grey = np.clip((seed_value(.8*cloud + .7*beds, ids) + .5*(tone-.5) - .25)/1.5, 0, 1)
-    rgb = blend(rgb, grey*.62, [140,147,153])
+    rgb = blend(rgb, grey*.70, [138,146,154])
     # Veins are the crests of a strongly stretched field; the gate opens them only here and there, so they swell and die out.
     near = .8*np.clip((vein + .6*gate - 1.75)/1.0, 0, .75) + .75*np.clip((hair + .7*gate - 1.2)/1.0, 0, 1)
     dark = np.clip((seed_value(near, fine_ids) + .75*(f_kind-.5) - .42)*2.6, 0, 1)
-    pepper = np.clip((f_kind - (.955 - .05*grey))*30, 0, 1)*.6
-    m = gaussian_filter(np.maximum(dark*.62, pepper), .7, mode='wrap')
+    pepper = np.clip((f_kind - (.915 - .07*grey))*30, 0, 1)*.6
+    m = gaussian_filter(np.maximum(dark*.46, pepper), .7, mode='wrap')
     rgb = blend(rgb, m, 0) + m[...,None]*lerp([66,72,78], [118,124,129], f_tone)
     rgb = at_rgb(rgb, x, y) + rng.normal(0,1,(N,N)).astype('f')[...,None]*1.6
     return rgb, 94 + 20*(crystals(rng,650,x,y,.8)-.5), 82, (700, 700)
@@ -483,7 +490,7 @@ def impala_jemna(rng):
 
 def cervenohneda(rng):
     # An even brown-red granite: wine-brown feldspar, a few paler pink grains, fine black mica.
-    rgb, rough = mineral_mosaic(rng, 470, [(.70,[88,46,42],[124,70,63]),(.12,[128,84,76],[160,112,101]),(.18,[36,22,22],[66,40,38])], (1,1.2), grain_jitter=.0010)
+    rgb, rough = mineral_mosaic(rng, 470, [(.62,[88,46,42],[124,70,63]),(.12,[128,84,76],[160,112,101]),(.10,[140,80,54],[176,108,74]),(.16,[36,22,22],[66,40,38])], (1,1.2), grain_jitter=.0010)
     return rgb, rough, 78
 
 RECIPES = {
