@@ -33,6 +33,7 @@ STONES = {
     'impala-jemna': None,
     'cervenohneda': None,
     'oranzova-pasova': None,
+    'perla-tmava': None,
 }
 FIRST = list(STONES)[:6]
 
@@ -460,6 +461,17 @@ def indian_aurora(rng):
     rgb = at_rgb(rgb, x, y) + rng.normal(0,1,(N,N)).astype('f')[...,None]*1.8
     return rgb, 94 + 20*(crystals(rng,650,x,y,.8)-.5), 82, (700, 700)
 
+def perla_tmava(rng):
+    # Near-black larvikite: broken charcoal grain with scattered pale silver-blue flashes of feldspar.
+    u=X+.0015*flow(rng,60,60,Y,X); v=Y+.0015*flow(rng,60,60,Y,X)
+    coarse=crystals(rng,95,u,v,.95); mid=crystals(rng,210,u,v,.95); fine=crystals(rng,520,X,Y,.8); drift=flow(rng,9,9,Y,X)
+    rgb=np.broadcast_to(np.array([30,33,35],'f'),(N,N,3)).copy()
+    rgb+=(74*np.clip(mid-.38,0,1)**1.2+52*(fine-.48))[...,None]
+    flake=np.clip((coarse-(.78-.06*drift))*7,0,1)*(.35+.65*fine)*(.5+.5*mid)
+    rgb=blend(rgb,flake*.60,[128,134,140])
+    spark=np.clip((mid-.975)*40,0,1)*(.4+.6*fine); rgb=blend(rgb,spark*.8,[186,190,194])
+    return rgb, 92+16*(fine-.5), 82, (700, 700)
+
 def oranzova_pasova(rng):
     # Beige-grey granite with soft salmon-orange swaths running one way and a fine black mica grain gathered in drifts.
     v=Y+.05*flow(rng,2,2,Y,X)+.012*flow(rng,7,6,Y,X); u=X+.04*flow(rng,2,2,Y,X)
@@ -511,6 +523,7 @@ RECIPES = {
     'indian-aurora': indian_aurora,
     'viscon-zilkovany': viscon_zilkovany,
     'oranzova-pasova': oranzova_pasova,
+    'perla-tmava': perla_tmava,
     'impala-jemna': impala_jemna,
     'cervenohneda': cervenohneda,
     'hneda-zrnita': hneda_zrnita,
