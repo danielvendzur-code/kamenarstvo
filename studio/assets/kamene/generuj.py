@@ -563,7 +563,7 @@ def migmatit(rng, ground, vein, bodies, wisps, warp=(.10,.030,.009), shape=(5,3)
 
 def multicolor_losos(rng):
     # Salmon ground crossed by broken black threads, here and there drawn together into a dark cloud.
-    return migmatit(rng, ([124,58,42],[200,118,92]), ([30,31,35],[62,60,62]), 2.6, (1.05,.30), warp=(.15,.055,.012), shape=(16,7), fine=(62,16), fleck=.13)
+    return migmatit(rng, ([116,62,42],[196,124,88]), ([26,29,33],[64,62,62]), 2.6, (1.0,.23), warp=(.15,.055,.014), shape=(16,7), fine=(62,15), fleck=.20)
 
 def multicolor_tmavy(rng):
     # Black swirling masses in a rusty rose ground (stele and slab of the heart grave, the wave slab).
