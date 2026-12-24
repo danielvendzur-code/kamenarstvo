@@ -692,8 +692,8 @@ html.own-models.single-weight.large-gallery .choosing-model #profile.cards label
 /* Header and titles in the typeface of the firm's website (tema.hlavickaPismo), its logo at tema.logoVyska. */
 html.firm-type.plus.collection :is(#step-title,#review,.firm-nav a){font-family:var(--hlavickaPismo),system-ui,sans-serif}
 html.firm-type.plus.collection .brand #logo{height:var(--logoVyska,40px);max-width:none}
-html.firm-type.own-models .scene-caption strong{font-family:var(--hlavickaPismo),system-ui,sans-serif;font-weight:600;font-size:clamp(28px,2.6vw,46px);letter-spacing:-.01em}
-@media(min-width:1101px){html.firm-type.own-models.plus.collection:root #step-track{font-size:clamp(11.5px,.86vw,14px);letter-spacing:0}html.firm-type.own-models.plus.collection:root #step-track>*{font-size:inherit}}
+html.firm-title.own-models .scene-caption strong{font-family:var(--hlavickaPismo),system-ui,sans-serif;font-weight:600;font-size:clamp(28px,2.6vw,46px);letter-spacing:-.01em}
+@media(min-width:1101px){html.firm-title.own-models.plus.collection:root #step-track{font-size:clamp(11.5px,.86vw,14px);letter-spacing:0}html.firm-title.own-models.plus.collection:root #step-track>*{font-size:inherit}}
 @media(max-width:760px){html.firm-type.plus.collection .brand #logo{height:var(--logoVyskaMobil,32px)}}
 
 /* Own models, desktop: the grave gets the larger stage and carries its name; the controls step back into dark glass. */

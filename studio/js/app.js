@@ -65,6 +65,7 @@ async function start(){
     if(tema.pismoNadpis==='Georgia')document.documentElement.classList.add('firm-head');
     // The header and titles may take the typeface of the firm's website, and its logo more room.
     if(tema.hlavickaPismo)document.documentElement.classList.add('firm-type');
+    if(tema.nazovPismom)document.documentElement.classList.add('firm-title');
     // On phones the header sits above the scene; on wider screens it floats over a blurred strip.
     if(collection||matchMedia('(max-width:760px)').matches)document.querySelector('.layout').before(document.querySelector('.scene-header'));
   }
