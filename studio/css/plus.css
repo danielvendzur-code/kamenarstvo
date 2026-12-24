@@ -676,7 +676,7 @@ html.own-models.large-gallery .choosing-model #profile.cards label{
 html.own-models.large-gallery .choosing-model #profile.cards label img{border-radius:0;object-fit:contain;background:var(--nahladPozadie)}
 html.own-models.large-gallery .choosing-model #profile.cards label span{
   position:static;width:auto;height:auto;clip-path:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;align-self:stretch;
-  padding:8px 10px 9px;background:var(--hlavicka);color:var(--hlavickaText);font:600 14px/18px var(--d-text);text-align:left}
+  padding:8px 10px 9px;background:var(--panelPozadie,var(--hlavicka));color:var(--panelText,var(--hlavickaText));font:600 14px/18px var(--d-text);text-align:left}
 html.own-models.large-gallery .choosing-model #profile.cards label:has(:checked){
   border-color:var(--buttonFill);background:var(--nahladPozadie);box-shadow:0 0 0 2px var(--buttonFill);outline:0}
 html.own-models.large-gallery .choosing-model #profile.cards label:has(:checked) span{background:var(--buttonFill);color:var(--buttonInk,#fff)}
