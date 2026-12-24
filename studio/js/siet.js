@@ -57,19 +57,35 @@ const metals={zlato:{color:0xc49a4a,metalness:.72,roughness:.34},striebro:{color
 // Carved covers also take a wider normal bias, so a shallow cut never catches the raster of its own shadow.
 const CONTACTS=8;
 // `smer` (degrees) turns the grain of this one part, as when the stele was cut from another block than the cover.
-function grounded(base,{tien,kryt,smer}){
-  if(!tien&&!kryt&&smer==null||!base.isMeshPhysicalMaterial)return base;
+// `drsne` (0–1) is a tooled surface: the point of the chisel leaves pale bruises and darker pits a few millimetres wide.
+function grounded(base,{tien,kryt,smer,drsne}){
+  if(!tien&&!kryt&&!drsne&&smer==null||!base.isMeshPhysicalMaterial)return base;
   const material=base.clone();material.userData={...base.userData};
   const key=base.customProgramCacheKey();
   // The values travel as uniforms, so every model shares one compiled program.
   const contacts=(tien??[]).slice(0,CONTACTS).map(([y,h,s])=>new T.Vector3(y,h,s));
   const code=contacts.length?`for(int i=0;i<${CONTACTS};i++)outgoingLight*=1.-contacts[i].z*pow(1.-clamp((vStone.y-contacts[i].x)/contacts[i].y,0.,1.),2.);`:'';
   while(code&&contacts.length<CONTACTS)contacts.push(new T.Vector3(0,1,0));
-  material.customProgramCacheKey=()=>key+(code?'t':'')+(kryt?'k':'');
+  material.customProgramCacheKey=()=>key+(code?'t':'')+(kryt?'k':'')+(drsne?'d':'');
   material.onBeforeCompile=(shader,renderer)=>{
     base.onBeforeCompile(shader,renderer);
     if(smer!=null)shader.uniforms.stoneTurn={value:smer*Math.PI/180};
     if(kryt)shader.vertexShader=shader.vertexShader.replace('#include <shadowmap_vertex>',T.ShaderChunk.shadowmap_vertex.replaceAll('directionalLightShadows[ i ].shadowNormalBias','0.0045'));
+    if(drsne){
+      shader.uniforms.tooled={value:drsne};
+      shader.fragmentShader=`uniform float tooled;
+        float chip(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+          #define H(o) fract(sin(dot(mod(i+o,289.),vec3(12.98,78.23,37.71)))*4375.54)
+          return mix(mix(mix(H(vec3(0,0,0)),H(vec3(1,0,0)),f.x),mix(H(vec3(0,1,0)),H(vec3(1,1,0)),f.x),f.y),
+            mix(mix(H(vec3(0,0,1)),H(vec3(1,0,1)),f.x),mix(H(vec3(0,1,1)),H(vec3(1,1,1)),f.x),f.y),f.z);}
+      `+shader.fragmentShader.replace('#include <roughnessmap_fragment>',`
+        float bruise=.30*chip(vStone*240.)+.40*chip(vStone*620.+7.)+.30*chip(vStone*1300.+3.);
+        diffuseColor.rgb*=1.+tooled*(smoothstep(.30,.72,bruise)*1.5-.75);
+        #include <roughnessmap_fragment>`)
+        // Broken grain scatters light, so neighbouring facets differ less than polished planes would.
+        .replace('#include <lights_physical_fragment>',`normal=normalize(mix(normal,normalize((viewMatrix*vec4(0.,0.,1.,0.)).xyz),.55*tooled));
+        #include <lights_physical_fragment>`);
+    }
     if(code){
       shader.uniforms.contacts={value:contacts};
       shader.fragmentShader=`uniform vec3 contacts[${CONTACTS}];\n`+shader.fragmentShader.replace('#include <opaque_fragment>',code+'\n#include <opaque_fragment>');

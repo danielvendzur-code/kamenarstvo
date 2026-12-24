@@ -93,7 +93,7 @@ async function start(){
     for(const [id,name] of Object.entries(ukazka.nazvy??{}))t[id]=name;
     document.documentElement.classList.add('client-preview');
     // Models measured from the firm's own graves: named cards and a camera fitted to every grave.
-    if(ukazka.siete)document.documentElement.classList.add('own-models');
+    if(ukazka.siete){document.documentElement.classList.add('own-models');if(katalog.vzorNapisu)t.emptyInscription=t.sampleInscription;}
   }
   const catalog=await json('./katalog/'+encodeURIComponent(katalog.zaklad)+'.json');
   for(const [key,value] of Object.entries(tema)){
@@ -304,7 +304,7 @@ async function start(){
 
     const dims=product.value==='pamatna'?[m.sirka,m.vyskaStely,m.dlzka]:[m.sirka,m.dlzka];
     el('size').textContent=dims.map(x=>Math.round(x*100)).join(' × ')+' '+t.unit;
-    el('edge').parentElement.hidden=m.zrazenie==null;
+    el('edge').parentElement.hidden=m.zrazenie==null||Boolean(ukazka?.siete&&cover.value==='realizacia');
     el('edge').textContent=Math.round((m.zrazenie??0)*1000)+' '+t.unitEdge;
     for(const b of el('samples').children)b.setAttribute('aria-pressed',String(b.value===stoneId));
     el('accent-field').hidden=!usesAccent();
@@ -458,6 +458,13 @@ async function start(){
     const target=visible('[aria-pressed="true"],input:checked')??visible('button,input')??el('step-title');
     target.focus({preventScroll:true});
   },state=>{
+    // Measured graves name every further granite that shows on them, such as a pale slab under a dark stele.
+    if(ukazka?.siete&&(!state.cover||state.cover==='realizacia')){
+      const parts=(state.shape==='atelierovy'?ukazka:variants?.[state.shape])?.diely;
+      const names=[...new Set([...(parts?.stela?.diely??[]),...(parts?.zaklady?.[state.type]?.diely??[])]
+        .map(d=>d.kamen).filter(id=>katalog.kamene.includes(id)&&id!==state.stone).map(id=>catalog.kamene[id].nazov))];
+      if(names.length)return names.join(' · ');
+    }
     // The second stone, when the design has one: the firm's stele or the chosen accent.
     const own=isStudioProfile(state.shape)&&definition(state.type,state.shape).dvojfarebny;
     const chosen=state.accent&&catalog.kamene[state.accent];
@@ -685,6 +692,13 @@ async function start(){
     nextHint.textContent=v<5?t.nextStep.replace('{krok}',labels[following]):v===5?t.nextStep.replace('{krok}',t.review):'';
     nextLabel.textContent=v===5?t.finish:t.next;
     requestAnimationFrame(fitCards);
+    // On a phone the choices run sideways: the chosen one is brought into view.
+    if(largeGallery)requestAnimationFrame(()=>{
+      for(const row of [el('cover'),el('samples')]){
+        const on=row.querySelector('[aria-pressed="true"]')??row.querySelector('input:checked')?.closest('label');
+        if(on&&row.scrollWidth>row.clientWidth+1)row.scrollLeft+=on.getBoundingClientRect().left-row.getBoundingClientRect().left-16;
+      }
+    });
   }
   // Cards spread over the panel: two choices share one row, four make a square, more go three abreast.
   // A short list that would still scroll on a desktop gains one column; long lists scroll.

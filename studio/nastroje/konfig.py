@@ -26,6 +26,17 @@ def obrys(D):
 MODELY=[m for m in json.load(open(f'{S}/{Q}/modely.json')) if os.path.exists(f"{S}/{Q}/{m['siet']}.siet.json")]
 mat={k:v for g in sorted(glob.glob(f'{S}/{Q}/materialy*.json')) for k,v in json.load(open(g)).items()}
 KAMENE=json.load(open(f'{S}/{Q}/kamene.json'))
+def vzorka(k):
+    """vzorka kamena tak, ako vyzera na pomniku: rovnake zrno, kontrast, sytost a svetlost ako v kamen.js"""
+    f=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','assets','kamene',k['textura']+'.webp')
+    if not os.path.exists(f):return None
+    im=Image.open(f).convert('RGB');n=im.width;c=int(min(n,n*.42*min(k.get('mierkaZrna',1),2)));im=im.crop((n//5,n//4,n//5+c,n//4+int(c*.77))) if n//5+c<=n else im.crop((0,0,c,int(c*.77)))
+    lin=lambda v:np.where(v<=.04045,v/12.92,((v+.055)/1.055)**2.4);v=lin(np.asarray(im.resize((300,231),Image.LANCZOS),float)/255)
+    h=k['farba'].lstrip('#');m=lin(np.array([int(h[i:i+2],16) for i in(0,2,4)])/255);v=m+(v-m)*k.get('kontrast',1)
+    v=np.maximum((g:=(v@[.2126,.7152,.0722])[...,None])+(v-g)*k.get('sytost',1),0);v=np.clip(v+k.get('zosvetlenie',0)*np.sqrt(v),0,1)
+    v=np.where(v<=.0031308,v*12.92,1.055*v**(1/2.4)-.055);b=io.BytesIO();Image.fromarray((v*255).astype('uint8')).save(b,'WEBP',quality=80);return 'data:image/webp;base64,'+base64.b64encode(b.getvalue()).decode()
+for k in KAMENE:
+    if k in mat and (z:=vzorka(mat[k])):mat[k]=dict(mat[k],vzorka=z)
 def obr(p):
     f=f'{S}/{Q}/nahl/'+p
     return 'data:image/webp;base64,'+base64.b64encode(open(f,'rb').read()).decode() if os.path.exists(f) else None

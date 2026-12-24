@@ -566,12 +566,13 @@ def aurora_tmava(rng):
         f=gaussian_filter(rng.standard_normal((N,N)).astype('f'),(thin,length),mode='wrap'); f/=f.std()
         return map_coordinates(f,[(v%1)*N,(u%1)*N],order=1,mode='grid-wrap')
     grain=crystals(rng,760,X,Y,.6)-.5; pick=crystals(rng,620,X,Y,.5)-.5; fine=field(1.2,3)
-    wisp=field(5,42); fold=field(30,85); thread=field(2.2,22)
-    rgb=lerp([15,15,17],[52,50,51],np.clip(.42+.8*grain+.10*thread+.08*fine,0,1))
-    rust=np.clip((.62*wisp+.62*fold+.50*thread-.62)*.62,0,1)
-    rust=np.clip(rust*(.95+2.6*pick+.12*fine),0,1)
-    rgb=blend(rgb,rust*.85,0)+(rust*.85)[...,None]*lerp([70,42,36],[128,78,63],np.clip(.5+.9*grain+.1*fine,0,1))
-    lone=np.clip((pick-.40)*9,0,1)*np.clip(.5+.4*fold,0,1); rgb=blend(rgb,lone*.45,[104,60,48])
+    # Rust never runs as clean lines: broad clouds are eaten into by black grain, and short crooked wisps link them.
+    wisp=field(8,34); fold=field(34,80); thread=field(4,16); gap=field(6,60)
+    rgb=lerp([15,15,17],[56,54,55],np.clip(.42+.8*grain+.10*thread+.08*fine,0,1))
+    rust=np.clip((.55*wisp+.70*fold+.38*thread-.30*gap-.34)*.50,0,1)
+    rust=np.clip(rust*(.80+3.4*pick+.25*fine),0,1)
+    rgb=blend(rgb,rust*.88,0)+(rust*.88)[...,None]*lerp([66,40,35],[132,82,67],np.clip(.5+.9*grain+.1*fine,0,1))
+    lone=np.clip((pick-.36)*8,0,1)*np.clip(.55+.4*fold,0,1); rgb=blend(rgb,lone*.5,[104,60,48])
     return rgb+rng.normal(0,1,(N,N)).astype('f')[...,None]*1.5, 94+16*grain, 80
 
 def cervenohneda(rng):

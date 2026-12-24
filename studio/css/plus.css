@@ -714,3 +714,12 @@ html.own-models.single-weight.large-gallery .choosing-model #profile.cards label
   html.own-models.large-gallery .choosing-model #profile.cards label img{height:clamp(84px,calc(20dvh - 118px),150px)}
   html.own-models.plus.collection.large-gallery:root #profile.cards{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 }
+
+/* Own models: the step words keep clear gaps, the card photographs fill their cards, every step is counted. */
+@media(min-width:761px){
+  html.own-models.plus #step-track button::before{content:none}
+  html.own-models.plus aside>#step-track{gap:10px}
+  html.own-models.plus #step-track button{font-size:clamp(12px,.92vw,14px)}
+  html.own-models.large-gallery .choosing-model #profile.cards label img{height:auto;aspect-ratio:54/37!important}
+}
+@media(max-width:760px){html.own-models.large-gallery .choosing-type #step-kicker{display:block}}
