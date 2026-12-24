@@ -583,17 +583,17 @@ def cervenohneda(rng):
 def slonovina_hneda(rng):
     # Ivory Brown: cream fine-grained feldspar drawn along one direction, with warm apricot clouds, thin
     # brown threads and scattered garnet specks. Threads gather into a few longer streaks, never into bands.
-    wy=.016*fbm(rng,3,3,Y,X)+.006*fbm(rng,9,7,Y,X); v,u=Y+wy,X
+    wy=.009*fbm(rng,3,3,Y,X)+.003*fbm(rng,9,7,Y,X); v,u=Y+wy,X
     def field(thin,length):
         f=gaussian_filter(rng.standard_normal((N,N)).astype('f'),(thin,length),mode='wrap'); f/=f.std()
         return map_coordinates(f,[(v%1)*N,(u%1)*N],order=1,mode='grid-wrap')
     grain=crystals(rng,560,X,Y,.7)-.5; pick=crystals(rng,430,X,Y,.5)-.5; fine=field(1.1,3)
     cloud=field(46,120); soft=field(9,60); thread=field(2.0,26); streak=field(5,70)
-    rgb=lerp([176,164,147],[214,206,192],np.clip(.55+.75*grain+.10*soft+.07*fine,0,1))
-    warm=np.clip(.30*cloud+.22*soft-.10,0,1); rgb=blend(rgb,warm*.55,[196,158,122])
-    brown=np.clip((.75*thread+.55*streak+.35*cloud-1.15)*.7,0,1)*np.clip(.75+1.6*pick,0,1)
-    rgb=blend(rgb,brown*.72,[124,86,64])
-    speck=np.clip((pick-.41)*11,0,1)*np.clip(.55+.5*streak,0,1); rgb=blend(rgb,speck*.7,[92,60,52])
+    rgb=lerp([160,148,131],[205,194,176],np.clip(.55+.85*grain+.16*soft+.07*fine,0,1))
+    warm=np.clip(.30*cloud+.22*soft-.10,0,1); rgb=blend(rgb,warm*.55,[184,148,116])
+    brown=np.clip((.75*thread+.55*streak+.30*cloud-.62)*.62,0,1)*np.clip(.72+2.4*pick,0,1)
+    rgb=blend(rgb,brown*.74,[108,74,56])
+    speck=np.clip((pick-.41)*11,0,1)*np.clip(.55+.5*streak,0,1); rgb=blend(rgb,speck*.7,[84,50,46])
     ash=np.clip((-pick-.40)*9,0,1)*np.clip(.4-.4*cloud,0,1); rgb=blend(rgb,ash*.5,[128,124,120])
     return rgb+rng.normal(0,1,(N,N)).astype('f')[...,None]*1.4, 92+15*grain, 82
 

@@ -419,7 +419,7 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
     const face=stela.children.find((mesh,i)=>diely[i].lice)??stela.children[0];
     const points=list=>list.map(([x,y])=>new T.Vector2(x*scale,y*scale));
     face.userData.face={left:lice.lava*scale,right:lice.prava*scale,height:lice.vyska*scale,z:lice.z*scale,contour:(c=>points([...c,c[0]]))(type==='dvojhrob'&&lice.obrysDvoch||lice.obrys),
-      ...(lice.pas?{pas:lice.pas}:{}),...(lice.siroke?{siroke:true}:{}),
+      own:true,...(lice.pas?{pas:lice.pas}:{}),...(lice.siroke?{siroke:true}:{}),
       ...(type==='dvojhrob'&&lice.stlpce?{columns:lice.stlpce.map(([a,b])=>[a*scale,b*scale])}:{})};
     group.add(stela);
     return stela;
@@ -686,7 +686,7 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
     if(model.diely.stela&&!(type==='urna'||type==='pamatna'))addMeasuredTablet(y,0,{x,z,mierka});
     const {vrch,predokPodstavca,doplnky,vyrez}=measured.povrch;
     group.userData.surface={top:vrch,pedestalFront:predokPodstavca,stand:vrch,lift:null,gravelFrom:null,gravelTop:vrch,
-      plinth:doplnky?{top:doplnky.y,front:doplnky.z+.075,x:doplnky.x/w,swap:!!doplnky.vymena}:null,
+      plinth:doplnky?{top:doplnky.y,front:doplnky.z+.075,x:doplnky.x/w,swap:!!doplnky.vymena,vaza:doplnky.vaza}:null,free:measured.povrch.volne??null,
       recess:vyrez?{x0:vyrez[0],x1:vyrez[1],z0:vyrez[2],z1:vyrez[3]}:null};
     return group;
   }

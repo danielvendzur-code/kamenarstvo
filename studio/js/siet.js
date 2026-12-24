@@ -131,21 +131,42 @@ function splinter(){
   const flat=g.toNonIndexed();flat.computeVertexNormals();return flat;
 }
 
+// A rounded pebble; its underside is darker, where its neighbours keep the light out.
+function pebble(){
+  const g=new T.IcosahedronGeometry(1,2),p=g.attributes.position,c=new Float32Array(p.count*3);
+  for(let i=0;i<p.count;i++)c.fill(.16+.84*T.MathUtils.smoothstep(p.getY(i),-.15,.85),i*3,i*3+3);
+  g.setAttribute('color',new T.BufferAttribute(c,3));return g;
+}
+
 // Loose chippings filling a bed or a joint; the bed itself is a plane just below them.
 // `zem` (0–1) turns them into garden soil: mostly crumbs with a few clods, matt, slightly heaped and without dark gaps.
 // `kora` makes them bark mulch: flat splintered chips, `zrno` long, tossed over one another.
-function gravel({obrys,y,zrno=.008,farby=['#a9a49a','#d8d5cc','#77736b'],hustota=1,zem=0,kora=false}){
+// `oble` lays large rounded river pebbles instead: smooth ellipsoids, each on its flat side, evenly packed in two layers.
+function gravel({obrys,y,zrno=.008,farby=['#a9a49a','#d8d5cc','#77736b'],hustota=1,zem=0,kora=false,oble=0}){
   const shape=new T.Shape(obrys.map(([x,z])=>new T.Vector2(x,-z))),bed=new T.Group();
   const base=new T.Mesh(new T.ShapeGeometry(shape),new T.MeshStandardMaterial({color:new T.Color(farby.at(-1)).multiplyScalar(zem?.8:.6),roughness:1}));
   base.rotation.x=-Math.PI/2;base.position.y=y-zrno*(kora?.35:.7);base.receiveShadow=true;bed.add(base);
   const box=new T.Box2().setFromPoints(shape.getPoints()),size=box.getSize(new T.Vector2());
   const inside=(x,z)=>{let hit=false;for(let i=0,j=obrys.length-1;i<obrys.length;j=i++){const a=obrys[i],b=obrys[j];
     if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])hit=!hit;}return hit;};
-  const area=Math.abs(T.ShapeUtils.area(shape.getPoints())),count=Math.min(9000,Math.round(area/(zrno*zrno)*(kora?7:.62)*hustota));
-  const chips=new T.InstancedMesh(kora?splinter():new T.IcosahedronGeometry(1,0),new T.MeshStandardMaterial({roughness:zem||kora?1:.7,envMapIntensity:zem||kora?.5:1}),count);
+  const beds=[];
+  if(oble){
+    let k=71;const rnd=()=>((k=(Math.imul(k,1664525)+1013904223)>>>0)/4294967296),g=zrno;
+    for(const layer of [1,0])for(let r=0,z=-box.max.y+g*.45;z<-box.min.y-g*.2;z+=g*.80,r++)for(let x=box.min.x+g*(r+layer&1?.45:.95);x<box.max.x-g*.2;x+=g){
+      const px=Math.min(box.max.x-g*.42,Math.max(box.min.x+g*.42,x+(rnd()-.5)*g*.5)),pz=Math.min(-box.min.y-g*.42,Math.max(-box.max.y+g*.42,z+(layer?g*.4:0)+(rnd()-.5)*g*.5));
+      if(inside(px,pz))beds.push([px,pz,layer]);
+    }
+  }
+  const area=Math.abs(T.ShapeUtils.area(shape.getPoints())),count=oble?beds.length:Math.min(9000,Math.round(area/(zrno*zrno)*(kora?7:.62)*hustota));
+  const chips=new T.InstancedMesh(kora?splinter():oble?pebble():new T.IcosahedronGeometry(1,0),new T.MeshStandardMaterial({vertexColors:!!oble,roughness:zem||kora?1:oble?.55:.7,envMapIntensity:zem||kora?.5:oble?.7:1}),count);
   let seed=2963;const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
   const chip=new T.Object3D(),tones=farby.map(f=>new T.Color(f)),tone=new T.Color();
   for(let i=0;i<count;i++){
+    if(oble){
+      const [x,z,layer]=beds[i],a=zrno*(.50+random()*.20),b=a*(.70+random()*.20),h=a*(.46+random()*.16);
+      chip.position.set(x,y-h*.75-layer*zrno*.42+random()*zrno*.16,z);chip.rotation.set((random()-.5)*.55,random()*6.283,(random()-.5)*.55,'YXZ');chip.scale.set(a,h,b);
+      chip.updateMatrix();chips.setMatrixAt(i,chip.matrix);tone.copy(tones[Math.floor(random()*tones.length)]).multiplyScalar(.93+random()*.1);chips.setColorAt(i,tone);continue;
+    }
     let x,z,tries=0;do{x=box.min.x+random()*size.x;z=-(box.min.y+random()*size.y);}while(!inside(x,z)&&++tries<30);
     let r=zrno*(.42+random()*.42),heap=0;
     if(zem){r*=1+zem*(3.1*random()**9-.12);heap=zem*zrno*.35*(Math.sin(x*23+z*9)+Math.sin(z*31-x*14)*.7);}
@@ -157,7 +178,7 @@ function gravel({obrys,y,zrno=.008,farby=['#a9a49a','#d8d5cc','#77736b'],hustota
     }chip.updateMatrix();chips.setMatrixAt(i,chip.matrix);
     tone.copy(tones[Math.floor(random()*tones.length)]).multiplyScalar(.8+random()*.35);chips.setColorAt(i,tone);
   }
-  chips.receiveShadow=true;bed.add(chips);return bed;
+  chips.receiveShadow=true;chips.castShadow=!!oble;bed.add(chips);return bed;
 }
 
 export function graniteSource(faces,tabletFaces,named={}){

@@ -204,7 +204,7 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     // On a phone the view controls float over the foot of the scene: lift the face clear of them.
     if(detail&&mobile&&!gallery)focus.y-=bounds.getSize(new T.Vector3()).y*.08;
     const size=bounds.getSize(new T.Vector3());
-    const direction=slab?[0,2.5,1]:detail?(selection.type==='urna'?[0,2,.8]:[0,.025,1]):outside&&key==='angle'?[1.57,.54,2.55]:directions[key];
+    const direction=slab?[0,2.5,1]:detail?(selection.type==='urna'?[0,2,.8]:model.diely&&size.z>size.y*.45?[0,Math.min(2.5,size.z/size.y),1]:[0,.025,1]):outside&&key==='angle'?[1.57,.54,2.55]:model.diely?.stela?.lezi&&key==='front'?[0,1.6,2.4]:directions[key];
     const available=Math.max(1,host.clientWidth-24);
     const tangent=Math.tan(T.MathUtils.degToRad(camera.fov/2));
     const detailDistance=.5*1.26*Math.max(size.x/(available/host.clientHeight),size.y,size.z)/tangent+size.z*.4;
