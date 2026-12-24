@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {rezba} from './rezba.js';
 import {vytvorZulu} from './kamen.js';
 import {exclusiveMonument} from './exkluzivne.js';
 import {outline,layerOutline,tabletSize,bookLeaf,layered,isStudioProfile,twinLeaves,crossSpan} from './profily.js';
@@ -516,7 +517,7 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
         }
       }
       // With a standing cross on its left, the stele moves right so the pair sits centred on the plinth.
-      stela.position.x+=offsetX;
+      stela.position.x+=offsetX+(base?.volnaStela&&cover==='cela'?(base.posun??0)*w:0);
       if(crossSpan(obrysy[shape])>1)stela.position.x+=sw/2*(crossSpan(obrysy[shape])*2-2)/2;
       {
         // The bedding joint: a dark hairline where the stele stands on its plinth, as on every real monument.
@@ -664,11 +665,14 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
   // Leave the perimeter of the recessed bearing clear on all four sides.
   if(base?.volnaStela&&cover==='cela'){
     const floor=.065,depth=model.hrubkaStely;
-    const back=-d/2+depth+.065,front=d/2;
+    const back=-d/2+depth+(base.odstup??.065),front=d/2;
     const top=floor+model.vyskaObruby+model.hrubkaDosky;
-    const paving=vytvorZulu(model.druhyKamen,{satin:true});
-    block(w+.54,floor,d+.46,0,0,[paving,paving]);
-    block(w*.72,model.vyskaObruby,front-back-.16,floor,(front+back)/2,faces);
+    const paving=mineralFinish(base.dlazba??0xd2cfc9,false);
+    const apronWidth=base.sirkaDlazby??.54;
+    block(w+apronWidth,floor,d+(base.dlzkaDlazby??.46),0,0,[paving,paving]);
+    const bearingDepth=front-back-.16;
+    block(w*.72,model.vyskaObruby,bearingDepth,floor,(front+back)/2,faces);
+    group.add(contactShade(w*.87,bearingDepth+.16,floor+.0007,(front+back)/2,.075,.65));
     const edge=.005;
     const lid=add(blockGeometry(w,model.hrubkaDosky,front-back,edge,true),[polished,polished],0,top-model.hrubkaDosky/2,(front+back)/2);
     lid.userData.part='cover';
@@ -679,13 +683,15 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
     cap.rotation.x=-Math.PI/2;cap.position.y=top;
     cap.userData.coverField={left:-w*.41,right:w*.41,bottom:-d*.30,height:d*.49};
     group.add(cap);
-    group.add(contactShade(w*.77,front-back-.09,floor+.0006,(front+back)/2,.055,.56));
+
     addTablet(depth,floor,-d/2+depth/2,0);
     group.userData.surface={top,pedestalFront:back,plinth:null};
     return group;
   }
   // A firm may stand the grave on a taller polished plinth (sokel) and build the body in its second stone.
-  const bevel=model.zrazenie, footing=model.dlazba?.hrubka??coverAssembly?.sokelVyska??.035, shoulder=footing+model.vyskaObruby;
+  const bevel=model.zrazenie,step=model.dlazba?.stupen??0;
+  const footing=(model.dlazba?.hrubka??coverAssembly?.sokelVyska??.035)+step;
+  const shoulder=footing+model.vyskaObruby;
   // A cover-specific contrasting rail follows the main stone when another cover is selected.
   const railAccent=coverAssembly?.teloDruhy===true||coverAssembly?.teloDruhy===cover;
   const bodyStone=railAccent&&model.druhyKamen?vytvorZulu(model.druhyKamen,{satin:true}):satin;
@@ -726,7 +732,12 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
   if(model.dlazba){
     const {presah,farba}=model.dlazba;
     const paving=mineralFinish(farba,false);
-    block(w+2*presah,footing,d+2*presah,0,0,[paving,paving]);
+    block(w+2*presah,footing-step,d+2*presah,0,0,[paving,paving]);
+    if(step){
+      const offset=coverAssembly?.sokel??0;
+      block(w+offset,step,d+offset,footing-step,0,faces);
+      group.add(contactShade(w+offset+.12,d+offset+.12,footing-step+.0006,0,.06,.52));
+    }
   }else if(['skosene-celo','makke-celo','fazetove-celo'].includes(cover)){
     add(sheet(perimeter(w/2-.029,d/2-.029,.029),footing,.004),satin,0,.004,0).rotation.x=-Math.PI/2;
   }else if(coverAssembly?.sokel){
@@ -1104,16 +1115,22 @@ function lighter(material,lift){
 // Fixed-colour sandblasted inlays keep their fine mineral texture on the edges as well.
 // The two pieces of the cross have a brushed finish along their own long axis.
 function brushedBronze(axis){
-  const mat=new T.MeshStandardMaterial({color:0xe6b45e,metalness:.61,roughness:.36});
+  const mat=new T.MeshStandardMaterial({color:0xe3aa45,metalness:.53,roughness:.39});
   mat.customProgramCacheKey=()=>'bronze-'+axis;
   mat.onBeforeCompile=shader=>{
     shader.vertexShader='varying vec2 grain;\n'+shader.vertexShader.replace('#include <begin_vertex>',
-      '#include <begin_vertex>\ngrain=position.'+(axis==='zvislo'?'xy':'yx')+';');
+      '#include <begin_vertex>\ngrain='+(axis==='zvislo'?'vec2(abs(normal.x)>.7?position.z:position.x,position.y)':'vec2(abs(normal.y)>.7?position.z:position.y,position.x)')+';');
     shader.fragmentShader='varying vec2 grain;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
       #include <color_fragment>
-      float p=grain.x+0.0016*sin(32.*grain.y+grain.x*243.)+.0005*sin(91.*grain.y);
-      float atten=1.-smoothstep(.001,.006,fwidth(p));
-      diffuseColor.rgb*=1.+atten*(.29*sin(1490.*p)+.18*sin(3050.*p+.4*sin(152.*grain.y)));
+      // Hammer marks split and merge along the long axis of each arm.
+      float p=grain.x+.003*sin(24.*grain.y+sin(103.*grain.x))
+                      +.0013*sin(48.*grain.y+grain.x*231.)+.0006*sin(116.*grain.y);
+      float footprint=fwidth(p);
+      float broad=sin(543.*p+1.6*sin(112.*p+23.*grain.y));
+      float fine=sin(1533.*p+2.1*broad)+.54*sin(2600.*p-1.6*broad);
+      float grooves=.48*broad*(1.-smoothstep(.002,.009,footprint))
+                   +.38*fine*(1.-smoothstep(.0008,.004,footprint));
+      diffuseColor.rgb*=max(.13,1.+grooves);
     `);
   };
   return mat;
@@ -1634,6 +1651,7 @@ function tracedDetails(stela,sw,h,spec,stoneMats,path,second,baseStone){
       const m=new T.Mesh(geo,pm);m.position.z=host.z-.001;m.castShadow=m.receiveShadow=true;host.mesh.add(m);
       hosts['vlozka'+(i+1)]={mesh:m,z:.001+out};
     }else hosts['vlozka'+(i+1)]=raise(band,out,host,pm,v.hrana??.001);
+    if(v.rezba)rezba(host.mesh,host.z+out,v.rezba,sw,h,pm[0]);
     if(v.razba && reliefMaterial){
       const mesh=hosts['vlozka'+(i+1)].mesh;
       const {position,uv}=mesh.geometry.attributes;
