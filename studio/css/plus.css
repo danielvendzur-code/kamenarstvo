@@ -539,7 +539,7 @@ html.plus.collection #loader :is(.intro-host,.intro-night,.intro-flare){display:
 html.plus.collection #loader .intro-firm,html.plus.collection #loader #private-intro{opacity:1}
 html.plus.collection #loader .firm-rule{transform:scaleX(var(--loaded))}
 
-html.plus.collection #review{text-transform:none;letter-spacing:0;border-bottom-color:var(--hlavickaLinka)}
+html.plus.collection #review{text-transform:none;letter-spacing:0;border-bottom-color:var(--menuLinka,var(--hlavickaLinka))}
 html.plus.collection aside:has([data-step="1"]:not([hidden]) #profile-field:not([hidden])){
   --ink:var(--hlavickaText);--d-paper:var(--hlavicka);--d-muted:color-mix(in srgb,var(--ink) 76%,var(--d-paper));
   --d-line:color-mix(in srgb,var(--ink) 19%,var(--d-paper));--d-accent:var(--hlavickaLinka);
