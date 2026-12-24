@@ -38,6 +38,8 @@ STONES = {
     'vizag-modra': None,
     'vlaknita-sivozelena': None,
     'aurora-tmava': None,
+    'slonovina-hneda': None,
+    'viscont-kresba': None,
 }
 FIRST = list(STONES)[:6]
 
@@ -577,7 +579,42 @@ def cervenohneda(rng):
     rgb, rough = mineral_mosaic(rng, 470, [(.62,[88,46,42],[124,70,63]),(.12,[128,84,76],[160,112,101]),(.10,[140,80,54],[176,108,74]),(.16,[36,22,22],[66,40,38])], (1,1.2), grain_jitter=.0010)
     return rgb, rough, 78
 
+def slonovina_hneda(rng):
+    # Ivory Brown: cream fine-grained feldspar drawn along one direction, with warm apricot clouds, thin
+    # brown threads and scattered garnet specks. Threads gather into a few longer streaks, never into bands.
+    wy=.016*fbm(rng,3,3,Y,X)+.006*fbm(rng,9,7,Y,X); v,u=Y+wy,X
+    def field(thin,length):
+        f=gaussian_filter(rng.standard_normal((N,N)).astype('f'),(thin,length),mode='wrap'); f/=f.std()
+        return map_coordinates(f,[(v%1)*N,(u%1)*N],order=1,mode='grid-wrap')
+    grain=crystals(rng,560,X,Y,.7)-.5; pick=crystals(rng,430,X,Y,.5)-.5; fine=field(1.1,3)
+    cloud=field(46,120); soft=field(9,60); thread=field(2.0,26); streak=field(5,70)
+    rgb=lerp([176,164,147],[214,206,192],np.clip(.55+.75*grain+.10*soft+.07*fine,0,1))
+    warm=np.clip(.30*cloud+.22*soft-.10,0,1); rgb=blend(rgb,warm*.55,[196,158,122])
+    brown=np.clip((.75*thread+.55*streak+.35*cloud-1.15)*.7,0,1)*np.clip(.75+1.6*pick,0,1)
+    rgb=blend(rgb,brown*.72,[124,86,64])
+    speck=np.clip((pick-.41)*11,0,1)*np.clip(.55+.5*streak,0,1); rgb=blend(rgb,speck*.7,[92,60,52])
+    ash=np.clip((-pick-.40)*9,0,1)*np.clip(.4-.4*cloud,0,1); rgb=blend(rgb,ash*.5,[128,124,120])
+    return rgb+rng.normal(0,1,(N,N)).astype('f')[...,None]*1.4, 92+15*grain, 82
+
+def viscont_kresba(rng):
+    # Viscont White with drawing: light grey fine grain, veils of darker mica, and narrow charcoal folds
+    # that wander, fork and fade; most of the slab stays calm.
+    wy=.055*fbm(rng,2,3,Y,X)+.020*fbm(rng,7,6,Y,X)+.006*fbm(rng,20,20,Y,X); wx=.03*fbm(rng,3,3,Y,X)
+    v,u=Y+wy,X+wx
+    def field(thin,length):
+        f=gaussian_filter(rng.standard_normal((N,N)).astype('f'),(thin,length),mode='wrap'); f/=f.std()
+        return map_coordinates(f,[(v%1)*N,(u%1)*N],order=1,mode='grid-wrap')
+    grain=crystals(rng,640,X,Y,.65)-.5; mica=crystals(rng,560,X,Y,.5)-.5; fine=field(1.1,3)
+    veil=field(24,130); band=field(9,75); fold=field(34,210); where=field(70,190)
+    rgb=lerp([150,152,153],[210,211,210],np.clip(.58+.8*grain+.07*fine-.10*band,0,1))
+    dark=np.clip(.20+.34*veil+.30*band,0,1)*np.clip((mica+.16)*3.2,0,1); rgb=blend(rgb,dark*.62,[84,87,90])
+    line=np.exp(-(fold/.055)**2)*np.clip(.35+.75*where,0,1); halo=np.exp(-(fold/.24)**2)*np.clip(.2+.7*where,0,1)
+    rgb=blend(rgb,np.clip(halo*(.38+1.1*mica),0,1)*.6,[96,99,102]); rgb=blend(rgb,np.clip(line*(.8+.9*mica),0,1)*.72,[56,58,62])
+    return rgb+rng.normal(0,1,(N,N)).astype('f')[...,None]*1.4, 92+15*grain, 82
+
 RECIPES = {
+    'slonovina-hneda': slonovina_hneda,
+    'viscont-kresba': viscont_kresba,
     'vanga-red': vanga_red,
     'indian-aurora': indian_aurora,
     'viscon-zilkovany': viscon_zilkovany,
