@@ -12,6 +12,7 @@ function points(pack){
     const q=new Uint16Array(bytes(pack.v)),p=new Float32Array(q.length);
     for(let i=0;i<q.length;i++)p[i]=pack.o[i%3]+q[i]*pack.s;
     data={p,i:pack.n<65536?new Uint16Array(bytes(pack.i)):new Uint32Array(bytes(pack.i))};
+    if(pack.t)data.t=new Uint8Array(bytes(pack.t));
     decoded.set(pack,data);
   }
   return data;
@@ -19,7 +20,7 @@ function points(pack){
 
 // Smooth normals across curved surfaces, sharp ones where two faces meet at more than `crease` degrees.
 export function solid(pack,crease=32,scale=1){
-  const {p,i:index}=points(pack),tri=index.length/3,normal=new Float32Array(index.length),around=new Map();
+  const {p,i:index,t:hollow}=points(pack),tri=index.length/3,normal=new Float32Array(index.length),around=new Map();
   const a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3();
   for(let t=0;t<tri;t++){
     const [ia,ib,ic]=[index[t*3],index[t*3+1],index[t*3+2]];
@@ -45,6 +46,11 @@ export function solid(pack,crease=32,scale=1){
   const geometry=new T.BufferGeometry();
   geometry.setAttribute('position',new T.BufferAttribute(pos,3));
   geometry.setAttribute('normal',new T.BufferAttribute(nor,3));
+  // `t`: how deep in a carved hollow each point lies (0–255), measured on the solid when it was exported.
+  if(hollow){
+    const depth=new Uint8Array(index.length);for(let k=0;k<index.length;k++)depth[k]=hollow[index[k]];
+    geometry.setAttribute('hollow',new T.BufferAttribute(depth,1,true));
+  }
   geometry.addGroup(0,index.length,0);
   return geometry;
 }
@@ -57,19 +63,24 @@ const metals={zlato:{color:0xc49a4a,metalness:.72,roughness:.34},striebro:{color
 // Carved covers also take a wider normal bias, so a shallow cut never catches the raster of its own shadow.
 const CONTACTS=8;
 // `smer` (degrees) turns the grain of this one part, as when the stele was cut from another block than the cover.
-function grounded(base,{tien,kryt,smer}){
-  if(!tien&&!kryt&&smer==null||!base.isMeshPhysicalMaterial)return base;
+function grounded(base,{tien,kryt,smer,siet}){
+  const hollow=!!siet?.t;
+  if(!tien&&!kryt&&smer==null&&!hollow||!base.isMeshPhysicalMaterial)return base;
   const material=base.clone();material.userData={...base.userData};
   const key=base.customProgramCacheKey();
   // The values travel as uniforms, so every model shares one compiled program.
   const contacts=(tien??[]).slice(0,CONTACTS).map(([y,h,s])=>new T.Vector3(y,h,s));
   const code=contacts.length?`for(int i=0;i<${CONTACTS};i++)outgoingLight*=1.-contacts[i].z*pow(1.-clamp((vStone.y-contacts[i].x)/contacts[i].y,0.,1.),2.);`:'';
   while(code&&contacts.length<CONTACTS)contacts.push(new T.Vector3(0,1,0));
-  material.customProgramCacheKey=()=>key+(code?'t':'')+(kryt?'k':'');
+  material.customProgramCacheKey=()=>key+(code?'t':'')+(kryt?'k':'')+(hollow?'h':'');
   material.onBeforeCompile=(shader,renderer)=>{
     base.onBeforeCompile(shader,renderer);
     if(smer!=null)shader.uniforms.stoneTurn={value:smer*Math.PI/180};
     if(kryt)shader.vertexShader=shader.vertexShader.replace('#include <shadowmap_vertex>',T.ShaderChunk.shadowmap_vertex.replaceAll('directionalLightShadows[ i ].shadowNormalBias','0.0045'));
+    if(hollow){
+      shader.vertexShader='attribute float hollow;\nvarying float vHollow;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvHollow=hollow;');
+      shader.fragmentShader='varying float vHollow;\n'+shader.fragmentShader.replace('#include <opaque_fragment>','outgoingLight*=1.-vHollow;\n#include <opaque_fragment>');
+    }
     if(code){
       shader.uniforms.contacts={value:contacts};
       shader.fragmentShader=`uniform vec3 contacts[${CONTACTS}];\n`+shader.fragmentShader.replace('#include <opaque_fragment>',code+'\n#include <opaque_fragment>');
@@ -88,6 +99,7 @@ export function build(parts,{stones,coverFace,scale=1}){
     const mesh=new T.Mesh(solid(part.siet,part.zlom,scale),[material,material]);
     if(part.poz)mesh.position.fromArray(part.poz).multiplyScalar(scale);
     if(part.rx)mesh.rotation.x=part.rx;
+    if(part.ry){mesh.rotation.order='YXZ';mesh.rotation.y=part.ry;}
     mesh.castShadow=!metal;mesh.receiveShadow=true;if(!metal)mesh.userData.part=part.kryt?'cover':'stone';
     group.add(mesh);
     if(part.hore){

@@ -767,14 +767,14 @@ def multicolor_zily(rng):
     rgb=lerp([128,70,52],[190,116,90],.12+.50*tone+.38*warm)
     rgb=blend(rgb,np.clip((kind-.78)*10,0,1)*.62,[74,50,43]); rgb=blend(rgb,np.clip((.10-kind)*12,0,1)*.45,[214,158,134])
     dark=np.zeros((N,N),'f')
-    for r,c,width,need in((8,6,1.9,.05),(15,10,1.5,.15),(30,15,1.2,.20),(58,24,1.0,.30)):
+    for r,c,width,need in((8,6,1.9,.35),(15,10,1.5,.40),(30,15,1.2,.50),(58,24,1.0,.75)):
         # Dividing by the slope turns the field into a distance in pixels: every vein stays hair-thin however flat the field.
         f=flow(rng,r,c,v,u)+.10*flow(rng,r*5,c*5,Y,X); slope=np.hypot(np.roll(f,-1,0)-np.roll(f,1,0),np.roll(f,-1,1)-np.roll(f,1,1))/2
         slope=gaussian_filter(slope,4,mode='wrap'); line=np.abs(f)/np.maximum(slope,1e-4)
         here=np.clip((flow(rng,6,5,v,u)+.6*flow(rng,22,18,v,u)-need)*1.5,0,1)*np.clip(slope/np.median(slope)*1.5-.75,0,1)  # no broad band where the field lies flat
         dark=np.maximum(dark,np.clip(1.5-line/(width*np.clip(.8+1.1*flow(rng,34,30,Y,X),.15,3.2)),0,1)*here)
         dark=np.maximum(dark,(.36+.20*flow(rng,40,30,Y,X)).clip(0,.7)*np.exp(-(line/(width*6))**2)*here)
-    knot=np.clip((flow(rng,12,6,v,u)+.95*flow(rng,60,14,v,u)-1.15)*1.1,0,1); dark=np.maximum(dark,knot*.62)
+    knot=np.clip((flow(rng,12,6,v,u)+.95*flow(rng,60,14,v,u)-1.5)*1.1,0,1); dark=np.maximum(dark,knot*.62)
     dark=.55*seed_value(dark,ids)+.45*dark; own=np.clip((dark-(.04+.80*pick))*2.4+.5,0,1)*np.clip(dark*6,0,1); dark=.40*dark+.60*own
     rgb=rgb*(1-dark[...,None])+lerp([26,29,34],[64,64,68],tone)*dark[...,None]; rgb*=(.90+.20*fine)[...,None]
     rgb=np.stack([gaussian_filter(rgb[...,c],.5,mode='wrap') for c in range(3)],-1)
