@@ -543,10 +543,10 @@ html.plus.collection #loader .firm-rule{transform:scaleX(var(--loaded))}
 
 html.plus.collection #review{text-transform:none;letter-spacing:0;border-bottom-color:var(--hlavickaLinka)}
 html.plus.collection aside:has([data-step="1"]:not([hidden]) #profile-field:not([hidden])){
-  --ink:var(--hlavickaText);--d-paper:var(--hlavicka);--d-muted:color-mix(in srgb,var(--ink) 76%,var(--d-paper));
+  --ink:var(--panelText,var(--hlavickaText));--d-paper:var(--panelPozadie,var(--hlavicka));--d-muted:color-mix(in srgb,var(--ink) 76%,var(--d-paper));
   --d-line:color-mix(in srgb,var(--ink) 19%,var(--d-paper));--d-accent:var(--hlavickaLinka);
   --d-fill:var(--panelVypln,var(--hlavickaText));--d-fill-ink:var(--panelVyplnText,var(--hlavicka));color:var(--ink);background:var(--d-paper)}
-html.plus.collection #profile.cards label{background:color-mix(in srgb,var(--hlavickaText) 9%,var(--hlavicka));color:var(--hlavickaText)}
+html.plus.collection #profile.cards label{background:color-mix(in srgb,var(--panelText,var(--hlavickaText)) 9%,var(--panelPozadie,var(--hlavicka)));color:var(--panelText,var(--hlavickaText))}
 html.plus.collection #profile.cards label span{color:inherit}
 html.plus.collection #profile.cards label:has(:checked){background:var(--buttonFill);border-color:var(--hlavickaLinka)}
 html.plus.collection #profile.cards label img{object-fit:contain;background:var(--nahladPozadie)}
