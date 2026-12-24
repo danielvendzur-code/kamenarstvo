@@ -57,3 +57,8 @@ Nový vzhľad (tmavé ovládanie, názov modelu v obraze, väčšia plocha) aj f
 - Mená, portréty a dátumy zosnulých v modeli ani v podkladoch. Rozmaž ich cez `rozmaz`, aj na susedných hroboch.
 - Vymyslené kontakty, odoslané e-maily, zmena DNS alebo nasadenie bez súhlasu majiteľa projektu.
 - Zmena spoločného renderera bez regresie: `regres.cjs 8123 <výstup> vzor` pred zmenou a po nej, rozdiel musí byť 0.
+
+## Sypané výplne a vlastný kameň dosky
+- Diel `druh:"strk"`: `zem:1` je záhradná zemina, `kora:true` mulčovacia kôra (`zrno` = dĺžka triesky, asi .046 m). Bez nich je to štrk.
+- Doska so `zrkadlo` a `odraz` má vlastný `kamen` aj `svetlost`. Farbu dolaď v živom konfigurátore, nie iba podľa kontrolného rendra: ranné svetlo je jasnejšie.
+- Kameň porovnávaj so vzorkou aj s fotkou hrobu. Keď zrno nesedí veľkosťou alebo kresbou, pridaj nový recept do `assets/kamene/generuj.py`, neohýbaj podobný.

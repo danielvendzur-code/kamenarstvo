@@ -63,6 +63,8 @@ async function start(){
     // A typeface with a single weight is never thickened by the browser; it also carries the collection's titles.
     if(tema.pismoNadpis==='Marcellus')document.documentElement.classList.add('single-weight');
     if(tema.pismoNadpis==='Georgia')document.documentElement.classList.add('firm-head');
+    // A firm whose own website is set in a sans-serif keeps it in the headings too (demos with measured models).
+    if(ukazka?.siete&&['OpenSans','Montserrat','Poppins','Raleway','Inter','Manrope'].includes(tema.pismoNadpis)){root.setProperty('--d-serif',tema.pismoNadpis);document.documentElement.classList.add('firm-sans');}
     // On phones the header sits above the scene; on wider screens it floats over a blurred strip.
     if(collection||matchMedia('(max-width:760px)').matches)document.querySelector('.layout').before(document.querySelector('.scene-header'));
   }

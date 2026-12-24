@@ -656,6 +656,8 @@ html.single-weight{font-synthesis:none}
 html.single-weight.plus.collection :is(#step-title,#review,.firm-nav a){font-family:var(--d-head)}
 /* A firm with a serif for headings only: titles follow it, the interface text stays plain. */
 html.firm-head.plus.collection #step-title{font-family:var(--d-head);font-weight:400}
+html.firm-sans.plus.collection :is(#step-title,#review,.firm-nav a){font-family:var(--d-head)}
+html.firm-sans.plus.collection #step-title,html.firm-sans.own-models .scene-caption strong{font-weight:600;letter-spacing:-.01em}
 @media(min-width:761px){html.single-weight.plus.collection .layout #step-scroll{padding-inline:var(--d-pad)}}
 
 /* An upright tablet: a scene beside the panel would be a sliver, so the panel goes under it. */

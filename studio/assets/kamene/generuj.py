@@ -34,6 +34,10 @@ STONES = {
     'cervenohneda': None,
     'oranzova-pasova': None,
     'perla-tmava': None,
+    'vanga-jemna': None,
+    'vizag-modra': None,
+    'vlaknita-sivozelena': None,
+    'aurora-tmava': None,
 }
 FIRST = list(STONES)[:6]
 
@@ -515,6 +519,59 @@ def impala_jemna(rng):
     rgb, rough = mineral_mosaic(rng, 540, [(.60,[62,65,69],[98,102,107]),(.06,[112,116,121],[140,144,149]),(.34,[24,25,28],[48,50,54])], (1,1.25), grain_jitter=.0009)
     return rgb, rough, 74
 
+def vanga_jemna(rng):
+    # Vanga of the fine kind seen on finished graves: salmon and orange feldspar two to three millimetres across,
+    # smoky violet-grey quartz and evenly peppered black mica. No large dark clots, so a slab reads calm and warm.
+    rgb, rough = mineral_mosaic(rng, 560, [(.55,[146,76,50],[186,110,76]),(.10,[176,124,96],[200,150,122]),(.16,[108,78,70],[140,106,94]),(.19,[34,27,28],[72,52,48])], (1,1.35), grain_jitter=.0010)
+    return rgb, rough, 80
+
+def vizag_modra(rng):
+    # Vizag Blue: steel grey, slightly blue ground in soft swirling clouds; short dark mica dashes one to three
+    # millimetres long follow the swirl, and paler feldspar threads run between them.
+    wy=.036*fbm(rng,3,2,Y,X)+.007*fbm(rng,8,5,Y,X); wx=.016*fbm(rng,2,3,Y,X)
+    v,u=Y+wy,X+wx
+    def field(thin,length):
+        f=gaussian_filter(rng.standard_normal((N,N)).astype('f'),(thin,length),mode='wrap'); f/=f.std()
+        return map_coordinates(f,[(v%1)*N,(u%1)*N],order=1,mode='grid-wrap')
+    cloud=.75*field(30,95)+.55*field(11,34); thread=field(1.5,7.5); fleck=field(1.45,3.4); fine=field(.75,1.1)
+    grain=crystals(rng,820,X,Y,.6)-.5; pick=crystals(rng,640,X,Y,.5)-.5
+    rgb=lerp([72,73,76],[128,130,132],np.clip(.46+.13*cloud+.13*thread+.08*fine+.55*grain,0,1))
+    pale=np.clip((thread+.5*cloud+.35*fine-1.0)*.8,0,1); rgb=blend(rgb,pale*.38,[156,158,159])
+    dark=np.clip((.8*fleck-.40*cloud+.2*fine+1.5*pick-.62)*1.5,0,1); rgb=blend(rgb,dark*.80,[35,36,40])
+    return rgb+rng.normal(0,1,(N,N)).astype('f')[...,None]*2, 94+9*np.clip(fine,-2,2), 80
+
+def vlaknita_sivozelena(rng):
+    # A dark green-grey gneissic granite sawn along its grain: long straight parallel fibres, pale grey and faintly
+    # brown threads broken into grains, wide darker bands between them.
+    v=Y+.004*fbm(rng,3,2,Y,X)
+    def field(thin,length):
+        f=gaussian_filter(rng.standard_normal((N,N)).astype('f'),(thin,length),mode='wrap'); f/=f.std()
+        return map_coordinates(f,[(v%1)*N,X*N],order=1,mode='grid-wrap')
+    band=.7*field(26,420)+.6*field(8,260); thread=field(1.1,80); dash=field(.9,8); warm=field(20,300)
+    grain=crystals(rng,760,X,Y,.6)-.5
+    rgb=lerp([40,45,43],[88,94,89],np.clip(.42+.15*band+.10*thread+.10*dash+.6*grain,0,1))
+    rgb=blend(rgb,np.clip(warm*.6-.35,0,1)*.36,[86,78,66])
+    pale=np.clip((.6*thread+.6*dash+.35*band+1.3*grain-1.0)*.8,0,1); rgb=blend(rgb,pale*.42,[136,138,130])
+    dark=np.clip((-.5*band-.6*dash-.9*grain-.9)*1.1,0,1); rgb=blend(rgb,dark*.6,[20,23,23])
+    return rgb+rng.normal(0,1,(N,N)).astype('f')[...,None]*1.5, 94+18*grain, 80
+
+def aurora_tmava(rng):
+    # Indian Aurora of the dark kind: fine black and charcoal grain through which rust-red feldspar drifts in
+    # crooked wisps and folded bands, dense in places and gone in others; no large single crystals.
+    wy=.045*fbm(rng,3,3,Y,X)+.022*fbm(rng,8,6,Y,X); wx=.040*fbm(rng,3,3,Y,X)+.014*fbm(rng,8,8,Y,X)
+    v,u=Y+wy,X+wx
+    def field(thin,length):
+        f=gaussian_filter(rng.standard_normal((N,N)).astype('f'),(thin,length),mode='wrap'); f/=f.std()
+        return map_coordinates(f,[(v%1)*N,(u%1)*N],order=1,mode='grid-wrap')
+    grain=crystals(rng,760,X,Y,.6)-.5; pick=crystals(rng,620,X,Y,.5)-.5; fine=field(1.2,3)
+    wisp=field(5,42); fold=field(30,85); thread=field(2.2,22)
+    rgb=lerp([15,15,17],[52,50,51],np.clip(.42+.8*grain+.10*thread+.08*fine,0,1))
+    rust=np.clip((.62*wisp+.62*fold+.50*thread-.62)*.62,0,1)
+    rust=np.clip(rust*(.95+2.6*pick+.12*fine),0,1)
+    rgb=blend(rgb,rust*.85,0)+(rust*.85)[...,None]*lerp([70,42,36],[128,78,63],np.clip(.5+.9*grain+.1*fine,0,1))
+    lone=np.clip((pick-.40)*9,0,1)*np.clip(.5+.4*fold,0,1); rgb=blend(rgb,lone*.45,[104,60,48])
+    return rgb+rng.normal(0,1,(N,N)).astype('f')[...,None]*1.5, 94+16*grain, 80
+
 def cervenohneda(rng):
     # An even brown-red granite: wine-brown feldspar, a few paler pink grains, fine black mica.
     rgb, rough = mineral_mosaic(rng, 470, [(.62,[88,46,42],[124,70,63]),(.12,[128,84,76],[160,112,101]),(.10,[140,80,54],[176,108,74]),(.16,[36,22,22],[66,40,38])], (1,1.2), grain_jitter=.0010)
@@ -528,6 +585,10 @@ RECIPES = {
     'perla-tmava': perla_tmava,
     'impala-jemna': impala_jemna,
     'cervenohneda': cervenohneda,
+    'vanga-jemna': vanga_jemna,
+    'vizag-modra': vizag_modra,
+    'aurora-tmava': aurora_tmava,
+    'vlaknita-sivozelena': vlaknita_sivozelena,
     'hneda-zrnita': hneda_zrnita,
     'tan-brown': tan_brown,
     'impala': impala,
