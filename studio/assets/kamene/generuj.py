@@ -58,8 +58,9 @@ STONES = {
     'multicolor-luk': None,
     'modra-hodvabna': None,
     'rosa-hneda': None,
+    'paradiso-ruzove': None,
 }
-SEEDS = {'viscount-vlnity': 5120, 'orion-luna': 4140, 'zlatenie-luna': 4141, 'multicolor-luk': 4150, 'modra-hodvabna': 5203}
+SEEDS = {'viscount-vlnity': 5120, 'orion-luna': 4140, 'zlatenie-luna': 4141, 'multicolor-luk': 4150, 'modra-hodvabna': 5203, 'paradiso-ruzove': 5230}
 FIRST = list(STONES)[:6]
 
 def noise(rng, rows, cols, y, x):
@@ -869,7 +870,30 @@ def modra_hodvabna(rng):
     rgb=np.stack([gaussian_filter(rgb[...,c],.55,mode='wrap') for c in range(3)],-1)
     return rgb, 92+16*(fine-.5), 84, (700,700)
 
+def paradiso_ruzove(rng):
+    # long flowing laminae: the folds shift the beds mostly ALONG the strike (low frequency across it), so lines run on instead of closing into loops
+    fold=.044*flow(rng,2,2,Y,X)+.031*flow(rng,2,4,Y,X)+.009*flow(rng,5,9,Y,X)+.0024*flow(rng,11,22,Y,X)+.0011*flow(rng,30,60,Y,X)
+    v=Y+fold; u=X+.03*flow(rng,3,3,Y,X)
+    grain=crystals(rng,560,X,Y,.6); pick=crystals(rng,700,X,Y,.55); fine=crystals(rng,900,X,Y,.5); mica=crystals(rng,640,X,Y,.6)
+    zone=flow(rng,3,3,v,u); calm=np.clip(.78+.46*flow(rng,6,4,Y,X),.10,1.2)       # quiet granular fields between the tightly laminated ones
+    lam=.55*flow(rng,58,5,v,u)+.80*flow(rng,125,8,v,u)+.70*flow(rng,250,14,v,u)
+    grey=1/(1+np.exp(-1.15*(.45*zone+.60*flow(rng,5,5,Y,X)+.32*flow(rng,17,3,v,u)+.32*flow(rng,40,5,v,u)+.50*lam*calm-.18)))
+    own=np.clip((grey-pick)*1.5+.5,0,1)[...,None]
+    rose=lerp([112,93,93],[179,158,157],.5+.80*(grain-.5)+.60*(fine-.5)-.15*lam*calm); salt=lerp([82,83,86],[170,168,168],.5+.95*(grain-.5)+.75*(fine-.5)-.15*lam*calm)
+    rgb=rose*(1-own)+salt*own
+    rgb=blend(rgb,np.clip((mica-(.86-.14*grey))*9,0,1)*.50,[52,52,56])
+    # thin black threads: many, long, along the beds; a few swell into short dark lenses
+    for r,c,wd,s,cut in((52,4,.10,.84,-.05),(105,7,.13,.76,-.12),(200,12,.16,.58,-.16)):
+        line=np.abs(flow(rng,r,c,v,u)+.05*flow(rng,80,70,Y,X)); here=np.clip(flow(rng,9,7,v,u)*.8*calm-cut,0,1)
+        rgb=blend(rgb,np.exp(-(line/wd)**2)*here*np.clip(.55+.75*fine,0,1)*s,[42,42,45])
+    body=np.clip((flow(rng,26,9,v,u)+.6*flow(rng,80,22,v,u)-2.35)*2.0,0,1); rgb=blend(rgb,body*np.clip(.62+1.1*(pick-.5)-.45*np.clip(lam,0,1),0,1),[52,54,57])
+    line=np.abs(flow(rng,44,4,v,u)+.08*flow(rng,60,50,Y,X)); here=np.clip(flow(rng,8,4,v,u)*1.2-.7,0,1)
+    rgb=blend(rgb,np.exp(-(line/.12)**2)*here*np.clip(1.3*fine+.2,0,1)*.45,[200,188,180])
+    rgb=np.clip((rgb-130)*1.12+130,0,255)*.74   # slnko vo scene doske prida vyse tretiny jasu
+    return rgb,92+18*(grain-.5),84,(700,700)
+
 RECIPES = {
+    'paradiso-ruzove': paradiso_ruzove,
     'rosa-hneda': rosa_hneda,
     'orion-luna': orion_luna,
     'zlatenie-luna': zlatenie_luna,
