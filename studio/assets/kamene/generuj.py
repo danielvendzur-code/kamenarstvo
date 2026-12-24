@@ -80,8 +80,12 @@ STONES = {
     'viscont-zrnity': None,
     'fialova-iskrena': None,
     'juparana-vlnita': None,
+    'multicolor-oblaky': None,
+    'himalaya-prudy': None,
+    'lom-modrocierny': None,
+    'impala-portal': None,
 }
-SEEDS = {'viscount-vlnity': 5120, 'orion-luna': 4140, 'zlatenie-luna': 4141, 'multicolor-luk': 4150, 'modra-hodvabna': 5203, 'paradiso-ruzove': 5230, 'multicolor-oka': 5301, 'paradiso-vlakna': 5311, 'paradiso-zrno': 5312, 'multicolor-temny': 5321, 'zelenosiva-tecuca': 6102, 'siva-teplohneda': 6103, 'lom-biely': 6104, 'zlato-tepane': 6105, 'modra-svrnita': 6101, 'orion-hnedy': 5331, 'vanga-jemna': 3933, 'vizag-modra': 3934, 'vlaknita-sivozelena': 3935, 'aurora-tmava': 3936, 'slonovina-hneda': 3937, 'viscont-kresba': 3938, 'impala-tmava': 3939, 'zelena-chumacova': 3940, 'viscont-zrnity': 3941, 'fialova-iskrena': 3942, 'juparana-vlnita': 3943}
+SEEDS = {'viscount-vlnity': 5120, 'orion-luna': 4140, 'zlatenie-luna': 4141, 'multicolor-luk': 4150, 'modra-hodvabna': 5203, 'paradiso-ruzove': 5230, 'multicolor-oka': 5301, 'paradiso-vlakna': 5311, 'paradiso-zrno': 5312, 'multicolor-temny': 5321, 'zelenosiva-tecuca': 6102, 'siva-teplohneda': 6103, 'lom-biely': 6104, 'zlato-tepane': 6105, 'modra-svrnita': 6101, 'orion-hnedy': 5331, 'vanga-jemna': 3933, 'vizag-modra': 3934, 'vlaknita-sivozelena': 3935, 'aurora-tmava': 3936, 'slonovina-hneda': 3937, 'viscont-kresba': 3938, 'impala-tmava': 3939, 'zelena-chumacova': 3940, 'viscont-zrnity': 3941, 'fialova-iskrena': 3942, 'juparana-vlnita': 3943, 'multicolor-oblaky': 6110, 'himalaya-prudy': 7201, 'lom-modrocierny': 7202, 'impala-portal': 7203}
 FIRST = list(STONES)[:6]
 
 def noise(rng, rows, cols, y, x):
@@ -1201,7 +1205,64 @@ def fialova_iskrena(rng):
     rgb=blend(rgb,np.clip((thread-1.9)*1.8,0,1)*.55,[178,182,196])
     return rgb+rng.normal(0,1,(N,N)).astype('f')[...,None]*2, 94+9*np.clip(fine,-2,2), 80
 
+def multicolor_oblaky(rng):
+    # Multicolor as laid on the slab: wide, even rose fields of small grain; the black gathers only here and there, its borders melting grain by grain.
+    a,b=flow(rng,2,2,Y,X),flow(rng,2,2,Y,X)
+    v=Y+.060*a+.026*flow(rng,5,5,Y,X)+.010*flow(rng,17,15,Y,X)+.003*flow(rng,60,56,Y,X); u=X+.060*b+.026*flow(rng,5,5,Y,X)+.010*flow(rng,17,15,Y,X)
+    ids,_=cells(rng,640,(1.15,1)); tone,pick,kind=per_cell(rng,ids,3); fine=crystals(rng,880,X,Y,.5)
+    cloud=.78*flow(rng,5,3,v,u)+.46*flow(rng,14,6,v,u)+.40*flow(rng,40,12,v,u)+.32*flow(rng,110,30,v,u)-.26
+    wisp=np.clip(1-np.abs(flow(rng,15,5,v,u)+.1*flow(rng,70,50,Y,X))/.10,0,1)*np.clip(flow(rng,5,4,v,u)*1.2,0,1)
+    share=np.clip(1/(1+np.exp(-2.5*cloud))+.42*wisp,0,1); share=.6*seed_value(share,ids)+.4*share
+    own=np.clip((share-(.03+.94*pick))*1.8+.5,0,1); dark=.50*share+.50*own
+    warm=np.clip(.5+.30*flow(rng,5,4,v,u)+.22*flow(rng,40,30,v,u),0,1)
+    rose=lerp([82,57,53],[134,97,90],.10+.55*tone+.35*warm)
+    rose=blend(rose,np.clip((kind-.78)*8,0,1)*.60,[56,46,46]); rose=blend(rose,np.clip((.15-kind)*9,0,1)*.55,[190,152,144])
+    black=lerp([30,31,34],[62,59,61],.15+.85*tone*fine*1.5); black=blend(black,np.clip((kind-.84)*8,0,1)*.5,[104,78,74])
+    rgb=rose*(1-dark[...,None])+black*dark[...,None]; rgb*=(.90+.20*fine)[...,None]
+    rgb=np.stack([gaussian_filter(rgb[...,c],.45,mode='wrap') for c in range(3)],-1)
+    return rgb,92+16*(fine-.5),84,(700,700)
+
+def himalaya_prudy(rng):
+    # Aurora: salmon feldspar and charcoal biotite beds running along the slab. Only the share of salmon grains drifts,
+    # from pure salmon fields through a speckled mix to dark beds that carry thin salmon threads.
+    a,b=flow(rng,2,2,Y,X),flow(rng,2,3,Y,X); v=Y+.055*a+.022*flow(rng,5,3,Y,X)+.006*flow(rng,14,9,Y,X); u=X+.05*b
+    pick=crystals(rng,560,X,Y,.5); grain=crystals(rng,480,X,Y,.55); fine=crystals(rng,880,X,Y,.45); streak=flow(rng,190,34,v,u)
+    f=.80*flow(rng,5,2,v,u)+.55*flow(rng,13,4,v,u)+.30*flow(rng,34,7,v,u)+.20*flow(rng,95,13,v,u)+.42*flow(rng,230,70,v,u)+.36*flow(rng,430,170,v,u)-.52
+    soft=np.clip(.9+.8*flow(rng,3,3,Y,X),.9,3.0)                     # how wide the speckled passage is, varies over the slab
+    share=1/(1+np.exp(-(f-.06)*3.6/soft)); own=np.clip((share-.90*pick-.05)*2.6+.5,0,1); w=.22*share+.78*own
+    dark=lerp([22,22,24],[58,55,55],.20+.75*grain+.12*streak); rose=lerp([106,72,60],[176,126,109],.12+.62*grain+.30*(fine-.5)+.07*streak)
+    rgb=dark*(1-w)[...,None]+rose*w[...,None]
+    for r,c,k,off in((13,4,1.,-.15),(27,6,.95,-.10),(58,9,.75,.10)):                   # threads in the dark beds
+        g=flow(rng,r,c,v,u); d=np.abs(g)/(.085+.075*np.clip(flow(rng,9,5,v,u),-1,1.5)); on=np.clip(1.3*flow(rng,5,3,v,u)-off,0,1)
+        rgb=blend(rgb,np.clip(1.25-d,0,1)*on*(1-share)*(.45+.55*pick)*k,[160,100,82])
+    rgb=blend(rgb,np.clip((fine-.80)*7,0,1)*w*.45,[212,166,148])
+    rgb=blend(rgb,np.clip((crystals(rng,700,X,Y,.5)-.80)*8,0,1)*w*.80,[40,33,32])
+    fl=seed_value(streak+.9*flow(rng,330,90,v,u),cells(rng,560)[0]); rgb=blend(rgb,np.clip((fl-.75-.35*flow(rng,8,5,Y,X))*2.0,0,1)*w*.75,[44,37,37])
+    rgb=blend(rgb,np.clip((fine-.88)*8,0,1)*(1-w)*.45,[128,124,124])
+    return rgb,92+16*(grain-.5),84,(700,700)
+
+def lom_modrocierny(rng):
+    # Split face of black gabbro: blue-grey bruised grain over dark, crushed crystals in short horizontal steps.
+    grain=crystals(rng,300,X,Y,.6); fine=crystals(rng,640,X,Y,.5); s=flow(rng,110,46,Y+.01*flow(rng,6,6,Y,X),X); c=flow(rng,14,9,Y,X)
+    rgb=lerp([20,21,27],[88,93,104],.34+.42*(grain-.5)+.30*(fine-.5)+.17*s+.13*c)
+    rgb=blend(rgb,np.clip((fine-.80-.05*s)*6,0,1)*.6,[132,140,152])
+    return rgb,120+20*(grain-.5),84,(700,700)
+
+def impala_portal(rng):
+    # Fine dark gabbro: even charcoal ground, crowded short grey feldspar laths, a few pale glints; no clouds.
+    a=crystals(rng,400,X,Y,.6); b=crystals(rng,560,X,Y,.55); c=crystals(rng,300,X,Y,.6); fine=crystals(rng,900,X,Y,.45); m=flow(rng,9,9,Y,X)
+    rgb=lerp([26,30,30],[97,100,103],.10+.55*a+.35*fine)
+    rgb=blend(rgb,np.clip((b-.60)*4,0,1)*.72,[135,139,143])
+    rgb=blend(rgb,np.clip((c-.80-.02*m)*7,0,1)*.65,[167,171,174])
+    rgb=blend(rgb,np.clip((.20-b)*5,0,1)*.80,[18,21,22])
+    rgb=blend(rgb,np.clip((fine-.93)*14,0,1)*.7,[214,218,218])
+    return rgb,86+14*(a-.5),84,(700,700)
+
 RECIPES = {
+    'impala-portal': impala_portal,
+    'lom-modrocierny': lom_modrocierny,
+    'himalaya-prudy': himalaya_prudy,
+    'multicolor-oblaky': multicolor_oblaky,
     'vanga-jemna': vanga_jemna,
     'vizag-modra': vizag_modra,
     'vlaknita-sivozelena': vlaknita_sivozelena,
