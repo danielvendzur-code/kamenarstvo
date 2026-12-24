@@ -353,6 +353,9 @@ async function start(){
   // The neighbouring graves are cut from the two granites most seen on Slovak cemeteries.
   const neighbourStones=['absolute-black','impala','viscont-white'].map(id=>catalog.kamene[id]).filter(Boolean);
   await Promise.all(neighbourStones.map(loadStone));
+  // `okolie` ({mierka, kontrast}) gives the neighbours a finer, calmer grain, so the eye stays on the firm's own work.
+  const surroundings=ukazka?.okolie;
+  if(surroundings)neighbourStones.forEach((stone,i)=>{neighbourStones[i]={...stone,mierkaZrna:(stone.mierkaZrna??1)*(surroundings.mierka??1),kontrast:surroundings.kontrast??stone.kontrast};});
   if(later.has(profile.value))await loadRemaining();
   const viewer=scena(el('viewport'),modelFor(),catalog.kamene[stoneId],()=>mark(null),selection(),neighbourStones);
   if(plus&&ukazka&&catalog.kamene.impala){

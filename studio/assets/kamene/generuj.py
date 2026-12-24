@@ -68,8 +68,9 @@ STONES = {
     'siva-teplohneda': None,
     'lom-biely': None,
     'zlato-tepane': None,
+    'orion-hnedy': None,
 }
-SEEDS = {'viscount-vlnity': 5120, 'orion-luna': 4140, 'zlatenie-luna': 4141, 'multicolor-luk': 4150, 'modra-hodvabna': 5203, 'paradiso-ruzove': 5230, 'multicolor-oka': 5301, 'paradiso-vlakna': 5311, 'paradiso-zrno': 5312, 'multicolor-temny': 5321, 'zelenosiva-tecuca': 6102, 'siva-teplohneda': 6103, 'lom-biely': 6104, 'zlato-tepane': 6105, 'modra-svrnita': 6101}
+SEEDS = {'viscount-vlnity': 5120, 'orion-luna': 4140, 'zlatenie-luna': 4141, 'multicolor-luk': 4150, 'modra-hodvabna': 5203, 'paradiso-ruzove': 5230, 'multicolor-oka': 5301, 'paradiso-vlakna': 5311, 'paradiso-zrno': 5312, 'multicolor-temny': 5321, 'zelenosiva-tecuca': 6102, 'siva-teplohneda': 6103, 'lom-biely': 6104, 'zlato-tepane': 6105, 'modra-svrnita': 6101, 'orion-hnedy': 5331}
 FIRST = list(STONES)[:6]
 
 def noise(rng, rows, cols, y, x):
@@ -1014,7 +1015,30 @@ def zlato_tepane(rng):
     rgb*=np.array([.93,.92,.28],'f')
     return rgb,86+26*(soft-.5)-20*rim,84,(700,700)
 
+def orion_hnedy(rng):
+    # Dark brown-grey granite: near-black and brown grains, small bent cream feldspars in loose clusters, vague rust patches, faint oblique streaks.
+    a,b=flow(rng,2,2,Y,X),flow(rng,2,2,Y,X)
+    v=Y+.03*a+.018*flow(rng,5,5,Y,X)+.007*flow(rng,16,14,Y,X); u=X+.04*b+.015*flow(rng,6,6,Y,X)
+    ids,_=cells(rng,680,(1.4,1)); tone,pick,kind=per_cell(rng,ids,3); fine=crystals(rng,900,X,Y,.45); mica=crystals(rng,520,u,v,.5)
+    dark=.75*flow(rng,9,3,v,u)+.50*flow(rng,28,6,v,u)+.35*flow(rng,80,18,v,u)
+    warm=.75*flow(rng,5,4,v,u)+.40*flow(rng,18,9,v,u); rust=np.clip(.75*flow(rng,8,4,v,u)+.35*flow(rng,30,14,v,u)-1.15,0,1)
+    ink=lerp([47,48,49],[82,82,82],.08+.8*tone); brown=lerp([69,61,53],[109,97,84],.1+.8*tone)
+    q=np.clip((1/(1+np.exp(-.65*(warm-.05)))-pick)*1.6+.5,0,1)[...,None]; rgb=ink*(1-q)+brown*q
+    rgb=blend(rgb,rust*np.clip(1.15-pick,0,1)*.48,[124,90,70])
+    # cream feldspars: short curved threads between the grains, only inside their clusters
+    clus=np.clip(.52+.45*flow(rng,11,8,v,u)+.35*flow(rng,34,20,v,u),.04,1)
+    thread=np.abs(flow(rng,170,120,v,u)); on=np.clip(flow(rng,120,120,Y,X)*.9-.05,0,1)
+    rgb=blend(rgb,np.clip(1.25-thread/.16,0,1)*on*clus*.8,[182,172,154])
+    rgb=blend(rgb,np.clip((kind-(.985-.05*clus))*30,0,1)*.55*clus,[172,162,148])
+    # hair-thin pale wisps, broken, along the flow
+    wisp=np.abs(flow(rng,26,5,v,u)+.10*flow(rng,150,60,Y,X)); ow=np.clip(.9*flow(rng,9,5,v,u)-.45,0,1)
+    rgb=blend(rgb,np.clip(1.25-wisp/.06,0,1)*ow*(.35+.6*pick)*.6,[172,169,163])
+    rgb=blend(rgb,np.clip((mica-.84+.10*np.clip(dark,-1,1))*8,0,1)*.6,[26,26,27])
+    rgb*=(.96-.065*np.clip(dark,-1.5,1.5)+.22*(fine-.5))[...,None]; rgb=np.stack([gaussian_filter(rgb[...,c],.5,mode='wrap') for c in range(3)],-1)
+    return rgb,92+16*(fine-.5),86,(700,700)
+
 RECIPES = {
+    'orion-hnedy': orion_hnedy,
     'zlato-tepane': zlato_tepane,
     'lom-biely': lom_biely,
     'siva-teplohneda': siva_teplohneda,
