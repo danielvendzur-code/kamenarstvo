@@ -432,7 +432,7 @@ html.plus body:has(#loader.leaving) :is(header,main){visibility:visible}
    Soft shadow on the paper background, a lift on hover, and for the selection a 2 px border in the
    firm's colour, a faint tint and a round check badge in the corner. */
 html.plus:root :is(#product,#profile,#cover).cards label,html.plus:root #samples button{
-  background:#fff;border:1px solid color-mix(in srgb,var(--ink) 9%,transparent);border-radius:max(var(--d-r),8px);
+  background:var(--d-card,#fff);border:1px solid color-mix(in srgb,var(--ink) 9%,transparent);border-radius:max(var(--d-r),8px);
   box-shadow:0 1px 2px rgb(0 0 0 / .05),0 4px 14px rgb(0 0 0 / .06);
   transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease,background-color .18s ease}
 @media(hover:hover){
@@ -440,7 +440,7 @@ html.plus:root :is(#product,#profile,#cover).cards label,html.plus:root #samples
     transform:translateY(-2px);box-shadow:0 2px 4px rgb(0 0 0 / .06),0 10px 24px rgb(0 0 0 / .10)}
 }
 html.plus:root :is(#product,#profile,#cover).cards label:has(:checked),html.plus:root #samples button[aria-pressed=true]{
-  border:2px solid var(--d-accent);background:color-mix(in srgb,var(--d-accent) 7%,#fff);
+  border:2px solid var(--d-accent);background:color-mix(in srgb,var(--d-accent) 7%,var(--d-card,#fff));
   box-shadow:0 0 0 3px color-mix(in srgb,var(--d-accent) 16%,transparent),0 8px 22px rgb(0 0 0 / .10)}
 html.plus:root :is(#product,#profile,#cover) img,html.plus:root #samples button img{border-radius:max(calc(var(--d-r) - 2px),6px)}
 html.plus:root :is(#product,#profile,#cover) label span,html.plus:root #samples button span{font-weight:600}
@@ -543,7 +543,7 @@ html.plus.collection #loader :is(.intro-host,.intro-night,.intro-flare){display:
 html.plus.collection #loader .intro-firm,html.plus.collection #loader #private-intro{opacity:1}
 html.plus.collection #loader .firm-rule{transform:scaleX(var(--loaded))}
 
-html.plus.collection #review{text-transform:none;letter-spacing:0;border-bottom-color:var(--hlavickaLinka)}
+html.plus.collection #review{text-transform:none;letter-spacing:0;border-bottom-color:var(--menuLinka,var(--hlavickaLinka))}
 html.plus.collection aside:has([data-step="1"]:not([hidden]) #profile-field:not([hidden])){
   --ink:var(--panelText,var(--hlavickaText));--d-paper:var(--panelPozadie,var(--hlavicka));--d-muted:color-mix(in srgb,var(--ink) 76%,var(--d-paper));
   --d-line:color-mix(in srgb,var(--ink) 19%,var(--d-paper));--d-accent:var(--hlavickaLinka);
@@ -660,6 +660,8 @@ html.single-weight{font-synthesis:none}
 html.single-weight.plus.collection :is(#step-title,#review,.firm-nav a){font-family:var(--d-head)}
 /* A firm with a serif for headings only: titles follow it, the interface text stays plain. */
 html.firm-head.plus.collection #step-title{font-family:var(--d-head);font-weight:400}
+html.firm-sans.plus.collection :is(#step-title,#review,.firm-nav a){font-family:var(--d-head)}
+html.firm-sans.plus.collection #step-title,html.firm-sans.own-models .scene-caption strong{font-weight:600;letter-spacing:-.01em}
 @media(min-width:761px){html.single-weight.plus.collection .layout #step-scroll{padding-inline:var(--d-pad)}}
 
 /* An upright tablet: a scene beside the panel would be a sliver, so the panel goes under it. */
@@ -725,3 +727,40 @@ html.firm-title.plus.collection:root #letter-tools{flex-wrap:nowrap}html.firm-ti
 }
 /* A firm's coloured panel keeps its bright accent; on the pale tool strip over the scene the active view stays dark. */
 @media(max-width:760px){html.firm-panel.plus:root .viewer .tools button:is([aria-pressed="true"],[aria-current],.active){color:var(--hlavickaText)!important}}
+
+/* Own models: the step words keep clear gaps, the card photographs fill their cards, every step is counted. */
+@media(min-width:761px){
+  html.own-models.plus #step-track button::before{content:none}
+  html.own-models.plus aside>#step-track{gap:10px}
+  html.own-models.plus #step-track button{font-size:clamp(12px,.92vw,14px)}
+  html.own-models.large-gallery .choosing-model #profile.cards label img{height:auto;aspect-ratio:54/37!important}
+}
+@media(max-width:760px){html.own-models.large-gallery .choosing-type #step-kicker{display:block}}
+/* Own models: the filled name already marks the choice, so no badge covers the stele; step 2 is counted like the others. */
+html.own-models.large-gallery:root .layout.choosing-model #profile.cards label:has(:checked)::before{content:none}
+html.own-models.large-gallery .choosing-type #step-kicker{display:block}
+@media(max-width:760px){html.own-models.large-gallery:root .layout.choosing-model #profile.cards label span{white-space:normal;text-wrap:balance}html.own-models.plus.collection .brand #logo{height:38px;max-width:56vw;object-fit:contain;object-position:left}}
+@font-face{font-family:Lexend;src:url('../fonts/Lexend-latin-ext.woff2') format('woff2');font-weight:400 700;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+20A0-20AB,U+20AD-20C4,U+2113}
+@font-face{font-family:Lexend;src:url('../fonts/Lexend-latin.woff2') format('woff2');font-weight:400 700;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
+/* The narrowest phones: the summary keeps to the panel and the views to the picture. */
+@media(max-width:760px){html.plus .show-result #step-scroll{width:100%;box-sizing:border-box}}
+@media(max-width:389px){html.plus:root .viewer :is(.camera,#environments) .tools button{padding:0 11px;font-size:13px}html.plus .result-actions{grid-template-columns:minmax(0,1fr)}}
+@font-face{font-family:Carlito;src:url('../fonts/Carlito-ext-400.woff2') format('woff2');font-weight:400;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+20A0-20AB,U+20AD-20C4,U+2113}
+@font-face{font-family:Carlito;src:url('../fonts/Carlito-400.woff2') format('woff2');font-weight:400;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
+@font-face{font-family:Carlito;src:url('../fonts/Carlito-ext-700.woff2') format('woff2');font-weight:700;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+20A0-20AB,U+20AD-20C4,U+2113}
+@font-face{font-family:Carlito;src:url('../fonts/Carlito-700.woff2') format('woff2');font-weight:700;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
+
+/* Five inscription tabs (two people) stay on one row. */
+html.own-models.plus:root #letter-tools{flex-wrap:nowrap}
+html.own-models.plus:root #letter-tools button{flex:1 1 auto;min-width:0;padding:0 5px;white-space:nowrap}
+
+/* A firm whose own web is dark gets a dark sheet: only the surfaces change, the layout stays. */
+html.dark-paper{color-scheme:dark}
+html.dark-paper.plus{--d-card:color-mix(in srgb,var(--ink) 7%,var(--paper));--d-field:color-mix(in srgb,var(--ink) 5%,var(--paper))}
+
+/* Cormorant headings with the navigation in the firm's text face. */
+html.firm-cormorant.plus.collection :is(#step-title,.scene-caption b,.scene-caption strong){font-family:var(--d-head);font-weight:600}
+html.firm-cormorant.plus.collection :is(.firm-nav a,#review){font-family:var(--d-text);font-size:15px;letter-spacing:.02em;text-transform:uppercase}
+
+/* Thumbnails are shot on a pale studio ground: it carries on to the edges of the card on a dark sheet. */
+html.dark-paper.plus:root :is(#product,#profile,#cover) img{background:#f0eee8}

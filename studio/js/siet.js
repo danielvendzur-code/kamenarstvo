@@ -56,23 +56,25 @@ export function solid(pack,crease=32,scale=1){
 }
 
 const metals={zlato:{color:0xc49a4a,metalness:.72,roughness:.34},striebro:{color:0xc4c8ca,metalness:.6,roughness:.36},
-  svetlozlato:{color:0xe6c56c,metalness:.32,roughness:.5},starozlato:{color:0x94713c,metalness:.66,roughness:.42},bronz:{color:0x6d5a37,metalness:.62,roughness:.46},biela:{color:0xf1efe8,metalness:0,roughness:.75},spara:{color:0x15120f,metalness:0,roughness:1}};
+  svetlozlato:{color:0xe6c56c,metalness:.32,roughness:.5},starozlato:{color:0x94713c,metalness:.66,roughness:.42},bronz:{color:0x6d5a37,metalness:.62,roughness:.46},biela:{color:0xf1efe8,metalness:0,roughness:.75},omietka:{color:0xa3a4a3,metalness:0,roughness:1},spara:{color:0x15120f,metalness:0,roughness:1}};
 
 // `tien` [[y,h,s],…] deepens the part where another one rests on it: from height y the light returns over h metres
 // (h below zero: downwards, as under an overhanging cover) and s is the share lost at the contact.
 // Carved covers also take a wider normal bias, so a shallow cut never catches the raster of its own shadow.
 const CONTACTS=8;
 // `smer` (degrees) turns the grain of this one part, as when the stele was cut from another block than the cover.
-function grounded(base,{tien,kryt,smer,siet}){
+// `bok` (0–1) takes the sky's glare off upright polished sides: they face the ground and the neighbours, not the sky.
+// `drsne` (0–1) is a tooled surface: the point of the chisel leaves pale bruises and darker pits a few millimetres wide.
+function grounded(base,{tien,kryt,smer,drsne,bok,siet}){
   const hollow=!!siet?.t;
-  if(!tien&&!kryt&&smer==null&&!hollow||!base.isMeshPhysicalMaterial)return base;
+  if(!tien&&!kryt&&!drsne&&!bok&&smer==null&&!hollow||!base.isMeshPhysicalMaterial)return base;
   const material=base.clone();material.userData={...base.userData};
   const key=base.customProgramCacheKey();
   // The values travel as uniforms, so every model shares one compiled program.
   const contacts=(tien??[]).slice(0,CONTACTS).map(([y,h,s])=>new T.Vector3(y,h,s));
   const code=contacts.length?`for(int i=0;i<${CONTACTS};i++)outgoingLight*=1.-contacts[i].z*pow(1.-clamp((vStone.y-contacts[i].x)/contacts[i].y,0.,1.),2.);`:'';
   while(code&&contacts.length<CONTACTS)contacts.push(new T.Vector3(0,1,0));
-  material.customProgramCacheKey=()=>key+(code?'t':'')+(kryt?'k':'')+(hollow?'h':'');
+  material.customProgramCacheKey=()=>key+(code?'t':'')+(kryt?'k':'')+(drsne?'d':'')+(bok?'b':'')+(hollow?'h':'');
   material.onBeforeCompile=(shader,renderer)=>{
     base.onBeforeCompile(shader,renderer);
     if(smer!=null)shader.uniforms.stoneTurn={value:smer*Math.PI/180};
@@ -80,6 +82,27 @@ function grounded(base,{tien,kryt,smer,siet}){
     if(hollow){
       shader.vertexShader='attribute float hollow;\nvarying float vHollow;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvHollow=hollow;');
       shader.fragmentShader='varying float vHollow;\n'+shader.fragmentShader.replace('#include <opaque_fragment>','outgoingLight*=1.-vHollow;\n#include <opaque_fragment>');
+    }
+    if(bok){
+      shader.uniforms.shaded={value:bok};
+      shader.fragmentShader='uniform float shaded;\n'+shader.fragmentShader.replace('#include <aomap_fragment>',`#include <aomap_fragment>
+        float upright=shaded*(1.-smoothstep(.25,.6,abs(inverseTransformDirection(normal,viewMatrix).y)));
+        reflectedLight.indirectSpecular*=1.-upright;clearcoatSpecularIndirect*=1.-upright;`);
+    }
+    if(drsne){
+      shader.uniforms.tooled={value:drsne};
+      shader.fragmentShader=`uniform float tooled;
+        float chip(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+          #define H(o) fract(sin(dot(mod(i+o,289.),vec3(12.98,78.23,37.71)))*4375.54)
+          return mix(mix(mix(H(vec3(0,0,0)),H(vec3(1,0,0)),f.x),mix(H(vec3(0,1,0)),H(vec3(1,1,0)),f.x),f.y),
+            mix(mix(H(vec3(0,0,1)),H(vec3(1,0,1)),f.x),mix(H(vec3(0,1,1)),H(vec3(1,1,1)),f.x),f.y),f.z);}
+      `+shader.fragmentShader.replace('#include <roughnessmap_fragment>',`
+        float bruise=.30*chip(vStone*240.)+.40*chip(vStone*620.+7.)+.30*chip(vStone*1300.+3.);
+        diffuseColor.rgb*=1.+tooled*(smoothstep(.30,.72,bruise)*1.5-.75);
+        #include <roughnessmap_fragment>`)
+        // Broken grain scatters light, so neighbouring facets differ less than polished planes would.
+        .replace('#include <lights_physical_fragment>',`normal=normalize(mix(normal,normalize((viewMatrix*vec4(0.,0.,1.,0.)).xyz),.55*tooled));
+        #include <lights_physical_fragment>`);
     }
     if(code){
       shader.uniforms.contacts={value:contacts};
@@ -106,7 +129,7 @@ export function build(parts,{stones,coverFace,scale=1}){
       // The flat top is one plane: it mirrors the stele and the sky as a polished slab does.
       // `odraz` is how strongly, 1 being the usual polish.
       const top=solid(part.hore,part.zlom,scale);top.clearGroups();
-      const face=part.odraz?coverFace(top,part.odraz):new T.Mesh(top,material);
+      const face=part.odraz?coverFace(top,part.odraz,stones.recipe?.(part.kamen),part.svetlost??0):new T.Mesh(top,material);
       face.position.copy(mesh.position);face.rotation.copy(mesh.rotation);face.receiveShadow=true;
       face.userData.part='cover';
       if(part.pole)face.userData.coverField=Object.fromEntries(Object.entries(part.pole).map(([k,v])=>[k,v*scale]));
@@ -116,31 +139,70 @@ export function build(parts,{stones,coverFace,scale=1}){
   return group;
 }
 
+// A bark chip one unit long: a thin plate with both ends broken off askew and one edge thinner.
+function splinter(){
+  const g=new T.BoxGeometry(1,1,1,2,1,1),p=g.attributes.position;
+  for(let i=0;i<p.count;i++){
+    const x=p.getX(i),z=p.getZ(i);
+    if(Math.abs(x)>.4)p.setX(i,x+(z>0?.16:-.12)*Math.sign(x)),p.setZ(i,z*.72);
+    else p.setY(i,p.getY(i)+.35);
+  }
+  const flat=g.toNonIndexed();flat.computeVertexNormals();return flat;
+}
+
+// A rounded pebble; its underside is darker, where its neighbours keep the light out.
+function pebble(){
+  const g=new T.IcosahedronGeometry(1,2),p=g.attributes.position,c=new Float32Array(p.count*3);
+  for(let i=0;i<p.count;i++)c.fill(.16+.84*T.MathUtils.smoothstep(p.getY(i),-.15,.85),i*3,i*3+3);
+  g.setAttribute('color',new T.BufferAttribute(c,3));return g;
+}
+
 // Loose chippings filling a bed or a joint; the bed itself is a plane just below them.
-function gravel({obrys,y,zrno=.008,farby=['#a9a49a','#d8d5cc','#77736b'],hustota=1}){
+// `zem` (0–1) turns them into garden soil: mostly crumbs with a few clods, matt, slightly heaped and without dark gaps.
+// `kora` makes them bark mulch: flat splintered chips, `zrno` long, tossed over one another.
+// `oble` lays large rounded river pebbles instead: smooth ellipsoids, each on its flat side, evenly packed in two layers.
+function gravel({obrys,y,zrno=.008,farby=['#a9a49a','#d8d5cc','#77736b'],hustota=1,zem=0,kora=false,oble=0}){
   const shape=new T.Shape(obrys.map(([x,z])=>new T.Vector2(x,-z))),bed=new T.Group();
-  const base=new T.Mesh(new T.ShapeGeometry(shape),new T.MeshStandardMaterial({color:new T.Color(farby.at(-1)).multiplyScalar(.6),roughness:1}));
-  base.rotation.x=-Math.PI/2;base.position.y=y-zrno*.7;base.receiveShadow=true;bed.add(base);
+  const base=new T.Mesh(new T.ShapeGeometry(shape),new T.MeshStandardMaterial({color:new T.Color(farby.at(-1)).multiplyScalar(zem?.8:.6),roughness:1}));
+  base.rotation.x=-Math.PI/2;base.position.y=y-zrno*(kora?.35:.7);base.receiveShadow=true;bed.add(base);
   const box=new T.Box2().setFromPoints(shape.getPoints()),size=box.getSize(new T.Vector2());
   const inside=(x,z)=>{let hit=false;for(let i=0,j=obrys.length-1;i<obrys.length;j=i++){const a=obrys[i],b=obrys[j];
     if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])hit=!hit;}return hit;};
-  const area=Math.abs(T.ShapeUtils.area(shape.getPoints())),count=Math.min(9000,Math.round(area/(zrno*zrno)*.62*hustota));
-  const chips=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),new T.MeshStandardMaterial({roughness:.7}),count);
+  const beds=[];
+  if(oble){
+    let k=71;const rnd=()=>((k=(Math.imul(k,1664525)+1013904223)>>>0)/4294967296),g=zrno;
+    for(const layer of [1,0])for(let r=0,z=-box.max.y+g*.45;z<-box.min.y-g*.2;z+=g*.80,r++)for(let x=box.min.x+g*(r+layer&1?.45:.95);x<box.max.x-g*.2;x+=g){
+      const px=Math.min(box.max.x-g*.42,Math.max(box.min.x+g*.42,x+(rnd()-.5)*g*.5)),pz=Math.min(-box.min.y-g*.42,Math.max(-box.max.y+g*.42,z+(layer?g*.4:0)+(rnd()-.5)*g*.5));
+      if(inside(px,pz))beds.push([px,pz,layer]);
+    }
+  }
+  const area=Math.abs(T.ShapeUtils.area(shape.getPoints())),count=oble?beds.length:Math.min(9000,Math.round(area/(zrno*zrno)*(kora?7:.62)*hustota));
+  const chips=new T.InstancedMesh(kora?splinter():oble?pebble():new T.IcosahedronGeometry(1,0),new T.MeshStandardMaterial({vertexColors:!!oble,roughness:zem||kora?1:oble?.55:.7,envMapIntensity:zem||kora?.5:oble?.7:1}),count);
   let seed=2963;const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
   const chip=new T.Object3D(),tones=farby.map(f=>new T.Color(f)),tone=new T.Color();
   for(let i=0;i<count;i++){
+    if(oble){
+      const [x,z,layer]=beds[i],a=zrno*(.50+random()*.20),b=a*(.70+random()*.20),h=a*(.46+random()*.16);
+      chip.position.set(x,y-h*.75-layer*zrno*.42+random()*zrno*.16,z);chip.rotation.set((random()-.5)*.55,random()*6.283,(random()-.5)*.55,'YXZ');chip.scale.set(a,h,b);
+      chip.updateMatrix();chips.setMatrixAt(i,chip.matrix);tone.copy(tones[Math.floor(random()*tones.length)]).multiplyScalar(.93+random()*.1);chips.setColorAt(i,tone);continue;
+    }
     let x,z,tries=0;do{x=box.min.x+random()*size.x;z=-(box.min.y+random()*size.y);}while(!inside(x,z)&&++tries<30);
-    const r=zrno*(.42+random()*.42);
-    chip.position.set(x,y-r*.4+random()*zrno*.35,z);chip.rotation.set(random()*3,random()*3,random()*3);
-    chip.scale.set(r,r*.68,r*.86);chip.updateMatrix();chips.setMatrixAt(i,chip.matrix);
+    let r=zrno*(.42+random()*.42),heap=0;
+    if(zem){r*=1+zem*(3.1*random()**9-.12);heap=zem*zrno*.35*(Math.sin(x*23+z*9)+Math.sin(z*31-x*14)*.7);}
+    chip.position.set(x,y-r*.4+random()*zrno*.35+heap,z);chip.rotation.set(random()*3,random()*3,random()*3);
+    chip.scale.set(r,r*.68,r*.86);
+    if(kora){
+      const l=zrno*(.45+random()*.65);chip.scale.set(l,zrno*(.05+random()*.06),zrno*(.13+random()*.17));
+      chip.rotation.set((random()-.5)*.9,random()*6.283,(random()-.5)*.7,'YXZ');chip.position.y=y+(random()-.35)*zrno*.28;
+    }chip.updateMatrix();chips.setMatrixAt(i,chip.matrix);
     tone.copy(tones[Math.floor(random()*tones.length)]).multiplyScalar(.8+random()*.35);chips.setColorAt(i,tone);
   }
-  chips.receiveShadow=true;bed.add(chips);return bed;
+  chips.receiveShadow=true;chips.castShadow=!!oble;bed.add(chips);return bed;
 }
 
 export function graniteSource(faces,tabletFaces,named={}){
   const made=new Map();
-  return (id,satin,lift)=>{
+  const source=(id,satin,lift)=>{
     const key=id+satin+lift;
     if(!made.has(key)){
       const pair=id==='stela'?tabletFaces:faces;
@@ -153,5 +215,21 @@ export function graniteSource(faces,tabletFaces,named={}){
       made.set(key,material);
     }
     return made.get(key);
+  };
+  source.recipe=id=>named[id];
+  return source;
+}
+
+// `plochy`: a map of the grave from above, saying which cells belong to one flat stone and at what height it lies.
+// The reader returns the height for a rectangle standing whole on one such surface, otherwise null.
+export function flats(map){
+  if(!map)return null;
+  const {x0,z0,krok,nx,roviny}=map,cells=map.mapa.replace(/(\d+)(.)/g,(_,n,c)=>c.repeat(+n)),nz=cells.length/nx;
+  return ([a,b,c,d])=>{
+    const i0=Math.floor((a-x0)/krok+.02),i1=Math.floor((b-x0)/krok-.02),j0=Math.floor((c-z0)/krok+.02),j1=Math.floor((d-z0)/krok-.02);
+    if(i0<0||j0<0||i1>=nx||j1>=nz)return null;
+    const id=cells[j0*nx+i0];if(id==='.')return null;
+    for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++)if(cells[j*nx+i]!==id)return null;
+    const [h,hx,hz]=roviny[id.charCodeAt(0)-97];return h+hx*(a+b)/2+hz*(c+d)/2;
   };
 }

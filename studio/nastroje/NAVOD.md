@@ -57,3 +57,26 @@ Nový vzhľad (tmavé ovládanie, názov modelu v obraze, väčšia plocha) aj f
 - Mená, portréty a dátumy zosnulých v modeli ani v podkladoch. Rozmaž ich cez `rozmaz`, aj na susedných hroboch.
 - Vymyslené kontakty, odoslané e-maily, zmena DNS alebo nasadenie bez súhlasu majiteľa projektu.
 - Zmena spoločného renderera bez regresie: `regres.cjs 8123 <výstup> vzor` pred zmenou a po nej, rozdiel musí byť 0.
+
+## Sypané výplne a vlastný kameň dosky
+- Diel `druh:"strk"`: `zem:1` je záhradná zemina, `kora:true` mulčovacia kôra (`zrno` = dĺžka triesky, asi .046 m). Bez nich je to štrk.
+- Doska so `zrkadlo` a `odraz` má vlastný `kamen` aj `svetlost`. Farbu dolaď v živom konfigurátore, nie iba podľa kontrolného rendra: ranné svetlo je jasnejšie.
+- Diel `druh:"strk"` s `oble:1` sú riečne okruhliaky (`zrno` asi .036 m), uložené v dvoch vrstvách.
+- `drsne` (0–1) je otlčený, špicovaný povrch: vejár, matný pás. Leštené plochy ho nemajú.
+- `lice.stlpce` [[l,p],[l,p]] delí stelu na dve polia pre dvojhrob, `lice.obrysDvoch` je obrys platný iba pre dvojhrob.
+- Ozdoby zákazníka (fotokeramika, kríž, ruža, holubica) dostanú hornú štvrtinu poľa `pas` a písmo sa stiahne pod ne. `pas` preto nesmie zasahovať do fazety.
+- Ležiaca stela má v `stela` hodnotu `lezi`. Pohľady Spredu a Detail sa na ňu pozerajú zhora.
+- Nesúmerný hrob: `povrch.volne` [x0,x1,z0,z1] je voľná plocha pre doplnky, `povrch.doplnky.vaza` {x,y,z} miesto vázy.
+- `id` v modely.json musí byť jedinečné, píš `<siet>-<firma>`. Holé `delena` alebo `srdce` sa zrazí s názvom z katalógu.
+- Pri dvojfarebnom hrobe daj prevažujúcemu kameňu `kamen:"hlavny"`, inak výber žuly na modeli nič nezmení.
+- Kameň porovnávaj so vzorkou aj s fotkou hrobu. Keď zrno nesedí veľkosťou alebo kresbou, pridaj nový recept do `assets/kamene/generuj.py`, neohýbaj podobný.
+
+### Doplnenia: jedna skladba, tlmené boky, voľné miesto
+- `lenRealizacia` (zoznam modelov): hrob je jedna skladba, ktorú iná krycia doska pokazí. Krok „Krycia doska“ sa vynechá a kroky sa počítajú do päť.
+- Po výmene modelu sa vždy ukáže hrob ako na fotke. Pri inej doske popis v scéne hovorí „Vlastný návrh podľa realizácie“.
+- `bok` (0–1) pri diele: zvislé leštené strany neodrážajú oblohu. Bez neho tmavé boky z ostrého uhla svietia ako betón.
+- `povrch.volne` `[x0,x1,z0,z1,y]`: kde môžu stáť doplnky. Každý si nájde najbližšie voľné miesto mimo písma, hrán a ostatných doplnkov; `y` je výška plochy, ak nie je zhodná s vrchom.
+
+### Doplnky stoja na skutočných plochách
+`konfig.py` pre každý hrob sám vypočíta mapu rovných plôch (`povrch.plochy`) a konfigurátor kladie vázu, lampáš, kahance a žardiniéru len tam, kde sa celé zmestia na jednu plochu. `povrch.volne` už netreba. Kôra (`kora`) a vnútro kvetináča (`kamen:'omietka'`, hladká svetlosivá) sa ako plocha neberú.
+Popis „Naša realizácia“ sa ukáže iba pri kameni a type z fotky, inak „Vlastný návrh podľa realizácie“.

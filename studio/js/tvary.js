@@ -4,7 +4,7 @@ import {vytvorZulu} from './kamen.js';
 import {exclusiveMonument} from './exkluzivne.js';
 import {outline,layerOutline,tabletSize,bookLeaf,layered,isStudioProfile,twinLeaves,crossSpan} from './profily.js';
 import {obrysy} from './obrysy.js';
-import {build,graniteSource} from './siet.js';
+import {build,flats,graniteSource} from './siet.js';
 
 // A single closed perimeter avoids coincident end faces and seams at the corners.
 // Photographed ornaments decode asynchronously; off-screen thumbnails wait for them.
@@ -418,8 +418,8 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
     stela.position.set(place.x??0,bottom,place.z!=null?place.z-hrubka*scale:z-hrubka*scale/2);
     const face=stela.children.find((mesh,i)=>diely[i].lice)??stela.children[0];
     const points=list=>list.map(([x,y])=>new T.Vector2(x*scale,y*scale));
-    face.userData.face={left:lice.lava*scale,right:lice.prava*scale,height:lice.vyska*scale,z:lice.z*scale,contour:points([...lice.obrys,lice.obrys[0]]),
-      ...(lice.pas?{pas:lice.pas}:{}),...(lice.siroke?{siroke:true}:{}),
+    face.userData.face={left:lice.lava*scale,right:lice.prava*scale,height:lice.vyska*scale,z:lice.z*scale,contour:(c=>points([...c,c[0]]))(type==='dvojhrob'&&lice.obrysDvoch||lice.obrys),
+      own:true,...(lice.pas?{pas:lice.pas}:{}),...(lice.siroke?{siroke:true}:{}),
       ...(type==='dvojhrob'&&lice.stlpce?{columns:lice.stlpce.map(([a,b])=>[a*scale,b*scale])}:{})};
     group.add(stela);
     return stela;
@@ -677,10 +677,12 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
       m.position.set((a+b)/2,.0,(c+e2)/2);m.receiveShadow=true;apron.add(m);
     };
     const run=(a,b,fn)=>{const n=Math.max(1,Math.round((b-a)/.5));for(let i=0;i<n;i++)fn(a+(b-a)*i/n,a+(b-a)*(i+1)/n);};
-    run(x0,x1,(a,b)=>{tile(a,b,z0,z0+band);tile(a,b,z1-band,z1);});
-    // The paving runs on under the grave, so no grass shows where the plinth is narrower than its cover.
-    if(model.diely?.dlazba===0)tile(x0+band,x1-band,z0+band,z1-band);
-    run(z0+band,z1-band,(c,e2)=>{tile(x0,x0+band,c,e2);tile(x1-band,x1,c,e2);});
+    // A bowed front or a cover wider than its body leaves bare ground: there the tiles run in under the grave.
+    const under=cover==='realizacia'&&model.diely?.zaklady?.[type]?.povrch?.podCelo||0;
+    run(x0,x1,(a,b)=>{tile(a,b,z0,z0+band+under);tile(a,b,z1-band-under,z1);});
+    run(z0+band+under,z1-band-under,(c,e2)=>{tile(x0,x0+band+under,c,e2);tile(x1-band-under,x1,c,e2);});
+    // `dlazba` 0: the paving runs on under the whole grave.
+    if(!under&&model.diely?.dlazba===0)tile(x0+band,x1-band,z0+band,z1-band);
   }
   // The complete photographed assembly: its own body, cover, plinth and base, none of them from the shared kit.
   const measured=cover==='realizacia'&&model.diely?.zaklady?.[type];
@@ -690,7 +692,7 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
     if(model.diely.stela&&!(type==='urna'||type==='pamatna'))addMeasuredTablet(y,0,{x,z,mierka});
     const {vrch,predokPodstavca,doplnky,vyrez}=measured.povrch;
     group.userData.surface={top:vrch,pedestalFront:predokPodstavca,stand:vrch,lift:null,gravelFrom:null,gravelTop:vrch,
-      plinth:doplnky?{top:doplnky.y,front:doplnky.z+.075,x:doplnky.x/w,swap:!!doplnky.vymena}:null,
+      plinth:doplnky?{top:doplnky.y,front:doplnky.z+.075,x:doplnky.x/w,swap:!!doplnky.vymena,vaza:doplnky.vaza}:null,free:measured.povrch.volne??null,flats:flats(measured.povrch.plochy),face:model.diely.stela?.lezi?null:model.diely.stela?.lice,
       recess:vyrez?{x0:vyrez[0],x1:vyrez[1],z0:vyrez[2],z1:vyrez[3]}:null};
     return group;
   }

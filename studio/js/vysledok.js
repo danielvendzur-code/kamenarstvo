@@ -30,7 +30,7 @@ export function designLink(state){
   return url.href;
 }
 
-export function resultPanel(t,settings,catalog,edit,tabletStone){
+export function resultPanel(t,settings,catalog,edit,tabletStone,coverFixed){
   const summary=byId('summary'),link=byId('design-link'),form=byId('inquiry');
   const confirmation=byId('confirmation'),copy=byId('copy'),policy=byId('policy');
   // Labels may sit in a span next to other content.
@@ -75,11 +75,14 @@ export function resultPanel(t,settings,catalog,edit,tabletStone){
     if(state.epitaph)rows.push([t.surface,t[state.verseAt]]);
     if(state.epitaph)rows.push([t.epitaph,state.epitaph]);
     rows.push([t.accessories,state.extras.map(id=>t[id]).join(', ')||t.none],[t.prostredia,t[state.environment]]);
-    byId('step-title').textContent=t[state.type]+' · '+catalog.kamene[state.stone].nazov;
+    // The firm's own graves go by their name, with the footprint beside the type.
+    const own=document.documentElement.classList.contains('own-models');
+    const size=own&&document.querySelector('#product input:checked')?.closest('label').querySelector('small')?.textContent;
+    byId('step-title').textContent=t[own?state.shape:state.type]+' · '+catalog.kamene[state.stone].nazov;
     const names=people.map(p=>[p.first,p.last,[p.birth,p.death].filter(Boolean).join(' – ')].filter(Boolean).join(' ')).filter(Boolean);
-    const inscription=[...names,state.epitaph].filter(Boolean).join(' · ')||(settings?.vzorNapisu&&document.documentElement.classList.contains('plus')?t.sampleInscription:t.emptyInscription);
-    const groups=[[t.product,t[state.type],0],[t.profile,t[state.shape],1,'profile']];
-    if(state.cover)groups.push([t.cover,t[state.cover],1,'cover']);
+    const inscription=[...names,state.epitaph].filter(Boolean).join(' · ')||(settings?.vzorNapisu&&own?t.sampleInscription:t.emptyInscription);
+    const groups=[[t.product,t[state.type]+(size?' · '+size:''),0],[t.profile,t[state.shape],1,'profile']];
+    if(state.cover)groups.push([t.cover,t[state.cover],1,coverFixed?.()?'fixed':'cover']);
     groups.push([t.stone,materials,2],[t.person,inscription,3],[t.accessories,state.extras.map(id=>t[id]).join(', ')||t.none,4]);
     summary.replaceChildren(...groups.map(([key,value,index,part])=>{
       const row=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd'),button=document.createElement('button');
@@ -93,7 +96,8 @@ export function resultPanel(t,settings,catalog,edit,tabletStone){
         details.ontoggle=()=>{preview.textContent=details.open?t.collapseInscription:inscription;};
         details.append(toggle,full);dd.replaceChildren(details);
       }
-      row.append(dt,dd,button);return row;
+      // A cover that belongs to the grave as a whole has nothing to change.
+      row.append(dt,dd,...part==='fixed'?[]:[button]);return row;
     }));
     if(current?.url!==url){confirmation.textContent='';say(copy,t.copyLink);}
     const lines=rows.map(([k,v])=>k+' — '+v);

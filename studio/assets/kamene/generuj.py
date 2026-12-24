@@ -69,8 +69,19 @@ STONES = {
     'lom-biely': None,
     'zlato-tepane': None,
     'orion-hnedy': None,
+    'vanga-jemna': None,
+    'vizag-modra': None,
+    'vlaknita-sivozelena': None,
+    'aurora-tmava': None,
+    'slonovina-hneda': None,
+    'viscont-kresba': None,
+    'impala-tmava': None,
+    'zelena-chumacova': None,
+    'viscont-zrnity': None,
+    'fialova-iskrena': None,
+    'juparana-vlnita': None,
 }
-SEEDS = {'viscount-vlnity': 5120, 'orion-luna': 4140, 'zlatenie-luna': 4141, 'multicolor-luk': 4150, 'modra-hodvabna': 5203, 'paradiso-ruzove': 5230, 'multicolor-oka': 5301, 'paradiso-vlakna': 5311, 'paradiso-zrno': 5312, 'multicolor-temny': 5321, 'zelenosiva-tecuca': 6102, 'siva-teplohneda': 6103, 'lom-biely': 6104, 'zlato-tepane': 6105, 'modra-svrnita': 6101, 'orion-hnedy': 5331}
+SEEDS = {'viscount-vlnity': 5120, 'orion-luna': 4140, 'zlatenie-luna': 4141, 'multicolor-luk': 4150, 'modra-hodvabna': 5203, 'paradiso-ruzove': 5230, 'multicolor-oka': 5301, 'paradiso-vlakna': 5311, 'paradiso-zrno': 5312, 'multicolor-temny': 5321, 'zelenosiva-tecuca': 6102, 'siva-teplohneda': 6103, 'lom-biely': 6104, 'zlato-tepane': 6105, 'modra-svrnita': 6101, 'orion-hnedy': 5331, 'vanga-jemna': 3933, 'vizag-modra': 3934, 'vlaknita-sivozelena': 3935, 'aurora-tmava': 3936, 'slonovina-hneda': 3937, 'viscont-kresba': 3938, 'impala-tmava': 3939, 'zelena-chumacova': 3940, 'viscont-zrnity': 3941, 'fialova-iskrena': 3942, 'juparana-vlnita': 3943}
 FIRST = list(STONES)[:6]
 
 def noise(rng, rows, cols, y, x):
@@ -1037,7 +1048,171 @@ def orion_hnedy(rng):
     rgb*=(.96-.065*np.clip(dark,-1.5,1.5)+.22*(fine-.5))[...,None]; rgb=np.stack([gaussian_filter(rgb[...,c],.5,mode='wrap') for c in range(3)],-1)
     return rgb,92+16*(fine-.5),86,(700,700)
 
+def vanga_jemna(rng):
+    # Vanga of the fine kind seen on finished graves: salmon and orange feldspar two to three millimetres across,
+    # smoky violet-grey quartz and evenly peppered black mica. No large dark clots, so a slab reads calm and warm.
+    rgb, rough = mineral_mosaic(rng, 560, [(.55,[146,76,50],[186,110,76]),(.10,[176,124,96],[200,150,122]),(.16,[108,78,70],[140,106,94]),(.19,[34,27,28],[72,52,48])], (1,1.35), grain_jitter=.0010)
+    return rgb, rough, 80
+
+def vizag_modra(rng):
+    # Vizag Blue: steel grey, slightly blue ground in soft swirling clouds; short dark mica dashes one to three
+    # millimetres long follow the swirl, and paler feldspar threads run between them.
+    wy=.036*fbm(rng,3,2,Y,X)+.007*fbm(rng,8,5,Y,X); wx=.016*fbm(rng,2,3,Y,X)
+    v,u=Y+wy,X+wx
+    def field(thin,length):
+        f=gaussian_filter(rng.standard_normal((N,N)).astype('f'),(thin,length),mode='wrap'); f/=f.std()
+        return map_coordinates(f,[(v%1)*N,(u%1)*N],order=1,mode='grid-wrap')
+    cloud=.75*field(30,95)+.55*field(11,34); thread=field(1.5,7.5); fleck=field(1.45,3.4); fine=field(.75,1.1)
+    grain=crystals(rng,820,X,Y,.6)-.5; pick=crystals(rng,640,X,Y,.5)-.5
+    rgb=lerp([72,73,76],[128,130,132],np.clip(.46+.13*cloud+.13*thread+.08*fine+.55*grain,0,1))
+    pale=np.clip((thread+.5*cloud+.35*fine-1.0)*.8,0,1); rgb=blend(rgb,pale*.38,[156,158,159])
+    dark=np.clip((.8*fleck-.40*cloud+.2*fine+1.5*pick-.62)*1.5,0,1); rgb=blend(rgb,dark*.80,[35,36,40])
+    return rgb+rng.normal(0,1,(N,N)).astype('f')[...,None]*2, 94+9*np.clip(fine,-2,2), 80
+
+def vlaknita_sivozelena(rng):
+    # A dark green-grey gneissic granite sawn along its grain: long straight parallel fibres, pale grey and faintly
+    # brown threads broken into grains, wide darker bands between them.
+    v=Y+.004*fbm(rng,3,2,Y,X)
+    def field(thin,length):
+        f=gaussian_filter(rng.standard_normal((N,N)).astype('f'),(thin,length),mode='wrap'); f/=f.std()
+        return map_coordinates(f,[(v%1)*N,X*N],order=1,mode='grid-wrap')
+    band=.7*field(26,420)+.6*field(8,260); thread=field(1.1,80); dash=field(.9,8); warm=field(20,300)
+    grain=crystals(rng,760,X,Y,.6)-.5
+    rgb=lerp([40,45,43],[88,94,89],np.clip(.42+.15*band+.10*thread+.10*dash+.6*grain,0,1))
+    rgb=blend(rgb,np.clip(warm*.6-.35,0,1)*.36,[86,78,66])
+    pale=np.clip((.6*thread+.6*dash+.35*band+1.3*grain-1.0)*.8,0,1); rgb=blend(rgb,pale*.42,[136,138,130])
+    dark=np.clip((-.5*band-.6*dash-.9*grain-.9)*1.1,0,1); rgb=blend(rgb,dark*.6,[20,23,23])
+    return rgb+rng.normal(0,1,(N,N)).astype('f')[...,None]*1.5, 94+18*grain, 80
+
+def aurora_tmava(rng):
+    # Indian Aurora of the dark kind: fine black and charcoal grain through which rust-red feldspar drifts in
+    # crooked wisps and folded bands, dense in places and gone in others; no large single crystals.
+    wy=.045*fbm(rng,3,3,Y,X)+.022*fbm(rng,8,6,Y,X); wx=.040*fbm(rng,3,3,Y,X)+.014*fbm(rng,8,8,Y,X)
+    v,u=Y+wy,X+wx
+    def field(thin,length):
+        f=gaussian_filter(rng.standard_normal((N,N)).astype('f'),(thin,length),mode='wrap'); f/=f.std()
+        return map_coordinates(f,[(v%1)*N,(u%1)*N],order=1,mode='grid-wrap')
+    grain=crystals(rng,760,X,Y,.6)-.5; pick=crystals(rng,620,X,Y,.5)-.5; fine=field(1.2,3)
+    # Rust never runs as clean lines: broad clouds are eaten into by black grain, and short crooked wisps link them.
+    wisp=field(8,34); fold=field(34,80); thread=field(4,16); gap=field(6,60)
+    rgb=lerp([15,15,17],[56,54,55],np.clip(.42+.8*grain+.10*thread+.08*fine,0,1))
+    rust=np.clip((.55*wisp+.70*fold+.38*thread-.30*gap-.34)*.50,0,1)
+    rust=np.clip(rust*(.80+3.4*pick+.25*fine),0,1)
+    rgb=blend(rgb,rust*.88,0)+(rust*.88)[...,None]*lerp([66,40,35],[132,82,67],np.clip(.5+.9*grain+.1*fine,0,1))
+    lone=np.clip((pick-.36)*8,0,1)*np.clip(.55+.4*fold,0,1); rgb=blend(rgb,lone*.5,[104,60,48])
+    return rgb+rng.normal(0,1,(N,N)).astype('f')[...,None]*1.5, 94+16*grain, 80
+
+def slonovina_hneda(rng):
+    # Ivory Brown: cream fine-grained feldspar drawn along one direction, with warm apricot clouds, thin
+    # brown threads and scattered garnet specks. Threads gather into a few longer streaks, never into bands.
+    wy=.009*fbm(rng,3,3,Y,X)+.003*fbm(rng,9,7,Y,X); v,u=Y+wy,X
+    def field(thin,length):
+        f=gaussian_filter(rng.standard_normal((N,N)).astype('f'),(thin,length),mode='wrap'); f/=f.std()
+        return map_coordinates(f,[(v%1)*N,(u%1)*N],order=1,mode='grid-wrap')
+    grain=crystals(rng,560,X,Y,.7)-.5; pick=crystals(rng,430,X,Y,.5)-.5; fine=field(1.1,3)
+    cloud=field(46,120); soft=field(9,60); thread=field(2.0,26); streak=field(5,70)
+    rgb=lerp([160,148,131],[205,194,176],np.clip(.55+.85*grain+.16*soft+.07*fine,0,1))
+    warm=np.clip(.30*cloud+.22*soft-.10,0,1); rgb=blend(rgb,warm*.55,[184,148,116])
+    brown=np.clip((.75*thread+.55*streak+.30*cloud-.62)*.62,0,1)*np.clip(.72+2.4*pick,0,1)
+    rgb=blend(rgb,brown*.74,[108,74,56])
+    speck=np.clip((pick-.41)*11,0,1)*np.clip(.55+.5*streak,0,1); rgb=blend(rgb,speck*.7,[84,50,46])
+    ash=np.clip((-pick-.40)*9,0,1)*np.clip(.4-.4*cloud,0,1); rgb=blend(rgb,ash*.5,[128,124,120])
+    return rgb+rng.normal(0,1,(N,N)).astype('f')[...,None]*1.4, 92+15*grain, 82
+
+def viscont_kresba(rng):
+    # Viscont White with drawing: light grey fine grain, veils of darker mica, and narrow charcoal folds
+    # that wander, fork and fade; most of the slab stays calm.
+    wy=.055*fbm(rng,2,3,Y,X)+.020*fbm(rng,7,6,Y,X)+.006*fbm(rng,20,20,Y,X); wx=.03*fbm(rng,3,3,Y,X)
+    v,u=Y+wy,X+wx
+    def field(thin,length):
+        f=gaussian_filter(rng.standard_normal((N,N)).astype('f'),(thin,length),mode='wrap'); f/=f.std()
+        return map_coordinates(f,[(v%1)*N,(u%1)*N],order=1,mode='grid-wrap')
+    grain=crystals(rng,640,X,Y,.65)-.5; mica=crystals(rng,560,X,Y,.5)-.5; fine=field(1.1,3)
+    veil=field(24,130); band=field(9,75); fold=field(34,210); where=field(70,190)
+    rgb=lerp([150,152,153],[210,211,210],np.clip(.58+.8*grain+.07*fine-.10*band,0,1))
+    dark=np.clip(.20+.34*veil+.30*band,0,1)*np.clip((mica+.16)*3.2,0,1); rgb=blend(rgb,dark*.62,[84,87,90])
+    line=np.exp(-(fold/.055)**2)*np.clip(.35+.75*where,0,1); halo=np.exp(-(fold/.24)**2)*np.clip(.2+.7*where,0,1)
+    rgb=blend(rgb,np.clip(halo*(.38+1.1*mica),0,1)*.6,[96,99,102]); rgb=blend(rgb,np.clip(line*(.8+.9*mica),0,1)*.72,[56,58,62])
+    return rgb+rng.normal(0,1,(N,N)).astype('f')[...,None]*1.4, 92+15*grain, 82
+
+def impala_tmava(rng):
+    # Impala Dark as sawn for finished graves: charcoal ground, evenly peppered with pale and brownish feldspar two to
+    # three millimetres across and black pyroxene. Every crystal is drawn on its own, so no clouds appear from afar.
+    a=crystals(rng,470,X,Y,.45); b=crystals(rng,620,X,Y,.45); c=crystals(rng,520,X,Y,.4); d=crystals(rng,900,X,Y,.5)
+    rgb=lerp([52,53,51],[104,104,99],np.clip(.62*a+.38*b,0,1))
+    rgb=blend(rgb,np.clip((.26-c)*9,0,1)*.80,[30,30,30])
+    rgb=blend(rgb,np.clip((c-.80)*9,0,1)*.62,[150,150,143])
+    rgb=blend(rgb,np.clip((b-.88)*12,0,1)*.75,[136,112,84])
+    rgb=blend(rgb,np.clip((d-.965)*40,0,1)*.85,[206,206,198])
+    return rgb+rng.normal(0,1,(N,N)).astype('f')[...,None]*2, 80+10*(a-.5), 76
+
+def zelena_chumacova(rng):
+    # Verde-type granite: pale grey-green flakes a few centimetres long, divided by a dark branching web of mica.
+    wy=.030*fbm(rng,4,4,Y,X)+.010*fbm(rng,14,12,Y,X)+.004*fbm(rng,40,36,Y,X); wx=.030*fbm(rng,4,5,Y,X)+.010*fbm(rng,13,14,Y,X)
+    v,u=Y+wy,X+wx
+    def field(thin,length):
+        f=gaussian_filter(rng.standard_normal((N,N)).astype('f'),(thin,length),mode='wrap'); f/=f.std()
+        return map_coordinates(f,[(v%1)*N,(u%1)*N],order=1,mode='grid-wrap')
+    cloud=field(16,34); web=field(9,20); web2=field(5,11); fine=field(1.2,2.6); grain=crystals(rng,760,X,Y,.6)-.5; mica=crystals(rng,520,X,Y,.5)-.5
+    rgb=lerp([92,101,98],[146,155,150],np.clip(.5+.16*cloud+.10*fine+.55*grain,0,1))
+    veins=np.exp(-(web/.20)**2)*np.clip(.55-.35*cloud,0,1)+.7*np.exp(-(web2/.17)**2)*np.clip(.35-.45*cloud,0,1)
+    rgb=blend(rgb,np.clip(veins*(.9+1.1*mica),0,1)*.88,[34,40,40])
+    rgb=blend(rgb,np.clip((mica-.27)*7,0,1)*.7,[44,50,50]); rgb=blend(rgb,np.clip((grain-.40)*9,0,1)*.45,[176,184,178])
+    return rgb+rng.normal(0,1,(N,N)).astype('f')[...,None]*2, 92+10*np.clip(fine,-2,2), 80
+
+def viscont_zrnity(rng):
+    # Viscont White of small parts: light ground, evenly scattered grey and black mica grains two to four millimetres
+    # across that gather in soft short drifts; no continuous fold.
+    wy=.030*fbm(rng,3,3,Y,X); v=Y+wy
+    f=gaussian_filter(rng.standard_normal((N,N)).astype('f'),(14,60),mode='wrap'); f/=f.std(); drift=map_coordinates(f,[(v%1)*N,X*N],order=1,mode='grid-wrap')
+    grain=crystals(rng,600,X,Y,.6)-.5; a=crystals(rng,430,X,Y,.45); b=crystals(rng,560,X,Y,.45)
+    rgb=lerp([176,178,178],[216,217,215],np.clip(.55+.8*grain,0,1))
+    rgb=blend(rgb,np.clip((a-.70+.09*drift)*8,0,1)*.62,[118,121,124]); rgb=blend(rgb,np.clip((b-.84+.07*drift)*9,0,1)*.85,[46,48,52])
+    return rgb+rng.normal(0,1,(N,N)).astype('f')[...,None]*1.4, 92+15*grain, 82
+
+def juparana_vlnita(rng):
+    # Juparana with folded layers: long thin beds of violet brown, dusty rose and grey green, black mica
+    # lines between them, and a few ochre feldspar lenses that follow the same folds.
+    wy=.045*fbm(rng,2,2,Y,X)+.011*fbm(rng,6,4,Y,X)+.004*fbm(rng,18,12,Y,X); wx=.03*fbm(rng,3,3,Y,X)
+    v,u=Y+wy,X+wx
+    def field(thin,length):
+        f=gaussian_filter(rng.standard_normal((N,N)).astype('f'),(thin,length),mode='wrap'); f/=f.std()
+        return map_coordinates(f,[(v%1)*N,(u%1)*N],order=1,mode='grid-wrap')
+    grain=crystals(rng,640,X,Y,.6)-.5; mica=crystals(rng,520,X,Y,.5)-.5
+    bed=field(17,300); layer=field(4.2,210); thread=field(1.7,120); hair=field(1.0,50); where=field(60,200)
+    rgb=lerp([50,41,46],[104,87,87],np.clip(.42+.17*layer+.15*thread+.45*grain,0,1))
+    rgb=blend(rgb,np.clip(.55*bed+.35*layer-.12,0,1)*.45,[108,72,68])
+    rgb=blend(rgb,np.clip(-.50*bed+.40*thread-.18,0,1)*.42,[98,102,95])
+    rgb=blend(rgb,np.clip(.80*thread+.45*hair-1.05,0,1)*.50,[148,136,128])
+    lens=np.clip((.75*where+.55*bed+.25*layer-1.42)*1.7,0,1)*np.clip(.75+.9*grain,0,1)
+    rgb=blend(rgb,lens*.80,[162,112,78])
+    line=np.clip((-.70*thread-.55*hair-.72)*1.25,0,1)*np.clip(.8+.9*mica,0,1); rgb=blend(rgb,line*.70,[26,23,27])
+    return rgb+rng.normal(0,1,(N,N)).astype('f')[...,None]*1.6+12*grain[...,None], 92+15*grain, 84
+
+def fialova_iskrena(rng):
+    # Bahama with a violet cast: even short flecks along the grain and now and then a long pale quartz thread.
+    wy=.012*fbm(rng,3,2,Y,X); v=Y+wy
+    def field(thin,length):
+        f=gaussian_filter(rng.standard_normal((N,N)).astype('f'),(thin,length),mode='wrap'); f/=f.std()
+        return map_coordinates(f,[(v%1)*N,X*N],order=1,mode='grid-wrap')
+    fleck=field(1.7,4.2); fine=field(.9,1.6); band=field(10,190); thread=field(3.0,520); grain=crystals(rng,700,X,Y,.55)-.5; pick=crystals(rng,520,X,Y,.5)-.5
+    rgb=lerp([72,72,88],[142,145,166],np.clip(.47+.15*fleck+.07*band+.08*fine+.45*grain,0,1))
+    rgb=blend(rgb,np.clip((.8*fleck+pick-.95)*1.6,0,1)*.7,[176,178,192]); rgb=blend(rgb,np.clip((-.8*fleck+1.3*pick-.75)*1.6,0,1)*.8,[40,38,48])
+    rgb=blend(rgb,np.clip((thread-1.9)*1.8,0,1)*.55,[178,182,196])
+    return rgb+rng.normal(0,1,(N,N)).astype('f')[...,None]*2, 94+9*np.clip(fine,-2,2), 80
+
 RECIPES = {
+    'vanga-jemna': vanga_jemna,
+    'vizag-modra': vizag_modra,
+    'vlaknita-sivozelena': vlaknita_sivozelena,
+    'aurora-tmava': aurora_tmava,
+    'slonovina-hneda': slonovina_hneda,
+    'viscont-kresba': viscont_kresba,
+    'impala-tmava': impala_tmava,
+    'zelena-chumacova': zelena_chumacova,
+    'viscont-zrnity': viscont_zrnity,
+    'fialova-iskrena': fialova_iskrena,
+    'juparana-vlnita': juparana_vlnita,
     'orion-hnedy': orion_hnedy,
     'zlato-tepane': zlato_tepane,
     'lom-biely': lom_biely,

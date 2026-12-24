@@ -62,11 +62,14 @@ async function start(){
     root.setProperty('--d-serif',['Playfair','Cinzel','Marcellus','Georgia'].includes(tema.pismoNadpis)?tema.pismoNadpis:'Cormorant');
     // A typeface with a single weight is never thickened by the browser; it also carries the collection's titles.
     if(tema.pismoNadpis==='Marcellus')document.documentElement.classList.add('single-weight');
+    if(ukazka?.siete&&tema.pismoNadpis==='Cormorant')document.documentElement.classList.add('firm-cormorant');
     if(tema.pismoNadpis==='Georgia')document.documentElement.classList.add('firm-head');
     // The header and titles may take the typeface of the firm's website, and its logo more room.
     if(tema.hlavickaPismo)document.documentElement.classList.add('firm-type');
     if(tema.panelPozadie)document.documentElement.classList.add('firm-panel');
     if(tema.nazovPismom)document.documentElement.classList.add('firm-title');
+    // A firm whose own website is set in a sans-serif keeps it in the headings too (demos with measured models).
+    if(ukazka?.siete&&['OpenSans','Montserrat','Poppins','Raleway','Inter','Manrope','Lexend'].includes(tema.pismoNadpis)){root.setProperty('--d-serif',tema.pismoNadpis);document.documentElement.classList.add('firm-sans');}
     // On phones the header sits above the scene; on wider screens it floats over a blurred strip.
     if(collection||matchMedia('(max-width:760px)').matches)document.querySelector('.layout').before(document.querySelector('.scene-header'));
   }
@@ -106,18 +109,20 @@ async function start(){
     for(const [id,name] of Object.entries(ukazka.nazvy??{}))t[id]=name;
     document.documentElement.classList.add('client-preview');
     // Models measured from the firm's own graves: named cards and a camera fitted to every grave.
-    if(ukazka.siete)document.documentElement.classList.add('own-models');
+    if(ukazka.siete){document.documentElement.classList.add('own-models');if(katalog.vzorNapisu)t.emptyInscription=t.sampleInscription;}
   }
   const catalog=await json('./katalog/'+encodeURIComponent(katalog.zaklad)+'.json');
   for(const [key,value] of Object.entries(tema)){
     document.documentElement.style.setProperty('--'+key,value);
   }
   // A light logo is shown on a dark surface; the loading screen then turns dark too, so the logo stays visible.
-  const surface=/^#([0-9a-f]{6})$/i.exec(tema.logoSurface??'');
-  if(surface){
-    const n=parseInt(surface[1],16),light=(.2126*(n>>16)+.7152*(n>>8&255)+.0722*(n&255))/255;
-    document.documentElement.classList.toggle('logo-dark',light<.45);
-  }
+  const isDark=color=>{
+    const hex=/^#([0-9a-f]{6})$/i.exec(color??'');if(!hex)return false;
+    const n=parseInt(hex[1],16);return (.2126*(n>>16)+.7152*(n>>8&255)+.0722*(n&255))/255<.45;
+  };
+  document.documentElement.classList.toggle('logo-dark',isDark(tema.logoSurface));
+  // A firm whose own web is dark keeps it: the whole sheet turns dark.
+  document.documentElement.classList.toggle('dark-paper',isDark(tema.pozadie));
   document.documentElement.style.setProperty('--radius',tema.zaoblenie+'px');
   document.title=t.title;
   el('brand').textContent=firma.nazov;
@@ -233,8 +238,10 @@ async function start(){
     const photo=ukazka.nahladyRealizacii?.[profile.value];
     if(own&&photo&&card.querySelector('img').getAttribute('src')!==photo)card.querySelector('img').src=photo;
     if(!own&&cover.value==='realizacia')cover.select('cela');
-    else if(own&&!manualCover)cover.select('realizacia');
+    else if(own&&(!manualCover||onlyRealization()))cover.select('realizacia');
   }
+  // A grave that is one composition (a lying cross, a heart on its own base) has no other cover to offer.
+  const onlyRealization=()=>Boolean(ukazka?.lenRealizacia?.includes(profile.value)&&realization(profile.value,product.value));
   const restored=readDesign();
   // A firm may open on its own typical build instead of the bare default.
   const preset=restored?null:ukazka?.navrh??config.navrh??null;
@@ -317,7 +324,7 @@ async function start(){
 
     const dims=product.value==='pamatna'?[m.sirka,m.vyskaStely,m.dlzka]:[m.sirka,m.dlzka];
     el('size').textContent=dims.map(x=>Math.round(x*100)).join(' × ')+' '+t.unit;
-    el('edge').parentElement.hidden=m.zrazenie==null;
+    el('edge').parentElement.hidden=m.zrazenie==null||Boolean(ukazka?.siete&&cover.value==='realizacia');
     el('edge').textContent=Math.round((m.zrazenie??0)*1000)+' '+t.unitEdge;
     for(const b of el('samples').children)b.setAttribute('aria-pressed',String(b.value===stoneId));
     el('accent-field').hidden=!usesAccent();
@@ -453,10 +460,20 @@ async function start(){
     el('review').addEventListener('click',()=>toggle(false));
   }
   // The model's name stands in the scene itself, as a caption under a photograph.
-  let plate;
+  let plate,ownCaption=()=>{};
   if(document.documentElement.classList.contains('own-models')){
     const caption=document.createElement('div'),kicker=document.createElement('span');
-    caption.className='scene-caption';caption.setAttribute('aria-hidden','true');kicker.textContent=t.ownWork;
+    caption.className='scene-caption';caption.setAttribute('aria-hidden','true');
+    // Only the grave as photographed is the firm's own work; under another cover it is a design after it.
+    // So it is on another footprint or in another granite.
+    const photographed=()=>{
+      const photoStone=ukazka?.kameneTvarov?.[profile.value];
+      return (!photoStone||stoneId===photoStone)&&product.value===(ukazka?.typyTvarov?.[profile.value]??'jednohrob');
+    };
+    ownCaption=()=>{
+      const own=realization(profile.value,product.value);
+      kicker.textContent=own&&(cover.value!=='realizacia'||!photographed())?t.afterOwnWork:t.ownWork;
+    };
     plate=document.createElement('strong');caption.append(kicker,plate);el('viewport').after(caption);
   }
   const supported=['rano','podvecer','atelier'];
@@ -475,13 +492,20 @@ async function start(){
     const target=visible('[aria-pressed="true"],input:checked')??visible('button,input')??el('step-title');
     target.focus({preventScroll:true});
   },state=>{
+    // Measured graves name every further granite that shows on them, such as a pale slab under a dark stele.
+    if(ukazka?.siete&&(!state.cover||state.cover==='realizacia')){
+      const parts=(state.shape==='atelierovy'?ukazka:variants?.[state.shape])?.diely;
+      const names=[...new Set([...(parts?.stela?.diely??[]),...(parts?.zaklady?.[state.type]?.diely??[])]
+        .map(d=>d.kamen).filter(id=>katalog.kamene.includes(id)&&id!==state.stone).map(id=>catalog.kamene[id].nazov))];
+      if(names.length)return names.join(' · ');
+    }
     // The second stone, when the design has one: the firm's stele or the chosen accent.
     const own=isStudioProfile(state.shape)&&definition(state.type,state.shape).dvojfarebny;
     const chosen=state.accent&&catalog.kamene[state.accent];
     if(own){const stele=chosen||steleStone();if(!stele)return null;const name=stele.nazov;return name===catalog.kamene[state.stone].nazov?null:t.face+' '+name;}
     if(chosen&&(['dvojfarebna','oblukova-dvojfarebna'].includes(state.cover)||accentShapes.includes(state.shape)))return t.accent+' '+chosen.nazov;
     return null;
-  });
+  },()=>onlyRealization());
   function state(){
     const inscription=syncEditor.state();
     if(product.value!=='dvojhrob')inscription.people=inscription.people.slice(0,1);
@@ -508,7 +532,9 @@ async function start(){
     group.append(button);
   }
   function apply(){
+    if(largeGallery&&document.documentElement.classList.contains('own-models'))showTypePreviews();
     if(plate)plate.textContent=t[profile.value];
+    ownCaption();if(ready)countSteps();
     if(later.has(profile.value)){
       const wanted=profile.value;
       layout.classList.add('model-waits');
@@ -527,6 +553,9 @@ async function start(){
     // In the stone it was photographed in, a measured model keeps the lettering of the photograph.
     const own=ukazka?.pismoTvarov?.[profile.value];
     if(own&&stoneId===ukazka.kameneTvarov?.[profile.value])return own;
+    // Lettering of a measured model never changes with the stone around it when its tablet keeps its own granite.
+    const tablet=definition(product.value,profile.value).diely?.stela?.diely?.find(d=>d.lice)?.kamen;
+    if(own&&tablet&&catalog.kamene[tablet])return own;
     // Otherwise a pale stone takes dark lettering, whatever else is suggested.
     const hex=parseInt((stone.farba??'#000000').slice(1),16);
     const light=(.2126*(hex>>16&255)+.7152*(hex>>8&255)+.0722*(hex&255))/255>.45;
@@ -541,11 +570,16 @@ async function start(){
     syncEditor.recommend=id=>{syncEditor.suggestFont(ukazka.rezyTvarov[profile.value]);ink(id);};
   }
 
-  product.container.onchange=()=>{profiles(collection?profile.value:undefined);offerRealization();syncEditor();syncEditor.recommend(recommendedInk());apply();syncEditor();syncEditor.flush();mark('angle');};
+  let manualType=Boolean(restored);
+  product.container.onchange=()=>{manualType=true;profiles(collection?profile.value:undefined);offerRealization();syncEditor();syncEditor.recommend(recommendedInk());apply();syncEditor();syncEditor.flush();mark('angle');};
   let manualStone=Boolean(restored);
   const stoneOptions=new Map();
   profile.container.onchange=()=>{
     if(largeGallery&&vstep===0)el('step-title').textContent=t[profile.value];
+    // Another measured grave always opens as it was photographed, also in width: a double grave as a double grave.
+    if(ukazka?.siete)manualCover=false;
+    const photoType=ukazka?.typyTvarov&&!manualType&&(ukazka.typyTvarov[profile.value]??'jednohrob');
+    if(photoType&&types.includes(photoType)&&product.value!==photoType){product.select(photoType);syncEditor();}
     offerRealization();
     if(collection&&!manualStone){
       const recommended=ukazka.kameneTvarov?.[profile.value]??preset?.stone;
@@ -640,7 +674,7 @@ async function start(){
     el('review').textContent=t.designInquiry;
     el('result').prepend(el('to-inquiry'));
     if(!dopyt?.emailjs)el('to-inquiry').textContent=t.previewInquiry;
-    if(firma.web?.startsWith('https://')&&ukazka.menu){
+    if(/^https?:\/\//.test(firma.web??'')&&ukazka.menu){
       const nav=document.createElement('nav');
       nav.className='firm-nav';
       nav.setAttribute('aria-label',firma.nazov);
@@ -672,7 +706,7 @@ async function start(){
   }
   el('review').onclick=()=>plus?goV(6):go(5);
   el('next').onclick=()=>plus?goV(vstep+1):go(step+1);el('back').onclick=()=>plus?goV(vstep-1,true,-1):go(step-1);
-  const noCover=()=>Boolean(katalog.dosky?.includes(product.value));
+  const noCover=()=>Boolean(katalog.dosky?.includes(product.value))||onlyRealization();
   // The same profile, shown on each available grave footprint. Older links can
   // restore a shape outside the collection and must not inherit another preview.
   function showTypePreviews(){
@@ -685,8 +719,16 @@ async function start(){
       if(src&&img.getAttribute('src')!==src)img.src=src;
       // A measured realization states its own footprint, not the catalogue's.
       const size=realization(profile.value,input.value)?.rozmery,dim=input.closest('label').querySelector('small');
-      if(size&&dim)dim.textContent=[size.sirka,size.dlzka].map(v=>Math.round(v*100)).join(' × ')+' '+t.unit;
+      // The paving around a grave belongs to the picture, not to its size.
+      if(size&&dim)dim.textContent=(size.hrob??[size.sirka,size.dlzka]).map(v=>Math.round(v*100)).join(' × ')+' '+t.unit;
     }
+  }
+  // The cover step comes and goes with the chosen model and type.
+  function countSteps(){
+    if(!plus)return;
+    tabs[2].hidden=noCover();
+    const skipped=onlyRealization();
+    stepKicker.textContent=vstep===6?t.design:t.stepOf.replace('{n}',vstep+(skipped&&vstep>2?0:1)).replace('6',skipped?'5':'6');
   }
   function goV(v,move=true,direction=1){
     if(v===2&&noCover())v+=direction;
@@ -708,14 +750,20 @@ async function start(){
     tabs.forEach((tab,j)=>{
       tab.setAttribute('aria-pressed',String(j===v));tab.toggleAttribute('data-done',j<v);
       j===v?tab.setAttribute('aria-current','step'):tab.removeAttribute('aria-current');
-      tab.hidden=j===2&&noCover();
     });
     el('step-track').style.setProperty('--step',v);
-    stepKicker.textContent=v===6?t.design:t.stepOf.replace('{n}',v+1);
+    countSteps();
     const following=v===1&&noCover()?3:v+1;
     nextHint.textContent=v<5?t.nextStep.replace('{krok}',labels[following]):v===5?t.nextStep.replace('{krok}',t.review):'';
     nextLabel.textContent=v===5?t.finish:t.next;
     requestAnimationFrame(fitCards);
+    // On a phone the choices run sideways: the chosen one is brought into view.
+    if(largeGallery)requestAnimationFrame(()=>{
+      for(const row of [el('cover'),el('samples')]){
+        const on=row.querySelector('[aria-pressed="true"]')??row.querySelector('input:checked')?.closest('label');
+        if(on&&row.scrollWidth>row.clientWidth+1)row.scrollLeft+=on.getBoundingClientRect().left-row.getBoundingClientRect().left-16;
+      }
+    });
   }
   // Cards spread over the panel: two choices share one row, four make a square, more go three abreast.
   // A short list that would still scroll on a desktop gains one column; long lists scroll.
@@ -777,7 +825,7 @@ async function start(){
   }
   if(restored)await syncEditor.restore(restored);
   else if(preset)await syncEditor.preset(preset);
-  ready=true;
+  ready=true;ownCaption();
   if(restored){history.replaceState(null,'',designLink(state()));plus?goV(6):go(5);}
   window.addEventListener('hashchange',()=>location.reload());
   advance(4);await document.fonts.ready;
