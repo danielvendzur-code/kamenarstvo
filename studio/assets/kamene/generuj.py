@@ -45,6 +45,9 @@ STONES = {
     'viscont-zrnity': None,
     'fialova-iskrena': None,
     'juparana-vlnita': None,
+    'hneda-virova': None,
+    'zlata-zrnita': None,
+    'siva-vlnena': None,
 }
 FIRST = list(STONES)[:6]
 
@@ -684,9 +687,60 @@ def fialova_iskrena(rng):
     rgb=blend(rgb,np.clip((thread-1.9)*1.8,0,1)*.55,[178,182,196])
     return rgb+rng.normal(0,1,(N,N)).astype('f')[...,None]*2, 94+9*np.clip(fine,-2,2), 80
 
+def _tahy(rng,v,u):
+    # Drawn field: noise stretched along the bed and read through a warped coordinate.
+    def field(thin,length):
+        f=gaussian_filter(rng.standard_normal((N,N)).astype('f'),(thin,length),mode='wrap'); f/=f.std()
+        return map_coordinates(f,[(v%1)*N,(u%1)*N],order=1,mode='grid-wrap')
+    return field
+
+def hneda_virova(rng):
+    # Black gneiss folded into salmon-brown granite: rounded black eyes and tongues, thin pink threads that
+    # wrap around them, every edge broken up by the crystals.
+    wy=.10*fbm(rng,3,3,Y,X)+.035*fbm(rng,7,7,Y,X)+.010*fbm(rng,18,18,Y,X); wx=.09*fbm(rng,3,3,Y,X)+.03*fbm(rng,8,8,Y,X)
+    field=_tahy(rng,Y+wy,X+wx)
+    grain=crystals(rng,620,X,Y,.6)-.5; pick=crystals(rng,480,X,Y,.5)-.5
+    bed=field(34,95); band=field(12,130); thread=field(4,95); hair=field(1.6,60)
+    mix=.78*bed+.42*band+.34*thread+.16*hair+1.5*pick
+    rgb=lerp([24,23,27],[50,45,48],np.clip(.35+.9*grain+.10*hair,0,1))
+    pink=np.clip((mix-.02)*1.5,0,1)
+    rgb=blend(rgb,pink*.95,lerp([98,64,54],[176,126,106],np.clip(.42+1.0*grain+.12*thread,0,1)))
+    rgb=blend(rgb,np.clip((.8*thread+.5*hair+.9*pick-1.25)*1.3,0,1)*.6,[178,140,122])
+    rgb=blend(rgb,np.clip((-.8*thread-.5*hair-.95)*1.3,0,1)*.7,[30,28,32])
+    return rgb+rng.normal(0,1,(N,N)).astype('f')[...,None]*1.8, 92+15*grain, 84
+
+def zlata_zrnita(rng):
+    # Kashmir Gold: cream grain with grey quartz, golden rust that settles between the crystals and gathers
+    # into soft clouds, and small garnet specks.
+    wy=.03*fbm(rng,3,3,Y,X)+.01*fbm(rng,9,9,Y,X); field=_tahy(rng,Y+wy,X)
+    grain=crystals(rng,520,X,Y,.6)-.5; pick=crystals(rng,400,X,Y,.5)-.5; fine=crystals(rng,820,X,Y,.6)-.5
+    cloud=field(40,85); soft=field(11,34); fleck=field(2.2,4.5)
+    rgb=lerp([186,170,138],[240,230,206],np.clip(.58+.8*grain+.35*fine,0,1))
+    rgb=blend(rgb,np.clip((.9*pick-.16*cloud-.14)*2.6,0,1)*.62,[176,172,162])
+    gold=np.clip(.26+.24*cloud+.20*soft+.24*fleck+.55*fine,0,1); rgb=blend(rgb,gold*.62,[206,158,84])
+    rust=np.clip((.42*cloud+.34*soft+.62*fleck+.9*fine-1.15)*1.3,0,1); rgb=blend(rgb,rust*.66,[156,100,44])
+    rgb=blend(rgb,np.clip((pick+.18*fleck-.55)*6,0,1)*.62,[96,72,56])
+    return rgb+rng.normal(0,1,(N,N)).astype('f')[...,None]*1.6, 92+15*grain, 82
+
+def siva_vlnena(rng):
+    # Grey gneiss of short folded fibres: pale quartz strokes and black mica strokes lie side by side, the
+    # folds tighten and loosen, a few white seams run through.
+    wy=.026*fbm(rng,3,2,Y,X)+.009*fbm(rng,8,5,Y,X)+.0035*fbm(rng,22,14,Y,X); wx=.03*fbm(rng,4,4,Y,X)
+    field=_tahy(rng,Y+wy,X+wx)
+    grain=crystals(rng,640,X,Y,.6)-.5; pick=crystals(rng,520,X,Y,.5)-.5
+    stroke=field(1.7,6); layer=field(4.5,60); bed=field(22,150); seam=field(2.6,80)
+    t=np.clip(.44+.17*stroke+.08*layer+.05*bed+.75*grain,0,1)
+    rgb=lerp([44,49,55],[176,183,188],t)
+    rgb=blend(rgb,np.clip((-.8*stroke-.45*layer+.9*pick-.85)*1.4,0,1)*.7,[28,31,36])
+    rgb=blend(rgb,np.clip((.9*seam+.35*stroke+.6*pick-1.75)*1.5,0,1)*.7,[208,212,214])
+    return rgb+rng.normal(0,1,(N,N)).astype('f')[...,None]*1.6, 92+15*grain, 84
+
 RECIPES = {
     'zelena-chumacova': zelena_chumacova,
     'juparana-vlnita': juparana_vlnita,
+    'hneda-virova': hneda_virova,
+    'zlata-zrnita': zlata_zrnita,
+    'siva-vlnena': siva_vlnena,
     'viscont-zrnity': viscont_zrnity,
     'fialova-iskrena': fialova_iskrena,
     'impala-tmava': impala_tmava,
