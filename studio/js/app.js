@@ -147,6 +147,7 @@ async function start(){
     return {...baseModel,...ukazka.rozmery,
       // Per-shape sizes from the firm's photos (e.g. a taller base under one catalogue stele).
       ...(ukazka.rozmeryTvarov?.[shape]??{}),
+      ...(id==='dvojhrob'?ukazka.rozmeryTvarov?.[shape]?.dvojite:null),
       ...(vyskaStely==null?{}:{vyskaStely}),
       ...(hrubkaStely==null?{}:{hrubkaStely}),
       zostava:ownAssembly?{...assembly,...ownAssembly}:assembly,kryciaZostava:ukazka.zostava,tvarPodlaVyhotovenia:Boolean(variants),
@@ -480,10 +481,19 @@ async function start(){
   }
   const syncEditor=editor(katalog,t,product,viewer,detail,persist,()=>profile.value,()=>viewer.hasCoverField());
 
-  product.container.onchange=()=>{profiles(collection?profile.value:undefined);syncEditor();syncEditor.recommend(recommendedInk());apply();syncEditor();syncEditor.flush();mark('angle');};
+  let manualType=Boolean(restored);
+  product.container.onchange=()=>{manualType=true;profiles(collection?profile.value:undefined);syncEditor();syncEditor.recommend(recommendedInk());apply();syncEditor();syncEditor.flush();mark('angle');};
   let manualStone=Boolean(restored);
   const stoneOptions=new Map();
   profile.container.onchange=()=>{
+    // Match the photographed footprint unless a visitor explicitly chose a size.
+    if(!manualType&&ukazka?.typyTvarov){
+      const size=ukazka.typyTvarov[profile.value]??'jednohrob';
+      if(types.includes(size)&&product.value!==size){
+        product.select(size);
+        syncEditor();
+      }
+    }
     defaultCover();
     if(largeGallery&&vstep===0)el('step-title').textContent=t[profile.value];
     if(collection&&!manualStone){

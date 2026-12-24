@@ -531,7 +531,7 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
       // A traced contour may keep its lettering clear of a carving or an opening on one side.
       else if(obrysy[shape]?.textLeft!=null)(stela.userData.face??stela.userData.nesie.userData.face).left=obrysy[shape].textLeft*sw/2;
       if(obrysy[shape]?.textRight!=null)(stela.userData.face??stela.userData.nesie.userData.face).right=obrysy[shape].textRight*sw/2;
-      if(obrysy[shape]?.detaily)tracedDetails(stela,sw,h,obrysy[shape].detaily,tabletFaces,path,second);
+      if(obrysy[shape]?.detaily)tracedDetails(stela,sw,h,obrysy[shape].detaily,tabletFaces,path,second,faces);
       if(shape==='anjel'){
         const engraving=new T.MeshStandardMaterial({color:0xa8a39a,roughness:.92,transparent:true,opacity:.63});
         const faceZ=stela.userData.face.z+.0006;
@@ -660,8 +660,32 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
     run(x0,x1,(a,b)=>{tile(a,b,z0,z0+band);tile(a,b,z1-band,z1);});
     run(z0+band,z1-band,(c,e2)=>{tile(x0,x0+band,c,e2);tile(x1-band,x1,c,e2);});
   }
+  // The cross and tablet stand on the paving behind a cantilevered cover.
+  // Leave the perimeter of the recessed bearing clear on all four sides.
+  if(base?.volnaStela&&cover==='cela'){
+    const floor=.065,depth=model.hrubkaStely;
+    const back=-d/2+depth+.065,front=d/2;
+    const top=floor+model.vyskaObruby+model.hrubkaDosky;
+    const paving=vytvorZulu(model.druhyKamen,{satin:true});
+    block(w+.54,floor,d+.46,0,0,[paving,paving]);
+    block(w*.72,model.vyskaObruby,front-back-.16,floor,(front+back)/2,faces);
+    const edge=.005;
+    const lid=add(blockGeometry(w,model.hrubkaDosky,front-back,edge,true),[polished,polished],0,top-model.hrubkaDosky/2,(front+back)/2);
+    lid.userData.part='cover';
+    const plane=new T.PlaneGeometry(w-2*edge,front-back-2*edge);
+    plane.translate(0,-(front+back)/2,0);
+    const cap=makeCoverFace(plane);
+    cap.userData.part='cover';cap.receiveShadow=true;
+    cap.rotation.x=-Math.PI/2;cap.position.y=top;
+    cap.userData.coverField={left:-w*.41,right:w*.41,bottom:-d*.30,height:d*.49};
+    group.add(cap);
+    group.add(contactShade(w*.77,front-back-.09,floor+.0006,(front+back)/2,.055,.56));
+    addTablet(depth,floor,-d/2+depth/2,0);
+    group.userData.surface={top,pedestalFront:back,plinth:null};
+    return group;
+  }
   // A firm may stand the grave on a taller polished plinth (sokel) and build the body in its second stone.
-  const bevel=model.zrazenie, footing=coverAssembly?.sokelVyska??.035, shoulder=footing+model.vyskaObruby;
+  const bevel=model.zrazenie, footing=model.dlazba?.hrubka??coverAssembly?.sokelVyska??.035, shoulder=footing+model.vyskaObruby;
   // A cover-specific contrasting rail follows the main stone when another cover is selected.
   const railAccent=coverAssembly?.teloDruhy===true||coverAssembly?.teloDruhy===cover;
   const bodyStone=railAccent&&model.druhyKamen?vytvorZulu(model.druhyKamen,{satin:true}):satin;
@@ -699,7 +723,11 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
     const course=coverAssembly.listovanie;
     block(w+.012,course,d+.012,shoulder-course,0,faces);
   }
-  if(['skosene-celo','makke-celo','fazetove-celo'].includes(cover)){
+  if(model.dlazba){
+    const {presah,farba}=model.dlazba;
+    const paving=mineralFinish(farba,false);
+    block(w+2*presah,footing,d+2*presah,0,0,[paving,paving]);
+  }else if(['skosene-celo','makke-celo','fazetove-celo'].includes(cover)){
     add(sheet(perimeter(w/2-.029,d/2-.029,.029),footing,.004),satin,0,.004,0).rotation.x=-Math.PI/2;
   }else if(coverAssembly?.sokel){
     const lip=coverAssembly.sokel;
@@ -1074,6 +1102,23 @@ function lighter(material,lift){
 }
 
 // Fixed-colour sandblasted inlays keep their fine mineral texture on the edges as well.
+// The two pieces of the cross have a brushed finish along their own long axis.
+function brushedBronze(axis){
+  const mat=new T.MeshStandardMaterial({color:0xe6b45e,metalness:.61,roughness:.36});
+  mat.customProgramCacheKey=()=>'bronze-'+axis;
+  mat.onBeforeCompile=shader=>{
+    shader.vertexShader='varying vec2 grain;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\ngrain=position.'+(axis==='zvislo'?'xy':'yx')+';');
+    shader.fragmentShader='varying vec2 grain;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
+      #include <color_fragment>
+      float p=grain.x+0.0016*sin(32.*grain.y+grain.x*243.)+.0005*sin(91.*grain.y);
+      float atten=1.-smoothstep(.001,.006,fwidth(p));
+      diffuseColor.rgb*=1.+atten*(.29*sin(1490.*p)+.18*sin(3050.*p+.4*sin(152.*grain.y)));
+    `);
+  };
+  return mat;
+}
+
 function mineralFinish(color,polished){
   const mat=new T.MeshStandardMaterial({color,roughness:polished?.19:.61});
   mat.onBeforeCompile=shader=>{
@@ -1192,7 +1237,7 @@ function contourLookup(ring){
 // Details read off a firm's photograph, all in the traced contour's units (x: -1..1 of the half-width, y: 0..1 of
 // the height): a raised medallion that carries the lettering, engraved rings, a cross, a raised central strip
 // ending in a point, and a raised wing. Each sits on the surface it belongs to.
-function tracedDetails(stela,sw,h,spec,stoneMats,path,second){
+function tracedDetails(stela,sw,h,spec,stoneMats,path,second,baseStone){
   // On a rock stele the lettering and carvings sit on the polished plate set into the split face.
   const carrier=stela.userData.face?stela:stela.userData.nesie??stela;
   const X=v=>v*sw/2,Y=v=>v*h,face=carrier.userData.face,mats=Array.isArray(stoneMats)?stoneMats:[stoneMats,stoneMats];
@@ -1548,12 +1593,12 @@ function tracedDetails(stela,sw,h,spec,stoneMats,path,second){
     const band=new T.Shape(v.body.map(([x,y])=>new T.Vector2(X(x),Y(y))));
     for(const hole of v.diery??[])band.holes.push(new T.Path(hole.map(V)));
     // `druhy`: the piece is cut from the companion stone (a black panel behind pale wings), not a paler cut of the face.
-    const pieceStone=v.druhy&&second?second:stoneMats;
+    const pieceStone=v.zaklad&&baseStone?baseStone:v.druhy&&second?second:stoneMats;
     const out=v.vystup??.0015,host=hosts[v.na??'tvar']??hosts.tvar;
     // Explicit relief finishes also cover the sides of through-stone inserts.
-    const finish=v.zrno?mineralFinish(v.povrch,v.lestene):v.povrch==='zlata'?gold:/^#[0-9a-f]{6}$/i.test(v.povrch??'')?
+    const finish=v.vlákna?brushedBronze(v.vlákna):v.zrno?mineralFinish(v.povrch,v.lestene):v.povrch==='zlata'?gold:/^#[0-9a-f]{6}$/i.test(v.povrch??'')?
       new T.MeshStandardMaterial({color:v.povrch,roughness:.48}):null;
-    const pm=pieceStone.map(mm=>finish??lighter(mm,v.svetlost??(v.druhy?0:1)));
+    const pm=pieceStone.map(mm=>finish??lighter(mm,v.svetlost??(v.druhy||v.zaklad?0:1)));
     if(v.list){
       // A leaf narrows in depth as well as width. Its edges meet the host
       // while the rounded central ridge catches light above the surface.

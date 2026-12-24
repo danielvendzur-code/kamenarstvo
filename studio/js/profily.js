@@ -28,7 +28,7 @@ export function tabletSize(model,type,shape){
     // A centred pair occupies its actual span, without a mirrored gap on the right.
     const pair=model.centrovatDvojicu && traced.pair;
     const span=pair ? pair.span : crossSpan(traced)*(traced.reach??1);
-    const height=Math.min(model.vyskaStely*1.05,model.sirka*.92/(traced.aspect*span));
+    const height=Math.min(model.vyskaStely*1.05,model.sirka*(model.maxSirkaStely??.92)/(traced.aspect*span));
     const width=height*traced.aspect;
     return {width,height,offsetX:pair ? pair.offset*width : 0};
   }
