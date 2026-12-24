@@ -26,6 +26,9 @@ def obrys(D):
 MODELY=[m for m in json.load(open(f'{S}/{Q}/modely.json')) if os.path.exists(f"{S}/{Q}/{m['siet']}.siet.json") and (not sys.argv[2:] or m['siet'] in sys.argv[2:])]
 mat={k:v for g in sorted(glob.glob(f'{S}/{Q}/materialy*.json'),key=lambda p:(os.path.basename(p)!='materialy.json',p)) for k,v in json.load(open(g)).items()}
 KAMENE=json.load(open(f'{S}/{Q}/kamene.json'))
+# Model, ktoreho kamen nie je v ponuke, by sa v ukazke zobrazil v cudzom kameni.
+chyba=[(m['siet'],m['kamen']) for m in MODELY if m['kamen'] not in KAMENE or m['kamen'] not in mat]
+if chyba:sys.exit(f'kamen modelu chyba v kamene.json alebo materialy: {chyba}')
 def obr(p):
     f=f'{S}/{Q}/nahl/'+p
     return 'data:image/webp;base64,'+base64.b64encode(open(f,'rb').read()).decode() if os.path.exists(f) else None
