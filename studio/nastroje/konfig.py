@@ -57,4 +57,10 @@ def stav():
       ceny=None,dopyt=dict(emailjs=None,gdprUrl='#'),prostredia=dict(povolene=['rano','podvecer','atelier'],predvolene='rano'),ukazka=uk)
     return cfg,diely
 if __name__=='__main__':
-    c,d=stav();zapis(FI['slug'],'config.json',c);zapis(FI['slug'],'modely.json',d,gz=True)
+    c,d=stav();lahke={}
+    if len(d)>1:        # prvy model hned, siete ostatnych az po otvoreni (app.js: sieteDalsie)
+        bez=lambda t:dict(t,diely=[{k:v for k,v in x.items() if k!='siet'} for x in t.get('diely',[])])
+        lahke={i:v for i,v in d.items() if i!='atelierovy'};c['ukazka']['sieteDalsie']='modely-2.json'
+        zapis(FI['slug'],'modely-2.json',lahke,gz=True)
+        d={i:v if i=='atelierovy' else dict(v,stela=bez(v['stela']),zaklady={t:bez(z) for t,z in v['zaklady'].items()}) for i,v in d.items()}
+    zapis(FI['slug'],'config.json',c);zapis(FI['slug'],'modely.json',d,gz=True)

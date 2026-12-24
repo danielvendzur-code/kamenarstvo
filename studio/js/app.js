@@ -78,6 +78,17 @@ async function start(){
       if(own)own.diely=parts;
     }
   }
+  // A large collection opens with its first model; the solids and granites of the others (`sieteDalsie`) follow behind it.
+  const later=ukazka?.sieteDalsie&&/^[a-z0-9-]+\.json$/.test(ukazka.sieteDalsie)?new Set((Array.isArray(ukazka.dalsieProfily)?ukazka.dalsieProfily.map(v=>v.id):Object.keys(ukazka.dalsieProfily??{}))):new Set();
+  let remaining=null;
+  function loadRemaining(){
+    return remaining??=(async()=>{
+      const measured=await openConfig(await json(base+ukazka.sieteDalsie));
+      const granites=Object.values(measured).flatMap(v=>[v.stela,...Object.values(v.zaklady??{})]).flatMap(p=>p?.diely??[]).map(d=>catalog.kamene[d.kamen]).filter(Boolean);
+      await Promise.all([...new Set(granites)].map(loadStone));
+      for(const [id,parts] of Object.entries(measured))if(variants?.[id]){variants[id].diely=parts;later.delete(id);}
+    })().catch(error=>{remaining=null;throw error;});
+  }
   if(Array.isArray(ukazka?.dalsieProfily))ukazka.dalsieProfily=Object.fromEntries(ukazka.dalsieProfily.map(v=>[v.id,v]));
   const custom=ukazka?Object.fromEntries([
     ['atelierovy',ukazka.profil],
@@ -179,7 +190,7 @@ async function start(){
   const accented=[ukazka?.zostava,...Object.values(variants??{}).map(v=>v.zostava)];
   await Promise.all([...new Set(accented.map(a=>catalog.kamene[a?.kamenStely]).filter(Boolean))].map(loadStone));
   // Granites that belong to one part of a photographed grave whatever stone is chosen (a grey plinth under a brown cover).
-  const fixedStones=[ukazka,...Object.values(variants??{})].flatMap(v=>v?.diely?[v.diely.stela,...Object.values(v.diely.zaklady??{})]:[])
+  const fixedStones=[ukazka,...Object.entries(variants??{}).filter(([id])=>!later.has(id)).map(([,v])=>v)].flatMap(v=>v?.diely?[v.diely.stela,...Object.values(v.diely.zaklady??{})]:[])
     .flatMap(p=>p?.diely??[]).map(d=>catalog.kamene[d.kamen]).filter(Boolean);
   await Promise.all([...new Set(fixedStones)].map(loadStone));
   const product=choiceSet(el('product'),types,typeLabels,'profiles',featuredImage?{[featuredType]:featuredImage}:{});
@@ -341,6 +352,7 @@ async function start(){
   // The neighbouring graves are cut from the two granites most seen on Slovak cemeteries.
   const neighbourStones=['absolute-black','impala','viscont-white'].map(id=>catalog.kamene[id]).filter(Boolean);
   await Promise.all(neighbourStones.map(loadStone));
+  if(later.has(profile.value))await loadRemaining();
   const viewer=scena(el('viewport'),modelFor(),catalog.kamene[stoneId],()=>mark(null),selection(),neighbourStones);
   if(plus&&ukazka&&catalog.kamene.impala){
     // Firm profiles are photographed here, off screen, in the catalogue's framing and all in grey impala.
@@ -493,6 +505,14 @@ async function start(){
   }
   function apply(){
     if(plate)plate.textContent=t[profile.value];
+    if(later.has(profile.value)){
+      const wanted=profile.value;
+      layout.classList.add('model-waits');
+      loadRemaining().then(()=>{if(profile.value===wanted){apply();syncEditor();syncEditor.recommend(recommendedInk());syncEditor.flush();}})
+        .catch(error=>{console.error(error);layout.classList.remove('model-waits');el('error').hidden=false;});
+      return;
+    }
+    layout.classList.remove('model-waits');
     viewer.change(selection(),modelFor(),catalog.kamene[stoneId]);
     describe();persist();
   }
@@ -768,6 +788,7 @@ async function start(){
     await new Promise(done=>setTimeout(done,1000));
   }
   el('loader').hidden=true;introDone();
+  if(later.size)loadRemaining().catch(error=>console.warn(error));
   mark(restored?'front':'angle');
 }
 start().catch(error=>{console.error(error);el('error').hidden=false;});

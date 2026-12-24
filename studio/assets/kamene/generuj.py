@@ -45,6 +45,7 @@ STONES = {
     'rosa-porrino': None,
     'impala-teplejsia': None,
     'biela-dymova-jemna': None,
+    'multicolor-mraky': None,
 }
 FIRST = list(STONES)[:6]
 
@@ -587,6 +588,25 @@ def multicolor_tmavy(rng):
     pale=np.clip((fine-.88)*10,0,1)*np.clip((grain-.35)*2,0,1); rgb=blend(rgb,pale*(.34-.18*dark),[182,152,143])
     return rgb,92+16*(grain-.5),84,(700,700)
 
+def multicolor_mraky(rng):
+    # Dark Multicolor: an even rose-brown granular ground; near-black clouds a hand or two long lie in it with
+    # frayed, grain-by-grain borders and a few thin tails. No laminated folds.
+    a,b=flow(rng,2,2,Y,X),flow(rng,2,2,Y,X)
+    v=Y+.050*a+.020*flow(rng,6,6,Y,X)+.007*flow(rng,20,18,Y,X)+.0022*flow(rng,64,60,Y,X)
+    u=X+.050*b+.020*flow(rng,6,6,Y,X)+.007*flow(rng,20,18,Y,X)
+    ids,_=cells(rng,620,(1.25,1)); tone,pick,kind=per_cell(rng,ids,3); fine=crystals(rng,860,X,Y,.5)
+    cloud=.95*flow(rng,9,5,v,u)+.62*flow(rng,21,11,v,u)+.20*flow(rng,60,34,v,u)-.50
+    tail=np.clip(1-np.abs(flow(rng,13,6,v,u))/.10,0,1)*np.clip(flow(rng,6,4,v,u)*1.3,0,1)
+    share=np.clip(1/(1+np.exp(-4.2*cloud))+.55*tail,0,1); share=.6*seed_value(share,ids)+.4*share
+    own=np.clip((share-(.05+.90*pick))*2.2+.5,0,1); dark=.42*share+.58*own
+    warm=np.clip(.5+.38*flow(rng,5,4,v,u)+.20*flow(rng,40,30,v,u),0,1)
+    rose=lerp([86,62,55],[134,100,90],.10+.55*tone+.35*warm)
+    rose=blend(rose,np.clip((kind-.80)*8,0,1)*.62,[50,43,42]); rose=blend(rose,np.clip((.14-kind)*9,0,1)*.50,[172,136,124])
+    black=lerp([27,28,30],[54,52,53],.15+.85*tone*fine*1.5); black=blend(black,np.clip((kind-.86)*8,0,1)*.45,[92,72,66])
+    rgb=rose*(1-dark[...,None])+black*dark[...,None]; rgb*=(.90+.20*fine)[...,None]
+    rgb=np.stack([gaussian_filter(rgb[...,c],.5,mode='wrap') for c in range(3)],-1)
+    return rgb,92+16*(fine-.5),84,(700,700)
+
 def paradiso_tmave(rng):
     # Dark Paradiso: brown-rose feldspar among charcoal grains; only the share of rose grains drifts along folded beds.
     a=flow(rng,2,2,Y,X); v=Y+.055*a+.020*flow(rng,6,5,Y,X)+.006*flow(rng,18,14,Y,X); u=X+.05*flow(rng,2,2,Y,X)
@@ -667,6 +687,7 @@ def biela_dymova_jemna(rng):
 RECIPES = {
     'multicolor-losos': multicolor_losos,
     'multicolor-tmavy': multicolor_tmavy,
+    'multicolor-mraky': multicolor_mraky,
     'paradiso-tmave': paradiso_tmave,
     'zelena-vlnita': zelena_vlnita,
     'biela-dymova': biela_dymova,
