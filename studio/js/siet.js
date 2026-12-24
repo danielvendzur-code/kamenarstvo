@@ -57,20 +57,27 @@ const metals={zlato:{color:0xc49a4a,metalness:.72,roughness:.34},striebro:{color
 // Carved covers also take a wider normal bias, so a shallow cut never catches the raster of its own shadow.
 const CONTACTS=8;
 // `smer` (degrees) turns the grain of this one part, as when the stele was cut from another block than the cover.
+// `bok` (0–1) takes the sky's glare off upright polished sides: they face the ground and the neighbours, not the sky.
 // `drsne` (0–1) is a tooled surface: the point of the chisel leaves pale bruises and darker pits a few millimetres wide.
-function grounded(base,{tien,kryt,smer,drsne}){
-  if(!tien&&!kryt&&!drsne&&smer==null||!base.isMeshPhysicalMaterial)return base;
+function grounded(base,{tien,kryt,smer,drsne,bok}){
+  if(!tien&&!kryt&&!drsne&&!bok&&smer==null||!base.isMeshPhysicalMaterial)return base;
   const material=base.clone();material.userData={...base.userData};
   const key=base.customProgramCacheKey();
   // The values travel as uniforms, so every model shares one compiled program.
   const contacts=(tien??[]).slice(0,CONTACTS).map(([y,h,s])=>new T.Vector3(y,h,s));
   const code=contacts.length?`for(int i=0;i<${CONTACTS};i++)outgoingLight*=1.-contacts[i].z*pow(1.-clamp((vStone.y-contacts[i].x)/contacts[i].y,0.,1.),2.);`:'';
   while(code&&contacts.length<CONTACTS)contacts.push(new T.Vector3(0,1,0));
-  material.customProgramCacheKey=()=>key+(code?'t':'')+(kryt?'k':'')+(drsne?'d':'');
+  material.customProgramCacheKey=()=>key+(code?'t':'')+(kryt?'k':'')+(drsne?'d':'')+(bok?'b':'');
   material.onBeforeCompile=(shader,renderer)=>{
     base.onBeforeCompile(shader,renderer);
     if(smer!=null)shader.uniforms.stoneTurn={value:smer*Math.PI/180};
     if(kryt)shader.vertexShader=shader.vertexShader.replace('#include <shadowmap_vertex>',T.ShaderChunk.shadowmap_vertex.replaceAll('directionalLightShadows[ i ].shadowNormalBias','0.0045'));
+    if(bok){
+      shader.uniforms.shaded={value:bok};
+      shader.fragmentShader='uniform float shaded;\n'+shader.fragmentShader.replace('#include <aomap_fragment>',`#include <aomap_fragment>
+        float upright=shaded*(1.-smoothstep(.25,.6,abs(inverseTransformDirection(normal,viewMatrix).y)));
+        reflectedLight.indirectSpecular*=1.-upright;clearcoatSpecularIndirect*=1.-upright;`);
+    }
     if(drsne){
       shader.uniforms.tooled={value:drsne};
       shader.fragmentShader=`uniform float tooled;

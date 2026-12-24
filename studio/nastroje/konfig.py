@@ -49,7 +49,7 @@ def stav():
     P=prof.pop(prvy);uk=dict(dizajn='plus',kolekcia=['atelierovy']+ids[1:],velkaGaleria=True,siete='modely.json',
         profil=P,rozmery={},zostava=P['zostava'],dalsieProfily=[prof[i] for i in ids[1:]],dalsieVyhotovenia=['jednohrob','dvojhrob','urnovy'],
         navrh=dict(type='jednohrob',shape='atelierovy',stone=MODELY[0]['kamen'],cover='realizacia'),
-        kameneTvarov={('atelierovy' if m['id']==prvy else m['id']):m['kamen'] for m in MODELY},pismoTvarov={('atelierovy' if m['id']==prvy else m['id']):m['pismo'] for m in MODELY},materialy={k:v for k,v in mat.items()},
+        lenRealizacia=[('atelierovy' if m['id']==prvy else m['id']) for m in MODELY if m.get('lenRealizacia')],kameneTvarov={('atelierovy' if m['id']==prvy else m['id']):m['kamen'] for m in MODELY},pismoTvarov={('atelierovy' if m['id']==prvy else m['id']):m['pismo'] for m in MODELY},materialy={k:v for k,v in mat.items()},
         zdielane=[],menu=FI['menu'],nahladyProfilov={},nahladyTypov={},nahladyRealizacii={})
     diely['atelierovy']=diely.pop(prvy)
     for m in MODELY:

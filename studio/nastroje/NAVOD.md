@@ -70,3 +70,9 @@ Nový vzhľad (tmavé ovládanie, názov modelu v obraze, väčšia plocha) aj f
 - `id` v modely.json musí byť jedinečné, píš `<siet>-<firma>`. Holé `delena` alebo `srdce` sa zrazí s názvom z katalógu.
 - Pri dvojfarebnom hrobe daj prevažujúcemu kameňu `kamen:"hlavny"`, inak výber žuly na modeli nič nezmení.
 - Kameň porovnávaj so vzorkou aj s fotkou hrobu. Keď zrno nesedí veľkosťou alebo kresbou, pridaj nový recept do `assets/kamene/generuj.py`, neohýbaj podobný.
+
+### Doplnenia: jedna skladba, tlmené boky, voľné miesto
+- `lenRealizacia` (zoznam modelov): hrob je jedna skladba, ktorú iná krycia doska pokazí. Krok „Krycia doska“ sa vynechá a kroky sa počítajú do päť.
+- Po výmene modelu sa vždy ukáže hrob ako na fotke. Pri inej doske popis v scéne hovorí „Vlastný návrh podľa realizácie“.
+- `bok` (0–1) pri diele: zvislé leštené strany neodrážajú oblohu. Bez neho tmavé boky z ostrého uhla svietia ako betón.
+- `povrch.volne` `[x0,x1,z0,z1,y]`: kde môžu stáť doplnky. Každý si nájde najbližšie voľné miesto mimo písma, hrán a ostatných doplnkov; `y` je výška plochy, ak nie je zhodná s vrchom.

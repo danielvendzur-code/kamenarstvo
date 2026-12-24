@@ -313,8 +313,8 @@ export function personalizuj(monument,state,selection,model,aniso,resolution,sto
     if(bed.recess)blocked.push([bed.recess.x0-.02,bed.recess.x1+.02,bed.recess.z0-.02,bed.recess.z1+.02]);
     const slabText=cover&&((nameAt==='slab'&&people.length)||(verseAt==='slab'&&state.epitaph.trim()));
     if(slabText){const f=cover.userData.coverField;blocked.push([f.left,f.right,-(f.bottom+f.height),-f.bottom]);}
-    const standing=x=>bed.free?[(bed.plinth.swap?-x:x)*w*bed.plinth.x,bed.plinth.front-.075]:[x*w*.365,headZ];
-    if(state.extras.has('vaza'))blocked.push(rect(...(bed.free&&bed.plinth.vaza?[bed.plinth.vaza.x,bed.plinth.vaza.z]:standing(-1)),.07,.07));
+    const standing=x=>model.diely&&bed.plinth?[(bed.plinth.swap?-x:x)*w*bed.plinth.x,bed.plinth.front-.075]:[x*w*.365,headZ];
+    if(state.extras.has('vaza'))blocked.push(rect(...(bed.plinth?.vaza?[bed.plinth.vaza.x,bed.plinth.vaza.z]:standing(-1)),.07,.07));
     if(state.extras.has('lampas'))blocked.push(rect(...standing(1),.07,.07));
     const slots={F:[0,.40*d],FL:[-.28*w,.38*d],FR:[.28*w,.38*d],ML:[-.30*w,.10*d],MR:[.30*w,.10*d],HL:[-.365*w,headZ],HR:[.365*w,headZ]};
     // `volne` [x0,x1,z0,z1]: the only open part of an asymmetrical grave; every loose piece keeps to it.
@@ -322,7 +322,18 @@ export function personalizuj(monument,state,selection,model,aniso,resolution,sto
     for(const [,build,order] of loose){
       const obj=build(faces),[fx,fz]=obj.userData.footprint;
       let spot;
-      for(const key of order){
+      if(model.diely){
+        // On a measured grave every piece looks for the free place nearest to its usual one: nothing may stand in
+        // another piece, over an edge or on the words.
+        const [x0,x1,z0,z1]=bed.free??[-w/2+.03,w/2-.03,bed.pedestalFront+.02,d/2-.04],[sx,sz]=slots[order[0]];
+        let best=Infinity;
+        for(let z=z0+fz;z<=z1-fz+1e-6;z+=.02)for(let x=x0+fx;x<=x1-fx+1e-6;x+=.02){
+          const r=rect(x,z,fx+.012,fz+.012);let cost=Math.hypot(x-sx,z-sz);
+          for(const b of blocked){const a=Math.min(r[1],b[1])-Math.max(r[0],b[0]),c=Math.min(r[3],b[3])-Math.max(r[2],b[2]);if(a>0&&c>0)cost+=10+a*c*1000;}
+          if(cost<best){best=cost;spot=[x,z,rect(x,z,fx,fz)];}
+        }
+      }
+      if(!spot)for(const key of order){
         const x=T.MathUtils.clamp(slots[key][0],-w/2+fx+.02,w/2-fx-.02);
         const z=T.MathUtils.clamp(slots[key][1],bed.pedestalFront+fz+.03,d/2-fz-.02);
         const r=rect(x,z,fx,fz);
@@ -331,7 +342,7 @@ export function personalizuj(monument,state,selection,model,aniso,resolution,sto
       if(!spot){const [x,z]=slots[order[0]];spot=[x,z,rect(x,z,fx,fz)];}
       blocked.push(spot[2]);
       const onGravel=bed.gravelFrom!=null&&spot[1]-fz>bed.gravelFrom;
-      obj.position.set(spot[0],onGravel?bed.gravelTop:bed.top+(bed.lift?.(spot[0],-spot[1])??0),spot[1]);group.add(obj);
+      obj.position.set(spot[0],onGravel?bed.gravelTop:(bed.free?.[4]??bed.top)+(bed.lift?.(spot[0],-spot[1])??0),spot[1]);group.add(obj);
     }
     if(state.extras.has('lavicka')){
       const bench=lavicka(faces);bench.position.set(w/2+.47,0,Math.min(.05,d*.1));group.add(bench);

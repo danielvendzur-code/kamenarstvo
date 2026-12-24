@@ -220,8 +220,10 @@ async function start(){
     const photo=ukazka.nahladyRealizacii?.[profile.value];
     if(own&&photo&&card.querySelector('img').getAttribute('src')!==photo)card.querySelector('img').src=photo;
     if(!own&&cover.value==='realizacia')cover.select('cela');
-    else if(own&&!manualCover)cover.select('realizacia');
+    else if(own&&(!manualCover||onlyRealization()))cover.select('realizacia');
   }
+  // A grave that is one composition (a lying cross, a heart on its own base) has no other cover to offer.
+  const onlyRealization=()=>Boolean(ukazka?.lenRealizacia?.includes(profile.value)&&realization(profile.value,product.value));
   const restored=readDesign();
   // A firm may open on its own typical build instead of the bare default.
   const preset=restored?null:ukazka?.navrh??config.navrh??null;
@@ -436,10 +438,12 @@ async function start(){
     el('review').addEventListener('click',()=>toggle(false));
   }
   // The model's name stands in the scene itself, as a caption under a photograph.
-  let plate;
+  let plate,ownCaption=()=>{};
   if(document.documentElement.classList.contains('own-models')){
     const caption=document.createElement('div'),kicker=document.createElement('span');
-    caption.className='scene-caption';caption.setAttribute('aria-hidden','true');kicker.textContent=t.ownWork;
+    caption.className='scene-caption';caption.setAttribute('aria-hidden','true');
+    // Only the grave as photographed is the firm's own work; under another cover it is a design after it.
+    ownCaption=()=>{kicker.textContent=realization(profile.value,product.value)&&cover.value!=='realizacia'?t.afterOwnWork:t.ownWork;};ownCaption();
     plate=document.createElement('strong');caption.append(kicker,plate);el('viewport').after(caption);
   }
   const supported=['rano','podvecer','atelier'];
@@ -499,6 +503,7 @@ async function start(){
   }
   function apply(){
     if(plate)plate.textContent=t[profile.value];
+    ownCaption();if(ready)countSteps();
     viewer.change(selection(),modelFor(),catalog.kamene[stoneId]);
     describe();persist();
   }
@@ -509,6 +514,9 @@ async function start(){
     // In the stone it was photographed in, a measured model keeps the lettering of the photograph.
     const own=ukazka?.pismoTvarov?.[profile.value];
     if(own&&stoneId===ukazka.kameneTvarov?.[profile.value])return own;
+    // Lettering of a measured model never changes with the stone around it when its tablet keeps its own granite.
+    const tablet=definition(product.value,profile.value).diely?.stela?.diely?.find(d=>d.lice)?.kamen;
+    if(own&&tablet&&catalog.kamene[tablet])return own;
     // Otherwise a pale stone takes dark lettering, whatever else is suggested.
     const hex=parseInt((stone.farba??'#000000').slice(1),16);
     const light=(.2126*(hex>>16&255)+.7152*(hex>>8&255)+.0722*(hex&255))/255>.45;
@@ -522,6 +530,8 @@ async function start(){
   const stoneOptions=new Map();
   profile.container.onchange=()=>{
     if(largeGallery&&vstep===0)el('step-title').textContent=t[profile.value];
+    // Another measured grave always opens as it was photographed.
+    if(ukazka?.siete)manualCover=false;
     offerRealization();
     if(collection&&!manualStone){
       const recommended=ukazka.kameneTvarov?.[profile.value]??preset?.stone;
@@ -616,7 +626,7 @@ async function start(){
     el('review').textContent=t.designInquiry;
     el('result').prepend(el('to-inquiry'));
     if(!dopyt?.emailjs)el('to-inquiry').textContent=t.previewInquiry;
-    if(firma.web?.startsWith('https://')&&ukazka.menu){
+    if(/^https?:\/\//.test(firma.web??'')&&ukazka.menu){
       const nav=document.createElement('nav');
       nav.className='firm-nav';
       nav.setAttribute('aria-label',firma.nazov);
@@ -648,7 +658,7 @@ async function start(){
   }
   el('review').onclick=()=>plus?goV(6):go(5);
   el('next').onclick=()=>plus?goV(vstep+1):go(step+1);el('back').onclick=()=>plus?goV(vstep-1,true,-1):go(step-1);
-  const noCover=()=>Boolean(katalog.dosky?.includes(product.value));
+  const noCover=()=>Boolean(katalog.dosky?.includes(product.value))||onlyRealization();
   // The same profile, shown on each available grave footprint. Older links can
   // restore a shape outside the collection and must not inherit another preview.
   function showTypePreviews(){
@@ -663,6 +673,13 @@ async function start(){
       const size=realization(profile.value,input.value)?.rozmery,dim=input.closest('label').querySelector('small');
       if(size&&dim)dim.textContent=[size.sirka,size.dlzka].map(v=>Math.round(v*100)).join(' × ')+' '+t.unit;
     }
+  }
+  // The cover step comes and goes with the chosen model and type.
+  function countSteps(){
+    if(!plus)return;
+    tabs[2].hidden=noCover();
+    const skipped=onlyRealization();
+    stepKicker.textContent=vstep===6?t.design:t.stepOf.replace('{n}',vstep+(skipped&&vstep>2?0:1)).replace('6',skipped?'5':'6');
   }
   function goV(v,move=true,direction=1){
     if(v===2&&noCover())v+=direction;
@@ -684,10 +701,9 @@ async function start(){
     tabs.forEach((tab,j)=>{
       tab.setAttribute('aria-pressed',String(j===v));tab.toggleAttribute('data-done',j<v);
       j===v?tab.setAttribute('aria-current','step'):tab.removeAttribute('aria-current');
-      tab.hidden=j===2&&noCover();
     });
     el('step-track').style.setProperty('--step',v);
-    stepKicker.textContent=v===6?t.design:t.stepOf.replace('{n}',v+1);
+    countSteps();
     const following=v===1&&noCover()?3:v+1;
     nextHint.textContent=v<5?t.nextStep.replace('{krok}',labels[following]):v===5?t.nextStep.replace('{krok}',t.review):'';
     nextLabel.textContent=v===5?t.finish:t.next;
