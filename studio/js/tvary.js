@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {rezba} from './rezba.js';
 import {vytvorZulu} from './kamen.js';
 import {exclusiveMonument} from './exkluzivne.js';
 import {outline,layerOutline,tabletSize,bookLeaf,layered,isStudioProfile,twinLeaves,crossSpan} from './profily.js';
@@ -304,7 +305,8 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
   const {type='jednohrob',shape='rovny',cover='cela'}=selection;
   const group=new T.Group(),faces=[polished,satin];
   const assembly=model.zostava;
-  const coverAssembly=model.kryciaZostava??assembly;
+  const base=model.spodok;
+  const coverAssembly=base?{...(model.kryciaZostava??assembly),...base}:model.kryciaZostava??assembly;
   const signature=isStudioProfile(shape)?assembly:null;
   const tabletFaces=signature && model.kamenStely
     ? [vytvorZulu(model.kamenStely),vytvorZulu(model.kamenStely,{satin:true})] : faces;
@@ -515,7 +517,7 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
         }
       }
       // With a standing cross on its left, the stele moves right so the pair sits centred on the plinth.
-      stela.position.x+=offsetX;
+      stela.position.x+=offsetX+(base?.volnaStela&&cover==='cela'?(base.posun??0)*w:0);
       if(crossSpan(obrysy[shape])>1)stela.position.x+=sw/2*(crossSpan(obrysy[shape])*2-2)/2;
       {
         // The bedding joint: a dark hairline where the stele stands on its plinth, as on every real monument.
@@ -530,7 +532,7 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
       // A traced contour may keep its lettering clear of a carving or an opening on one side.
       else if(obrysy[shape]?.textLeft!=null)(stela.userData.face??stela.userData.nesie.userData.face).left=obrysy[shape].textLeft*sw/2;
       if(obrysy[shape]?.textRight!=null)(stela.userData.face??stela.userData.nesie.userData.face).right=obrysy[shape].textRight*sw/2;
-      if(obrysy[shape]?.detaily)tracedDetails(stela,sw,h,obrysy[shape].detaily,tabletFaces,path,second);
+      if(obrysy[shape]?.detaily)tracedDetails(stela,sw,h,obrysy[shape].detaily,tabletFaces,path,second,faces);
       if(shape==='anjel'){
         const engraving=new T.MeshStandardMaterial({color:0xa8a39a,roughness:.92,transparent:true,opacity:.63});
         const faceZ=stela.userData.face.z+.0006;
@@ -659,8 +661,37 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
     run(x0,x1,(a,b)=>{tile(a,b,z0,z0+band);tile(a,b,z1-band,z1);});
     run(z0+band,z1-band,(c,e2)=>{tile(x0,x0+band,c,e2);tile(x1-band,x1,c,e2);});
   }
+  // The cross and tablet stand on the paving behind a cantilevered cover.
+  // Leave the perimeter of the recessed bearing clear on all four sides.
+  if(base?.volnaStela&&cover==='cela'){
+    const floor=.065,depth=model.hrubkaStely;
+    const back=-d/2+depth+(base.odstup??.065),front=d/2;
+    const top=floor+model.vyskaObruby+model.hrubkaDosky;
+    const paving=mineralFinish(base.dlazba??0xd2cfc9,false);
+    const apronWidth=base.sirkaDlazby??.54;
+    block(w+apronWidth,floor,d+(base.dlzkaDlazby??.46),0,0,[paving,paving]);
+    const bearingDepth=front-back-.16;
+    block(w*.72,model.vyskaObruby,bearingDepth,floor,(front+back)/2,faces);
+    group.add(contactShade(w*.87,bearingDepth+.16,floor+.0007,(front+back)/2,.075,.65));
+    const edge=.005;
+    const lid=add(blockGeometry(w,model.hrubkaDosky,front-back,edge,true),[polished,polished],0,top-model.hrubkaDosky/2,(front+back)/2);
+    lid.userData.part='cover';
+    const plane=new T.PlaneGeometry(w-2*edge,front-back-2*edge);
+    plane.translate(0,-(front+back)/2,0);
+    const cap=makeCoverFace(plane);
+    cap.userData.part='cover';cap.receiveShadow=true;
+    cap.rotation.x=-Math.PI/2;cap.position.y=top;
+    cap.userData.coverField={left:-w*.41,right:w*.41,bottom:-d*.30,height:d*.49};
+    group.add(cap);
+
+    addTablet(depth,floor,-d/2+depth/2,0);
+    group.userData.surface={top,pedestalFront:back,plinth:null};
+    return group;
+  }
   // A firm may stand the grave on a taller polished plinth (sokel) and build the body in its second stone.
-  const bevel=model.zrazenie, footing=coverAssembly?.sokelVyska??.035, shoulder=footing+model.vyskaObruby;
+  const bevel=model.zrazenie,step=model.dlazba?.stupen??0;
+  const footing=(model.dlazba?.hrubka??coverAssembly?.sokelVyska??.035)+step;
+  const shoulder=footing+model.vyskaObruby;
   // A cover-specific contrasting rail follows the main stone when another cover is selected.
   const railAccent=coverAssembly?.teloDruhy===true||coverAssembly?.teloDruhy===cover;
   const bodyStone=railAccent&&model.druhyKamen?vytvorZulu(model.druhyKamen,{satin:true}):satin;
@@ -698,7 +729,16 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
     const course=coverAssembly.listovanie;
     block(w+.012,course,d+.012,shoulder-course,0,faces);
   }
-  if(['skosene-celo','makke-celo','fazetove-celo'].includes(cover)){
+  if(model.dlazba){
+    const {presah,farba}=model.dlazba;
+    const paving=mineralFinish(farba,false);
+    block(w+2*presah,footing-step,d+2*presah,0,0,[paving,paving]);
+    if(step){
+      const offset=coverAssembly?.sokel??0;
+      block(w+offset,step,d+offset,footing-step,0,faces);
+      group.add(contactShade(w+offset+.12,d+offset+.12,footing-step+.0006,0,.06,.52));
+    }
+  }else if(['skosene-celo','makke-celo','fazetove-celo'].includes(cover)){
     add(sheet(perimeter(w/2-.029,d/2-.029,.029),footing,.004),satin,0,.004,0).rotation.x=-Math.PI/2;
   }else if(coverAssembly?.sokel){
     const lip=coverAssembly.sokel;
@@ -796,14 +836,21 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
     const joint=add(new T.PlaneGeometry(2*halfW-.02,2*halfD-.02),new T.MeshStandardMaterial({color:0x14110e,roughness:1}),0,shoulder+bevel+.003,0);
     joint.rotation.x=-Math.PI/2;joint.castShadow=false;
   }
+  let bandField;
   const strip=cover==='dvojfarebna'?w*.27:0;
   if(strip){
     // The strip runs along the right edge, or where the firm places it (pas: [from, to] as fractions of the width).
-    const pas=coverAssembly?.pas,x0=pas?w*pas[0]:halfW-strip,x1=pas?w*pas[1]:halfW;
-    covers=[rectangle(-halfW,-halfD,x0-gap,halfD)];
+    const pas=coverAssembly?.pas,x0=base?.pasVlavo?-halfW:pas?w*pas[0]:halfW-strip,x1=pas?w*pas[1]:halfW;
+    covers=[];
+    if(x0>-halfW+.01)covers.push(rectangle(-halfW,-halfD,x0-gap,halfD));
+    if(pas){
+      // Reserve the larger uninterrupted dark panel, including left-hand inlays.
+      const [l,r]=x0+halfW>=halfW-x1?[-halfW,x0]:[x1,halfW];
+      bandField={left:l+.04,right:r-.04};
+    }
     if(x1<halfW-.01)covers.push(rectangle(x1+gap,-halfD,halfW,halfD));
     const accent=model.druhyKamen?[vytvorZulu(model.druhyKamen,{satin:true}),vytvorZulu(model.druhyKamen)]:[satin,polished];
-    const band=add(sheet(rectangle(x0+gap,-halfD,Math.min(x1,halfW),halfD),model.hrubkaDosky,bevel),[accent[1],accent[0]],0,shoulder+bevel,0);
+    const band=add(sheet(rectangle(x0<=-halfW+.01?-halfW:x0+gap,-halfD,Math.min(x1,halfW),halfD),model.hrubkaDosky,bevel),[accent[1],accent[0]],0,shoulder+bevel,0);
     band.rotation.x=-Math.PI/2;band.userData.part='cover';
   }
   const dropBed=cover==='zahon-kvapka';
@@ -932,7 +979,10 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
   const cap=new T.BufferGeometry();
   cap.setAttribute('position',new T.Float32BufferAttribute(capPositions,3));
   cap.computeVertexNormals();
-  const face=makeCoverFace(markSlabs(bookLift?bendSlab(cap,bookLift,bookGrid):cap));
+  // Only the upper plane reflects the scene. The reveal around it remains polished.
+  const raised=cover==='cela'&&base?.nadstavba;
+  const faceGeometry=markSlabs(bookLift?bendSlab(cap,bookLift,bookGrid):cap);
+  const face=raised?new T.Mesh(faceGeometry,base.kontrast&&model.druhyKamen?vytvorZulu(model.druhyKamen):polished):makeCoverFace(faceGeometry);
   face.userData.part='cover';
   // Reserve a continuous engraving field away from the split, flower bed and footing.
   const fieldWidth=w*(twinBed?.26:sBed?.36:cover==='delena'||book?.44:dropBed?.40:sideBed?.49:seamAt?.36:strip?.56:.82),
@@ -944,7 +994,7 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
     fieldHeight=high-low;cy=(low+high)/2;
   }
   if(!gravelBed||fieldHeight>.2)
-    face.userData.coverField={left:cx-fieldWidth/2,right:cx+fieldWidth/2,height:fieldHeight,bottom:cy-fieldHeight/2};
+    face.userData.coverField={left:cx-fieldWidth/2,right:cx+fieldWidth/2,...bandField,height:fieldHeight,bottom:cy-fieldHeight/2};
   face.rotation.x=-Math.PI/2;face.position.y=top;group.add(face);
   const z=-d/2+.195,baseHeight=model.vyskaPodstavca;
   const plinthDepth=assembly?.hlbkaPodstavca??model.hlbkaPodstavca??.24;
@@ -967,7 +1017,10 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
   }
   // A stele set straight into the head of the grave (plinth height 0) has no plinth at all.
   if(baseHeight>0){
-    block(plinth,baseHeight,plinthDepth,top,z,signature?.tmavyPodstavec?tabletFaces:faces).position.x=plinthShift;
+    const mats=signature?.tmavyPodstavec?tabletFaces:faces;
+    const foot=base?.stupen??0;
+    if(foot)block(plinth,foot,plinthDepth,top,z,mats).position.x=plinthShift;
+    block(plinth-(foot ? .048 : 0),baseHeight-foot,plinthDepth-(foot ? .032 : 0),top+foot,z,mats).position.x=plinthShift;
     // Occlusion under the plinth on the cover and under the stele on the plinth.
     group.add(contactShade(plinth*.98,plinthDepth*.96,top+.0009,z,.07,.42));
     group.children.at(-1).position.x=plinthShift;
@@ -975,6 +1028,26 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
   {
     const {width:stoneWidth}=tabletSize(model,type,shape);
     group.add(contactShade(Math.min(plinth,stoneWidth)*.96,model.hrubkaStely*1.5,top+baseHeight+.0009,z,.035,.48));
+  }
+  let lift=bookLift,platform;
+  if(raised){
+    const edge=.004,half=w*raised.sirka/2,mid=w*(raised.posun??0);
+    const rear=z+plinthDepth/2+.015,front=d/2-raised.odstup;
+    const h=raised.vyska,len=front-rear,center=(front+rear)/2;
+    const side=add(blockGeometry(2*half,h,len,edge,true),[polished,polished],mid,top+h/2,center);
+    side.userData.part='cover';
+    const plane=new T.PlaneGeometry(2*(half-edge),len-2*edge);
+    plane.translate(mid,-center,0);
+    const lid=makeCoverFace(plane);
+    lid.rotation.x=-Math.PI/2;lid.position.y=top+h;lid.receiveShadow=true;
+    lid.userData.part='cover';
+    lid.userData.coverField={left:mid-half+.04,right:mid+half-.04,height:len*.76,bottom:-center-len*.38};
+    delete face.userData.coverField;
+    group.add(lid);
+    const shade=contactShade(half*2,len,top+.0007,center,.022,.42);
+    shade.position.x=mid;group.add(shade);
+    platform={left:mid-half,right:mid+half,rear,front};
+    lift=(x,y)=>Math.abs(x-mid)<=half&&-y>=rear&&-y<=front?h:0;
   }
   if(coverAssembly?.stredovaDoska && cover==='cela'){
     const inset=rectangle(-w*.37,-d*.325,w*.37,d*.325);
@@ -995,7 +1068,7 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
   // A wide plinth (`nesieDoplnky`: the lantern's distance from the axis, in grave widths) carries the vase and lantern;
   // `vymenDoplnky` puts the lantern on the left, as some photos show.
   const carries=baseHeight>0&&assembly?.nesieDoplnky?{top:top+baseHeight,front:z+plinthDepth/2,x:assembly.nesieDoplnky,swap:!!assembly.vymenDoplnky}:null;
-  group.userData.surface={top,plinth:carries,lift:bookLift,pedestalFront:z+plinthDepth/2,
+  group.userData.surface={top,plinth:carries,lift,platform,pedestalFront:z+plinthDepth/2,
     gravelFrom:gravelBed?-halfD+slabDepth:null,gravelTop:shoulder+.004,
     recess:cover==='kvety'?{x0:-w*.29,x1:w*.29,z0:d*.08,z1:d*.35}
       :sBed?{x0:-w*.04,x1:w*.38,z0:-d*.38,z1:d*.47}
@@ -1040,6 +1113,29 @@ function lighter(material,lift){
 }
 
 // Fixed-colour sandblasted inlays keep their fine mineral texture on the edges as well.
+// The two pieces of the cross have a brushed finish along their own long axis.
+function brushedBronze(axis){
+  const mat=new T.MeshStandardMaterial({color:0xe3aa45,metalness:.53,roughness:.39});
+  mat.customProgramCacheKey=()=>'bronze-'+axis;
+  mat.onBeforeCompile=shader=>{
+    shader.vertexShader='varying vec2 grain;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\ngrain='+(axis==='zvislo'?'vec2(abs(normal.x)>.7?position.z:position.x,position.y)':'vec2(abs(normal.y)>.7?position.z:position.y,position.x)')+';');
+    shader.fragmentShader='varying vec2 grain;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
+      #include <color_fragment>
+      // Hammer marks split and merge along the long axis of each arm.
+      float p=grain.x+.003*sin(24.*grain.y+sin(103.*grain.x))
+                      +.0013*sin(48.*grain.y+grain.x*231.)+.0006*sin(116.*grain.y);
+      float footprint=fwidth(p);
+      float broad=sin(543.*p+1.6*sin(112.*p+23.*grain.y));
+      float fine=sin(1533.*p+2.1*broad)+.54*sin(2600.*p-1.6*broad);
+      float grooves=.48*broad*(1.-smoothstep(.002,.009,footprint))
+                   +.38*fine*(1.-smoothstep(.0008,.004,footprint));
+      diffuseColor.rgb*=max(.13,1.+grooves);
+    `);
+  };
+  return mat;
+}
+
 function mineralFinish(color,polished){
   const mat=new T.MeshStandardMaterial({color,roughness:polished?.19:.61});
   mat.onBeforeCompile=shader=>{
@@ -1158,7 +1254,7 @@ function contourLookup(ring){
 // Details read off a firm's photograph, all in the traced contour's units (x: -1..1 of the half-width, y: 0..1 of
 // the height): a raised medallion that carries the lettering, engraved rings, a cross, a raised central strip
 // ending in a point, and a raised wing. Each sits on the surface it belongs to.
-function tracedDetails(stela,sw,h,spec,stoneMats,path,second){
+function tracedDetails(stela,sw,h,spec,stoneMats,path,second,baseStone){
   // On a rock stele the lettering and carvings sit on the polished plate set into the split face.
   const carrier=stela.userData.face?stela:stela.userData.nesie??stela;
   const X=v=>v*sw/2,Y=v=>v*h,face=carrier.userData.face,mats=Array.isArray(stoneMats)?stoneMats:[stoneMats,stoneMats];
@@ -1514,12 +1610,12 @@ function tracedDetails(stela,sw,h,spec,stoneMats,path,second){
     const band=new T.Shape(v.body.map(([x,y])=>new T.Vector2(X(x),Y(y))));
     for(const hole of v.diery??[])band.holes.push(new T.Path(hole.map(V)));
     // `druhy`: the piece is cut from the companion stone (a black panel behind pale wings), not a paler cut of the face.
-    const pieceStone=v.druhy&&second?second:stoneMats;
+    const pieceStone=v.zaklad&&baseStone?baseStone:v.druhy&&second?second:stoneMats;
     const out=v.vystup??.0015,host=hosts[v.na??'tvar']??hosts.tvar;
     // Explicit relief finishes also cover the sides of through-stone inserts.
-    const finish=v.zrno?mineralFinish(v.povrch,v.lestene):v.povrch==='zlata'?gold:/^#[0-9a-f]{6}$/i.test(v.povrch??'')?
+    const finish=v.vlákna?brushedBronze(v.vlákna):v.zrno?mineralFinish(v.povrch,v.lestene):v.povrch==='zlata'?gold:/^#[0-9a-f]{6}$/i.test(v.povrch??'')?
       new T.MeshStandardMaterial({color:v.povrch,roughness:.48}):null;
-    const pm=pieceStone.map(mm=>finish??lighter(mm,v.svetlost??(v.druhy?0:1)));
+    const pm=pieceStone.map(mm=>finish??lighter(mm,v.svetlost??(v.druhy||v.zaklad?0:1)));
     if(v.list){
       // A leaf narrows in depth as well as width. Its edges meet the host
       // while the rounded central ridge catches light above the surface.
@@ -1555,6 +1651,7 @@ function tracedDetails(stela,sw,h,spec,stoneMats,path,second){
       const m=new T.Mesh(geo,pm);m.position.z=host.z-.001;m.castShadow=m.receiveShadow=true;host.mesh.add(m);
       hosts['vlozka'+(i+1)]={mesh:m,z:.001+out};
     }else hosts['vlozka'+(i+1)]=raise(band,out,host,pm,v.hrana??.001);
+    if(v.rezba)rezba(host.mesh,host.z+out,v.rezba,sw,h,pm[0]);
     if(v.razba && reliefMaterial){
       const mesh=hosts['vlozka'+(i+1)].mesh;
       const {position,uv}=mesh.geometry.attributes;

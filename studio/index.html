@@ -49,11 +49,13 @@
             <input id="design-link" type="url" readonly hidden data-label="designLink">
             <div class="result-actions"><button type="button" id="to-inquiry" class="primary" data-t="toInquiry"></button><button type="button" id="copy" data-t="copyLink"></button><button type="button" id="download" data-t="download" hidden></button></div>
             <dialog id="inquiry-dialog" aria-labelledby="inquiry-title"><button id="close-inquiry" data-t="close"></button><h2 id="inquiry-title" data-t="inquiry"></h2><p id="simulation" data-t="simulation" hidden></p>
+            <div id="sample-order" hidden><h3 data-t="sampleTitle"></h3><img id="sample-image" data-label="frontImage" alt=""><p id="sample-text"></p><button id="try-order" type="button" class="primary" data-t="tryOrder"></button></div>
             <form id="inquiry">
-              <label><span data-t="contactName"></span><input required name="name" autocomplete="name" maxlength="120"></label>
-              <label><span data-t="phone"></span><input required type="tel" name="phone" autocomplete="tel" maxlength="40"></label>
-              <label><span data-t="email"></span><input required type="email" name="email" autocomplete="email" maxlength="254"></label>
-              <label><span data-t="place"></span><input required name="place" maxlength="160"></label>
+              <p id="contact-hint" data-t="contactHint"></p>
+              <label><span data-t="contactName"></span><input required pattern=".*\S.*" name="name" autocomplete="name" maxlength="120"></label>
+              <label><span data-t="phone"></span><input aria-describedby="contact-hint" type="tel" name="phone" autocomplete="tel" maxlength="40"></label>
+              <label><span data-t="email"></span><input aria-describedby="contact-hint" type="email" name="email" autocomplete="email" maxlength="254"></label>
+              <label><span data-t="place"></span><input name="place" maxlength="160"></label>
               <label><span data-t="note"></span><textarea name="note" rows="3" maxlength="2000"></textarea></label>
               <label class="consent"><input required type="checkbox" name="consent"><span data-t="consent"></span></label>
               <a id="policy" data-t="policy" hidden></a>
