@@ -14,7 +14,7 @@ export function editor(config,t,product,viewer,detail,changed,shape,slabOk=()=>t
   }
   function cards(key,ids,kind){
     const group=document.createElement('fieldset'),legend=document.createElement('legend'),choices=document.createElement('div');
-    legend.textContent=t[key];choices.id='letter-'+key;group.className='letter-choice';
+    legend.textContent=key==='finish'?t.letterFinish:t[key];choices.id='letter-'+key;group.className='letter-choice';
     group.append(legend,choices);letters.append(group);
     return choiceSet(choices,ids,t,kind);
   }

@@ -83,8 +83,9 @@ STONES = {
     'hneda-virova': None,
     'zlata-zrnita': None,
     'siva-vlnena': None,
+    'fialovosiva-vlnena': None,
 }
-SEEDS = {'hneda-virova': 3944, 'zlata-zrnita': 3945, 'siva-vlnena': 3946, 'viscount-vlnity': 5120, 'orion-luna': 4140, 'zlatenie-luna': 4141, 'multicolor-luk': 4150, 'modra-hodvabna': 5203, 'paradiso-ruzove': 5230, 'multicolor-oka': 5301, 'paradiso-vlakna': 5311, 'paradiso-zrno': 5312, 'multicolor-temny': 5321, 'zelenosiva-tecuca': 6102, 'siva-teplohneda': 6103, 'lom-biely': 6104, 'zlato-tepane': 6105, 'modra-svrnita': 6101, 'orion-hnedy': 5331, 'vanga-jemna': 3933, 'vizag-modra': 3934, 'vlaknita-sivozelena': 3935, 'aurora-tmava': 3936, 'slonovina-hneda': 3937, 'viscont-kresba': 3938, 'impala-tmava': 3939, 'zelena-chumacova': 3940, 'viscont-zrnity': 3941, 'fialova-iskrena': 3942, 'juparana-vlnita': 3943}
+SEEDS = {'hneda-virova': 3944, 'zlata-zrnita': 3945, 'siva-vlnena': 3946, 'fialovosiva-vlnena': 3947, 'viscount-vlnity': 5120, 'orion-luna': 4140, 'zlatenie-luna': 4141, 'multicolor-luk': 4150, 'modra-hodvabna': 5203, 'paradiso-ruzove': 5230, 'multicolor-oka': 5301, 'paradiso-vlakna': 5311, 'paradiso-zrno': 5312, 'multicolor-temny': 5321, 'zelenosiva-tecuca': 6102, 'siva-teplohneda': 6103, 'lom-biely': 6104, 'zlato-tepane': 6105, 'modra-svrnita': 6101, 'orion-hnedy': 5331, 'vanga-jemna': 3933, 'vizag-modra': 3934, 'vlaknita-sivozelena': 3935, 'aurora-tmava': 3936, 'slonovina-hneda': 3937, 'viscont-kresba': 3938, 'impala-tmava': 3939, 'zelena-chumacova': 3940, 'viscont-zrnity': 3941, 'fialova-iskrena': 3942, 'juparana-vlnita': 3943}
 FIRST = list(STONES)[:6]
 
 def noise(rng, rows, cols, y, x):
@@ -1239,7 +1240,7 @@ def zlata_zrnita(rng):
     rgb=blend(rgb,np.clip((pick+.18*fleck-.55)*6,0,1)*.62,[96,72,56])
     return rgb+rng.normal(0,1,(N,N)).astype('f')[...,None]*1.6, 92+15*grain, 82
 
-def siva_vlnena(rng):
+def siva_vlnena(rng,low=(44,49,55),high=(176,183,188),black=(28,31,36)):
     # Grey gneiss of short folded fibres: pale quartz strokes and black mica strokes lie side by side, the
     # folds tighten and loosen, a few white seams run through.
     wy=.026*fbm(rng,3,2,Y,X)+.009*fbm(rng,8,5,Y,X)+.0035*fbm(rng,22,14,Y,X); wx=.03*fbm(rng,4,4,Y,X)
@@ -1247,10 +1248,14 @@ def siva_vlnena(rng):
     grain=crystals(rng,640,X,Y,.6)-.5; pick=crystals(rng,520,X,Y,.5)-.5
     stroke=field(1.7,6); layer=field(4.5,60); bed=field(22,150); seam=field(2.6,80)
     t=np.clip(.44+.17*stroke+.08*layer+.05*bed+.75*grain,0,1)
-    rgb=lerp([44,49,55],[176,183,188],t)
-    rgb=blend(rgb,np.clip((-.8*stroke-.45*layer+.9*pick-.85)*1.4,0,1)*.7,[28,31,36])
+    rgb=lerp(list(low),list(high),t)
+    rgb=blend(rgb,np.clip((-.8*stroke-.45*layer+.9*pick-.85)*1.4,0,1)*.7,list(black))
     rgb=blend(rgb,np.clip((.9*seam+.35*stroke+.6*pick-1.75)*1.5,0,1)*.7,[208,212,214])
     return rgb+rng.normal(0,1,(N,N)).astype('f')[...,None]*1.6, 92+15*grain, 84
+
+def fialovosiva_vlnena(rng):
+    # The same folded gneiss with a violet cast (Bahama).
+    return siva_vlnena(rng,(58,57,70),(158,157,174),(34,33,44))
 
 RECIPES = {
     'zelena-chumacova': zelena_chumacova,
@@ -1258,6 +1263,7 @@ RECIPES = {
     'hneda-virova': hneda_virova,
     'zlata-zrnita': zlata_zrnita,
     'siva-vlnena': siva_vlnena,
+    'fialovosiva-vlnena': fialovosiva_vlnena,
     'viscont-zrnity': viscont_zrnity,
     'fialova-iskrena': fialova_iskrena,
     'impala-tmava': impala_tmava,

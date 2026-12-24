@@ -103,7 +103,7 @@ def stav():
     for m in MODELY:
         D=json.load(open(f"{S}/{Q}/{m['siet']}.siet.json"));o,h=obrys(D);D.setdefault('dlazba',0);diely[m['id']]=D
         for y in D['zaklady']:D['zaklady'][y]['povrch']['plochy']=plochy(D,y)
-        prof[m['id']]=dict(id=m['id'],nazov=m['nazov'],obrys=o,rozmery=dict(vyskaStely=round(h/1.05,4),hrubkaStely=D['stela']['hrubka']),zostava=dict(kamenStely=m['stela']) if m.get('stela') else {})
+        prof[m['id']]=dict(id=m['id'],nazov=m['nazov'],obrys=o,rozmery=dict(vyskaStely=round(h/1.05,4),hrubkaStely=D['stela']['hrubka']),zostava=dict(kamenStely=m['stela'],**({'tmavyPodstavec':True} if m.get('podstavecStely') else {})) if m.get('stela') else {})
     prvy=MODELY[0]['id'];ids=[m['id'] for m in MODELY]
     P=prof.pop(prvy);uk=dict(dizajn='plus',kolekcia=['atelierovy']+ids[1:],velkaGaleria=True,siete='modely.json',
         profil=P,rozmery={},zostava=P['zostava'],dalsieProfily=[prof[i] for i in ids[1:]],dalsieVyhotovenia=['jednohrob','dvojhrob','urnovy'],

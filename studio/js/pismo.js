@@ -300,7 +300,7 @@ export function personalizuj(monument,state,selection,model,aniso,resolution,sto
     // On a plinth that carries them they stand on it, beside the stele, as on the firm's photo.
     if(grave&&bed?.plinth)obj.position.set((bed.plinth.swap?-side:side)*model.sirka*bed.plinth.x,bed.plinth.top,bed.plinth.front-.075);
     // A grave that is not symmetrical names the place of its vase outright.
-    const own=grave&&id==='vaza'&&bed?.plinth?.vaza;if(own)obj.position.set(own.x,own.y,own.z);
+    const own=grave&&id==='vaza'&&bed?.plinth?.vaza;if(own)obj.position.set(own.x,own.y??bed.plinth.top,own.z);
     // The usual place may lie over a joint or an edge of a measured grave: the nearest whole flat spot takes it.
     if(grave&&bed?.flats){
       const {x,y,z}=obj.position,g=.052;let best=Infinity;
