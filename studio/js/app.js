@@ -62,6 +62,7 @@ async function start(){
     root.setProperty('--d-serif',['Playfair','Cinzel','Marcellus','Georgia'].includes(tema.pismoNadpis)?tema.pismoNadpis:'Cormorant');
     // A typeface with a single weight is never thickened by the browser; it also carries the collection's titles.
     if(tema.pismoNadpis==='Marcellus')document.documentElement.classList.add('single-weight');
+    if(ukazka?.siete&&tema.pismoNadpis==='Cormorant')document.documentElement.classList.add('firm-cormorant');
     if(tema.pismoNadpis==='Georgia')document.documentElement.classList.add('firm-head');
     // A firm whose own website is set in a sans-serif keeps it in the headings too (demos with measured models).
     if(ukazka?.siete&&['OpenSans','Montserrat','Poppins','Raleway','Inter','Manrope','Lexend'].includes(tema.pismoNadpis)){root.setProperty('--d-serif',tema.pismoNadpis);document.documentElement.classList.add('firm-sans');}
@@ -100,11 +101,13 @@ async function start(){
     document.documentElement.style.setProperty('--'+key,value);
   }
   // A light logo is shown on a dark surface; the loading screen then turns dark too, so the logo stays visible.
-  const surface=/^#([0-9a-f]{6})$/i.exec(tema.logoSurface??'');
-  if(surface){
-    const n=parseInt(surface[1],16),light=(.2126*(n>>16)+.7152*(n>>8&255)+.0722*(n&255))/255;
-    document.documentElement.classList.toggle('logo-dark',light<.45);
-  }
+  const isDark=color=>{
+    const hex=/^#([0-9a-f]{6})$/i.exec(color??'');if(!hex)return false;
+    const n=parseInt(hex[1],16);return (.2126*(n>>16)+.7152*(n>>8&255)+.0722*(n&255))/255<.45;
+  };
+  document.documentElement.classList.toggle('logo-dark',isDark(tema.logoSurface));
+  // A firm whose own web is dark keeps it: the whole sheet turns dark.
+  document.documentElement.classList.toggle('dark-paper',isDark(tema.pozadie));
   document.documentElement.style.setProperty('--radius',tema.zaoblenie+'px');
   document.title=t.title;
   el('brand').textContent=firma.nazov;
@@ -534,13 +537,16 @@ async function start(){
   }
   const syncEditor=editor(katalog,t,product,viewer,detail,persist,()=>profile.value,()=>viewer.hasCoverField());
 
-  product.container.onchange=()=>{profiles(collection?profile.value:undefined);offerRealization();syncEditor();syncEditor.recommend(recommendedInk());apply();syncEditor();syncEditor.flush();mark('angle');};
+  let manualType=Boolean(restored);
+  product.container.onchange=()=>{manualType=true;profiles(collection?profile.value:undefined);offerRealization();syncEditor();syncEditor.recommend(recommendedInk());apply();syncEditor();syncEditor.flush();mark('angle');};
   let manualStone=Boolean(restored);
   const stoneOptions=new Map();
   profile.container.onchange=()=>{
     if(largeGallery&&vstep===0)el('step-title').textContent=t[profile.value];
-    // Another measured grave always opens as it was photographed.
+    // Another measured grave always opens as it was photographed, also in width: a double grave as a double grave.
     if(ukazka?.siete)manualCover=false;
+    const photoType=ukazka?.typyTvarov&&!manualType&&(ukazka.typyTvarov[profile.value]??'jednohrob');
+    if(photoType&&types.includes(photoType)&&product.value!==photoType){product.select(photoType);syncEditor();}
     offerRealization();
     if(collection&&!manualStone){
       const recommended=ukazka.kameneTvarov?.[profile.value]??preset?.stone;
@@ -680,7 +686,8 @@ async function start(){
       if(src&&img.getAttribute('src')!==src)img.src=src;
       // A measured realization states its own footprint, not the catalogue's.
       const size=realization(profile.value,input.value)?.rozmery,dim=input.closest('label').querySelector('small');
-      if(size&&dim)dim.textContent=[size.sirka,size.dlzka].map(v=>Math.round(v*100)).join(' × ')+' '+t.unit;
+      // The paving around a grave belongs to the picture, not to its size.
+      if(size&&dim)dim.textContent=(size.hrob??[size.sirka,size.dlzka]).map(v=>Math.round(v*100)).join(' × ')+' '+t.unit;
     }
   }
   // The cover step comes and goes with the chosen model and type.

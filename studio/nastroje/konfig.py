@@ -96,8 +96,8 @@ def stav():
     prvy=MODELY[0]['id'];ids=[m['id'] for m in MODELY]
     P=prof.pop(prvy);uk=dict(dizajn='plus',kolekcia=['atelierovy']+ids[1:],velkaGaleria=True,siete='modely.json',
         profil=P,rozmery={},zostava=P['zostava'],dalsieProfily=[prof[i] for i in ids[1:]],dalsieVyhotovenia=['jednohrob','dvojhrob','urnovy'],
-        navrh=dict(type='jednohrob',shape='atelierovy',stone=MODELY[0]['kamen'],cover='realizacia'),
-        lenRealizacia=[('atelierovy' if m['id']==prvy else m['id']) for m in MODELY if m.get('lenRealizacia')],kameneTvarov={('atelierovy' if m['id']==prvy else m['id']):m['kamen'] for m in MODELY},pismoTvarov={('atelierovy' if m['id']==prvy else m['id']):m['pismo'] for m in MODELY},materialy={k:v for k,v in mat.items()},
+        navrh=dict(type=MODELY[0].get('fotoTyp','jednohrob'),shape='atelierovy',stone=MODELY[0]['kamen'],cover='realizacia'),
+        lenRealizacia=[('atelierovy' if m['id']==prvy else m['id']) for m in MODELY if m.get('lenRealizacia')],kameneTvarov={('atelierovy' if m['id']==prvy else m['id']):m['kamen'] for m in MODELY},typyTvarov={('atelierovy' if m['id']==prvy else m['id']):m['fotoTyp'] for m in MODELY if m.get('fotoTyp')},pismoTvarov={('atelierovy' if m['id']==prvy else m['id']):m['pismo'] for m in MODELY},materialy={k:v for k,v in mat.items()},
         zdielane=[],menu=FI['menu'],nahladyProfilov={},nahladyTypov={},nahladyRealizacii={})
     diely['atelierovy']=diely.pop(prvy)
     for m in MODELY:
