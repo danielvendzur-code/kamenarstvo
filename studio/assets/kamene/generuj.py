@@ -40,6 +40,7 @@ STONES = {
     'aurora-tmava': None,
     'slonovina-hneda': None,
     'viscont-kresba': None,
+    'impala-tmava': None,
 }
 FIRST = list(STONES)[:6]
 
@@ -613,7 +614,19 @@ def viscont_kresba(rng):
     rgb=blend(rgb,np.clip(halo*(.38+1.1*mica),0,1)*.6,[96,99,102]); rgb=blend(rgb,np.clip(line*(.8+.9*mica),0,1)*.72,[56,58,62])
     return rgb+rng.normal(0,1,(N,N)).astype('f')[...,None]*1.4, 92+15*grain, 82
 
+def impala_tmava(rng):
+    # Impala Dark as sawn for finished graves: charcoal ground, evenly peppered with pale and brownish feldspar two to
+    # three millimetres across and black pyroxene. Every crystal is drawn on its own, so no clouds appear from afar.
+    a=crystals(rng,470,X,Y,.45); b=crystals(rng,620,X,Y,.45); c=crystals(rng,520,X,Y,.4); d=crystals(rng,900,X,Y,.5)
+    rgb=lerp([52,53,51],[104,104,99],np.clip(.62*a+.38*b,0,1))
+    rgb=blend(rgb,np.clip((.26-c)*9,0,1)*.80,[30,30,30])
+    rgb=blend(rgb,np.clip((c-.80)*9,0,1)*.62,[150,150,143])
+    rgb=blend(rgb,np.clip((b-.88)*12,0,1)*.75,[136,112,84])
+    rgb=blend(rgb,np.clip((d-.965)*40,0,1)*.85,[206,206,198])
+    return rgb+rng.normal(0,1,(N,N)).astype('f')[...,None]*2, 80+10*(a-.5), 76
+
 RECIPES = {
+    'impala-tmava': impala_tmava,
     'slonovina-hneda': slonovina_hneda,
     'viscont-kresba': viscont_kresba,
     'vanga-red': vanga_red,
