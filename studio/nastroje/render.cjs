@@ -2,7 +2,7 @@
 const {chromium}=require('playwright'),fs=require('fs');(async()=>{
 const U=JSON.parse(fs.readFileSync(process.argv[2]));const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const p=await b.newPage({viewport:{width:U.w||1500,height:U.h||1200}});p.on('console',m=>['error','warning'].includes(m.type())&&!/GPU stall|swiftshader/i.test(m.text())&&console.log(m.text().slice(0,400)));p.on('pageerror',e=>console.log('ERR',e.message,e.stack?.slice(0,300)));
-const html='<!doctype html><script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script><link rel=stylesheet href="./css/studio.css"><body style="margin:0"><div style="width:100vw;height:100vh"><div id=v style="width:100%;height:100%"></div></div>';
+const html='<!doctype html><script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script><link rel=stylesheet href="./css/studio.css"><link rel=stylesheet href="./css/plus.css"><body style="margin:0"><div style="width:100vw;height:100vh"><div id=v style="width:100%;height:100%"></div></div>';
 await p.route('**/kontrola.html',r=>r.fulfill({contentType:'text/html',body:html}));await p.route('**/siete-kontrola.json',r=>r.fulfill({contentType:'application/json',body:fs.readFileSync(U.siete)}));
 await p.goto(`http://127.0.0.1:${U.port||8123}/kontrola.html`);
 const out=await p.evaluate(async U=>{

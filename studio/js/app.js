@@ -464,7 +464,7 @@ async function start(){
   const initial=allowed.includes(urlLight)?urlLight:allowed.includes('rano')?'rano':allowed.includes(requested)?requested:allowed[0];
   const group=el('environments');
   let last=0,environmentId=initial,ready=false,pendingStone,pendingEnvironment;
-  const showResult=resultPanel(t,dopyt,catalog,(i,part)=>{
+  const showResult=resultPanel(t,{...dopyt,vzorNapisu:katalog.vzorNapisu},catalog,(i,part)=>{
     if(plus)goV(vsteps.findIndex(item=>item.p===i&&item.part===part));
     else{go(i);if(part)showShapePart(part);}
     const visible=selector=>[...panels[i].querySelectorAll(selector)].find(node=>node.getClientRects().length);

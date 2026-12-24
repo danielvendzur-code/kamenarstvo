@@ -678,6 +678,8 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
     };
     const run=(a,b,fn)=>{const n=Math.max(1,Math.round((b-a)/.5));for(let i=0;i<n;i++)fn(a+(b-a)*i/n,a+(b-a)*(i+1)/n);};
     run(x0,x1,(a,b)=>{tile(a,b,z0,z0+band);tile(a,b,z1-band,z1);});
+    // The paving runs on under the grave, so no grass shows where the plinth is narrower than its cover.
+    if(model.diely?.dlazba===0)tile(x0+band,x1-band,z0+band,z1-band);
     run(z0+band,z1-band,(c,e2)=>{tile(x0,x0+band,c,e2);tile(x1-band,x1,c,e2);});
   }
   // The complete photographed assembly: its own body, cover, plinth and base, none of them from the shared kit.
