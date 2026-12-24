@@ -764,3 +764,9 @@ html.firm-cormorant.plus.collection :is(.firm-nav a,#review){font-family:var(--d
 
 /* Thumbnails are shot on a pale studio ground: it carries on to the edges of the card on a dark sheet. */
 html.dark-paper.plus:root :is(#product,#profile,#cover) img{background:#f0eee8}
+
+/* Phone cards in the proportions of their photographs, so no empty bands show above and below them. */
+@media(max-width:760px){
+  html.firm-type.own-models.plus.large-gallery:root .layout.choosing-model #profile.cards{align-content:start;grid-auto-rows:auto}
+  html.firm-type.own-models.plus.large-gallery:root .layout.choosing-model #profile.cards label img{height:auto;aspect-ratio:54/37!important;object-fit:cover}
+}
