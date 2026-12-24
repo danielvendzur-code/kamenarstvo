@@ -34,6 +34,9 @@ KAMENE=json.load(open(f'{S}/{Q}/kamene.json'))
 # Model, ktoreho kamen nie je v ponuke, by sa v ukazke zobrazil v cudzom kameni.
 chyba=[(m['siet'],m['kamen']) for m in MODELY if m['kamen'] not in KAMENE or m['kamen'] not in mat]
 if chyba:sys.exit(f'kamen modelu chyba v kamene.json alebo materialy: {chyba}')
+TEX=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','assets','kamene')
+chyba=sorted({v['textura'] for v in mat.values() if 'textura' in v and not os.path.exists(f"{TEX}/{v['textura']}.webp")})
+if chyba:sys.exit(f'textury este nie su v assets/kamene: {chyba}')
 KROK=.025
 def plochy(D,typ):
     """Mapa rovnych ploch hrobu zhora, bunky KROK x KROK: kde moze stat doplnok a v akej vyske.
