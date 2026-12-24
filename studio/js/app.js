@@ -65,6 +65,7 @@ async function start(){
     if(tema.pismoNadpis==='Georgia')document.documentElement.classList.add('firm-head');
     // The header and titles may take the typeface of the firm's website, and its logo more room.
     if(tema.hlavickaPismo)document.documentElement.classList.add('firm-type');
+    if(tema.panelPozadie)document.documentElement.classList.add('firm-panel');
     if(tema.nazovPismom)document.documentElement.classList.add('firm-title');
     // On phones the header sits above the scene; on wider screens it floats over a blurred strip.
     if(collection||matchMedia('(max-width:760px)').matches)document.querySelector('.layout').before(document.querySelector('.scene-header'));
@@ -530,6 +531,11 @@ async function start(){
     return light?'cierna':stone.odporucanePismo;
   }
   const syncEditor=editor(katalog,t,product,viewer,detail,persist,()=>profile.value,()=>viewer.hasCoverField());
+  // `rezyTvarov`: until the visitor picks a typeface, each model shows the one cut on the photographed stone.
+  if(ukazka?.rezyTvarov){
+    const ink=syncEditor.recommend;
+    syncEditor.recommend=id=>{syncEditor.suggestFont(ukazka.rezyTvarov[profile.value]);ink(id);};
+  }
 
   product.container.onchange=()=>{profiles(collection?profile.value:undefined);offerRealization();syncEditor();syncEditor.recommend(recommendedInk());apply();syncEditor();syncEditor.flush();mark('angle');};
   let manualStone=Boolean(restored);

@@ -723,3 +723,5 @@ html.firm-title.plus.collection:root #letter-tools{flex-wrap:nowrap}html.firm-ti
   html.own-models.large-gallery .choosing-model #profile.cards label img{height:clamp(84px,calc(20dvh - 118px),150px)}
   html.own-models.plus.collection.large-gallery:root #profile.cards{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 }
+/* A firm's coloured panel keeps its bright accent; on the pale tool strip over the scene the active view stays dark. */
+@media(max-width:760px){html.firm-panel.plus:root .viewer .tools button:is([aria-pressed="true"],[aria-current],.active){color:var(--hlavickaText)!important}}

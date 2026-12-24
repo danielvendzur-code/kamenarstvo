@@ -29,6 +29,7 @@ KAMENE=json.load(open(f'{S}/{Q}/kamene.json'))
 def obr(p):
     f=f'{S}/{Q}/nahl/'+p
     return 'data:image/webp;base64,'+base64.b64encode(open(f,'rb').read()).decode() if os.path.exists(f) else None
+REZ={'Cinzel':'cinzel','Manrope':'manrope','Playfair':'playfair','GreatVibes':'great-vibes','Fondamento':'fondamento','Montserrat':'montserrat'}
 def stav():
     prof={};diely={}
     for m in MODELY:
@@ -38,7 +39,7 @@ def stav():
     P=prof.pop(prvy);uk=dict(dizajn='plus',kolekcia=['atelierovy']+ids[1:],velkaGaleria=True,siete='modely.json',
         profil=P,rozmery={},zostava=P['zostava'],dalsieProfily=[prof[i] for i in ids[1:]],dalsieVyhotovenia=['jednohrob','dvojhrob','urnovy'],
         navrh=dict(type='jednohrob',shape='atelierovy',stone=MODELY[0]['kamen'],cover='realizacia'),
-        kameneTvarov={('atelierovy' if m['id']==prvy else m['id']):m['kamen'] for m in MODELY},pismoTvarov={('atelierovy' if m['id']==prvy else m['id']):m['pismo'] for m in MODELY},materialy={k:v for k,v in mat.items()},
+        rezyTvarov={('atelierovy' if m['id']==prvy else m['id']):REZ[m.get('font','Cinzel')] for m in MODELY},kameneTvarov={('atelierovy' if m['id']==prvy else m['id']):m['kamen'] for m in MODELY},pismoTvarov={('atelierovy' if m['id']==prvy else m['id']):m['pismo'] for m in MODELY},materialy={k:v for k,v in mat.items()},
         zdielane=[],menu=FI['menu'],nahladyProfilov={},nahladyTypov={},nahladyRealizacii={})
     diely['atelierovy']=diely.pop(prvy)
     for m in MODELY:

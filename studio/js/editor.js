@@ -166,7 +166,9 @@ export function editor(config,t,product,viewer,detail,changed,shape,slabOk=()=>t
       people:sample?people.map((_,i)=>({...{first:'',last:'',birth:'',death:''},...config.vzorNapisu.osoby?.[i]})):people.map(person=>Object.fromEntries(Object.entries(person).map(([k,input])=>[k,input.value.trim().normalize('NFC')])))});
     changed();
   }
-  let chosen=false;
+  let chosen=false,chosenFont=false;
+  font.container.addEventListener('change',()=>{chosenFont=true;});
+  sync.suggestFont=id=>{if(!chosenFont&&config.pisma.includes(id)&&font.value!==id){font.select(id);update();}};
   finish.container.addEventListener('change',()=>{chosen=true;});
   const recommendation=document.createElement('small');
   finish.container.after(recommendation);
@@ -199,7 +201,7 @@ export function editor(config,t,product,viewer,detail,changed,shape,slabOk=()=>t
     const family=d.font==='cormorant'?'playfair':d.font;
     if(config.pisma.includes(family))font.select(family);
     if(config.farbyPisma.includes(d.finish))finish.select(d.finish);
-    chosen=d.customFinish===true;
+    chosen=d.customFinish===true;chosenFont=true;
     people.forEach((person,i)=>{for(const [key,e] of Object.entries(person)){
       const value=d.people?.[i]?.[key];e.value=typeof value==='string'?value.slice(0,e.maxLength):'';
     }});
