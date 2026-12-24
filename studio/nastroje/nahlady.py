@@ -18,6 +18,6 @@ for m in json.load(open(S+f'/{Q}/modely.json')):
         P=c+v*d*okraj;return dict(typ=typ,poz=P.tolist(),ciel=c.tolist(),fov=30,w=w,h=H)
     for typ in('jednohrob','dvojhrob','urnovy'):sady.append(dict(kam(typ,(.62,.44,1),None),vystup=f'{T}-{typ}.jpg'))
     sady.append(dict(kam('jednohrob',(.28,1.15,1),None,len_=lambda B:B[:,1]<.9),vystup=f'{T}-d.jpg'))
-    uloha(Q+'n-'+n,f'{S}/{Q}/{n}.siet.json',sady,m['kamen'],m.get('stela'),svetlo='atelier',napis=dict(N,farba=m.get('pismo','zlata'),font=m.get('font','Cinzel')))
+    uloha(Q+'n-'+n,f'{S}/{Q}/{n}.siet.json',sady,m['kamen'],m.get('stela'),svetlo='atelier',napis=dict(dict(osoby=[{k:v.upper() for k,v in o.items()} for o in N['osoby']],epitaf=N['epitaf'].upper()) if m.get('verzalky') else N,farba=m.get('pismo','zlata'),font=m.get('font','Cinzel')))
     for q in('jednohrob','dvojhrob','urnovy','d'):Image.open(f'{T}-{q}.jpg').resize((540,370),Image.LANCZOS).save(f'{S}/{Q}/nahl/{n}-{q}.webp',quality=84)
     os.system(f'cp {S}/{Q}/nahl/{n}-jednohrob.webp {S}/{Q}/nahl/{n}-p.webp')

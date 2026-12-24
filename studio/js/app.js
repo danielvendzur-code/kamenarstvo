@@ -534,6 +534,7 @@ async function start(){
   // `rezyTvarov`: until the visitor picks a typeface, each model shows the one cut on the photographed stone.
   if(ukazka?.rezyTvarov){
     const ink=syncEditor.recommend;
+    syncEditor.capitals=()=>Boolean(ukazka.verzalkyTvarov?.includes(profile.value));
     syncEditor.recommend=id=>{syncEditor.suggestFont(ukazka.rezyTvarov[profile.value]);ink(id);};
   }
 

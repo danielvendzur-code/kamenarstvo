@@ -59,8 +59,17 @@ STONES = {
     'modra-hodvabna': None,
     'rosa-hneda': None,
     'paradiso-ruzove': None,
+    'multicolor-oka': None,
+    'paradiso-vlakna': None,
+    'paradiso-zrno': None,
+    'multicolor-temny': None,
+    'modra-svrnita': None,
+    'zelenosiva-tecuca': None,
+    'siva-teplohneda': None,
+    'lom-biely': None,
+    'zlato-tepane': None,
 }
-SEEDS = {'viscount-vlnity': 5120, 'orion-luna': 4140, 'zlatenie-luna': 4141, 'multicolor-luk': 4150, 'modra-hodvabna': 5203, 'paradiso-ruzove': 5230}
+SEEDS = {'viscount-vlnity': 5120, 'orion-luna': 4140, 'zlatenie-luna': 4141, 'multicolor-luk': 4150, 'modra-hodvabna': 5203, 'paradiso-ruzove': 5230, 'multicolor-oka': 5301, 'paradiso-vlakna': 5311, 'paradiso-zrno': 5312, 'multicolor-temny': 5321, 'zelenosiva-tecuca': 6102, 'siva-teplohneda': 6103, 'lom-biely': 6104, 'zlato-tepane': 6105, 'modra-svrnita': 6101}
 FIRST = list(STONES)[:6]
 
 def noise(rng, rows, cols, y, x):
@@ -892,7 +901,129 @@ def paradiso_ruzove(rng):
     rgb=np.clip((rgb-130)*1.12+130,0,255)*.74   # slnko vo scene doske prida vyse tretiny jasu
     return rgb,92+18*(grain-.5),84,(700,700)
 
+def multicolor_oka(rng):
+    # Red Multicolor: coarse rose feldspar in anastomosing bands around sharp black lenses; thin rose threads cross the black, thin black threads the rose.
+    a,b=flow(rng,2,2,Y,X),flow(rng,2,2,Y,X)
+    v=Y+.040*a+.020*flow(rng,5,4,Y,X)+.0060*flow(rng,16,12,Y,X)+.0016*flow(rng,60,50,Y,X); u=X+.05*b+.02*flow(rng,5,5,Y,X)
+    ids,_=cells(rng,560,(1.2,1)); tone,pick,kind=per_cell(rng,ids,3); fine=crystals(rng,900,X,Y,.45)
+    zone=flow(rng,4,3,Y,X)
+    mass=.50*flow(rng,11,4,v,u)+.66*flow(rng,30,7,v,u)+.44*flow(rng,76,15,v,u)
+    edge=mass+.10*zone-.16+.40*(pick-.5)                      # each grain decides, so the border is sharp yet frayed
+    haze=np.clip(.30*flow(rng,7,5,v,u)+.38*flow(rng,46,12,v,u)-.06,0,.62); dark=np.maximum(np.clip(edge/.14+.5,0,1),np.clip((haze-.75*tone+.18)*5,0,1)*.60)   # hazy zones: loose dark grains among the rose
+    def thread(f,g,w,cut):
+        d=np.abs(flow(rng,f,g,v,u)+.10*flow(rng,150,70,Y,X)); on=np.clip(1.5*flow(rng,9,5,v,u)+cut,0,1); return np.clip(1.4-d/w,0,1)*on
+    rosy=np.maximum(thread(24,5,.13,.6),.9*thread(48,8,.15,.45)); black=np.maximum(thread(30,6,.10,.5),.85*thread(64,11,.13,.45))
+    dark=np.clip(dark*(1-.92*rosy*(pick>.15))+(1-dark)*black*(.35+.65*(pick>.3)),0,1)
+    rose=lerp([80,43,39],[140,86,78],.12+.76*tone); rose=blend(rose,np.clip((kind-.90)*14,0,1)*.55,[178,136,126]); rose=blend(rose,np.clip((.13-kind)*14,0,1)*.5,[48,36,37])
+    ink=lerp([20,21,26],[50,49,55],.10+.8*tone*fine*1.4); ink=blend(ink,np.clip((kind-.965)*30,0,1)*.45,[128,92,88])
+    rgb=rose*(1-dark[...,None])+ink*dark[...,None]; rgb*=(.90+.20*fine)[...,None]
+    rgb=np.stack([gaussian_filter(rgb[...,c],.45,mode='wrap') for c in range(3)],-1)
+    return rgb,92+16*(fine-.5),86,(700,700)
+
+def paradiso_vlakna(rng):
+    # Paradiso cut along the flow: maroon and slate laminae, each a few millimetres thick, run side by side in long gentle waves;
+    # pale feldspar and black mica are scattered along them grain by grain, no broad drawn band anywhere.
+    a,b=flow(rng,2,2,Y,X),flow(rng,2,2,Y,X)
+    v=Y+.034*a+.024*flow(rng,5,4,Y,X)+.0085*flow(rng,14,10,Y,X)+.0012*flow(rng,50,36,Y,X); u=X+.05*b
+    ids,_=cells(rng,740,(1.7,1)); tone,pick,kind=per_cell(rng,ids,3); fine=crystals(rng,900,X,Y,.42); mica=crystals(rng,560,u,v,.5)
+    lam=.62*flow(rng,40,3,v,u)+1.1*flow(rng,100,5,v,u)+1.25*flow(rng,210,9,v,u)
+    mass=.80*flow(rng,7,4,v,u)+.45*flow(rng,17,4,v,u); calm=np.clip(.55+.50*flow(rng,6,4,v,u),.12,1.15)
+    share=1/(1+np.exp(-1.25*(mass+lam*calm+.10))); share=.5*seed_value(share,ids)+.5*share
+    own=np.clip((share-(.08+.84*pick))*1.8+.5,0,1); sl=.52*share+.48*own
+    red=lerp([58,37,38],[102,69,69],.10+.78*tone); slate=lerp([36,37,42],[96,96,104],.06+.80*tone*(.40+.9*fine))
+    rgb=red*(1-sl[...,None])+slate*sl[...,None]
+    line=np.abs(flow(rng,64,4,v,u)+.10*flow(rng,150,40,Y,X)); on=np.clip(.35+.8*flow(rng,9,4,v,u),0,1); rgb=blend(rgb,np.clip(1.3-line/.15,0,1)*on*(.35+.6*pick)*.85,[27,26,31])
+    bright=np.clip(.45+.50*flow(rng,60,5,v,u)+.35*flow(rng,12,4,v,u),.05,1)                 # pale grains keep to certain laminae
+    rgb=blend(rgb,np.clip((kind-(.965-.085*bright))*24,0,1)*(.16+.30*bright),[158,142,138])
+    rgb=blend(rgb,np.clip((mica-.80)*10,0,1)*.68,[29,27,31])
+    rgb*=(.86+.28*fine)[...,None]; rgb=np.stack([gaussian_filter(rgb[...,c],.5,mode='wrap') for c in range(3)],-1)
+    return rgb,92+16*(fine-.5),86,(700,700)
+
+def paradiso_zrno(rng):
+    # The upright cut across the flow: dense brown-black salt and pepper, rose, beige and black grains; short faint streaks and vague patches, no bands.
+    a,b=flow(rng,2,2,Y,X),flow(rng,2,2,Y,X)
+    v=Y+.04*a+.03*flow(rng,5,5,Y,X)+.012*flow(rng,14,12,Y,X); u=X+.05*b+.02*flow(rng,6,6,Y,X)
+    ids,_=cells(rng,560,(1.5,1)); tone,pick,kind=per_cell(rng,ids,3); fine=crystals(rng,880,X,Y,.45); mica=crystals(rng,500,u,v,.55)
+    dark=.55*flow(rng,7,5,v,u)+.40*flow(rng,20,9,v,u)+.45*flow(rng,70,16,v,u)
+    warm=.60*flow(rng,6,5,v,u)+.35*flow(rng,24,10,v,u)+.30*flow(rng,90,18,v,u)
+    pale=np.clip(.40+.40*flow(rng,9,7,v,u)+.35*flow(rng,46,12,v,u),0,1)
+    ink=lerp([38,33,34],[74,64,63],.1+.8*tone); rose=lerp([74,50,49],[126,92,88],.1+.8*tone)
+    q=np.clip((1/(1+np.exp(-1.2*(warm+.15)))-pick)*1.7+.5,0,1)[...,None]; rgb=ink*(1-q)+rose*q
+    rgb=blend(rgb,np.clip((kind-(.95-.22*pale))*14,0,1)*.62,[164,142,128])
+    rgb=blend(rgb,np.clip((mica-.70+.10*np.clip(dark,-1,1))*8,0,1)*.80,[25,22,24])
+    line=np.abs(flow(rng,60,8,v,u)); rgb=blend(rgb,np.clip(1.3-line/.14,0,1)*np.clip(.8*flow(rng,12,7,v,u),0,1)*(.3+.5*pick)*.7,[30,26,28])
+    rgb*=(.90-.09*np.clip(dark,-1.5,1.5)+.20*(fine-.5))[...,None]; rgb=np.stack([gaussian_filter(rgb[...,c],.5,mode='wrap') for c in range(3)],-1)
+    return rgb,92+16*(fine-.5),86,(700,700)
+
+def multicolor_temny(rng):
+    # Near-black Multicolor: charcoal ground; loose rust-brown grains gather in vague patches without any outline, faint hair-thin threads follow the flow.
+    a,b=flow(rng,2,2,Y,X),flow(rng,2,2,Y,X)
+    v=Y+.045*a+.018*flow(rng,6,5,Y,X)+.006*flow(rng,18,14,Y,X); u=X+.05*b+.018*flow(rng,5,5,Y,X)
+    ids,_=cells(rng,600,(1.3,1)); tone,pick,kind=per_cell(rng,ids,3); fine=crystals(rng,880,X,Y,.45)
+    patch=.55*flow(rng,7,4,v,u)+.35*flow(rng,17,8,v,u)+.30*flow(rng,46,16,v,u)+.22*flow(rng,120,36,v,u)
+    share=1/(1+np.exp(-1.9*(patch-.95))); share=.5*seed_value(share,ids)+.5*share          # share of rust grains, mostly low
+    own=np.clip((share-(.05+.90*pick))*1.6+.5,0,1); rust=.62*share+.38*own*np.clip(share*2.2,0,1)
+    ink=lerp([25,26,27],[50,49,49],.10+.8*tone*(.4+.9*fine)); warm=lerp([62,43,37],[112,78,66],.12+.74*tone)
+    rgb=ink*(1-rust[...,None])+warm*rust[...,None]
+    d=np.abs(flow(rng,40,9,v,u)+.12*flow(rng,140,60,Y,X)); on=np.clip(.9*flow(rng,8,5,v,u)-.05,0,1); rgb=blend(rgb,np.clip(1.3-d/.09,0,1)*on*(.25+.5*pick)*.55,[96,74,68])
+    rgb=blend(rgb,np.clip((kind-.965)*30,0,1)*.28,[120,104,98])
+    rgb*=(.90+.20*fine)[...,None]; rgb=np.stack([gaussian_filter(rgb[...,c],.55,mode='wrap') for c in range(3)],-1)
+    return rgb,92+16*(fine-.5),86,(700,700)
+
+def modra_svrnita(rng):
+    # Blue-green black Olive Green: grey-blue feldspar matrix, short sharp blue-black flecks gathered in slanting trains, a few pale threads.
+    a,b=flow(rng,2,2,Y,X),flow(rng,3,3,Y,X); v=Y+.022*a+.006*flow(rng,7,6,Y,X); u=X+.03*b
+    ids,_=cells(rng,640,(1.9,1)); tone,pick,kind=per_cell(rng,ids,3); fine=crystals(rng,900,X,Y,.45)
+    f=seed_value(.16*flow(rng,7,3,v,u)+.44*flow(rng,110,30,v,u)+.66*flow(rng,240,70,v,u),ids)+1.05*(pick-.5)
+    rgb=lerp([44,56,55],[90,106,103],.10+.60*tone+.35*fine)
+    rgb=blend(rgb,np.clip(.5+.45*flow(rng,5,4,v,u)+.35*flow(rng,40,14,v,u),0,1)*.45,[84,92,78])
+    rgb=blend(rgb,np.clip((f+.45)*.80,0,1)*.52,[32,41,42]); rgb=blend(rgb,np.clip((f-.35)*1.5,0,1)*(.34+.36*tone),[15,21,25])
+    d=np.abs(flow(rng,44,12,v,u)); on=np.clip(1.1*flow(rng,9,6,v,u)-.05,0,1)
+    rgb=blend(rgb,np.clip(1.1-d/.07,0,1)*on*(.15+.75*tone),[128,146,143])
+    rgb=blend(rgb,np.clip((kind-.945)*30,0,1)*np.clip(.5-f,0,1),[140,156,152])
+    return rgb,92+16*(fine-.5),86,(700,700)
+
+def zelenosiva_tecuca(rng):
+    # Viscount-like green-grey: fine streaked mica grain lying along one calm bed, faint wavelets, sparse dark hairlines and pale threads.
+    a,b=flow(rng,2,2,Y,X),flow(rng,2,2,Y,X); v=Y+.030*a+.007*flow(rng,5,4,Y,X)+.0028*flow(rng,17,12,Y,X); u=X+.05*b
+    grain=crystals(rng,640,X,Y,.5); fine=crystals(rng,900,X,Y,.45); pick=crystals(rng,560,X,Y,.55)
+    s1=flow(rng,300,64,v,u); s2=flow(rng,170,30,v,u); w=flow(rng,46,7,v,u); soft=flow(rng,6,3,v,u)
+    rgb=lerp([66,72,69],[172,179,172],.52+.55*(grain-.5)+.32*(fine-.5)+.115*s1+.085*s2+.045*w+.03*soft)
+    rgb=blend(rgb,np.clip((pick-.70+.10*s1)*5,0,1)*.42,[60,67,66]); rgb=blend(rgb,np.clip((fine-.80-.05*s2)*7,0,1)*.45,[208,214,208])
+    for r,c,wd,k,off in((7,3,.075,1.0,.10),(15,4,.080,.95,.25)):
+        d=np.abs(flow(rng,r,c,v,u)+.05*flow(rng,150,60,Y,X)); on=np.clip(1.3*flow(rng,6,3,v,u)-off,0,1); rgb=blend(rgb,np.clip(1.2-d/wd,0,1)*on*(.45+.55*pick)*k,[44,50,50])
+    d=np.abs(flow(rng,20,4,v,u)); on=np.clip(1.2*flow(rng,6,3,v,u)-.35,0,1); rgb=blend(rgb,np.clip(1.2-d/.05,0,1)*on*(.3+.5*grain)*.7,[206,212,206])
+    return rgb,92+16*(grain-.5),84,(700,700)
+
+def siva_teplohneda(rng):
+    # Warm grey-brown Impala: cream and rose-beige feldspar, green-grey feldspar and soft brown-black pyroxene of the same small size.
+    return *mineral_mosaic(rng,390,[(.27,[168,154,136],[214,202,184]),(.21,[142,120,104],[182,158,140]),(.27,[108,106,94],[146,144,130]),(.25,[42,40,38],[84,78,72])],(1.15,1)),84,(700,700)
+
+def lom_biely(rng):
+    # Freshly split face: crushed lilac-white grain with scattered dark mica points.
+    grain=crystals(rng,330,X,Y,.6); fine=crystals(rng,640,X,Y,.5); pick=crystals(rng,300,X,Y,.55); d=flow(rng,14,14,Y,X)
+    rgb=lerp([92,88,102],[182,176,186],.10+.90*grain); rgb=blend(rgb,np.clip((fine-.72)*4,0,1)*.55,[226,222,228])
+    rgb=blend(rgb,np.clip((pick-(.74-.05*d))*7,0,1)*.80,[40,38,52])
+    return rgb,120+20*(grain-.5),84,(700,700)
+
+def zlato_tepane(rng):
+    # Leaf gilding in deep shade of orange: small hammered dents, amber hollows, bright yellow rims.
+    a=flow(rng,9,9,Y,X); ids,_=cells(rng,120); tone,pick=per_cell(rng,ids,2); soft=gaussian_filter(tone,5,mode='wrap'); fine=flow(rng,190,190,Y,X)
+    gy,gx=np.gradient(gaussian_filter(tone,3.5,mode='wrap')); rim=np.clip((gy+gx)*26,-1,1)
+    rgb=lerp([196,102,6],[246,164,24],.45+.75*(soft-.5)+.17*a+.35*rim+.05*fine); rgb=blend(rgb,np.clip(-a-.25,0,1)*.5,[150,96,10]); rgb=blend(rgb,np.clip(rim-.45,0,1)*.45,[255,206,84])
+    rgb*=np.array([.93,.92,.28],'f')
+    return rgb,86+26*(soft-.5)-20*rim,84,(700,700)
+
 RECIPES = {
+    'zlato-tepane': zlato_tepane,
+    'lom-biely': lom_biely,
+    'siva-teplohneda': siva_teplohneda,
+    'zelenosiva-tecuca': zelenosiva_tecuca,
+    'modra-svrnita': modra_svrnita,
+    'multicolor-temny': multicolor_temny,
+    'paradiso-zrno': paradiso_zrno,
+    'paradiso-vlakna': paradiso_vlakna,
+    'multicolor-oka': multicolor_oka,
     'paradiso-ruzove': paradiso_ruzove,
     'rosa-hneda': rosa_hneda,
     'orion-luna': orion_luna,
