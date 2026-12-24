@@ -675,8 +675,10 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
       m.position.set((a+b)/2,.0,(c+e2)/2);m.receiveShadow=true;apron.add(m);
     };
     const run=(a,b,fn)=>{const n=Math.max(1,Math.round((b-a)/.5));for(let i=0;i<n;i++)fn(a+(b-a)*i/n,a+(b-a)*(i+1)/n);};
-    run(x0,x1,(a,b)=>{tile(a,b,z0,z0+band);tile(a,b,z1-band,z1);});
-    run(z0+band,z1-band,(c,e2)=>{tile(x0,x0+band,c,e2);tile(x1-band,x1,c,e2);});
+    // A bowed front or a cover wider than its body leaves bare ground: there the tiles run in under the grave.
+    const under=cover==='realizacia'&&model.diely?.zaklady?.[type]?.povrch?.podCelo||0;
+    run(x0,x1,(a,b)=>{tile(a,b,z0,z0+band+under);tile(a,b,z1-band-under,z1);});
+    run(z0+band+under,z1-band-under,(c,e2)=>{tile(x0,x0+band+under,c,e2);tile(x1-band-under,x1,c,e2);});
   }
   // The complete photographed assembly: its own body, cover, plinth and base, none of them from the shared kit.
   const measured=cover==='realizacia'&&model.diely?.zaklady?.[type];

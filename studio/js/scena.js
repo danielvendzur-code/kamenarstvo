@@ -66,8 +66,11 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
       // and the reflected stele seemed to lag. The grass blades rest while moving (motionDetail).
       const backgroundBlur=scene.backgroundBlurriness;
       scene.backgroundBlurriness=0;
+      // The mirrored camera sees left and right swapped, so an off-centre frame has to be swapped with it.
+      const frame=camera.projectionMatrix.elements,offset=frame[8];
+      frame[8]=-offset;
       try{capture(renderer,scene,camera);}
-      finally{scene.backgroundBlurriness=backgroundBlur;}
+      finally{frame[8]=offset;scene.backgroundBlurriness=backgroundBlur;}
     };
     face.receiveShadow=true;
     return face;

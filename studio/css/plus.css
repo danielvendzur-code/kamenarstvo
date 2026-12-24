@@ -748,3 +748,6 @@ html.dark-paper.plus{--d-card:color-mix(in srgb,var(--ink) 7%,var(--paper));--d-
 /* Cormorant headings with the navigation in the firm's text face. */
 html.firm-cormorant.plus.collection :is(#step-title,.scene-caption b,.scene-caption strong){font-family:var(--d-head);font-weight:600}
 html.firm-cormorant.plus.collection :is(.firm-nav a,#review){font-family:var(--d-text);font-size:15px;letter-spacing:.02em;text-transform:uppercase}
+
+/* Thumbnails are shot on a pale studio ground: it carries on to the edges of the card on a dark sheet. */
+html.dark-paper.plus:root :is(#product,#profile,#cover) img{background:#f0eee8}

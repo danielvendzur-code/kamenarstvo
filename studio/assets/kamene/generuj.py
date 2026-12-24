@@ -44,6 +44,7 @@ STONES = {
     'zelena-chumacova': None,
     'viscont-zrnity': None,
     'fialova-iskrena': None,
+    'juparana-vlnita': None,
 }
 FIRST = list(STONES)[:6]
 
@@ -652,6 +653,25 @@ def viscont_zrnity(rng):
     rgb=blend(rgb,np.clip((a-.70+.09*drift)*8,0,1)*.62,[118,121,124]); rgb=blend(rgb,np.clip((b-.84+.07*drift)*9,0,1)*.85,[46,48,52])
     return rgb+rng.normal(0,1,(N,N)).astype('f')[...,None]*1.4, 92+15*grain, 82
 
+def juparana_vlnita(rng):
+    # Juparana with folded layers: long thin beds of violet brown, dusty rose and grey green, black mica
+    # lines between them, and a few ochre feldspar lenses that follow the same folds.
+    wy=.045*fbm(rng,2,2,Y,X)+.011*fbm(rng,6,4,Y,X)+.004*fbm(rng,18,12,Y,X); wx=.03*fbm(rng,3,3,Y,X)
+    v,u=Y+wy,X+wx
+    def field(thin,length):
+        f=gaussian_filter(rng.standard_normal((N,N)).astype('f'),(thin,length),mode='wrap'); f/=f.std()
+        return map_coordinates(f,[(v%1)*N,(u%1)*N],order=1,mode='grid-wrap')
+    grain=crystals(rng,640,X,Y,.6)-.5; mica=crystals(rng,520,X,Y,.5)-.5
+    bed=field(17,300); layer=field(4.2,210); thread=field(1.7,120); hair=field(1.0,50); where=field(60,200)
+    rgb=lerp([50,41,46],[104,87,87],np.clip(.42+.17*layer+.15*thread+.45*grain,0,1))
+    rgb=blend(rgb,np.clip(.55*bed+.35*layer-.12,0,1)*.45,[108,72,68])
+    rgb=blend(rgb,np.clip(-.50*bed+.40*thread-.18,0,1)*.42,[98,102,95])
+    rgb=blend(rgb,np.clip(.80*thread+.45*hair-1.05,0,1)*.50,[148,136,128])
+    lens=np.clip((.75*where+.55*bed+.25*layer-1.42)*1.7,0,1)*np.clip(.75+.9*grain,0,1)
+    rgb=blend(rgb,lens*.80,[162,112,78])
+    line=np.clip((-.70*thread-.55*hair-.72)*1.25,0,1)*np.clip(.8+.9*mica,0,1); rgb=blend(rgb,line*.70,[26,23,27])
+    return rgb+rng.normal(0,1,(N,N)).astype('f')[...,None]*1.6+12*grain[...,None], 92+15*grain, 84
+
 def fialova_iskrena(rng):
     # Bahama with a violet cast: even short flecks along the grain and now and then a long pale quartz thread.
     wy=.012*fbm(rng,3,2,Y,X); v=Y+wy
@@ -666,6 +686,7 @@ def fialova_iskrena(rng):
 
 RECIPES = {
     'zelena-chumacova': zelena_chumacova,
+    'juparana-vlnita': juparana_vlnita,
     'viscont-zrnity': viscont_zrnity,
     'fialova-iskrena': fialova_iskrena,
     'impala-tmava': impala_tmava,
