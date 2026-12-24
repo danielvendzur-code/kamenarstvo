@@ -1,6 +1,6 @@
-"""konfig.py <firma> -> zasifrovany config.json + modely.json v klienti/<slug>/ (kluc ostava v STUDIO_PRACA/kluce).
+"""konfig.py <firma> [model…] -> zasifrovany config.json + modely.json v klienti/<slug>/ (kluc ostava v STUDIO_PRACA/kluce).
 Cita <firma>/firma.json (slug, firma, tema, menu, logo), modely.json, materialy*.json, kamene.json, nahl/."""
-import sys,json,base64,io,os,importlib,glob
+import hashlib,sys,json,base64,io,os,importlib,glob
 S=os.environ['STUDIO_PRACA'].rstrip('/');Q=sys.argv[1];sys.path[:0]=[os.path.dirname(os.path.abspath(__file__))]
 import numpy as np
 from PIL import Image,ImageFilter
@@ -13,6 +13,11 @@ def logo():
 def body(p):
     v=np.frombuffer(base64.b64decode(p['v']),'<u2').reshape(-1,3)*p['s']+np.array(p['o']);i=np.frombuffer(base64.b64decode(p['i']),'<u2' if p['n']<65536 else '<u4').reshape(-1,3);return v,i
 def obrys(D):
+    # Pocita sa z tisicov trojuholnikov, preto sa vysledok uklada do $STUDIO_PRACA/_obrys podla obsahu stely.
+    f=f"{S}/_obrys/{hashlib.sha1(json.dumps(D['stela']['diely'],sort_keys=True).encode()).hexdigest()}.json"
+    if os.path.exists(f):return json.load(open(f))
+    r=obrys_zo_siete(D);os.makedirs(f'{S}/_obrys',exist_ok=True);json.dump(r,open(f,'w'));return r
+def obrys_zo_siete(D):
     T=[]
     for d in D['stela']['diely']:
         if 'siet' not in d or d.get('poz'):continue
@@ -23,6 +28,15 @@ def obrys(D):
     g=unary_union(T);g=max(g.geoms,key=lambda x:x.area) if g.geom_type!='Polygon' else g
     x0,y0,x1,y1=g.bounds;c=np.array(Polygon(g.exterior).simplify(.0015).exterior.coords)[:-1]
     return dict(points=[[round(2*(x-x0)/(x1-x0)-1,4),round((y-y0)/(y1-y0),4),1] for x,y in c],aspect=round((x1-x0)/(y1-y0),4)),y1-y0
+MODELY=[m for m in json.load(open(f'{S}/{Q}/modely.json')) if os.path.exists(f"{S}/{Q}/{m['siet']}.siet.json") and (not sys.argv[2:] or m['siet'] in sys.argv[2:])]
+mat={k:v for g in sorted(glob.glob(f'{S}/{Q}/materialy*.json'),key=lambda p:(os.path.basename(p)!='materialy.json',p)) for k,v in json.load(open(g)).items()}
+KAMENE=json.load(open(f'{S}/{Q}/kamene.json'))
+# Model, ktoreho kamen nie je v ponuke, by sa v ukazke zobrazil v cudzom kameni.
+chyba=[(m['siet'],m['kamen']) for m in MODELY if m['kamen'] not in KAMENE or m['kamen'] not in mat]
+if chyba:sys.exit(f'kamen modelu chyba v kamene.json alebo materialy: {chyba}')
+TEX=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','assets','kamene')
+chyba=sorted({v['textura'] for v in mat.values() if 'textura' in v and not os.path.exists(f"{TEX}/{v['textura']}.webp")})
+if chyba:sys.exit(f'textury este nie su v assets/kamene: {chyba}')
 KROK=.025
 def plochy(D,typ):
     """Mapa rovnych ploch hrobu zhora, bunky KROK x KROK: kde moze stat doplnok a v akej vyske.
@@ -31,10 +45,9 @@ def plochy(D,typ):
     X=x0+KROK*(np.arange(nx)+.5);Z=z0+KROK*(np.arange(nz)+.5);H=np.full((nz,nx),-9.);R=np.zeros((nz,nx),bool);lezi=D['stela'].get('lezi')
     def vrch(v,i,stela,da=True):
         T=v[i];n=np.cross(T[:,1]-T[:,0],T[:,2]-T[:,0]);l=np.linalg.norm(n,axis=1);ny=n[:,1]/(l+1e-15);ok=l>1e-9
-        for t,y in zip(T[ok],ny[ok]):
-            if y<.05 and not(stela and not lezi):continue
-            a,b=np.searchsorted(X,[t[:,0].min(),t[:,0].max()]);c,d=np.searchsorted(Z,[t[:,2].min(),t[:,2].max()])
-            if a==b or c==d:continue
+        if not(stela and not lezi):ok&=ny>=.05
+        aa,bb,cc,dd=(np.searchsorted(S,f(T[:,:,k],axis=1)) for S,k in((X,0),(Z,2)) for f in(np.min,np.max));ok&=(aa<bb)&(cc<dd)   # len trojuholniky, ktore zakryvaju stred bunky
+        for t,y,a,b,c,d in zip(T[ok],ny[ok],aa[ok],bb[ok],cc[ok],dd[ok]):
             gx,gz=np.meshgrid(X[a:b],Z[c:d]);A,B,C=t[:,[0,2]];q=(B[0]-A[0])*(C[1]-A[1])-(C[0]-A[0])*(B[1]-A[1])
             if abs(q)<1e-12:continue
             u=((gx-A[0])*(C[1]-A[1])-(C[0]-A[0])*(gz-A[1]))/q;w=((B[0]-A[0])*(gz-A[1])-(gx-A[0])*(B[1]-A[1]))/q;m=(u>=-1e-6)&(w>=-1e-6)&(u+w<=1+1e-6);h=t[0,1]+u*(t[1,1]-t[0,1])+w*(t[2,1]-t[0,1])
@@ -70,9 +83,6 @@ def plochy(D,typ):
         M[a[:,0],a[:,1]]=chr(97+j);x,y=X[a[:,1]],Z[a[:,0]];p=np.linalg.lstsq(np.c_[np.ones(len(a)),x,y],H[a[:,0],a[:,1]],rcond=None)[0] if np.ptp(x)>.05 and np.ptp(y)>.05 else [H[a[:,0],a[:,1]].mean(),0,0];roviny.append([round(float(v),4) for v in p])
     import itertools
     return dict(x0=round(x0,4),z0=round(z0,4),krok=KROK,nx=nx,roviny=roviny,mapa=''.join(f'{len(list(g))}{q}' for q,g in itertools.groupby(''.join(M.ravel()))))
-MODELY=[m for m in json.load(open(f'{S}/{Q}/modely.json')) if os.path.exists(f"{S}/{Q}/{m['siet']}.siet.json")]
-mat={k:v for g in sorted(glob.glob(f'{S}/{Q}/materialy*.json')) for k,v in json.load(open(g)).items()}
-KAMENE=json.load(open(f'{S}/{Q}/kamene.json'))
 def vzorka(k):
     """vzorka kamena tak, ako vyzera na pomniku: rovnake zrno, kontrast, sytost a svetlost ako v kamen.js"""
     f=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','assets','kamene',k['textura']+'.webp')
@@ -87,17 +97,18 @@ for k in KAMENE:
 def obr(p):
     f=f'{S}/{Q}/nahl/'+p
     return 'data:image/webp;base64,'+base64.b64encode(open(f,'rb').read()).decode() if os.path.exists(f) else None
+REZ={'Cinzel':'cinzel','Manrope':'manrope','Playfair':'playfair','GreatVibes':'great-vibes','Fondamento':'fondamento','Montserrat':'montserrat'}
 def stav():
     prof={};diely={}
     for m in MODELY:
-        D=json.load(open(f"{S}/{Q}/{m['siet']}.siet.json"));o,h=obrys(D);diely[m['id']]=D
+        D=json.load(open(f"{S}/{Q}/{m['siet']}.siet.json"));o,h=obrys(D);D.setdefault('dlazba',0);diely[m['id']]=D
         for y in D['zaklady']:D['zaklady'][y]['povrch']['plochy']=plochy(D,y)
         prof[m['id']]=dict(id=m['id'],nazov=m['nazov'],obrys=o,rozmery=dict(vyskaStely=round(h/1.05,4),hrubkaStely=D['stela']['hrubka']),zostava=dict(kamenStely=m['stela']) if m.get('stela') else {})
     prvy=MODELY[0]['id'];ids=[m['id'] for m in MODELY]
     P=prof.pop(prvy);uk=dict(dizajn='plus',kolekcia=['atelierovy']+ids[1:],velkaGaleria=True,siete='modely.json',
         profil=P,rozmery={},zostava=P['zostava'],dalsieProfily=[prof[i] for i in ids[1:]],dalsieVyhotovenia=['jednohrob','dvojhrob','urnovy'],
         navrh=dict(type=MODELY[0].get('fotoTyp','jednohrob'),shape='atelierovy',stone=MODELY[0]['kamen'],cover='realizacia'),
-        lenRealizacia=[('atelierovy' if m['id']==prvy else m['id']) for m in MODELY if m.get('lenRealizacia')],kameneTvarov={('atelierovy' if m['id']==prvy else m['id']):m['kamen'] for m in MODELY},typyTvarov={('atelierovy' if m['id']==prvy else m['id']):m['fotoTyp'] for m in MODELY if m.get('fotoTyp')},pismoTvarov={('atelierovy' if m['id']==prvy else m['id']):m['pismo'] for m in MODELY},materialy={k:v for k,v in mat.items()},
+        lenRealizacia=[('atelierovy' if m['id']==prvy else m['id']) for m in MODELY if m.get('lenRealizacia')],okolie=dict(mierka=2.6,kontrast=.6),verzalkyTvarov=[('atelierovy' if m['id']==prvy else m['id']) for m in MODELY if m.get('verzalky')],rezyTvarov={('atelierovy' if m['id']==prvy else m['id']):REZ[m.get('font','Cinzel')] for m in MODELY},kameneTvarov={('atelierovy' if m['id']==prvy else m['id']):m['kamen'] for m in MODELY},typyTvarov={('atelierovy' if m['id']==prvy else m['id']):m['fotoTyp'] for m in MODELY if m.get('fotoTyp')},pismoTvarov={('atelierovy' if m['id']==prvy else m['id']):m['pismo'] for m in MODELY},materialy={k:v for k,v in mat.items()},
         zdielane=[],menu=FI['menu'],nahladyProfilov={},nahladyTypov={},nahladyRealizacii={})
     diely['atelierovy']=diely.pop(prvy)
     for m in MODELY:
@@ -110,10 +121,16 @@ def stav():
     cfg=dict(firma=dict(FI['firma'],logo=logo()),
       tema=FI['tema'],
       katalog=dict(zaklad='zaklad',pomniky=['jednohrob','dvojhrob','urnovy'],dosky=[],tvary=['atelierovy']+ids[1:],kamene=KAMENE,
-        pisma=['cinzel','playfair','great-vibes','manrope'],farbyPisma=['zlata','strieborna','biela','cierna','piesokovana'],
+        pisma=FI.get('pisma',['cinzel','playfair','great-vibes','manrope']),farbyPisma=['zlata','strieborna','biela','cierna','piesokovana'],
         doplnky=['vaza','lampas','fotokeramika','kahance','zardiniera','kamenny-lampas','kriz','ornament-ruza','holubica'],krycieDosky=['cela','delena'],
         vzorNapisu=dict(osoby=[dict(first='Anna',last='Šimková',birth='1932',death='2020'),dict(first='Jozef',last='Šimko',birth='1930',death='2014')],epitaf='S láskou spomíname')),
       ceny=None,dopyt=dict(emailjs=None,gdprUrl='#'),prostredia=dict(povolene=['rano','podvecer','atelier'],predvolene='rano'),ukazka=uk)
     return cfg,diely
 if __name__=='__main__':
-    c,d=stav();zapis(FI['slug'],'config.json',c);zapis(FI['slug'],'modely.json',d,gz=True)
+    c,d=stav();lahke={}
+    if len(d)>1:        # prvy model hned, siete ostatnych az po otvoreni (app.js: sieteDalsie)
+        bez=lambda t:dict(t,diely=[{k:v for k,v in x.items() if k!='siet'} for x in t.get('diely',[])])
+        lahke={i:v for i,v in d.items() if i!='atelierovy'};c['ukazka']['sieteDalsie']='modely-2.json'
+        zapis(FI['slug'],'modely-2.json',lahke,gz=True)
+        d={i:v if i=='atelierovy' else dict(v,stela=bez(v['stela']),zaklady={t:bez(z) for t,z in v['zaklady'].items()}) for i,v in d.items()}
+    zapis(FI['slug'],'config.json',c);zapis(FI['slug'],'modely.json',d,gz=True)

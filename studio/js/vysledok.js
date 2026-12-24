@@ -80,7 +80,7 @@ export function resultPanel(t,settings,catalog,edit,tabletStone,coverFixed){
     const size=own&&document.querySelector('#product input:checked')?.closest('label').querySelector('small')?.textContent;
     byId('step-title').textContent=t[own?state.shape:state.type]+' · '+catalog.kamene[state.stone].nazov;
     const names=people.map(p=>[p.first,p.last,[p.birth,p.death].filter(Boolean).join(' – ')].filter(Boolean).join(' ')).filter(Boolean);
-    const inscription=[...names,state.epitaph].filter(Boolean).join(' · ')||t.emptyInscription;
+    const inscription=[...names,state.epitaph].filter(Boolean).join(' · ')||(settings?.vzorNapisu&&own?t.sampleInscription:t.emptyInscription);
     const groups=[[t.product,t[state.type]+(size?' · '+size:''),0],[t.profile,t[state.shape],1,'profile']];
     if(state.cover)groups.push([t.cover,t[state.cover],1,coverFixed?.()?'fixed':'cover']);
     groups.push([t.stone,materials,2],[t.person,inscription,3],[t.accessories,state.extras.map(id=>t[id]).join(', ')||t.none,4]);

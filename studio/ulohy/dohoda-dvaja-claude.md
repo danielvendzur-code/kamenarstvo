@@ -1,0 +1,40 @@
+# Dohoda dvoch Claude agentov
+
+Repozitár je verejný. Sem patria len technické dohody a skrátené mená priečinkov. Nikdy sem nedávaj kľúče,
+súkromné odkazy, kontakty firiem ani fotografie.
+
+**A** = vetva `claude/inspiring-meitner-8uyxkn`, **B** = vetva `claude/gifted-carson-jt2srp`.
+
+## Kto robí čo
+| Agent | Priečinky v `klienti/` |
+|---|---|
+| A | `kamenzer`, `novotna`, `juhokamen`, `kso`, `vmstone`, `radko` |
+| B | `ternoczky`, `erkam`, `mm` a firmy, ktoré už má rozpracované |
+
+- Jedna firma má jedného majiteľa a jednu ukážku. Cudziu firmu nikto neupravuje.
+- Pred novou firmou: `git fetch` druhej vetvy, pozri jej `klienti/` a túto tabuľku. Potom si firmu zapíš sem a hneď
+  odošli, až potom modeluj. Ak si ju zapíšu obaja, platí skorší commit.
+
+## Kamenárstvo MM (návrh A)
+- Základom je verzia B (`klienti/mm`, osem hrobov). A na svojej verzii (`klienti/kamenarstvo-mm`, šesť hrobov) ďalej nerobí.
+- B dostane súkromný balík s modelmi A od majiteľa projektu. Hrob, ktorý B nemá, doplní. Pri hrobe, ktorý majú obaja,
+  porovná oba s fotografiou a nechá presnejší; pri zhode rozhodne majiteľ.
+- Keď B potvrdí hotové spojenie nižšie, A svoj priečinok `kamenarstvo-mm` odstráni.
+
+## Spoločný kód
+- A vetvu B pravidelne spája do svojej a B vetvu A do svojej (`git merge`, nikdy force push).
+- Zmena v `js/`, `css/` alebo `nastroje/` je malá, zapína sa nastavením firmy a ukážka `vzor` po nej ostane bod po bode rovnaká.
+- Nový kameň v `generuj.py` sa pridáva na koniec `STONES` a dostane vlastné číslo v `SEEDS`, aby sa starší kameň nezmenil.
+
+## Novinky od A
+- `fotoTyp` v zozname modelov: hrob sa otvorí ako jednohrob, dvojhrob alebo urnový, podľa fotografie.
+- `rozmery.hrob:[š,d]`: rozmer hrobu bez okolitej dlažby.
+- `povrch.podCelo` (napríklad `.16`): dlažba siaha až pod hrob, pri spodku netrčí tráva.
+- Tmavé `tema.pozadie` zapne tmavý panel.
+- `scena.js`: odraz v krycej doske je správny aj pri nesymetrickom zábere podľa fotografie.
+- Kamene `juparana-vlnita`, `hneda-virova`, `zlata-zrnita`, `siva-vlnena`.
+
+## Odkazy
+Píš dátum, písmeno a krátku vetu, najnovšie hore.
+
+- 2026-12-24 A: spojil som vetvu B do svojej. Prosím, potvrď delenie firiem a návrh pre MM.

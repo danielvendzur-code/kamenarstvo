@@ -668,6 +668,8 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
     const paving=new T.MeshStandardMaterial({color:0x99958c,roughness:.93,envMapIntensity:.55});
     if(model.diely)betonove(paving);
     const apron=new T.Group();apron.userData.apron=true;group.add(apron);
+    // Level paving (dlazba:0) ends where the grave begins (scena.js lowers the garden with it), so the whole height of the lowest plinth stays in view.
+    if(model.diely?.dlazba===0)apron.position.y=-.02;
     apron.add(contactShade(w*1.0,d*1.0,.0215,0,.14,.5));
     const band=.26,joint=.006,x0=-w/2-band,x1=w/2+band,z0=-d/2-band,z1=d/2+band;
     const tile=(a,b,c,e2)=>{
@@ -679,6 +681,8 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
     const under=cover==='realizacia'&&model.diely?.zaklady?.[type]?.povrch?.podCelo||0;
     run(x0,x1,(a,b)=>{tile(a,b,z0,z0+band+under);tile(a,b,z1-band-under,z1);});
     run(z0+band+under,z1-band-under,(c,e2)=>{tile(x0,x0+band+under,c,e2);tile(x1-band-under,x1,c,e2);});
+    // `dlazba` 0: the paving runs on under the whole grave.
+    if(!under&&model.diely?.dlazba===0)tile(x0+band,x1-band,z0+band,z1-band);
   }
   // The complete photographed assembly: its own body, cover, plinth and base, none of them from the shared kit.
   const measured=cover==='realizacia'&&model.diely?.zaklady?.[type];

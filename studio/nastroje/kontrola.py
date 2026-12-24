@@ -14,7 +14,8 @@ def cely(nm,smer,fov=30,rez=.93):
         for e,b in((0,-l/2),(0,l/2),(z['povrch']['vrch'],l/2),(sy+h,sz-.12),(sy+h,sz+.12)):q=np.array([a,e,b])-c;R=max(R,q@d+abs(q@y)/T,q@d+abs(q@x)/(T*4/3))
     return P(nm,[float(v) for v in c+d*R],[float(v) for v in c],fov)
 ks=f'{S}/{F}/{n}.kontrola.json';ks=ks if os.path.exists(ks) else f'{S}/{F}/{n}.siet.json'
-N=dict(osoby=[dict(first='Anna',last='Šimková',birth='1932',death='2020')],epitaf='S láskou spomíname',farba=m.get('pismo','zlata'))
+N=dict(osoby=[dict(first='Anna',last='Šimková',birth='1932',death='2020')],epitaf='S láskou spomíname',farba=m.get('pismo','zlata'),font=m.get('font','Cinzel'))
+if m.get('verzalky'):N.update(osoby=[{k:v.upper() for k,v in o.items()} for o in N['osoby']],epitaf=N['epitaf'].upper())
 if len(sys.argv)<4 or sys.argv[3]=='a':
     uloha(n+'-ka',ks,[dict(J,vystup=O+'02-render-rovnaky-uhol.jpg',kamera=K,w=W,h=H)],m['kamen'],m.get('stela'),w=W,h=H,napis=N)
     b=cv2.imread(O+'02-render-rovnaky-uhol.jpg');cv2.imwrite(O+'03-prekryv-50.jpg',cv2.addWeighted(img,.5,b,.5,0),[1,92])

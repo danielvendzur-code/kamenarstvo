@@ -1,6 +1,6 @@
 import {profileIcon} from './ikony.js';
 const inks={zlata:'#b18b49',strieborna:'#b4b9bb',biela:'#f5f2e9',cierna:'#202122',piesokovana:'#a59a8a'};
-export const families={cinzel:'Cinzel',manrope:'Manrope',playfair:'Playfair','great-vibes':'GreatVibes'};
+export const families={cinzel:'Cinzel',manrope:'Manrope',playfair:'Playfair','great-vibes':'GreatVibes',fondamento:'Fondamento',montserrat:'Montserrat'};
 
 export function choiceSet(container,ids,t,kind,photos={}){
   const name=container.id;

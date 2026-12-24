@@ -64,6 +64,10 @@ async function start(){
     if(tema.pismoNadpis==='Marcellus')document.documentElement.classList.add('single-weight');
     if(ukazka?.siete&&tema.pismoNadpis==='Cormorant')document.documentElement.classList.add('firm-cormorant');
     if(tema.pismoNadpis==='Georgia')document.documentElement.classList.add('firm-head');
+    // The header and titles may take the typeface of the firm's website, and its logo more room.
+    if(tema.hlavickaPismo)document.documentElement.classList.add('firm-type');
+    if(tema.panelPozadie)document.documentElement.classList.add('firm-panel');
+    if(tema.nazovPismom)document.documentElement.classList.add('firm-title');
     // A firm whose own website is set in a sans-serif keeps it in the headings too (demos with measured models).
     if(ukazka?.siete&&['OpenSans','Montserrat','Poppins','Raleway','Inter','Manrope','Lexend'].includes(tema.pismoNadpis)){root.setProperty('--d-serif',tema.pismoNadpis);document.documentElement.classList.add('firm-sans');}
     // On phones the header sits above the scene; on wider screens it floats over a blurred strip.
@@ -77,6 +81,17 @@ async function start(){
       const own=id==='atelierovy'?ukazka:Array.isArray(ukazka.dalsieProfily)?ukazka.dalsieProfily.find(v=>v.id===id):ukazka.dalsieProfily?.[id];
       if(own)own.diely=parts;
     }
+  }
+  // A large collection opens with its first model; the solids and granites of the others (`sieteDalsie`) follow behind it.
+  const later=ukazka?.sieteDalsie&&/^[a-z0-9-]+\.json$/.test(ukazka.sieteDalsie)?new Set((Array.isArray(ukazka.dalsieProfily)?ukazka.dalsieProfily.map(v=>v.id):Object.keys(ukazka.dalsieProfily??{}))):new Set();
+  let remaining=null;
+  function loadRemaining(){
+    return remaining??=(async()=>{
+      const measured=await openConfig(await json(base+ukazka.sieteDalsie));
+      const granites=Object.values(measured).flatMap(v=>[v.stela,...Object.values(v.zaklady??{})]).flatMap(p=>p?.diely??[]).map(d=>catalog.kamene[d.kamen]).filter(Boolean);
+      await Promise.all([...new Set(granites)].map(loadStone));
+      for(const [id,parts] of Object.entries(measured))if(variants?.[id]){variants[id].diely=parts;later.delete(id);}
+    })().catch(error=>{remaining=null;throw error;});
   }
   if(Array.isArray(ukazka?.dalsieProfily))ukazka.dalsieProfily=Object.fromEntries(ukazka.dalsieProfily.map(v=>[v.id,v]));
   const custom=ukazka?Object.fromEntries([
@@ -181,7 +196,7 @@ async function start(){
   const accented=[ukazka?.zostava,...Object.values(variants??{}).map(v=>v.zostava)];
   await Promise.all([...new Set(accented.map(a=>catalog.kamene[a?.kamenStely]).filter(Boolean))].map(loadStone));
   // Granites that belong to one part of a photographed grave whatever stone is chosen (a grey plinth under a brown cover).
-  const fixedStones=[ukazka,...Object.values(variants??{})].flatMap(v=>v?.diely?[v.diely.stela,...Object.values(v.diely.zaklady??{})]:[])
+  const fixedStones=[ukazka,...Object.entries(variants??{}).filter(([id])=>!later.has(id)).map(([,v])=>v)].flatMap(v=>v?.diely?[v.diely.stela,...Object.values(v.diely.zaklady??{})]:[])
     .flatMap(p=>p?.diely??[]).map(d=>catalog.kamene[d.kamen]).filter(Boolean);
   await Promise.all([...new Set(fixedStones)].map(loadStone));
   const product=choiceSet(el('product'),types,typeLabels,'profiles',featuredImage?{[featuredType]:featuredImage}:{});
@@ -345,6 +360,10 @@ async function start(){
   // The neighbouring graves are cut from the two granites most seen on Slovak cemeteries.
   const neighbourStones=['absolute-black','impala','viscont-white'].map(id=>catalog.kamene[id]).filter(Boolean);
   await Promise.all(neighbourStones.map(loadStone));
+  // `okolie` ({mierka, kontrast}) gives the neighbours a finer, calmer grain, so the eye stays on the firm's own work.
+  const surroundings=ukazka?.okolie;
+  if(surroundings)neighbourStones.forEach((stone,i)=>{neighbourStones[i]={...stone,mierkaZrna:(stone.mierkaZrna??1)*(surroundings.mierka??1),kontrast:surroundings.kontrast??stone.kontrast};});
+  if(later.has(profile.value))await loadRemaining();
   const viewer=scena(el('viewport'),modelFor(),catalog.kamene[stoneId],()=>mark(null),selection(),neighbourStones);
   if(plus&&ukazka&&catalog.kamene.impala){
     // Firm profiles are photographed here, off screen, in the catalogue's framing and all in grey impala.
@@ -466,7 +485,7 @@ async function start(){
   const initial=allowed.includes(urlLight)?urlLight:allowed.includes('rano')?'rano':allowed.includes(requested)?requested:allowed[0];
   const group=el('environments');
   let last=0,environmentId=initial,ready=false,pendingStone,pendingEnvironment;
-  const showResult=resultPanel(t,dopyt,catalog,(i,part)=>{
+  const showResult=resultPanel(t,{...dopyt,vzorNapisu:katalog.vzorNapisu},catalog,(i,part)=>{
     if(plus)goV(vsteps.findIndex(item=>item.p===i&&item.part===part));
     else{go(i);if(part)showShapePart(part);}
     const visible=selector=>[...panels[i].querySelectorAll(selector)].find(node=>node.getClientRects().length);
@@ -516,6 +535,14 @@ async function start(){
     if(largeGallery&&document.documentElement.classList.contains('own-models'))showTypePreviews();
     if(plate)plate.textContent=t[profile.value];
     ownCaption();if(ready)countSteps();
+    if(later.has(profile.value)){
+      const wanted=profile.value;
+      layout.classList.add('model-waits');
+      loadRemaining().then(()=>{if(profile.value===wanted){apply();syncEditor();syncEditor.recommend(recommendedInk());syncEditor.flush();}})
+        .catch(error=>{console.error(error);layout.classList.remove('model-waits');el('error').hidden=false;});
+      return;
+    }
+    layout.classList.remove('model-waits');
     viewer.change(selection(),modelFor(),catalog.kamene[stoneId]);
     describe();persist();
   }
@@ -536,6 +563,12 @@ async function start(){
     return light?'cierna':stone.odporucanePismo;
   }
   const syncEditor=editor(katalog,t,product,viewer,detail,persist,()=>profile.value,()=>viewer.hasCoverField());
+  // `rezyTvarov`: until the visitor picks a typeface, each model shows the one cut on the photographed stone.
+  if(ukazka?.rezyTvarov){
+    const ink=syncEditor.recommend;
+    syncEditor.capitals=()=>Boolean(ukazka.verzalkyTvarov?.includes(profile.value));
+    syncEditor.recommend=id=>{syncEditor.suggestFont(ukazka.rezyTvarov[profile.value]);ink(id);};
+  }
 
   let manualType=Boolean(restored);
   product.container.onchange=()=>{manualType=true;profiles(collection?profile.value:undefined);offerRealization();syncEditor();syncEditor.recommend(recommendedInk());apply();syncEditor();syncEditor.flush();mark('angle');};
@@ -813,6 +846,7 @@ async function start(){
     await new Promise(done=>setTimeout(done,1000));
   }
   el('loader').hidden=true;introDone();
+  if(later.size)loadRemaining().catch(error=>console.warn(error));
   mark(restored?'front':'angle');
 }
 start().catch(error=>{console.error(error);el('error').hidden=false;});

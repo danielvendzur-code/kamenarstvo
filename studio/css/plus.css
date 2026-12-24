@@ -73,12 +73,16 @@
 }
 @font-face{font-family:Montserrat;src:url('../fonts/Montserrat.woff2') format('woff2');font-weight:400 800;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:Montserrat;src:url('../fonts/Montserrat-ext.woff2') format('woff2');font-weight:400 800;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Lexend;src:url('../fonts/Lexend.woff2') format('woff2');font-weight:400 700;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Lexend;src:url('../fonts/Lexend-ext.woff2') format('woff2');font-weight:400 700;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:OpenSans;src:url('../fonts/OpenSans.woff2') format('woff2');font-weight:400 800;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:OpenSans;src:url('../fonts/OpenSans-ext.woff2') format('woff2');font-weight:400 800;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
 
 /* Pieces of the second generation stay invisible in earlier previews. */
 #extras .extra-hint,#extras .extra-group,#step-hint{display:none}
 
+@font-face{font-family:Lora;src:url('../fonts/Lora-ext.woff2') format('woff2');font-weight:400 700;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Lora;src:url('../fonts/Lora.woff2') format('woff2');font-weight:400 700;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:Cormorant;src:url('../fonts/Cormorant.woff2') format('woff2');font-weight:300 700;font-display:swap}
 #step-kicker,#next-hint,.menu-toggle{display:none}
 
@@ -541,10 +545,10 @@ html.plus.collection #loader .firm-rule{transform:scaleX(var(--loaded))}
 
 html.plus.collection #review{text-transform:none;letter-spacing:0;border-bottom-color:var(--menuLinka,var(--hlavickaLinka))}
 html.plus.collection aside:has([data-step="1"]:not([hidden]) #profile-field:not([hidden])){
-  --ink:var(--hlavickaText);--d-paper:var(--hlavicka);--d-muted:color-mix(in srgb,var(--ink) 76%,var(--d-paper));
+  --ink:var(--panelText,var(--hlavickaText));--d-paper:var(--panelPozadie,var(--hlavicka));--d-muted:color-mix(in srgb,var(--ink) 76%,var(--d-paper));
   --d-line:color-mix(in srgb,var(--ink) 19%,var(--d-paper));--d-accent:var(--hlavickaLinka);
   --d-fill:var(--panelVypln,var(--hlavickaText));--d-fill-ink:var(--panelVyplnText,var(--hlavicka));color:var(--ink);background:var(--d-paper)}
-html.plus.collection #profile.cards label{background:color-mix(in srgb,var(--hlavickaText) 9%,var(--hlavicka));color:var(--hlavickaText)}
+html.plus.collection #profile.cards label{background:color-mix(in srgb,var(--panelText,var(--hlavickaText)) 9%,var(--panelPozadie,var(--hlavicka)));color:var(--panelText,var(--hlavickaText))}
 html.plus.collection #profile.cards label span{color:inherit}
 html.plus.collection #profile.cards label:has(:checked){background:var(--buttonFill);border-color:var(--hlavickaLinka)}
 html.plus.collection #profile.cards label img{object-fit:contain;background:var(--nahladPozadie)}
@@ -676,7 +680,7 @@ html.own-models.large-gallery .choosing-model #profile.cards label{
 html.own-models.large-gallery .choosing-model #profile.cards label img{border-radius:0;object-fit:contain;background:var(--nahladPozadie)}
 html.own-models.large-gallery .choosing-model #profile.cards label span{
   position:static;width:auto;height:auto;clip-path:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;align-self:stretch;
-  padding:8px 10px 9px;background:var(--hlavicka);color:var(--hlavickaText);font:600 14px/18px var(--d-text);text-align:left}
+  padding:8px 10px 9px;background:var(--panelPozadie,var(--hlavicka));color:var(--panelText,var(--hlavickaText));font:600 14px/18px var(--d-text);text-align:left}
 html.own-models.large-gallery .choosing-model #profile.cards label:has(:checked){
   border-color:var(--buttonFill);background:var(--nahladPozadie);box-shadow:0 0 0 2px var(--buttonFill);outline:0}
 html.own-models.large-gallery .choosing-model #profile.cards label:has(:checked) span{background:var(--buttonFill);color:var(--buttonInk,#fff)}
@@ -691,6 +695,13 @@ html.own-models.single-weight.large-gallery .choosing-model #profile.cards label
   html.own-models.plus.large-gallery:root .layout.choosing-model #profile.cards label img{width:100%!important;height:clamp(62px,calc(26dvh - 132px),120px);aspect-ratio:auto!important;object-fit:contain}
   html.own-models.plus.large-gallery:root .layout.choosing-model #profile.cards label span{padding:5px 6px 6px;font-size:12px;line-height:15px;text-align:center}
 }
+/* Header and titles in the typeface of the firm's website (tema.hlavickaPismo), its logo at tema.logoVyska. */
+html.firm-type.plus.collection :is(#step-title,#review,.firm-nav a){font-family:var(--hlavickaPismo),system-ui,sans-serif}
+html.firm-type.plus.collection .brand #logo{height:var(--logoVyska,40px);max-width:none}
+html.firm-title.own-models .scene-caption strong{font-family:var(--hlavickaPismo),system-ui,sans-serif;font-weight:600;font-size:clamp(28px,2.6vw,46px);letter-spacing:-.01em}
+@media(min-width:1101px){html.firm-title.own-models.plus.collection:root #step-track{font-size:clamp(11.5px,.86vw,14px);letter-spacing:0}html.firm-title.own-models.plus.collection:root #step-track>*{font-size:inherit}}
+html.firm-title.plus.collection:root #letter-tools{flex-wrap:nowrap}html.firm-title.plus.collection:root #letter-tools button{flex:1 1 auto;padding:0 6px;font-size:12.5px;white-space:nowrap}
+@media(max-width:760px){html.firm-type.plus.collection .brand #logo{height:var(--logoVyskaMobil,32px)}}
 
 /* Own models, desktop: the grave gets the larger stage and carries its name; the controls step back into dark glass. */
 .scene-caption{display:none}
@@ -714,6 +725,8 @@ html.own-models.single-weight.large-gallery .choosing-model #profile.cards label
   html.own-models.large-gallery .choosing-model #profile.cards label img{height:clamp(84px,calc(20dvh - 118px),150px)}
   html.own-models.plus.collection.large-gallery:root #profile.cards{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 }
+/* A firm's coloured panel keeps its bright accent; on the pale tool strip over the scene the active view stays dark. */
+@media(max-width:760px){html.firm-panel.plus:root .viewer .tools button:is([aria-pressed="true"],[aria-current],.active){color:var(--hlavickaText)!important}}
 
 /* Own models: the step words keep clear gaps, the card photographs fill their cards, every step is counted. */
 @media(min-width:761px){
