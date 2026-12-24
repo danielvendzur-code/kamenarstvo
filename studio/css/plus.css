@@ -696,6 +696,7 @@ html.firm-type.plus.collection :is(#step-title,#review,.firm-nav a){font-family:
 html.firm-type.plus.collection .brand #logo{height:var(--logoVyska,40px);max-width:none}
 html.firm-title.own-models .scene-caption strong{font-family:var(--hlavickaPismo),system-ui,sans-serif;font-weight:600;font-size:clamp(28px,2.6vw,46px);letter-spacing:-.01em}
 @media(min-width:1101px){html.firm-title.own-models.plus.collection:root #step-track{font-size:clamp(11.5px,.86vw,14px);letter-spacing:0}html.firm-title.own-models.plus.collection:root #step-track>*{font-size:inherit}}
+html.firm-title.plus.collection:root #letter-tools{flex-wrap:nowrap}html.firm-title.plus.collection:root #letter-tools button{flex:1 1 auto;padding:0 6px;font-size:12.5px;white-space:nowrap}
 @media(max-width:760px){html.firm-type.plus.collection .brand #logo{height:var(--logoVyskaMobil,32px)}}
 
 /* Own models, desktop: the grave gets the larger stage and carries its name; the controls step back into dark glass. */
