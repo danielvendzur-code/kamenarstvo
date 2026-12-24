@@ -668,6 +668,8 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
     const paving=new T.MeshStandardMaterial({color:0x99958c,roughness:.93,envMapIntensity:.55});
     if(model.diely)betonove(paving);
     const apron=new T.Group();apron.userData.apron=true;group.add(apron);
+    // Level paving (dlazba:0) ends where the grave begins (scena.js lowers the garden with it), so the whole height of the lowest plinth stays in view.
+    if(model.diely?.dlazba===0)apron.position.y=-.02;
     apron.add(contactShade(w*1.0,d*1.0,.0215,0,.14,.5));
     const band=.26,joint=.006,x0=-w/2-band,x1=w/2+band,z0=-d/2-band,z1=d/2+band;
     const tile=(a,b,c,e2)=>{

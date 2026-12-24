@@ -325,7 +325,7 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
       fade?.cancel();old?.remove();host.append(overlay);
     }
   }
-  function paving(){monument.traverse(m=>{if(m.userData.apron)m.visible=!!active&&active!=='atelier';});}
+  function paving(){monument.traverse(m=>{if(m.userData.apron)m.visible=!!active&&active!=='atelier';});if(grounds)grounds.position.y=model.diely?.dlazba===0?-.02:0;}
   async function environment(name){
     const request=++revision;
     if(name===active)return;

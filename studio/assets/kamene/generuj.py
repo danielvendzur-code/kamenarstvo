@@ -593,18 +593,18 @@ def multicolor_tmavy(rng):
     return rgb,92+16*(grain-.5),84,(700,700)
 
 def multicolor_mraky(rng):
-    # Dark Multicolor: an even rose-brown granular ground; near-black clouds a hand or two long lie in it with
-    # frayed, grain-by-grain borders and a few thin tails. No laminated folds.
+    # Dark Multicolor: an even rose-brown granular ground; near-black clouds drawn out along the flow lie in it,
+    # their borders frayed into thin streaks grain by grain.
     a,b=flow(rng,2,2,Y,X),flow(rng,2,2,Y,X)
     v=Y+.050*a+.020*flow(rng,6,6,Y,X)+.007*flow(rng,20,18,Y,X)+.0022*flow(rng,64,60,Y,X)
     u=X+.050*b+.020*flow(rng,6,6,Y,X)+.007*flow(rng,20,18,Y,X)
     ids,_=cells(rng,620,(1.25,1)); tone,pick,kind=per_cell(rng,ids,3); fine=crystals(rng,860,X,Y,.5)
-    cloud=.95*flow(rng,9,5,v,u)+.62*flow(rng,21,11,v,u)+.20*flow(rng,60,34,v,u)-.50
-    tail=np.clip(1-np.abs(flow(rng,13,6,v,u))/.10,0,1)*np.clip(flow(rng,6,4,v,u)*1.3,0,1)
-    share=np.clip(1/(1+np.exp(-4.2*cloud))+.55*tail,0,1); share=.6*seed_value(share,ids)+.4*share
+    cloud=.62*flow(rng,9,3,v,u)+.66*flow(rng,22,6,v,u)+.52*flow(rng,58,11,v,u)+.30*flow(rng,130,24,v,u)-.20
+    tail=np.clip(1-np.abs(flow(rng,18,5,v,u))/.13,0,1)*np.clip(flow(rng,6,4,v,u)*1.3,0,1)
+    share=np.clip(1/(1+np.exp(-3.3*cloud))+.55*tail,0,1); share=.6*seed_value(share,ids)+.4*share
     own=np.clip((share-(.05+.90*pick))*2.2+.5,0,1); dark=.42*share+.58*own
     warm=np.clip(.5+.38*flow(rng,5,4,v,u)+.20*flow(rng,40,30,v,u),0,1)
-    rose=lerp([86,62,55],[134,100,90],.10+.55*tone+.35*warm)
+    rose=lerp([82,57,50],[130,94,83],.10+.55*tone+.35*warm)
     rose=blend(rose,np.clip((kind-.80)*8,0,1)*.62,[50,43,42]); rose=blend(rose,np.clip((.14-kind)*9,0,1)*.50,[172,136,124])
     black=lerp([27,28,30],[54,52,53],.15+.85*tone*fine*1.5); black=blend(black,np.clip((kind-.86)*8,0,1)*.45,[92,72,66])
     rgb=rose*(1-dark[...,None])+black*dark[...,None]; rgb*=(.90+.20*fine)[...,None]
@@ -646,10 +646,10 @@ def zelena_zilkovana(rng):
     a,b=flow(rng,2,2,Y,X),flow(rng,2,2,Y,X)
     v=Y+.040*a+.016*flow(rng,7,6,Y,X)+.006*flow(rng,24,20,Y,X); u=X+.040*b+.016*flow(rng,7,6,Y,X)+.006*flow(rng,24,20,Y,X)
     ids,_=cells(rng,560,(1.5,1)); tone,pick,kind=per_cell(rng,ids,3); fine=crystals(rng,820,X,Y,.5)
-    bed=.10*flow(rng,7,4,v,u)+.42*flow(rng,22,11,v,u)+.62*flow(rng,54,24,v,u)+.40*flow(rng,120,60,v,u)
+    bed=.10*flow(rng,7,4,v,u)+.30*flow(rng,22,9,v,u)+.52*flow(rng,58,20,v,u)+.62*flow(rng,130,46,v,u)
     share=1/(1+np.exp(-1.15*(bed+.05))); share=.55*seed_value(share,ids)+.45*share
     own=np.clip((share-(.02+.96*pick))*1.6+.5,0,1); pale=.45*share+.55*own
-    rgb=lerp([33,40,37],[70,81,76],pale*2*(.80+.40*tone)); rgb=blend(rgb,np.clip(pale*2-1,0,1)*(.70+.40*tone),[116,130,122])
+    rgb=lerp([34,41,40],[68,79,76],pale*2*(.70+.60*tone)); rgb=blend(rgb,np.clip(pale*2-1,0,1)*(.45+.65*tone),[108,122,117])
     for f,w,k in((11,.07,.80),(20,.10,.75),(38,.13,.60)):
         d=np.abs(flow(rng,f,int(f*.6)+1,v,u)); on=np.clip(.35+.8*flow(rng,5,4,v,u),0,1)
         rgb=blend(rgb,np.clip(1.25-d/w,0,1)*on*(.45+.55*pick)*k,[26,32,31])

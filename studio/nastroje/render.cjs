@@ -7,7 +7,7 @@ await p.route('**/kontrola.html',r=>r.fulfill({contentType:'text/html',body:html
 await p.goto(`http://127.0.0.1:${U.port||8123}/kontrola.html`);
 const out=await p.evaluate(async U=>{
  const T=await import('three'),{scena}=await import('./js/scena.js'),{loadStone}=await import('./js/kamen.js');
- const kat=await(await fetch('./katalog/zaklad.json')).json();Object.assign(kat.kamene,U.materialy||{});const D=(await(await fetch('./siete-kontrola.json')).json());
+ const kat=await(await fetch('./katalog/zaklad.json')).json();Object.assign(kat.kamene,U.materialy||{});const D=(await(await fetch('./siete-kontrola.json')).json());D.dlazba??=0;
  const kam=kat.kamene[U.kamen];await loadStone(kam);for(const id of [U.stela,...(U.ine||[])].filter(Boolean))await loadStone(kat.kamene[id]);
  const {setStudioProfiles}=await import('./js/profily.js');setStudioProfiles({m:{nazov:'m',obrys:{points:[[1,0,1],[1,1,1],[-1,1,1],[-1,0,1]],aspect:1}}});
  const mk=(typ)=>({...kat.pomniky[typ],diely:D,dielyKamene:kat.kamene,remeslo:true,...(U.stela?{kamenStely:kat.kamene[U.stela]}:{}),zostava:{},...D.zaklady[typ].rozmery});
