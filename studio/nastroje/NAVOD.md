@@ -76,3 +76,7 @@ Nový vzhľad (tmavé ovládanie, názov modelu v obraze, väčšia plocha) aj f
 - Po výmene modelu sa vždy ukáže hrob ako na fotke. Pri inej doske popis v scéne hovorí „Vlastný návrh podľa realizácie“.
 - `bok` (0–1) pri diele: zvislé leštené strany neodrážajú oblohu. Bez neho tmavé boky z ostrého uhla svietia ako betón.
 - `povrch.volne` `[x0,x1,z0,z1,y]`: kde môžu stáť doplnky. Každý si nájde najbližšie voľné miesto mimo písma, hrán a ostatných doplnkov; `y` je výška plochy, ak nie je zhodná s vrchom.
+
+### Doplnky stoja na skutočných plochách
+`konfig.py` pre každý hrob sám vypočíta mapu rovných plôch (`povrch.plochy`) a konfigurátor kladie vázu, lampáš, kahance a žardiniéru len tam, kde sa celé zmestia na jednu plochu. `povrch.volne` už netreba. Kôra (`kora`) a vnútro kvetináča (`kamen:'omietka'`, hladká svetlosivá) sa ako plocha neberú.
+Popis „Naša realizácia“ sa ukáže iba pri kameni a type z fotky, inak „Vlastný návrh podľa realizácie“.

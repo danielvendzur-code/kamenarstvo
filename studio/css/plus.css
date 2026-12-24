@@ -727,3 +727,8 @@ html.own-models.single-weight.large-gallery .choosing-model #profile.cards label
 html.own-models.large-gallery:root .layout.choosing-model #profile.cards label:has(:checked)::before{content:none}
 html.own-models.large-gallery .choosing-type #step-kicker{display:block}
 @media(max-width:760px){html.own-models.large-gallery:root .layout.choosing-model #profile.cards label span{white-space:normal;text-wrap:balance}html.own-models.plus.collection .brand #logo{height:38px;max-width:56vw;object-fit:contain;object-position:left}}
+@font-face{font-family:Lexend;src:url('../fonts/Lexend-latin-ext.woff2') format('woff2');font-weight:400 700;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+20A0-20AB,U+20AD-20C4,U+2113}
+@font-face{font-family:Lexend;src:url('../fonts/Lexend-latin.woff2') format('woff2');font-weight:400 700;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
+/* The narrowest phones: the summary keeps to the panel and the views to the picture. */
+@media(max-width:760px){html.plus .show-result #step-scroll{width:100%;box-sizing:border-box}}
+@media(max-width:389px){html.plus:root .viewer :is(.camera,#environments) .tools button{padding:0 11px;font-size:13px}html.plus .result-actions{grid-template-columns:minmax(0,1fr)}}

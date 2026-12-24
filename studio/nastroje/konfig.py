@@ -23,6 +23,53 @@ def obrys(D):
     g=unary_union(T);g=max(g.geoms,key=lambda x:x.area) if g.geom_type!='Polygon' else g
     x0,y0,x1,y1=g.bounds;c=np.array(Polygon(g.exterior).simplify(.0015).exterior.coords)[:-1]
     return dict(points=[[round(2*(x-x0)/(x1-x0)-1,4),round((y-y0)/(y1-y0),4),1] for x,y in c],aspect=round((x1-x0)/(y1-y0),4)),y1-y0
+KROK=.025
+def plochy(D,typ):
+    """Mapa rovnych ploch hrobu zhora, bunky KROK x KROK: kde moze stat doplnok a v akej vyske.
+    Bunka pod stelou, na sikmine ci oblej hrane a pod napisom leziacej stely je prazdna. Riadky v zapise 12a3. (12x plocha a, 3x nic)."""
+    z=D['zaklady'][typ];st=z['stela'];k=st.get('mierka',1);W,L=z['rozmery']['sirka'],z['rozmery']['dlzka'];nx,nz=int(W/KROK),int(L/KROK);x0,z0=-nx*KROK/2,-nz*KROK/2
+    X=x0+KROK*(np.arange(nx)+.5);Z=z0+KROK*(np.arange(nz)+.5);H=np.full((nz,nx),-9.);R=np.zeros((nz,nx),bool);lezi=D['stela'].get('lezi')
+    def vrch(v,i,stela,da=True):
+        T=v[i];n=np.cross(T[:,1]-T[:,0],T[:,2]-T[:,0]);l=np.linalg.norm(n,axis=1);ny=n[:,1]/(l+1e-15);ok=l>1e-9
+        for t,y in zip(T[ok],ny[ok]):
+            if y<.05 and not(stela and not lezi):continue
+            a,b=np.searchsorted(X,[t[:,0].min(),t[:,0].max()]);c,d=np.searchsorted(Z,[t[:,2].min(),t[:,2].max()])
+            if a==b or c==d:continue
+            gx,gz=np.meshgrid(X[a:b],Z[c:d]);A,B,C=t[:,[0,2]];q=(B[0]-A[0])*(C[1]-A[1])-(C[0]-A[0])*(B[1]-A[1])
+            if abs(q)<1e-12:continue
+            u=((gx-A[0])*(C[1]-A[1])-(C[0]-A[0])*(gz-A[1]))/q;w=((B[0]-A[0])*(gz-A[1])-(gx-A[0])*(B[1]-A[1]))/q;m=(u>=-1e-6)&(w>=-1e-6)&(u+w<=1+1e-6);h=t[0,1]+u*(t[1,1]-t[0,1])+w*(t[2,1]-t[0,1])
+            g=m&(h>H[c:d,a:b]+1e-5);H[c:d,a:b][g]=h[g];R[c:d,a:b][g]=da and y>.9995 and not(stela and not lezi)
+    def cast(d,stela):
+        for p in('siet','hore'):
+            if p not in d:continue
+            v,i=body(d[p])
+            if d.get('rx'):c,s=np.cos(d['rx']),np.sin(d['rx']);v=np.c_[v[:,0],v[:,1]*c-v[:,2]*s,v[:,1]*s+v[:,2]*c]
+            v=v+np.array(d.get('poz',[0,0,0]))
+            if stela:v=v*k+np.array([st['x'],st['y'],st['z']])
+            vrch(v,i,stela,d.get('kamen')!='omietka')   # vnutro kvetinaca nie je polica
+    for d in z['diely']:
+        if d.get('druh')=='strk':
+            for q in(d['obrys'] if isinstance(d['obrys'][0][0],list) else [d['obrys']]):
+                import shapely;g=shapely.contains_xy(Polygon(q),*np.meshgrid(X,Z));h=d['y']+d.get('zrno',.01)*.3;g&=h>H;H[g]=h;R[g]=not d.get('kora')
+        else:cast(d,False)
+    for d in D['stela']['diely']:cast(d,True)
+    if lezi:   # napis na leziacej ploche ostava volny
+        li=D['stela']['lice'];pz=next((d.get('poz',[0,0,0])[2] for d in D['stela']['diely'] if d.get('lice')),0)*k+st['z'];o=li.get('stlpce') or [[li['lava'],li['prava']]]
+        for a,b in(o if typ=='dvojhrob' else o[:1]):
+            zz=[pz-li['vyska']*li['pas'][1]*k-.02,pz-li['vyska']*li['pas'][0]*k+.02];R[(Z>zz[0])&(Z<zz[1])]&=~((X>st['x']+a*k)&(X<st['x']+b*k))
+    # suvisla plocha (susedne bunky sa lisia najviac o 1,2 mm) dostane jedno pismeno a rovinu: aj mierne spadovana doska je jedna plocha
+    M=np.full((nz,nx),'.');volne=R.copy();casti=[]
+    while volne.any():
+        a=[tuple(np.argwhere(volne)[0])];volne[a[0]]=False
+        for q in a:
+            for w in((q[0]+1,q[1]),(q[0]-1,q[1]),(q[0],q[1]+1),(q[0],q[1]-1)):
+                if 0<=w[0]<nz and 0<=w[1]<nx and volne[w] and abs(H[w]-H[q])<.0012:volne[w]=False;a.append(w)
+        if len(a)>=24:casti.append(np.array(a))
+    casti=sorted(casti,key=len,reverse=True)[:26];roviny=[]
+    for j,a in enumerate(casti):
+        M[a[:,0],a[:,1]]=chr(97+j);x,y=X[a[:,1]],Z[a[:,0]];p=np.linalg.lstsq(np.c_[np.ones(len(a)),x,y],H[a[:,0],a[:,1]],rcond=None)[0] if np.ptp(x)>.05 and np.ptp(y)>.05 else [H[a[:,0],a[:,1]].mean(),0,0];roviny.append([round(float(v),4) for v in p])
+    import itertools
+    return dict(x0=round(x0,4),z0=round(z0,4),krok=KROK,nx=nx,roviny=roviny,mapa=''.join(f'{len(list(g))}{q}' for q,g in itertools.groupby(''.join(M.ravel()))))
 MODELY=[m for m in json.load(open(f'{S}/{Q}/modely.json')) if os.path.exists(f"{S}/{Q}/{m['siet']}.siet.json")]
 mat={k:v for g in sorted(glob.glob(f'{S}/{Q}/materialy*.json')) for k,v in json.load(open(g)).items()}
 KAMENE=json.load(open(f'{S}/{Q}/kamene.json'))
@@ -44,6 +91,7 @@ def stav():
     prof={};diely={}
     for m in MODELY:
         D=json.load(open(f"{S}/{Q}/{m['siet']}.siet.json"));o,h=obrys(D);diely[m['id']]=D
+        for y in D['zaklady']:D['zaklady'][y]['povrch']['plochy']=plochy(D,y)
         prof[m['id']]=dict(id=m['id'],nazov=m['nazov'],obrys=o,rozmery=dict(vyskaStely=round(h/1.05,4),hrubkaStely=D['stela']['hrubka']),zostava=dict(kamenStely=m['stela']) if m.get('stela') else {})
     prvy=MODELY[0]['id'];ids=[m['id'] for m in MODELY]
     P=prof.pop(prvy);uk=dict(dizajn='plus',kolekcia=['atelierovy']+ids[1:],velkaGaleria=True,siete='modely.json',

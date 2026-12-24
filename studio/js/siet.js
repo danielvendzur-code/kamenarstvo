@@ -207,3 +207,17 @@ export function graniteSource(faces,tabletFaces,named={}){
   source.recipe=id=>named[id];
   return source;
 }
+
+// `plochy`: a map of the grave from above, saying which cells belong to one flat stone and at what height it lies.
+// The reader returns the height for a rectangle standing whole on one such surface, otherwise null.
+export function flats(map){
+  if(!map)return null;
+  const {x0,z0,krok,nx,roviny}=map,cells=map.mapa.replace(/(\d+)(.)/g,(_,n,c)=>c.repeat(+n)),nz=cells.length/nx;
+  return ([a,b,c,d])=>{
+    const i0=Math.floor((a-x0)/krok+.02),i1=Math.floor((b-x0)/krok-.02),j0=Math.floor((c-z0)/krok+.02),j1=Math.floor((d-z0)/krok-.02);
+    if(i0<0||j0<0||i1>=nx||j1>=nz)return null;
+    const id=cells[j0*nx+i0];if(id==='.')return null;
+    for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++)if(cells[j*nx+i]!==id)return null;
+    const [h,hx,hz]=roviny[id.charCodeAt(0)-97];return h+hx*(a+b)/2+hz*(c+d)/2;
+  };
+}

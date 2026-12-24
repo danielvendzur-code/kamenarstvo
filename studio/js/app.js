@@ -64,7 +64,7 @@ async function start(){
     if(tema.pismoNadpis==='Marcellus')document.documentElement.classList.add('single-weight');
     if(tema.pismoNadpis==='Georgia')document.documentElement.classList.add('firm-head');
     // A firm whose own website is set in a sans-serif keeps it in the headings too (demos with measured models).
-    if(ukazka?.siete&&['OpenSans','Montserrat','Poppins','Raleway','Inter','Manrope'].includes(tema.pismoNadpis)){root.setProperty('--d-serif',tema.pismoNadpis);document.documentElement.classList.add('firm-sans');}
+    if(ukazka?.siete&&['OpenSans','Montserrat','Poppins','Raleway','Inter','Manrope','Lexend'].includes(tema.pismoNadpis)){root.setProperty('--d-serif',tema.pismoNadpis);document.documentElement.classList.add('firm-sans');}
     // On phones the header sits above the scene; on wider screens it floats over a blurred strip.
     if(collection||matchMedia('(max-width:760px)').matches)document.querySelector('.layout').before(document.querySelector('.scene-header'));
   }
@@ -443,7 +443,15 @@ async function start(){
     const caption=document.createElement('div'),kicker=document.createElement('span');
     caption.className='scene-caption';caption.setAttribute('aria-hidden','true');
     // Only the grave as photographed is the firm's own work; under another cover it is a design after it.
-    ownCaption=()=>{kicker.textContent=realization(profile.value,product.value)&&cover.value!=='realizacia'?t.afterOwnWork:t.ownWork;};ownCaption();
+    // So it is on another footprint or in another granite.
+    const photographed=()=>{
+      const photoStone=ukazka?.kameneTvarov?.[profile.value];
+      return (!photoStone||stoneId===photoStone)&&product.value===(ukazka?.typyTvarov?.[profile.value]??'jednohrob');
+    };
+    ownCaption=()=>{
+      const own=realization(profile.value,product.value);
+      kicker.textContent=own&&(cover.value!=='realizacia'||!photographed())?t.afterOwnWork:t.ownWork;
+    };
     plate=document.createElement('strong');caption.append(kicker,plate);el('viewport').after(caption);
   }
   const supported=['rano','podvecer','atelier'];
@@ -475,7 +483,7 @@ async function start(){
     if(own){const stele=chosen||steleStone();if(!stele)return null;const name=stele.nazov;return name===catalog.kamene[state.stone].nazov?null:t.face+' '+name;}
     if(chosen&&(['dvojfarebna','oblukova-dvojfarebna'].includes(state.cover)||accentShapes.includes(state.shape)))return t.accent+' '+chosen.nazov;
     return null;
-  });
+  },()=>onlyRealization());
   function state(){
     const inscription=syncEditor.state();
     if(product.value!=='dvojhrob')inscription.people=inscription.people.slice(0,1);
@@ -502,6 +510,7 @@ async function start(){
     group.append(button);
   }
   function apply(){
+    if(largeGallery&&document.documentElement.classList.contains('own-models'))showTypePreviews();
     if(plate)plate.textContent=t[profile.value];
     ownCaption();if(ready)countSteps();
     viewer.change(selection(),modelFor(),catalog.kamene[stoneId]);
@@ -776,7 +785,7 @@ async function start(){
   }
   if(restored)await syncEditor.restore(restored);
   else if(preset)await syncEditor.preset(preset);
-  ready=true;
+  ready=true;ownCaption();
   if(restored){history.replaceState(null,'',designLink(state()));plus?goV(6):go(5);}
   window.addEventListener('hashchange',()=>location.reload());
   advance(4);await document.fonts.ready;

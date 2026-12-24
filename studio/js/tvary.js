@@ -4,7 +4,7 @@ import {vytvorZulu} from './kamen.js';
 import {exclusiveMonument} from './exkluzivne.js';
 import {outline,layerOutline,tabletSize,bookLeaf,layered,isStudioProfile,twinLeaves,crossSpan} from './profily.js';
 import {obrysy} from './obrysy.js';
-import {build,graniteSource} from './siet.js';
+import {build,flats,graniteSource} from './siet.js';
 
 // A single closed perimeter avoids coincident end faces and seams at the corners.
 // Photographed ornaments decode asynchronously; off-screen thumbnails wait for them.
@@ -686,7 +686,7 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
     if(model.diely.stela&&!(type==='urna'||type==='pamatna'))addMeasuredTablet(y,0,{x,z,mierka});
     const {vrch,predokPodstavca,doplnky,vyrez}=measured.povrch;
     group.userData.surface={top:vrch,pedestalFront:predokPodstavca,stand:vrch,lift:null,gravelFrom:null,gravelTop:vrch,
-      plinth:doplnky?{top:doplnky.y,front:doplnky.z+.075,x:doplnky.x/w,swap:!!doplnky.vymena,vaza:doplnky.vaza}:null,free:measured.povrch.volne??null,
+      plinth:doplnky?{top:doplnky.y,front:doplnky.z+.075,x:doplnky.x/w,swap:!!doplnky.vymena,vaza:doplnky.vaza}:null,free:measured.povrch.volne??null,flats:flats(measured.povrch.plochy),face:model.diely.stela?.lezi?null:model.diely.stela?.lice,
       recess:vyrez?{x0:vyrez[0],x1:vyrez[1],z0:vyrez[2],z1:vyrez[3]}:null};
     return group;
   }

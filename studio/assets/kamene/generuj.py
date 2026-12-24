@@ -41,6 +41,9 @@ STONES = {
     'slonovina-hneda': None,
     'viscont-kresba': None,
     'impala-tmava': None,
+    'zelena-chumacova': None,
+    'viscont-zrnity': None,
+    'fialova-iskrena': None,
 }
 FIRST = list(STONES)[:6]
 
@@ -625,7 +628,46 @@ def impala_tmava(rng):
     rgb=blend(rgb,np.clip((d-.965)*40,0,1)*.85,[206,206,198])
     return rgb+rng.normal(0,1,(N,N)).astype('f')[...,None]*2, 80+10*(a-.5), 76
 
+def zelena_chumacova(rng):
+    # Verde-type granite: pale grey-green flakes a few centimetres long, divided by a dark branching web of mica.
+    wy=.030*fbm(rng,4,4,Y,X)+.010*fbm(rng,14,12,Y,X)+.004*fbm(rng,40,36,Y,X); wx=.030*fbm(rng,4,5,Y,X)+.010*fbm(rng,13,14,Y,X)
+    v,u=Y+wy,X+wx
+    def field(thin,length):
+        f=gaussian_filter(rng.standard_normal((N,N)).astype('f'),(thin,length),mode='wrap'); f/=f.std()
+        return map_coordinates(f,[(v%1)*N,(u%1)*N],order=1,mode='grid-wrap')
+    cloud=field(16,34); web=field(9,20); web2=field(5,11); fine=field(1.2,2.6); grain=crystals(rng,760,X,Y,.6)-.5; mica=crystals(rng,520,X,Y,.5)-.5
+    rgb=lerp([92,101,98],[146,155,150],np.clip(.5+.16*cloud+.10*fine+.55*grain,0,1))
+    veins=np.exp(-(web/.20)**2)*np.clip(.55-.35*cloud,0,1)+.7*np.exp(-(web2/.17)**2)*np.clip(.35-.45*cloud,0,1)
+    rgb=blend(rgb,np.clip(veins*(.9+1.1*mica),0,1)*.88,[34,40,40])
+    rgb=blend(rgb,np.clip((mica-.27)*7,0,1)*.7,[44,50,50]); rgb=blend(rgb,np.clip((grain-.40)*9,0,1)*.45,[176,184,178])
+    return rgb+rng.normal(0,1,(N,N)).astype('f')[...,None]*2, 92+10*np.clip(fine,-2,2), 80
+
+def viscont_zrnity(rng):
+    # Viscont White of small parts: light ground, evenly scattered grey and black mica grains two to four millimetres
+    # across that gather in soft short drifts; no continuous fold.
+    wy=.030*fbm(rng,3,3,Y,X); v=Y+wy
+    f=gaussian_filter(rng.standard_normal((N,N)).astype('f'),(14,60),mode='wrap'); f/=f.std(); drift=map_coordinates(f,[(v%1)*N,X*N],order=1,mode='grid-wrap')
+    grain=crystals(rng,600,X,Y,.6)-.5; a=crystals(rng,430,X,Y,.45); b=crystals(rng,560,X,Y,.45)
+    rgb=lerp([176,178,178],[216,217,215],np.clip(.55+.8*grain,0,1))
+    rgb=blend(rgb,np.clip((a-.70+.09*drift)*8,0,1)*.62,[118,121,124]); rgb=blend(rgb,np.clip((b-.84+.07*drift)*9,0,1)*.85,[46,48,52])
+    return rgb+rng.normal(0,1,(N,N)).astype('f')[...,None]*1.4, 92+15*grain, 82
+
+def fialova_iskrena(rng):
+    # Bahama with a violet cast: even short flecks along the grain and now and then a long pale quartz thread.
+    wy=.012*fbm(rng,3,2,Y,X); v=Y+wy
+    def field(thin,length):
+        f=gaussian_filter(rng.standard_normal((N,N)).astype('f'),(thin,length),mode='wrap'); f/=f.std()
+        return map_coordinates(f,[(v%1)*N,X*N],order=1,mode='grid-wrap')
+    fleck=field(1.7,4.2); fine=field(.9,1.6); band=field(10,190); thread=field(3.0,520); grain=crystals(rng,700,X,Y,.55)-.5; pick=crystals(rng,520,X,Y,.5)-.5
+    rgb=lerp([72,72,88],[142,145,166],np.clip(.47+.15*fleck+.07*band+.08*fine+.45*grain,0,1))
+    rgb=blend(rgb,np.clip((.8*fleck+pick-.95)*1.6,0,1)*.7,[176,178,192]); rgb=blend(rgb,np.clip((-.8*fleck+1.3*pick-.75)*1.6,0,1)*.8,[40,38,48])
+    rgb=blend(rgb,np.clip((thread-1.9)*1.8,0,1)*.55,[178,182,196])
+    return rgb+rng.normal(0,1,(N,N)).astype('f')[...,None]*2, 94+9*np.clip(fine,-2,2), 80
+
 RECIPES = {
+    'zelena-chumacova': zelena_chumacova,
+    'viscont-zrnity': viscont_zrnity,
+    'fialova-iskrena': fialova_iskrena,
     'impala-tmava': impala_tmava,
     'slonovina-hneda': slonovina_hneda,
     'viscont-kresba': viscont_kresba,
