@@ -305,13 +305,19 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
         if(slowFrames>12){lightened=true;renderer.setPixelRatio(Math.max(1,Math.min(1.5,fullDpr*.75)));}
       }
       lastMove=now;
-      // While damping carries the camera on, keep drawing; update() reports whether it still moved.
-      const gliding=controls.enableDamping&&controls.update();
+      // While damping carries the camera on, keep drawing: update() reports a move through 'change' below.
+      if(controls.enableDamping)controls.update();
       draw();
-      if(gliding)invalidate();
     });
   }
-  controls.addEventListener('change',()=>{motion();invalidate();});
+  // For some framings the controls' own rounding flips the last digit of the target on every update and reports
+  // it as movement; only a shift that could be seen keeps the scene drawing, otherwise it would never rest.
+  const seenFrom=new T.Vector3(1e6,0,0), seenAt=new T.Vector3(1e6,0,0);
+  controls.addEventListener('change',()=>{
+    if(camera.position.distanceToSquared(seenFrom)<1e-12&&controls.target.distanceToSquared(seenAt)<1e-12)return;
+    seenFrom.copy(camera.position);seenAt.copy(controls.target);
+    motion();invalidate();
+  });
   // A photographed ornament arrives after the model is built; draw once more when it does.
   window.addEventListener('studio-redraw',()=>{renderer.shadowMap.needsUpdate=true;invalidate();});
   controls.addEventListener('start',()=>{orbiting=true;lastMove=0;slowFrames=0;cancelAnimationFrame(flight);onOrbit();});

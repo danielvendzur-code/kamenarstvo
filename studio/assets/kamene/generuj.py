@@ -146,8 +146,15 @@ STONES = {
     'orion-ihlicovy': None,
     'aurora-vlny': None,
     'himalaja-zily': None,
+    'tan-brown-zrnity': None,
+    'g603-jemna': None,
+    'tan-brown-cerveny': None,
+    'viscount-zrnity': None,
+    'halandia-pruhy': None,
+    'halandia-zrnita': None,
+    'verde-marina': None,
 }
-SEEDS = {'orion-ihlicovy': 8001, 'aurora-vlny': 8002, 'himalaja-zily': 8003, 'siva-vlnita': 3948, 'hneda-virova': 3944, 'zlata-zrnita': 3945, 'siva-vlnena': 3946, 'fialovosiva-vlnena': 3947, 'viscount-vlnity': 5120, 'orion-luna': 4140, 'zlatenie-luna': 4141, 'multicolor-luk': 4150, 'modra-hodvabna': 5203, 'paradiso-ruzove': 5230, 'multicolor-oka': 5301, 'paradiso-vlakna': 5311, 'paradiso-zrno': 5312, 'multicolor-temny': 5321, 'zelenosiva-tecuca': 6102, 'siva-teplohneda': 6103, 'lom-biely': 6104, 'zlato-tepane': 6105, 'modra-svrnita': 6101, 'orion-hnedy': 5331, 'vanga-jemna': 3933, 'vizag-modra': 3934, 'vlaknita-sivozelena': 3935, 'aurora-tmava': 3936, 'slonovina-hneda': 3937, 'viscont-kresba': 3938, 'impala-tmava': 3939, 'zelena-chumacova': 3940, 'viscont-zrnity': 3941, 'fialova-iskrena': 3942, 'juparana-vlnita': 3943, 'multicolor-oblaky': 6110, 'himalaya-prudy': 7201, 'lom-modrocierny': 7202, 'impala-portal': 7203, 'biela-zilkovana': 7001, 'olive-verde-zrno': 7101, 'galaxy-jemna': 7103, 'piesok-sivy': 7204, 'viscont-prudy': 7002, 'paradiso-viry': 5343, 'siva-jemna-sol': 5344, 'himalaya-zrnita': 7301, 'assoluto-zrnity': 7302, 'modra-zrnita': 5341, 'paradiso-pruhy': 5342, 'vanga-zrnita': 7501, 'bahama-strom': 7801, 'bahama-oblaky': 7803, 'klad-zrnity': 7804, 'modra-patina': 7805, 'kora-siva': 7802, 'striebrena-latka': 7402, 'bronzova-patina': 7403, 'bahama-stiepana': 7404, 'aurora-povrazy': 3949, 'zelena-mramor': 6120, 'multicolor-temnozily': 6121, 'paradiso-hnede': 6122, 'multicolor-hnedozily': 6123, 'siva-zilkovana': 6124, 'multicolor-ostrovy': 5345, 'viscont-stela': 7111, 'bahama-blue-zrno': 7110, 'cierna-jemna': 7601, 'pikovana-siva': 7602, 'biela-jemna': 7603, 'hneda-zivcova': 7604, 'cierna-iskriva': 7605, 'tryskana-hneda': 7606, 'africa-zrnita': 7701, 'piesok-svetly': 7702, 'himalaya-modrosiva': 7703, 'viscount-ramovy': 7705, 'himalaya-jemna': 7680, 'zelena-vlaknita': 7660, 'paradiso-ostrovy': 7661, 'svestkova-ruzova': 7640, 'himalaya-lamana': 7704, 'viscount-prudovy': 7620, 'viscount-tecuci': 7621, 'viscount-cesany': 7622, 'viscount-rezany': 7623, 'labrador-iskry': 3950, 'cervena-plamenna': 3951, 'modra-ihlicova': 3952, 'zelena-supinova': 3953, 'siva-nitkova': 3954, 'kashmir-kvapkova': 3955}
+SEEDS = {'orion-ihlicovy': 8001, 'aurora-vlny': 8002, 'himalaja-zily': 8003, 'siva-vlnita': 3948, 'hneda-virova': 3944, 'zlata-zrnita': 3945, 'siva-vlnena': 3946, 'fialovosiva-vlnena': 3947, 'viscount-vlnity': 5120, 'orion-luna': 4140, 'zlatenie-luna': 4141, 'multicolor-luk': 4150, 'modra-hodvabna': 5203, 'paradiso-ruzove': 5230, 'multicolor-oka': 5301, 'paradiso-vlakna': 5311, 'paradiso-zrno': 5312, 'multicolor-temny': 5321, 'zelenosiva-tecuca': 6102, 'siva-teplohneda': 6103, 'lom-biely': 6104, 'zlato-tepane': 6105, 'modra-svrnita': 6101, 'orion-hnedy': 5331, 'vanga-jemna': 3933, 'vizag-modra': 3934, 'vlaknita-sivozelena': 3935, 'aurora-tmava': 3936, 'slonovina-hneda': 3937, 'viscont-kresba': 3938, 'impala-tmava': 3939, 'zelena-chumacova': 3940, 'viscont-zrnity': 3941, 'fialova-iskrena': 3942, 'juparana-vlnita': 3943, 'multicolor-oblaky': 6110, 'himalaya-prudy': 7201, 'lom-modrocierny': 7202, 'impala-portal': 7203, 'biela-zilkovana': 7001, 'olive-verde-zrno': 7101, 'galaxy-jemna': 7103, 'piesok-sivy': 7204, 'viscont-prudy': 7002, 'paradiso-viry': 5343, 'siva-jemna-sol': 5344, 'himalaya-zrnita': 7301, 'assoluto-zrnity': 7302, 'modra-zrnita': 5341, 'paradiso-pruhy': 5342, 'vanga-zrnita': 7501, 'bahama-strom': 7801, 'bahama-oblaky': 7803, 'klad-zrnity': 7804, 'modra-patina': 7805, 'kora-siva': 7802, 'striebrena-latka': 7402, 'bronzova-patina': 7403, 'bahama-stiepana': 7404, 'aurora-povrazy': 3949, 'zelena-mramor': 6120, 'multicolor-temnozily': 6121, 'paradiso-hnede': 6122, 'multicolor-hnedozily': 6123, 'siva-zilkovana': 6124, 'multicolor-ostrovy': 5345, 'viscont-stela': 7111, 'bahama-blue-zrno': 7110, 'cierna-jemna': 7601, 'pikovana-siva': 7602, 'biela-jemna': 7603, 'hneda-zivcova': 7604, 'cierna-iskriva': 7605, 'tryskana-hneda': 7606, 'africa-zrnita': 7701, 'piesok-svetly': 7702, 'himalaya-modrosiva': 7703, 'viscount-ramovy': 7705, 'himalaya-jemna': 7680, 'zelena-vlaknita': 7660, 'paradiso-ostrovy': 7661, 'svestkova-ruzova': 7640, 'himalaya-lamana': 7704, 'viscount-prudovy': 7620, 'viscount-tecuci': 7621, 'viscount-cesany': 7622, 'viscount-rezany': 7623, 'labrador-iskry': 3950, 'cervena-plamenna': 3951, 'modra-ihlicova': 3952, 'zelena-supinova': 3953, 'siva-nitkova': 3954, 'kashmir-kvapkova': 3955, 'tan-brown-zrnity': 7741, 'g603-jemna': 6031, 'tan-brown-cerveny': 7742, 'viscount-zrnity': 8161, 'halandia-pruhy': 8231, 'halandia-zrnita': 8232, 'verde-marina': 8331}
 FIRST = list(STONES)[:6]
 
 def noise(rng, rows, cols, y, x):
@@ -2147,7 +2154,106 @@ def viscount_rezany(rng):
     rgb=blend(rgb,np.clip((crystals(rng,520,X,Y,.55)-.86)*9,0,1)*.5*(1-share),[26,30,38])
     return rgb,84+12*(a-.5),84,(700,700)
 
+def tan_brown_zrnity(rng):
+    # Tan Brown seen close: blue-black ground of tiny pyroxene and mica grains; feldspar crystals of very unequal size, ragged at the rim and mottled inside.
+    warp=.0032*flow(rng,46,46,Y,X)+.0016*flow(rng,130,130,Y,X); x,y=X+warp,Y+.0032*flow(rng,46,46,Y,X)+.0016*flow(rng,130,130,Y,X)
+    fine=crystals(rng,820,X,Y,.5); grain=crystals(rng,520,X,Y,.6); mid=crystals(rng,300,X,Y,.8); rag=flow(rng,190,190,Y,X); share=np.zeros((N,N),'f'); hue=np.zeros((N,N),'f')
+    rows,cols=(y*N),(x*N)
+    for dens,part,size in((76,.13,.56),(122,.20,.56),(200,.22,.56)):
+        big,_=cells(rng,dens,(1,1.1),200); tone,kind,sh=per_cell(rng,big,3)
+        iy,ix=(np.round(rows).astype(int)%N,np.round(cols).astype(int)%N); a,b=big[0][iy,ix],big[1][iy,ix]; tone,kind,sh=tone[iy,ix],kind[iy,ix],sh[iy,ix]
+        r=np.hypot((rows-a+N/2)%N-N/2,((cols-b+N/2)%N-N/2)*(.75+.6*tone))/(N/dens*size)
+        f=np.clip((.52+.42*sh-r+.13*rag+.42*(grain-.5)+.22*(fine-.5))*4.2,0,1)*(kind<part)
+        hue=np.where(f>share,tone,hue); share=np.maximum(share,f)
+    share=share*np.clip(1.10-.62*np.clip((.40-fine)*3,0,1)-.35*np.clip((.35-grain)*3,0,1),0,1)
+    ground=lerp([14,13,18],[86,82,90],np.clip(.30+.75*(fine-.5)+.55*(grain-.5)+.45*(mid-.5),0,1)**1.35)
+    ground=blend(ground,np.clip((mid-.80)*7,0,1)*np.clip((fine-.3)*2,0,1)*.45,[78,66,60]); ground=blend(ground,np.clip((grain-.94)*20,0,1)*.6,[118,114,122])
+    feld=lerp([80,58,51],[142,106,94],np.clip(.40+.55*(hue-.5)+.75*(grain-.5)+.55*(fine-.5),0,1)); feld=blend(feld,np.clip((hue-.72)*3,0,1)*.5,[118,96,74])
+    rgb=ground*(1-share[...,None]*.80)+feld*share[...,None]*.80+(rng.normal(0,1,(N,N)).astype('f')*1.6)[...,None]
+    return rgb,90+14*(fine-.5),84,(700,700)
+
+def g603_jemna(rng):
+    # Fine grey-white granite: 3-5 mm interlocking white feldspar, grey quartz and small mica, with faint rosy patches a hand wide.
+    x,y=jittered(rng,.0009);a=crystals(rng,560,x,y,.6);b=crystals(rng,390,x,y,.7);c=crystals(rng,900,X,Y,.5);rose=np.clip(flow(rng,12,12,Y,X)*.7+.1,0,1)*np.clip((b-.45)*4,0,1)
+    v=np.clip(.52+.62*(a-.5)+.42*(b-.5)+.30*(c-.5),0,1);rgb=lerp([84,85,89],[232,232,230],np.clip(v*1.25-.12,0,1))
+    rgb=blend(rgb,np.clip((a-.91)*18,0,1)*np.clip((c-.25)*3,0,1)*.62,[78,79,84]);rgb=blend(rgb,np.clip((b-.955)*30,0,1)*.45,[92,93,97]);rgb=blend(rgb,rose*.34,[196,172,160])
+    return rgb+(rng.normal(0,1,(N,N)).astype('f')*2.)[...,None],92+16*(c-.5),84,(700,700)
+
+def tan_brown_cerveny(rng):
+    # Tan Brown with round red-brown feldspar 1-2 cm, close together, in a blue-black fine ground.
+    wy=.0022*flow(rng,60,60,Y,X)+.0011*flow(rng,150,150,Y,X);wx=.0022*flow(rng,60,60,Y,X)+.0011*flow(rng,150,150,Y,X);rows,cols=(Y+wy)*N,(X+wx)*N
+    fine=crystals(rng,820,X,Y,.5);grain=crystals(rng,480,X,Y,.6);mid=crystals(rng,280,X,Y,.8);share=np.zeros((N,N),'f');hue=np.zeros((N,N),'f');core=np.zeros((N,N),'f')
+    for dens,part,size in((72,.25,.58),(104,.25,.57),(170,.24,.55)):
+        big,_=cells(rng,dens,(1,1.05),200);tone,kind,sh=per_cell(rng,big,3);iy,ix=(np.round(rows).astype(int)%N,np.round(cols).astype(int)%N);a,b=big[0][iy,ix],big[1][iy,ix];tone,kind,sh=tone[iy,ix],kind[iy,ix],sh[iy,ix]
+        r=np.hypot((rows-a+N/2)%N-N/2,((cols-b+N/2)%N-N/2)*(.85+.35*tone))/(N/dens*size);f=np.clip((.70+.34*sh-r+.20*(grain-.5)+.12*(fine-.5))*5,0,1)*(kind<part);hue=np.where(f>share,tone,hue);core=np.where(f>share,np.clip(1-r,0,1),core);share=np.maximum(share,f)
+    share=share*np.clip(1.05-.45*np.clip((.36-fine)*3,0,1)-.25*np.clip((.3-grain)*3,0,1),0,1)
+    ground=lerp([11,13,16],[72,72,78],np.clip(.30+.7*(fine-.5)+.5*(grain-.5)+.5*(mid-.5),0,1)**1.4)
+    feld=lerp([66,37,31],[136,80,62],np.clip(.32+.5*(hue-.5)+.5*(grain-.5)+.45*(fine-.5)+.35*core,0,1));feld=blend(feld,np.clip((hue-.78)*4,0,1)*.4,[104,82,58])
+    return ground*(1-share[...,None]*.88)+feld*share[...,None]*.88+(rng.normal(0,1,(N,N)).astype('f')*1.5)[...,None],90+14*(fine-.5),84,(700,700)
+
+def viscount_zrnity(rng):
+    # Viscount White, green-grey and granular: salt-and-pepper grain drawn out along the flow; thin pale threads curl through it, here and there a wider quartz stream or a dark biotite film.
+    c=np.clip(.25+.9*flow(rng,3,3,Y,X),0,1.3)
+    v=Y+.045*flow(rng,2,2,Y,X)+.030*c*flow(rng,5,4,Y,X)+.016*c*flow(rng,11,9,Y,X)+.0042*flow(rng,26,20,Y,X)+.0012*flow(rng,60,50,Y,X)
+    u=X+.05*flow(rng,2,2,Y,X)+.030*c*flow(rng,5,5,Y,X)+.014*c*flow(rng,12,11,Y,X)
+    a=crystals(rng,720,X,Y,.5);b=crystals(rng,900,X,Y,.42);f=crystals(rng,900,X,Y,.42)
+    s=.40*flow(rng,230,44,v,u)+.52*flow(rng,125,19,v,u)+.30*flow(rng,64,10,v,u)+.20*flow(rng,24,6,v,u)
+    m=np.clip(.75+.55*flow(rng,6,4,v,u),.25,1.6)                      # calm grainy fields next to combed ones
+    share=.40+.115*s*m+.045*flow(rng,5,3,v,u)
+    for r,k_,w,k,o in((14,4,.075,.62,.30),(30,6,.11,.52,.15),(62,9,.16,.42,.05)):
+        q=flow(rng,r,k_,v,u)+.10*flow(rng,120,60,Y,X);on=np.clip(.10+.95*flow(rng,7,5,v,u)-o,0,1);wd=w*np.clip(.9+1.0*flow(rng,r,k_*2,v,u),.25,2.6);share=1-(1-share)*(1-k*on*np.exp(-(q/wd)**2))
+    w=1/(1+np.exp(-(share-.06-.40*a-.36*b)*11));w=.84*w+.16*np.clip(share,0,1)
+    dark=lerp([16,20,21],[66,72,71],.35+.6*(f-.5)+.5*(a-.5));light=lerp([142,147,143],[220,223,217],.5+.5*(f-.5)+.5*(b-.5))
+    rgb=dark*(1-w)[...,None]+light*w[...,None]
+    for r,k_,w_,k,o in((12,4,.055,.75,.55),(30,6,.08,.6,.35)):          # biotite films
+        q=np.abs(flow(rng,r,k_,v,u)+.12*flow(rng,120,60,Y,X));on=np.clip(1.1*flow(rng,6,4,v,u)-o,0,1);rgb=blend(rgb,np.clip(1.25-q/w_,0,1)*on*(.35+.65*a)*k,[24,29,33])
+    p=np.clip((flow(rng,22,15,v,u)+.35*flow(rng,90,70,Y,X)-2.75)*1.3,0,1);rgb=blend(rgb,p*(.25+.75*b),[204,202,196])   # small quartz knots
+    return rgb,84+12*(a-.5),84,(700,700)
+
+def _halandia(rng,k,podiel,ostr,dk,ru,vln,zrno):
+    """k = hustota pruhov, podiel = prah lososovych pruhov, ostr = ostrost okraja, vln = zvlnenie, zrno = velkost zrna"""
+    v=Y+vln*(.011*flow(rng,2,2,Y,X)+.0030*flow(rng,5,3,Y,X)+.0012*flow(rng,14,6,Y,X))+.0006*flow(rng,60,50,Y,X);u=X+.01*flow(rng,3,3,Y,X)
+    a=crystals(rng,int(430*zrno),X,Y,.5);b=crystals(rng,int(620*zrno),X,Y,.45);f=crystals(rng,int(820*zrno),X,Y,.42)
+    el=.6*flow(rng,int(330*zrno),int(110*zrno),v,u)+.5*flow(rng,int(210*zrno),int(60*zrno),v,u)                      # grain drawn out along the bands
+    n=lambda y,x:flow(rng,int(y*k),x,v,u)
+    s=.45*n(9,1)+.60*n(22,2)+.80*n(46,3)+.70*n(90,4)+.40*n(170,7)
+    q=1/(1+np.exp(-(s-podiel)*ostr));comb=.6*n(130,7)+.45*flow(rng,250,24,v,u)
+    share=.07+.62*q+.05*comb+.055*el;w=1/(1+np.exp(-(share-.05-.42*a-.42*b)*9));w=np.clip(.80*w+.20*share,0,1)
+    dark=lerp(dk[0],dk[1],np.clip(.42+.60*(f-.5)+.50*(a-.5)+.16*comb+.07*el,0,1));pink=lerp(ru[0],ru[1],np.clip(.5+.7*(f-.5)+.5*(b-.5)+.18*n(12,3)+.10*el,0,1))
+    rgb=dark*(1-w)[...,None]+pink*w[...,None]
+    t=np.abs(n(40,3)+.10*flow(rng,120,60,Y,X));rgb=blend(rgb,np.clip(1.2-t/.09,0,1)*np.clip(1.2*flow(rng,6,4,v,u)-.1,0,1)*(.3+.6*a)*.6,[34,38,40])
+    t=np.abs(n(34,2)+.12*flow(rng,120,60,Y,X)-.5);rgb=blend(rgb,np.clip(1.2-t/.05,0,1)*np.clip(1.2*flow(rng,7,5,v,u)-.35,0,1)*b*.6,[190,180,166])
+    return rgb,86+12*(a-.5),86,(700,700)
+
+def halandia_pruhy(rng):
+    # Halandia with the grain: olive-grey gneiss combed into long straight bands, thin granular salmon stripes swell and thin out.
+    return _halandia(rng,2.1,1.05,2.6,([28,29,29],[90,89,85]),([112,84,69],[190,150,126]),.55,1.25)
+
+def halandia_zrnita(rng):
+    # Halandia, the paler granular cut of the pillar: beige salt-and-pepper field with broad blue-grey bands.
+    return _halandia(rng,1.0,-.75,1.25,([44,47,47],[126,124,117]),([134,108,90],[216,184,160]),.8,1.0)
+
+def verde_marina(rng):
+    # Verde Marina: granular grey-green clouds 2-6 cm across, parted by dark feathery smears that all lean one way.
+    v=Y+.007*flow(rng,5,5,Y,X)+.0045*flow(rng,16,14,Y,X)+.0024*flow(rng,40,34,Y,X)+.0010*flow(rng,90,80,Y,X);u=X+.010*flow(rng,6,6,Y,X)+.006*flow(rng,22,20,Y,X)
+    a=crystals(rng,470,X,Y,.5);b=crystals(rng,640,X,Y,.45);f=crystals(rng,860,X,Y,.42)
+    cloud=.30*flow(rng,15,11,v,u)+.60*flow(rng,46,32,v,u)+.72*flow(rng,92,58,v,u)
+    fib=.74*flow(rng,180,96,v,u)+.62*flow(rng,310,170,v,u)+.42*flow(rng,360,280,Y,X)
+    s=cloud+.95*fib+.38;q=1/(1+np.exp(-s*1.45))
+    share=.06+.72*q;w=1/(1+np.exp(-(share-.02-.46*a-.46*b)*7));w=.78*w+.22*share
+    tone=np.clip(.42+.16*flow(rng,9,7,v,u)+.55*(f-.5)+.55*(b-.5),0,1);dark=lerp([10,18,22],[56,66,69],np.clip(.42+.7*(f-.5)+.6*(a-.5),0,1));light=lerp([70,86,90],[132,149,148],tone)
+    rgb=dark*(1-w)[...,None]+light*w[...,None]
+    k=np.clip(flow(rng,6,5,v,u)-.6,0,1);rgb=blend(rgb,k*w*.28,[118,114,98])                       # olive-brown tint here and there
+    return rgb,86+12*(a-.5),86,(700,700)
+
 RECIPES = {
+    'verde-marina': verde_marina,
+    'halandia-zrnita': halandia_zrnita,
+    'halandia-pruhy': halandia_pruhy,
+    'viscount-zrnity': viscount_zrnity,
+    'tan-brown-cerveny': tan_brown_cerveny,
+    'g603-jemna': g603_jemna,
+    'tan-brown-zrnity': tan_brown_zrnity,
     'labrador-iskry': labrador_iskry,
     'cervena-plamenna': cervena_plamenna,
     'modra-ihlicova': modra_ihlicova,
