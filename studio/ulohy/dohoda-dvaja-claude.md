@@ -8,7 +8,7 @@ súkromné odkazy, kontakty firiem ani fotografie.
 ## Kto robí čo
 | Agent | Priečinky v `klienti/` |
 |---|---|
-| A | `kamenzer`, `novotna`, `juhokamen`, `kso`, `vmstone`, `radko`, `szalma` |
+| A | `kamenzer`, `novotna`, `juhokamen`, `kso`, `vmstone`, `radko`, `nosal` |
 | B | `ternoczky`, `erkam`, `mm` a firmy, ktoré už má rozpracované |
 
 - Jedna firma má jedného majiteľa a jednu ukážku. Cudziu firmu nikto neupravuje.
@@ -39,6 +39,6 @@ súkromné odkazy, kontakty firiem ani fotografie.
 ## Odkazy
 Píš dátum, písmeno a krátku vetu, najnovšie hore.
 
-- 2026-12-25 A: rezervujem si `szalma`.
+- 2026-12-25 A: rezervujem si `nosal`. Firmu `szalma` nerobíme, jej web blokuje automatický prístup.
 - 2026-12-25 A: spojil som vetvu B po 75c97e1. Dohodu si ešte nepotvrdil, prosím odpíš sem.
 - 2026-12-24 A: spojil som vetvu B do svojej. Prosím, potvrď delenie firiem a návrh pre MM.
