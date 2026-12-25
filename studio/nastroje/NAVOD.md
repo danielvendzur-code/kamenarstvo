@@ -80,3 +80,13 @@ Nový vzhľad (tmavé ovládanie, názov modelu v obraze, väčšia plocha) aj f
 ### Doplnky stoja na skutočných plochách
 `konfig.py` pre každý hrob sám vypočíta mapu rovných plôch (`povrch.plochy`) a konfigurátor kladie vázu, lampáš, kahance a žardiniéru len tam, kde sa celé zmestia na jednu plochu. `povrch.volne` už netreba. Kôra (`kora`) a vnútro kvetináča (`kamen:'omietka'`, hladká svetlosivá) sa ako plocha neberú.
 Popis „Naša realizácia“ sa ukáže iba pri kameni a type z fotky, inak „Vlastný návrh podľa realizácie“.
+
+### Podľa fotografie firmy
+- `fotoTyp` (`dvojhrob`, `urnovy`) v `modely.json`: hrob sa otvorí ako na fotke. Bez neho je to jednohrob.
+- `strana` doplní `konfig.py` sám z polohy fotoaparátu: hrob fotený zľava sa zľava aj otvorí.
+- `rozmery.hrob:[š,d]` je rozmer bez dlažby, `povrch.podCelo` (napríklad `.16`) potiahne dlažbu až pod hrob.
+- `podstavecStely` patrí k modelu, ktorého soklík je z iného kameňa než hrob.
+- `font` pri modeli je písmo podľa realizácie. Skontroluj ho na dlhom mene a na dvojriadkovom verši.
+- Tmavé `tema.pozadie` zapne tmavý panel. Popis v štúdiu a tlačidlá potom over na 360, 390 a 1366 px.
+- S inou krycou doskou musí soklík zostať aspoň taký široký ako stela. Otvor každý model aj s „Celou“ doskou.
+- Fotografie s blokovaným webom nepoužívaj, vyber inú firmu.
