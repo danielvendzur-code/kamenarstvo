@@ -7,8 +7,9 @@ const finishes={
 };
 
 // `cistePismo` in a demo: the edge of a cut takes the shade of the stone, not of the gilding, and black ink is fully black.
-let cleanCut=false;
-export function cistePismo(){cleanCut=true;finishes.cierna=[0x050506,0,.38];}
+// Level 2 also lets the small rows (dates, a one-line verse) grow into the free width of the stone.
+let cleanCut=false,largerRows=false;
+export function cistePismo(level){cleanCut=true;largerRows=level===2;finishes.cierna=[0x050506,0,.38];}
 
 // Intersect the lettering column with the flat stone at the top and bottom
 // of the glyph band, including every change of direction between those heights.
@@ -55,6 +56,16 @@ function engraving(mesh,lines,font,finish,anisotropy,resolution,field=mesh.userD
       const [birth,death]=row[0].split('    ');
       return [[birth,row[1]-.052,.068,row[3],row[4]],[death,row[1]+.038,.068,row[3],row[4]]];
     }
+    // Where the stone is so narrow that a one-line verse would turn into a hairline, the verse takes two lines.
+    if(largerRows&&row[2]===.084&&row[1]===.78&&row[0]?.includes(' ')){
+      ctx.font=row[2]*band*mask.height+'px '+font;
+      const [words,y,size,center,span]=row,own=mesh.userData.face?.contour,mid=(1-top-y*band)*h,half=size*band*h*.7;
+      const [a,b]=own?fitColumn(own,mid-half,mid+half,left+w*(center-span/2),left+w*(center+span/2)):[0,w*span];
+      if(Math.max(0,b-a)*mask.width/w*.82/ctx.measureText(words).width<.62){
+        const cut=[...words.matchAll(/ /g)].map(m=>m.index).sort((p,q)=>Math.abs(p-words.length/2)-Math.abs(q-words.length/2))[0];
+        return [[words.slice(0,cut),.79,size,center,span],[words.slice(cut+1),.876,size,center,span]];
+      }
+    }
     // A name so long that it would shrink below half its height breaks once, at the space or hyphen nearest its middle.
     const [text,y,size,center,span]=row;
     if(!text||size<.12)return [row];
@@ -95,7 +106,7 @@ function engraving(mesh,lines,font,finish,anisotropy,resolution,field=mesh.userD
     }
     px*=Math.min(1,available*.82/Math.max(metrics.width,metrics.actualBoundingBoxLeft+metrics.actualBoundingBoxRight,1));
     rowSize.set(y,Math.min(rowSize.get(y)??px,px));
-    layout.push({text,x,y,verse:letter===.084&&row>=.78,available,name:row<.6&&letter>=.12,center});
+    layout.push({text,x,free:x,y,verse:letter===.084&&row>=.78,available,name:row<.6&&letter>=.12,small:letter<.1&&row<.8,center});
   }
   // The two lines of a verse read as one text: one letter height and one axis, those of the narrower line.
   const verse=layout.filter(l=>l.verse);
@@ -124,6 +135,16 @@ function engraving(mesh,lines,font,finish,anisotropy,resolution,field=mesh.userD
       l.scaled=rowSize.get(l.y)*own;
     }
     if(scale>=.78)for(const l of column){rowSize.set(l.y,Math.min(rowSize.get(l.y),l.scaled));l.x=axis;}
+  }
+  if(largerRows&&verse.length<2&&!stacked){
+    const least=Math.min(...layout.filter(l=>l.name).map(l=>rowSize.get(l.y)));
+    const small=layout.filter(l=>l.small),grown=new Map();
+    for(const l of small){
+      const px=rowSize.get(l.y);ctx.font=px+'px '+font;
+      const room=(l.available*.9-2*Math.abs((l.free??l.x)-l.x))/ctx.measureText(l.text).width;
+      grown.set(l.y,Math.min(grown.get(l.y)??Infinity,Math.max(px,Math.min(px*Math.min(1.35,room),least*.74))));
+    }
+    for(const [y,px] of grown)rowSize.set(y,px);
   }
   // On a mid-grey granite gilding needs a deeper cut and older gold to stand out.
   const ground=(Array.isArray(mesh.material)?mesh.material[0]:mesh.material).userData;
