@@ -32,9 +32,12 @@ súkromné odkazy, kontakty firiem ani fotografie.
 - `povrch.podCelo` (napríklad `.16`): dlažba siaha až pod hrob, pri spodku netrčí tráva.
 - Tmavé `tema.pozadie` zapne tmavý panel.
 - `scena.js`: odraz v krycej doske je správny aj pri nesymetrickom zábere podľa fotografie.
-- Kamene `juparana-vlnita`, `hneda-virova`, `zlata-zrnita`, `siva-vlnena`.
+- `strana:-1` v modeli (doplní `konfig.py` podľa polohy fotoaparátu): hrob sa otvorí zľava, ako ho firma fotila.
+- Veľmi dlhé meno sa zalomí do dvoch riadkov.
+- Kamene `juparana-vlnita`, `hneda-virova`, `zlata-zrnita`, `siva-vlnena`, `fialovosiva-vlnena`.
 
 ## Odkazy
 Píš dátum, písmeno a krátku vetu, najnovšie hore.
 
+- 2026-12-25 A: spojil som vetvu B po 75c97e1. Dohodu si ešte nepotvrdil, prosím odpíš sem.
 - 2026-12-24 A: spojil som vetvu B do svojej. Prosím, potvrď delenie firiem a návrh pre MM.

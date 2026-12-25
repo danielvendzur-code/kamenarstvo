@@ -101,7 +101,8 @@ REZ={'Cinzel':'cinzel','Manrope':'manrope','Playfair':'playfair','GreatVibes':'g
 def stav():
     prof={};diely={}
     for m in MODELY:
-        D=json.load(open(f"{S}/{Q}/{m['siet']}.siet.json"));o,h=obrys(D);D.setdefault('dlazba',0);diely[m['id']]=D
+        D=json.load(open(f"{S}/{Q}/{m['siet']}.siet.json"));o,h=obrys(D);D.setdefault('dlazba',0);diely[m['id']]=D;km=f"{S}/{Q}/{m['siet']}.kam.json"
+        if os.path.exists(km) and json.load(open(km))['C'][0]<-.5:D['strana']=-1
         for y in D['zaklady']:D['zaklady'][y]['povrch']['plochy']=plochy(D,y)
         prof[m['id']]=dict(id=m['id'],nazov=m['nazov'],obrys=o,rozmery=dict(vyskaStely=round(h/1.05,4),hrubkaStely=D['stela']['hrubka']),zostava=dict(kamenStely=m['stela'],**({'tmavyPodstavec':True} if m.get('podstavecStely') else {})) if m.get('stela') else {})
     prvy=MODELY[0]['id'];ids=[m['id'] for m in MODELY]
