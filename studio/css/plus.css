@@ -86,6 +86,10 @@
 /* Georgia is a system font that phones do not have: Gelasio has the same proportions. */
 @font-face{font-family:Georgia;src:local('Georgia'),url('../fonts/Gelasio-ext.woff2') format('woff2');font-weight:400 700;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:Georgia;src:local('Georgia'),url('../fonts/Gelasio.woff2') format('woff2');font-weight:400 700;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Cardo;src:url('../fonts/Cardo-ext-400.woff2') format('woff2');font-weight:400;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Cardo;src:url('../fonts/Cardo-400.woff2') format('woff2');font-weight:400;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Cardo;src:url('../fonts/Cardo-ext-700.woff2') format('woff2');font-weight:700;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Cardo;src:url('../fonts/Cardo-700.woff2') format('woff2');font-weight:700;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:MerriweatherItalic;src:url('../fonts/MerriweatherItalic-ext.woff2') format('woff2');font-weight:300 900;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:MerriweatherItalic;src:url('../fonts/MerriweatherItalic.woff2') format('woff2');font-weight:300 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:Cormorant;src:url('../fonts/Cormorant.woff2') format('woff2');font-weight:300 700;font-display:swap}
@@ -841,3 +845,10 @@ html.own-models.plus:root #close-inquiry{min-height:44px;padding:0 14px}
   html.own-models.plus.large-gallery:root .layout.choosing-model #profile.cards:has(label:nth-of-type(7)){grid-template-columns:repeat(4,minmax(0,1fr))!important}
   html.own-models.plus.large-gallery:root .layout.choosing-model #profile.cards:has(label:nth-of-type(7)) label img{height:clamp(80px,9.5dvh,120px)!important}
 }
+
+small.ink-warning{color:var(--ink,inherit)!important;font-weight:600}
+/* Five colour names and the longest sample typeface must fit their cards at every panel width. */
+html.own-models.plus:root .inks{grid-template-columns:repeat(auto-fit,minmax(98px,1fr))!important;gap:8px}
+html.own-models.plus .inks label{padding:10px 4px}
+html.own-models.plus .fonts i{font-size:clamp(15px,4.4cqi,20px)}
+html.own-models.plus .fonts{container-type:inline-size}

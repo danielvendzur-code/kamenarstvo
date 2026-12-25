@@ -1055,7 +1055,7 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
     gravelFrom:gravelBed?-halfD+slabDepth:null,gravelTop:shoulder+.004,
     recess:cover==='kvety'?{x0:-w*.29,x1:w*.29,z0:d*.08,z1:d*.35}
       :sBed?{x0:-w*.04,x1:w*.38,z0:-d*.38,z1:d*.47}
-      :dropBed?{x0:-w*.30,x1:-w*.04,z0:-d*.12,z1:d*.30}
+      :dropBed?{x0:-w*.34,x1:0,z0:-d*.30,z1:d*.345}
       :sideBed?{x0:w*.095,x1:w*.385,z0:-d*.255,z1:d*.365}:null};
   return group;
 }

@@ -319,11 +319,14 @@ export function personalizuj(monument,state,selection,model,aniso,resolution,sto
   const datesOf=p=>[p.birth&&'* '+p.birth,p.death&&'† '+p.death].filter(Boolean).join('    ');
   if(cover){
     const lines=[];
-    if(nameAt==='slab')people.forEach((p,i)=>{
+    // On a narrow measured slab two names side by side would be tiny: they stand one under the other.
+    const f=cover.userData.coverField,tall=people.length===2&&!!model.diely&&f.right-f.left<f.height*1.05;
+    if(nameAt==='slab'&&tall)people.forEach((p,i)=>lines.push([p.first,.10+i*.40,.105,.5,1],[p.last,.225+i*.40,.115,.5,1],[datesOf(p),.335+i*.40,.065,.5,1]));
+    else if(nameAt==='slab')people.forEach((p,i)=>{
       const center=(i+.5)/people.length,span=1/people.length;
       lines.push([p.first,.15,.15,center,span],[p.last,.35,.16,center,span],[datesOf(p),.54,.085,center,span]);
     });
-    if(verseAt==='slab')state.epitaph.split(/\r?\n/).forEach((s,i)=>lines.push([s,(nameAt==='slab'?.73:.40)+i*.12,.10,.5,1]));
+    if(verseAt==='slab')state.epitaph.split(/\r?\n/).forEach((s,i)=>lines.push([s,(nameAt==='slab'?tall?.88:.73:.40)+i*(tall?.075:.12),tall?.07:.10,.5,1]));
     if(lines.some(([s])=>s))group.userData.release.push(engraving(cover,lines,state.font,state.finish,aniso,resolution));
   }
   for(const [index,mesh] of faces.entries()){
@@ -492,7 +495,7 @@ export function personalizuj(monument,state,selection,model,aniso,resolution,sto
       if(model.diely){
         // On a measured grave every piece looks for the free place nearest to its usual one: nothing may stand in
         // another piece, over an edge or on the words. A piece too large for the grave is taken a size smaller.
-        const [x0,x1,z0,z1]=(bed.flats?null:bed.free)??[-w/2+.02,w/2-.02,-d/2+.02,d/2-.02],[sx,sz]=slots[order[0]],tall=id==='zardiniera';
+        const [x0,x1,z0,z1]=(bed.flats?null:bed.free)??[-w/2+.02,w/2-.02,-d/2+.02,d/2-.02],[sx,sz]=slots[order[0]],tall=id==='zardiniera'||id==='kamenny-lampas';
         for(const size of [1,.8,.62]){
           const gx=fx*size,gz=fz*size;let best=Infinity;
           for(let z=z0+gz;z<=z1-gz+1e-6;z+=.02)for(let x=x0+gx;x<=x1-gx+1e-6;x+=.02){

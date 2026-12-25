@@ -10,6 +10,22 @@ FI=json.load(open(f'{S}/{Q}/firma.json'))
 def logo():
     # logo: subor v priecinku firmy (najlepsie SVG prevedene na PNG aspon 900 px, inak originalny PNG/WEBP)
     a=Image.open(f"{S}/{Q}/{FI['logo']}").convert('RGBA');a=a.crop(a.getbbox());f=io.BytesIO();a.save(f,'WEBP',lossless=True);return 'data:image/webp;base64,'+base64.b64encode(f.getvalue()).decode()
+def kryje(d,q):
+    """Aka cast pola na napis `q` lezi na rovnej hornej ploche dielu (os y pola ide od noh k hlave, z = -y)."""
+    v,i=body(d['hore']);a,b,c=(v[i][:,k,:2] for k in range(3));X,Y=np.meshgrid(np.linspace(q['left'],q['right'],13),q['bottom']+np.linspace(0,q['height'],13));n=0
+    for x,y in zip(X.ravel(),Y.ravel()):
+        s=[(m[:,0]-l[:,0])*(y-l[:,1])-(m[:,1]-l[:,1])*(x-l[:,0]) for l,m in((a,b),(b,c),(c,a))];n+=bool(((np.min(s,0)>=-1e-9)|(np.max(s,0)<=1e-9)).any())
+    return n/X.size
+def polia(D,meno):
+    """Napis na krycej doske musi lezat na doske: pole zapisane so z namiesto -z sa otoci, ine zle pole zastavi zapis."""
+    for typ,z in D['zaklady'].items():
+        for d in z['diely']:
+            q=d.get('pole')
+            if not q:continue
+            if 'hore' not in d:sys.exit(f'{meno} {typ}: pole na napis je na diele bez hornej plochy')
+            if (a:=kryje(d,q))<.9:
+                if kryje(d,dict(q,bottom=-q['bottom']))<.9:sys.exit(f'{meno} {typ}: pole na napis lezi mimo dosky ({a:.2f})')
+                q['bottom']=-q['bottom']
 def body(p):
     v=np.frombuffer(base64.b64decode(p['v']),'<u2').reshape(-1,3)*p['s']+np.array(p['o']);i=np.frombuffer(base64.b64decode(p['i']),'<u2' if p['n']<65536 else '<u4').reshape(-1,3);return v,i
 def obrys(D):
@@ -101,7 +117,7 @@ REZ={'Cinzel':'cinzel','Manrope':'manrope','Playfair':'playfair','GreatVibes':'g
 def stav():
     prof={};diely={}
     for m in MODELY:
-        D=json.load(open(f"{S}/{Q}/{m['siet']}.siet.json"));o,h=obrys(D);D.setdefault('dlazba',0);diely[m['id']]=D;km=f"{S}/{Q}/{m['siet']}.kam.json"
+        D=json.load(open(f"{S}/{Q}/{m['siet']}.siet.json"));polia(D,m['siet']);o,h=obrys(D);D.setdefault('dlazba',0);diely[m['id']]=D;km=f"{S}/{Q}/{m['siet']}.kam.json"
         if os.path.exists(km) and json.load(open(km))['C'][0]<-.5:D['strana']=-1
         for y in D['zaklady']:D['zaklady'][y]['povrch']['plochy']=plochy(D,y)
         prof[m['id']]=dict(id=m['id'],nazov=m['nazov'],obrys=o,rozmery=dict(vyskaStely=round(h/1.05,4),hrubkaStely=D['stela']['hrubka']),zostava=dict(kamenStely=m['stela'],**({'tmavyPodstavec':True} if m.get('podstavecStely') else {})) if m.get('stela') else {})

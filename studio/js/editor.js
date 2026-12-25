@@ -172,18 +172,27 @@ export function editor(config,t,product,viewer,detail,changed,shape,slabOk=()=>t
   let chosen=false,chosenFont=false;
   font.container.addEventListener('change',()=>{chosenFont=true;});
   sync.suggestFont=id=>{if(!chosenFont&&config.pisma.includes(id)&&font.value!==id){font.select(id);update();}};
-  finish.container.addEventListener('change',()=>{chosen=true;});
+  finish.container.addEventListener('change',()=>{chosen=true;note();});
   const recommendation=document.createElement('small');
   finish.container.after(recommendation);
   let recommended='';
+  // A lettering colour that melts into the chosen granite is still allowed, but the page says so at once.
+  const inkTone={cierna:.05,strieborna:.82,biela:.93};
+  function note(){
+    const ground=sync.ground?.(),tone=finish.value==='piesokovana'&&ground!=null?ground*.34+.53:inkTone[finish.value];
+    const weak=ground!=null&&tone!=null&&Math.abs(tone-ground)<.25;
+    recommendation.classList.toggle('ink-warning',weak);recommendation.setAttribute('role','status');
+    recommendation.textContent=(weak?t.weakInk+' ':'')+(config.farbyPisma?.includes(recommended)?t.recommended+' · '+t[recommended]:'');
+  }
   sync.recommend=id=>{
     recommended=id;
-    recommendation.textContent=config.farbyPisma?.includes(id)?t.recommended+' · '+t[id]:'';
+    note();
     for(const input of finish.container.querySelectorAll('input')){
       input.parentElement.title=t[input.value]+(input.value===id?' · '+t.recommended:'');
       input.parentElement.toggleAttribute('data-recommended',input.value===id);
     }
     if(!chosen&&config.farbyPisma?.includes(id)){finish.select(id);update();}
+    note();
   };
   sync.preset=async p=>{
     if(config.pisma.includes(p.font))font.select(p.font);

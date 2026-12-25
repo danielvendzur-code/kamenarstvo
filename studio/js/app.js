@@ -60,7 +60,7 @@ async function start(){
     const root=document.documentElement.style,round=Number(tema.zaoblenie)||0,r=round<=4?0:Math.min(Math.round(round*.7),10);
     root.setProperty('--d-r',r+'px');
     root.setProperty('--d-br',parseFloat(tema.buttonRadius)>=20?'999px':r+'px');
-    root.setProperty('--d-serif',['Playfair','Cinzel','Marcellus','Georgia','MerriweatherItalic'].includes(tema.pismoNadpis)?tema.pismoNadpis:'Cormorant');
+    root.setProperty('--d-serif',['Playfair','Cinzel','Marcellus','Georgia','Cardo','MerriweatherItalic'].includes(tema.pismoNadpis)?tema.pismoNadpis:'Cormorant');
     // A typeface with a single weight is never thickened by the browser; it also carries the collection's titles.
     if(tema.pismoNadpis==='Marcellus')document.documentElement.classList.add('single-weight');
     if(ukazka?.siete&&tema.pismoNadpis==='Cormorant')document.documentElement.classList.add('firm-cormorant');
@@ -570,7 +570,15 @@ async function start(){
     if(largeGallery&&stone===catalog.kamene['blue-pearl']&&stone.odporucanePismo==='strieborna')return 'biela';
     return light?'cierna':stone.odporucanePismo;
   }
+  function toneOf(stone){
+    const hex=parseInt((stone?.farba??'#000000').slice(1),16);return (.2126*(hex>>16&255)+.7152*(hex>>8&255)+.0722*(hex&255))/255;
+  }
   const syncEditor=editor(katalog,t,product,viewer,detail,persist,()=>profile.value,()=>viewer.hasCoverField());
+  if(ukazka?.siete)syncEditor.ground=()=>{
+    if(syncEditor.state().nameAt==='slab')return toneOf(catalog.kamene[stoneId]);
+    const tablet=definition(product.value,profile.value).diely?.stela?.diely?.find(d=>d.lice)?.kamen;
+    return toneOf(catalog.kamene[tablet]??(isStudioProfile(profile.value)&&definition(product.value,profile.value).dvojfarebny?steleStone():catalog.kamene[stoneId]));
+  };
   // `rezyTvarov`: until the visitor picks a typeface, each model shows the one cut on the photographed stone.
   if(ukazka?.cistePismo)cistePismo(ukazka.cistePismo);
   if(ukazka?.rezyTvarov){
