@@ -6,6 +6,7 @@ import {readDesign,designLink,resultPanel} from './vysledok.js';
 import {editor} from './editor.js';
 import {scena} from './scena.js';
 import {decalsReady} from './tvary.js';
+import {cistePismo} from './pismo.js';
 
 async function json(path){
   const response=await fetch(path);
@@ -564,6 +565,7 @@ async function start(){
   }
   const syncEditor=editor(katalog,t,product,viewer,detail,persist,()=>profile.value,()=>viewer.hasCoverField());
   // `rezyTvarov`: until the visitor picks a typeface, each model shows the one cut on the photographed stone.
+  if(ukazka?.cistePismo)cistePismo();
   if(ukazka?.rezyTvarov){
     const ink=syncEditor.recommend;
     syncEditor.capitals=()=>Boolean(ukazka.verzalkyTvarov?.includes(profile.value));

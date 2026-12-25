@@ -94,8 +94,12 @@ STONES = {
     'galaxy-jemna': None,
     'piesok-sivy': None,
     'viscont-prudy': None,
+    'modra-zrnita': None,
+    'paradiso-pruhy': None,
+    'paradiso-viry': None,
+    'siva-jemna-sol': None,
 }
-SEEDS = {'siva-vlnita': 3948, 'hneda-virova': 3944, 'zlata-zrnita': 3945, 'siva-vlnena': 3946, 'fialovosiva-vlnena': 3947, 'viscount-vlnity': 5120, 'orion-luna': 4140, 'zlatenie-luna': 4141, 'multicolor-luk': 4150, 'modra-hodvabna': 5203, 'paradiso-ruzove': 5230, 'multicolor-oka': 5301, 'paradiso-vlakna': 5311, 'paradiso-zrno': 5312, 'multicolor-temny': 5321, 'zelenosiva-tecuca': 6102, 'siva-teplohneda': 6103, 'lom-biely': 6104, 'zlato-tepane': 6105, 'modra-svrnita': 6101, 'orion-hnedy': 5331, 'vanga-jemna': 3933, 'vizag-modra': 3934, 'vlaknita-sivozelena': 3935, 'aurora-tmava': 3936, 'slonovina-hneda': 3937, 'viscont-kresba': 3938, 'impala-tmava': 3939, 'zelena-chumacova': 3940, 'viscont-zrnity': 3941, 'fialova-iskrena': 3942, 'juparana-vlnita': 3943, 'multicolor-oblaky': 6110, 'himalaya-prudy': 7201, 'lom-modrocierny': 7202, 'impala-portal': 7203, 'biela-zilkovana': 7001, 'olive-verde-zrno': 7101, 'galaxy-jemna': 7103, 'piesok-sivy': 7204, 'viscont-prudy': 7002}
+SEEDS = {'siva-vlnita': 3948, 'hneda-virova': 3944, 'zlata-zrnita': 3945, 'siva-vlnena': 3946, 'fialovosiva-vlnena': 3947, 'viscount-vlnity': 5120, 'orion-luna': 4140, 'zlatenie-luna': 4141, 'multicolor-luk': 4150, 'modra-hodvabna': 5203, 'paradiso-ruzove': 5230, 'multicolor-oka': 5301, 'paradiso-vlakna': 5311, 'paradiso-zrno': 5312, 'multicolor-temny': 5321, 'zelenosiva-tecuca': 6102, 'siva-teplohneda': 6103, 'lom-biely': 6104, 'zlato-tepane': 6105, 'modra-svrnita': 6101, 'orion-hnedy': 5331, 'vanga-jemna': 3933, 'vizag-modra': 3934, 'vlaknita-sivozelena': 3935, 'aurora-tmava': 3936, 'slonovina-hneda': 3937, 'viscont-kresba': 3938, 'impala-tmava': 3939, 'zelena-chumacova': 3940, 'viscont-zrnity': 3941, 'fialova-iskrena': 3942, 'juparana-vlnita': 3943, 'multicolor-oblaky': 6110, 'himalaya-prudy': 7201, 'lom-modrocierny': 7202, 'impala-portal': 7203, 'biela-zilkovana': 7001, 'olive-verde-zrno': 7101, 'galaxy-jemna': 7103, 'piesok-sivy': 7204, 'viscont-prudy': 7002, 'modra-zrnita': 5341, 'paradiso-pruhy': 5342, 'paradiso-viry': 5343, 'siva-jemna-sol': 5344}
 FIRST = list(STONES)[:6]
 
 def noise(rng, rows, cols, y, x):
@@ -1404,7 +1408,65 @@ def viscont_prudy(rng):
     rgb=rgb*np.array([.735,.725,.72])+(fine-.5)[...,None]*13
     return rgb,92+8*(fine-.5),88,(700,700)
 
+def _hot(rgb,s=.5):return np.stack([gaussian_filter(rgb[...,c],s,mode='wrap') for c in range(3)],-1)
+
+def modra_zrnita(rng):
+    # Vizag blue seen close: dense pinhead speckle of light blue, indigo and violet grains; the lean of the stone shows only as short broken smears.
+    a,b=flow(rng,2,2,Y,X),flow(rng,2,2,Y,X); v=Y+.014*a+.009*flow(rng,5,5,Y,X)+.004*flow(rng,17,15,Y,X); u=X+.02*b+.008*flow(rng,7,7,Y,X)
+    ids,_=cells(rng,760,(1.7,1)); tone,pick,kind=per_cell(rng,ids,3); fine=crystals(rng,900,X,Y,.45); mica=crystals(rng,620,u,v,.5)
+    bed=.20*flow(rng,9,5,v,u)+.26*flow(rng,34,13,v,u)+.55*flow(rng,95,30,v,u)+.70*flow(rng,200,75,v,u)
+    share=1/(1+np.exp(-1.0*(bed+.15))); share=.6*seed_value(share,ids)+.4*share
+    pale=.40*share+.60*np.clip((share-(.02+.96*pick))*1.8+.5,0,1)
+    rgb=lerp([48,56,104],[74,100,170],pale*2*(.80+.40*tone)); rgb=blend(rgb,np.clip(pale*2-1,0,1)*(.65+.45*tone),[118,158,236])
+    violet=np.clip(.35+.8*flow(rng,7,5,v,u)+.5*flow(rng,40,16,v,u),0,1)*np.clip((kind-.40)*3,0,1); rgb=blend(rgb,violet*.52,[96,76,140])
+    rgb=blend(rgb,np.clip((mica-.78)*9,0,1)*.62,[34,38,72]); rgb=blend(rgb,np.clip((kind-.955)*24,0,1)*.60,[150,186,246])
+    rgb*=(.86+.16*tone+.14*fine)[...,None]
+    return _hot(rgb,.45),92+16*(fine-.5),84,(700,700)
+
+def paradiso_pruhy(rng):
+    # Paradiso slab: wine-red and slate laminae drawn out in long dense stripes that swing round calm grey eyes; pale threads, rare apricot spots.
+    a,b=flow(rng,2,3,Y,X),flow(rng,3,2,Y,X)
+    v=Y+.036*a+.024*flow(rng,3,5,Y,X)+.008*flow(rng,8,12,Y,X)+.0030*flow(rng,36,30,Y,X); u=X+.05*b+.02*flow(rng,6,5,Y,X)
+    ids,_=cells(rng,760,(1.6,1)); tone,pick,kind=per_cell(rng,ids,3); fine=crystals(rng,900,X,Y,.42); mica=crystals(rng,600,u,v,.5)
+    lam=.9*flow(rng,34,2,v,u)+1.05*flow(rng,78,3,v,u)+.95*flow(rng,170,5,v,u); eye=np.clip(1.05*flow(rng,5,5,v,u)-.15,0,1)
+    mass=.95*flow(rng,9,3,v,u)+.35*flow(rng,20,4,v,u); share=1/(1+np.exp(-1.55*(mass+1.25*lam*(1-.6*eye)+.70*eye-.08)))
+    share=.40*seed_value(share,ids)+.60*share; own=np.clip((share-(.14+.72*pick))*1.8+.5,0,1); sl=(.70*share+.30*own)
+    red=lerp([64,41,46],[108,68,75],.10+.78*tone); slate=lerp([36,38,46],[96,99,112],.05+.80*tone*(.40+.9*fine))
+    rgb=red*(1-sl[...,None])+slate*sl[...,None]
+    d=np.abs(flow(rng,58,2,v,u)+.06*flow(rng,150,40,Y,X)); on=np.clip(.35+.9*flow(rng,8,4,v,u),0,1); rgb=blend(rgb,np.clip(1.35-d/.17,0,1)*on*.80*(.55+.45*pick),[26,24,31])
+    p=np.abs(flow(rng,40,2,v,u)+.10*flow(rng,180,60,Y,X)); op=np.clip(.95*flow(rng,7,4,v,u)-.42,0,1); rgb=blend(rgb,np.clip(1.25-p/.07,0,1)*op*(.35+.65*pick),[176,160,162])
+    rgb=blend(rgb,np.clip((kind-(.975-.05*eye))*26,0,1)*(.22+.30*eye),[158,150,156]); rgb=blend(rgb,np.clip((mica-.82)*10,0,1)*.60,[28,26,32])
+    apr=np.clip(.75*flow(rng,7,3,v,u)+.40*flow(rng,30,8,v,u)-1.62,0,1)*1.6; rgb=blend(rgb,np.clip(apr,0,1)*np.clip(1.2-pick,0,1)*.60,[150,106,94])
+    rgb*=(.86+.28*fine)[...,None]
+    return _hot(rgb),92+16*(fine-.5),86,(700,700)
+
+def paradiso_viry(rng):
+    # The same Paradiso cut across the flow: wine and slate grain curled into tight eddies, dark hair-lines run round them, beige feldspar in clouds.
+    a,b=flow(rng,3,3,Y,X),flow(rng,3,3,Y,X)
+    v=Y+.070*a+.045*flow(rng,6,6,Y,X)+.013*flow(rng,15,15,Y,X)+.003*flow(rng,40,40,Y,X); u=X+.070*b+.045*flow(rng,6,6,Y,X)
+    ids,_=cells(rng,640,(1.5,1)); tone,pick,kind=per_cell(rng,ids,3); fine=crystals(rng,880,X,Y,.45); mica=crystals(rng,520,u,v,.55)
+    lam=.75*flow(rng,22,4,v,u)+.85*flow(rng,52,7,v,u)+.70*flow(rng,120,14,v,u); mass=.45*flow(rng,6,4,v,u)
+    share=1/(1+np.exp(-1.25*(mass+lam-.05))); share=.5*seed_value(share,ids)+.5*share; own=np.clip((share-(.08+.84*pick))*1.8+.5,0,1); sl=.5*share+.5*own
+    red=lerp([70,46,50],[122,84,89],.10+.80*tone); slate=lerp([36,35,42],[88,82,92],.08+.80*tone)
+    rgb=red*(1-sl[...,None])+slate*sl[...,None]
+    pale=np.clip(.30+.55*flow(rng,8,6,v,u)+.40*flow(rng,40,9,v,u),0,1); rgb=blend(rgb,np.clip((kind-(.95-.26*pale))*13,0,1)*.62,[176,152,148])
+    d=np.abs(flow(rng,34,4,v,u)+.05*flow(rng,150,60,Y,X)); on=np.clip(.45+.9*flow(rng,9,7,v,u),0,1); rgb=blend(rgb,np.clip(1.3-d/.11,0,1)*on*.78*(.5+.5*pick),[26,22,29])
+    rgb=blend(rgb,np.clip((mica-.74)*8,0,1)*.70,[27,24,30]); rgb*=(.90+.20*(fine-.5))[...,None]
+    return _hot(rgb),92+16*(fine-.5),86,(700,700)
+
+def siva_jemna_sol(rng):
+    # Fine blue-grey salt and pepper: white feldspar, blue-grey quartz and black mica of one even size, no clouds.
+    ids,_=cells(rng,430,(1.15,1)); tone,pick,kind=per_cell(rng,ids,3); fine=crystals(rng,820,X,Y,.5); ids2,_=cells(rng,620,(1.1,1)); t2,p2,k2=per_cell(rng,ids2,3)
+    drift=.05*flow(rng,6,6,Y,X)+.10*flow(rng,60,55,Y,X); w=np.clip((pick-.44+drift)*9,0,1); rgb=lerp([112,117,134],[158,163,180],.1+.8*t2)*(1-w[...,None])+lerp([186,188,196],[232,232,236],.1+.8*tone)*w[...,None]
+    rgb=blend(rgb,np.clip((.17-kind+drift*.5)*22,0,1)*.90,[44,48,64]); rgb=blend(rgb,np.clip((p2-.90)*16,0,1)*.72,[52,56,74]); rgb=blend(rgb,np.clip((k2-.955)*24,0,1)*.30,[190,170,172])
+    rgb*=(.90+.20*fine)[...,None]
+    return _hot(rgb,.55),100+16*(fine-.5),86,(700,700)
+
 RECIPES = {
+    'siva-jemna-sol': siva_jemna_sol,
+    'paradiso-viry': paradiso_viry,
+    'paradiso-pruhy': paradiso_pruhy,
+    'modra-zrnita': modra_zrnita,
     'viscont-prudy': viscont_prudy,
     'piesok-sivy': piesok_sivy,
     'galaxy-jemna': galaxy_jemna,

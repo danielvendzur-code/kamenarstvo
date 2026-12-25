@@ -6,6 +6,10 @@ const finishes={
   cierna:[0x161819,.05,.55],biela:[0xe4dfd2,.03,.75],piesokovana:[0xb5ab98,0,.93]
 };
 
+// `cistePismo` in a demo: the edge of a cut takes the shade of the stone, not of the gilding, and black ink is fully black.
+let cleanCut=false;
+export function cistePismo(){cleanCut=true;finishes.cierna=[0x050506,0,.38];}
+
 // Intersect the lettering column with the flat stone at the top and bottom
 // of the glyph band, including every change of direction between those heights.
 function fitColumn(contour,low,high,left,right){
@@ -123,12 +127,12 @@ function engraving(mesh,lines,font,finish,anisotropy,resolution,field=mesh.userD
         vec3 infill=finishRough>.90?mix(diffuseColor.rgb,letterColor,.66):letterColor;
         float stoneLight=smoothstep(.18,.55,dot(diffuseColor.rgb,vec3(.2126,.7152,.0722)));
         float lip=smoothstep(.61,.89,texture2D(cutDepth,letterUV).r);
-        infill*=mix(.15,1.,glyph.r);
+        ${cleanCut?'infill=mix(min(infill*.15,diffuseColor.rgb*.5),infill,glyph.r);':'infill*=mix(.15,1.,glyph.r);'}
         infill*=1.0-stoneLight*(.39*finishMetal+.54*lip);
         diffuseColor.rgb=mix(diffuseColor.rgb,infill,ink);
         #include <roughnessmap_fragment>
         roughnessFactor=mix(roughnessFactor,finishRough,ink);`)
-      .replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nmetalnessFactor=mix(metalnessFactor,finishMetal,ink);')
+      .replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nmetalnessFactor=mix(metalnessFactor,finishMetal,ink'+(cleanCut?'*glyph.r':'')+');')
       .replace('#include <normal_fragment_maps>',`
         #include <normal_fragment_maps>
         float depth=texture2D(cutDepth,letterUV).r*.0011;
