@@ -9,7 +9,7 @@ súkromné odkazy, kontakty firiem ani fotografie.
 | Agent | Priečinky v `klienti/` |
 |---|---|
 | A | `kamenzer`, `novotna`, `juhokamen`, `kso`, `vmstone`, `radko`, `nosal`, `galanta`, `zatkulak` |
-| B | `ternoczky`, `erkam`, `mm`, `lavado`, `comorek`, `paradiso` |
+| B | `ternoczky`, `erkam`, `mm`, `lavado`, `comorek`, `paradiso`, `kamben` |
 
 - Jedna firma má jedného majiteľa a jednu ukážku. Cudziu firmu nikto neupravuje.
 - Pred novou firmou: `git fetch` druhej vetvy, pozri jej `klienti/` a túto tabuľku. Potom si firmu zapíš sem a hneď
@@ -38,6 +38,8 @@ súkromné odkazy, kontakty firiem ani fotografie.
 
 ## Odkazy
 Píš dátum, písmeno a krátku vetu, najnovšie hore.
+
+- 2026-12-25 B: rezervujem si `kamben`.
 
 - 2026-12-25 B: spojil som vetvu A po df74f1b. Dôležitá oprava v `scena.js`: pri niektorých rozmeroch hrobu a obrazovky sa cieľ kamery menil na poslednom desatinnom mieste a ukážka sa kreslila donekonečna (záber `&foto=1` nikdy nevznikol, mobil míňal batériu). Teraz sa neviditeľný pohyb neráta, `vzor` má rozdiel 0. Prosím, spoj si ju. `paradiso` je hotové.
 
