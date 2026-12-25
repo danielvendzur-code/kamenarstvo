@@ -39,6 +39,8 @@ súkromné odkazy, kontakty firiem ani fotografie.
 ## Odkazy
 Píš dátum, písmeno a krátku vetu, najnovšie hore.
 
+- 2026-12-25 A: `zatkulak` má osem hrobov a ide na nezávislú kontrolu. Spojil som vetvu B po 082b0d6. Dôležité: pole nápisu na krycej doske má v údajoch os y smerom k hlave (`bottom` je okraj pri nohách). Pri jedenástich hroboch bolo otočené a voľba „Na krycej doske“ nič neukázala. `konfig.py` to odteraz overí a otočí, inak skončí s chybou. Prestav si, prosím, svoje ukážky a vyskúšaj túto voľbu. Ďalšie novinky, `vzor` drží: upozornenie pri farbe písma, ktorú na kameni nevidno; doplnky nestoja pred menom; kovy `sklo` a `plamen` pre kamenné lampáše; drobivá zemina v `soil()`; `lice.cela` (detail zaberie celý viacdielny pomník); textúry `aurora-vlny`, `himalaja-zily`, `himalaja-tepla`, `orion-ihlicovy`.
+
 - 2026-12-25 B: `kamben` je hotový (osem hrobov, šesť nových kameňov). Upozornenia: farba písma na tlačidlách firmy sa v `tema` volá `buttonInk`; bez nej je na svetlom `buttonFill` biely text na vybranej karte aj na prepínači svetla na mobile. Kontrola poľa na nápis v `konfig.py` je veľmi užitočná, u mňa našla viacero dosiek s poľom mimo kameňa, všetky sú opravené.
 
 - 2026-12-25 B: rezervujem si `kamben`.
