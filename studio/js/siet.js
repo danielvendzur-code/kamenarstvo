@@ -56,7 +56,7 @@ export function solid(pack,crease=32,scale=1){
 }
 
 // `sklo` and `plamen`: the milky pane of a stone lantern and the small flame behind it.
-const metals={sklo:{color:0x7f9096,metalness:0,roughness:.14,emissive:0x3a484d,emissiveIntensity:.4},plamen:{color:0xffc27a,metalness:0,roughness:.6,emissive:0xff9d3c,emissiveIntensity:1.1},zlato:{color:0xc49a4a,metalness:.72,roughness:.34},striebro:{color:0xc4c8ca,metalness:.6,roughness:.36},
+const metals={sklo:{color:0x93897a,metalness:0,roughness:.14,emissive:0x3b352b,emissiveIntensity:.4},plamen:{color:0xffc27a,metalness:0,roughness:.6,emissive:0xff9d3c,emissiveIntensity:1.1},zlato:{color:0xc49a4a,metalness:.72,roughness:.34},striebro:{color:0xc4c8ca,metalness:.6,roughness:.36},
   svetlozlato:{color:0xe6c56c,metalness:.32,roughness:.5},starozlato:{color:0x94713c,metalness:.66,roughness:.42},bronz:{color:0x6d5a37,metalness:.62,roughness:.46},biela:{color:0xf1efe8,metalness:0,roughness:.75},omietka:{color:0xa3a4a3,metalness:0,roughness:1},spara:{color:0x15120f,metalness:0,roughness:1}};
 
 // `tien` [[y,h,s],…] deepens the part where another one rests on it: from height y the light returns over h metres
