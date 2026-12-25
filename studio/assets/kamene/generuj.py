@@ -101,8 +101,9 @@ STONES = {
     'himalaya-zrnita': None,
     'assoluto-zrnity': None,
     'bahama-blue-zrno': None,
+    'aurora-povrazy': None,
 }
-SEEDS = {'siva-vlnita': 3948, 'hneda-virova': 3944, 'zlata-zrnita': 3945, 'siva-vlnena': 3946, 'fialovosiva-vlnena': 3947, 'viscount-vlnity': 5120, 'orion-luna': 4140, 'zlatenie-luna': 4141, 'multicolor-luk': 4150, 'modra-hodvabna': 5203, 'paradiso-ruzove': 5230, 'multicolor-oka': 5301, 'paradiso-vlakna': 5311, 'paradiso-zrno': 5312, 'multicolor-temny': 5321, 'zelenosiva-tecuca': 6102, 'siva-teplohneda': 6103, 'lom-biely': 6104, 'zlato-tepane': 6105, 'modra-svrnita': 6101, 'orion-hnedy': 5331, 'vanga-jemna': 3933, 'vizag-modra': 3934, 'vlaknita-sivozelena': 3935, 'aurora-tmava': 3936, 'slonovina-hneda': 3937, 'viscont-kresba': 3938, 'impala-tmava': 3939, 'zelena-chumacova': 3940, 'viscont-zrnity': 3941, 'fialova-iskrena': 3942, 'juparana-vlnita': 3943, 'multicolor-oblaky': 6110, 'himalaya-prudy': 7201, 'lom-modrocierny': 7202, 'impala-portal': 7203, 'biela-zilkovana': 7001, 'olive-verde-zrno': 7101, 'galaxy-jemna': 7103, 'piesok-sivy': 7204, 'viscont-prudy': 7002, 'paradiso-viry': 5343, 'siva-jemna-sol': 5344, 'himalaya-zrnita': 7301, 'assoluto-zrnity': 7302, 'modra-zrnita': 5341, 'paradiso-pruhy': 5342, 'bahama-blue-zrno': 7110}
+SEEDS = {'siva-vlnita': 3948, 'hneda-virova': 3944, 'zlata-zrnita': 3945, 'siva-vlnena': 3946, 'fialovosiva-vlnena': 3947, 'viscount-vlnity': 5120, 'orion-luna': 4140, 'zlatenie-luna': 4141, 'multicolor-luk': 4150, 'modra-hodvabna': 5203, 'paradiso-ruzove': 5230, 'multicolor-oka': 5301, 'paradiso-vlakna': 5311, 'paradiso-zrno': 5312, 'multicolor-temny': 5321, 'zelenosiva-tecuca': 6102, 'siva-teplohneda': 6103, 'lom-biely': 6104, 'zlato-tepane': 6105, 'modra-svrnita': 6101, 'orion-hnedy': 5331, 'vanga-jemna': 3933, 'vizag-modra': 3934, 'vlaknita-sivozelena': 3935, 'aurora-tmava': 3936, 'slonovina-hneda': 3937, 'viscont-kresba': 3938, 'impala-tmava': 3939, 'zelena-chumacova': 3940, 'viscont-zrnity': 3941, 'fialova-iskrena': 3942, 'juparana-vlnita': 3943, 'multicolor-oblaky': 6110, 'himalaya-prudy': 7201, 'lom-modrocierny': 7202, 'impala-portal': 7203, 'biela-zilkovana': 7001, 'olive-verde-zrno': 7101, 'galaxy-jemna': 7103, 'piesok-sivy': 7204, 'viscont-prudy': 7002, 'paradiso-viry': 5343, 'siva-jemna-sol': 5344, 'himalaya-zrnita': 7301, 'assoluto-zrnity': 7302, 'modra-zrnita': 5341, 'paradiso-pruhy': 5342, 'bahama-blue-zrno': 7110, 'aurora-povrazy': 3949}
 FIRST = list(STONES)[:6]
 
 def noise(rng, rows, cols, y, x):
@@ -1495,6 +1496,28 @@ def assoluto_zrnity(rng):
     rgb=blend(rgb,np.clip((.14-grain)*7,0,1)*.5,[25,26,25])
     return rgb,86+14*(grain-.5),84,(700,700)
 
+def aurora_povrazy(rng):
+    # Aurora with ropes: a green-grey mica ground combed by fine hair-lines, folded in every direction, and salmon
+    # feldspar ropes that swell, fork and die away inside it; black specks sit in the ropes.
+    a,b=flow(rng,2,2,Y,X),flow(rng,2,2,Y,X)
+    v=Y+.120*a+.050*flow(rng,4,4,Y,X)+.012*flow(rng,11,11,Y,X)+.0030*flow(rng,30,30,Y,X); u=X+.120*b+.050*flow(rng,4,4,Y,X)
+    grain=crystals(rng,600,X,Y,.55); pick=crystals(rng,470,X,Y,.5); fine=crystals(rng,900,X,Y,.45)
+    comb=.75*flow(rng,60,7,v,u)+.60*flow(rng,130,14,v,u)+.35*flow(rng,260,40,v,u)
+    calm=flow(rng,5,4,v,u)                                            # quiet black fields between the combed ones
+    ground=lerp([35,38,37],[104,103,96],np.clip(.24+.24*comb+.12*calm+.50*(grain-.5)+.30*(fine-.5),0,1))
+    ground=blend(ground,np.clip(-.9*calm-.10+.2*comb,0,1)*.62,[25,27,28])
+    hair=np.clip(.10+.42*comb+.22*calm+1.5*(pick-.5)+.5*(fine-.5),0,1)
+    ground=blend(ground,hair*.62,lerp([112,80,62],[176,132,108],np.clip(.45+1.1*(grain-.5),0,1)))
+    rope=np.zeros((N,N),'f')
+    for r,c,w,off in((5,2,.17,-.35),(9,3,.13,-.10),(15,4,.09,.10)):
+        g=np.abs(flow(rng,r,c,v,u)+.05*flow(rng,70,60,Y,X)); on=np.clip(1.5*flow(rng,5,4,v,u)-off,0,1); wide=w*(.55+.75*np.clip(flow(rng,8,6,v,u)+.5,0,1.6))
+        rope=np.maximum(rope,np.clip((1.18-g/wide)*1.6,0,1)*on)
+    own=np.clip(rope*1.75-1.05*pick+.25*(fine-.5),0,1)*(rope>.02)
+    salmon=lerp([134,88,66],[206,152,122],np.clip(.42+.9*(grain-.5)+.5*(fine-.5)+.10*comb,0,1))
+    rgb=blend(ground,own*.94,salmon)
+    rgb=blend(rgb,np.clip((crystals(rng,560,X,Y,.5)-.80)*8,0,1)*own*.72,[52,42,38])
+    return _hot(rgb,.45),92+15*(grain-.5),85,(700,700)
+
 def bahama_blue_zrno(rng):
     bend=flow(rng,4,3,Y,X); v=Y+.010*bend+.0050*flow(rng,18,13,Y,X)+.0017*flow(rng,64,46,Y,X); u=X+.008*flow(rng,3,4,Y,X)+.0045*flow(rng,20,15,Y,X)
     wisp=lambda r,c,w:np.exp(-(np.abs(flow(rng,r,c,v,u))/w)**1.7)                 # thin crooked threads along the grain
@@ -1534,6 +1557,7 @@ RECIPES = {
     'impala-tmava': impala_tmava,
     'impala-portal': impala_portal,
     'lom-modrocierny': lom_modrocierny,
+    'aurora-povrazy': aurora_povrazy,
     'himalaya-prudy': himalaya_prudy,
     'multicolor-oblaky': multicolor_oblaky,
     'vanga-jemna': vanga_jemna,

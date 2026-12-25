@@ -124,6 +124,8 @@ async function start(){
   document.documentElement.classList.toggle('logo-dark',isDark(tema.logoSurface));
   // A firm whose own web is dark keeps it: the whole sheet turns dark.
   document.documentElement.classList.toggle('dark-paper',isDark(tema.pozadie));
+  // `skosene`: a firm whose site speaks in slanted black tags and square corners.
+  document.documentElement.classList.toggle('slant-ui',Boolean(tema.skosene));
   document.documentElement.style.setProperty('--radius',tema.zaoblenie+'px');
   document.title=t.title;
   el('brand').textContent=firma.nazov;
