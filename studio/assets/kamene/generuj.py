@@ -102,8 +102,17 @@ STONES = {
     'assoluto-zrnity': None,
     'bahama-blue-zrno': None,
     'aurora-povrazy': None,
+    'vanga-zrnita': None,
+    'bahama-strom': None,
+    'bahama-oblaky': None,
+    'klad-zrnity': None,
+    'modra-patina': None,
+    'kora-siva': None,
+    'striebrena-latka': None,
+    'bronzova-patina': None,
+    'bahama-stiepana': None,
 }
-SEEDS = {'siva-vlnita': 3948, 'hneda-virova': 3944, 'zlata-zrnita': 3945, 'siva-vlnena': 3946, 'fialovosiva-vlnena': 3947, 'viscount-vlnity': 5120, 'orion-luna': 4140, 'zlatenie-luna': 4141, 'multicolor-luk': 4150, 'modra-hodvabna': 5203, 'paradiso-ruzove': 5230, 'multicolor-oka': 5301, 'paradiso-vlakna': 5311, 'paradiso-zrno': 5312, 'multicolor-temny': 5321, 'zelenosiva-tecuca': 6102, 'siva-teplohneda': 6103, 'lom-biely': 6104, 'zlato-tepane': 6105, 'modra-svrnita': 6101, 'orion-hnedy': 5331, 'vanga-jemna': 3933, 'vizag-modra': 3934, 'vlaknita-sivozelena': 3935, 'aurora-tmava': 3936, 'slonovina-hneda': 3937, 'viscont-kresba': 3938, 'impala-tmava': 3939, 'zelena-chumacova': 3940, 'viscont-zrnity': 3941, 'fialova-iskrena': 3942, 'juparana-vlnita': 3943, 'multicolor-oblaky': 6110, 'himalaya-prudy': 7201, 'lom-modrocierny': 7202, 'impala-portal': 7203, 'biela-zilkovana': 7001, 'olive-verde-zrno': 7101, 'galaxy-jemna': 7103, 'piesok-sivy': 7204, 'viscont-prudy': 7002, 'paradiso-viry': 5343, 'siva-jemna-sol': 5344, 'himalaya-zrnita': 7301, 'assoluto-zrnity': 7302, 'modra-zrnita': 5341, 'paradiso-pruhy': 5342, 'bahama-blue-zrno': 7110, 'aurora-povrazy': 3949}
+SEEDS = {'siva-vlnita': 3948, 'hneda-virova': 3944, 'zlata-zrnita': 3945, 'siva-vlnena': 3946, 'fialovosiva-vlnena': 3947, 'viscount-vlnity': 5120, 'orion-luna': 4140, 'zlatenie-luna': 4141, 'multicolor-luk': 4150, 'modra-hodvabna': 5203, 'paradiso-ruzove': 5230, 'multicolor-oka': 5301, 'paradiso-vlakna': 5311, 'paradiso-zrno': 5312, 'multicolor-temny': 5321, 'zelenosiva-tecuca': 6102, 'siva-teplohneda': 6103, 'lom-biely': 6104, 'zlato-tepane': 6105, 'modra-svrnita': 6101, 'orion-hnedy': 5331, 'vanga-jemna': 3933, 'vizag-modra': 3934, 'vlaknita-sivozelena': 3935, 'aurora-tmava': 3936, 'slonovina-hneda': 3937, 'viscont-kresba': 3938, 'impala-tmava': 3939, 'zelena-chumacova': 3940, 'viscont-zrnity': 3941, 'fialova-iskrena': 3942, 'juparana-vlnita': 3943, 'multicolor-oblaky': 6110, 'himalaya-prudy': 7201, 'lom-modrocierny': 7202, 'impala-portal': 7203, 'biela-zilkovana': 7001, 'olive-verde-zrno': 7101, 'galaxy-jemna': 7103, 'piesok-sivy': 7204, 'viscont-prudy': 7002, 'paradiso-viry': 5343, 'siva-jemna-sol': 5344, 'himalaya-zrnita': 7301, 'assoluto-zrnity': 7302, 'modra-zrnita': 5341, 'paradiso-pruhy': 5342, 'bahama-blue-zrno': 7110, 'vanga-zrnita': 7501, 'bahama-strom': 7801, 'bahama-oblaky': 7803, 'klad-zrnity': 7804, 'modra-patina': 7805, 'kora-siva': 7802, 'striebrena-latka': 7402, 'bronzova-patina': 7403, 'bahama-stiepana': 7404, 'aurora-povrazy': 3949}
 FIRST = list(STONES)[:6]
 
 def noise(rng, rows, cols, y, x):
@@ -1550,7 +1559,111 @@ def bahama_blue_zrno(rng):
     rgb=np.stack([gaussian_filter(rgb[...,c],.55,mode='wrap') for c in range(3)],-1)
     return rgb,92+14*(fine-.5),84,(700,700)
 
+def vanga_zrnita(rng):
+    # Swedish red granite as polished on finished graves: rust and brick feldspar 2-3 mm across, smoky brown quartz,
+    # blue-black mica in loose clots up to 8 mm and rare pale glints. The colour changes from grain to grain only.
+    x, y = [q + gaussian_filter(rng.standard_normal((N,N)).astype('f'), 1.1, mode='wrap')*4.2/N for q in (X,Y)]   # ragged rims, no smearing
+    mid, _ = cells(rng, 520, (1, 1.15), 160); fine, _ = cells(rng, 900); big, _ = cells(rng, 230, (1, 1.2), 160); dust = crystals(rng, 1250, X, Y, .45)
+    a, b = per_cell(rng, mid, 2); c, d = per_cell(rng, fine, 2); e, h = per_cell(rng, big, 2)
+    cloud = seed_value(flow(rng, 40, 40, Y, X), fine)
+    t = .38*a + .37*c + .40*dust
+    rgb = lerp([84,38,25], [190,104,70], np.clip((t-.18)*1.25, 0, 1))
+    smoke = np.clip((b > .66)*.55 + (d > .74)*.45, 0, .85)
+    rgb = blend(rgb, smoke, 0) + smoke[...,None]*lerp([58,45,45], [146,114,106], .55*c + .45*dust)
+    # Mica: a clot is where a large cell, its middle grains and the fine ones agree, so its rim is ragged.
+    mica = np.clip((.58*(e < .17) + .24*(a < .55) + .30*(c < .60) + .22*dust + .10*cloud - .82)*4, 0, 1)
+    pepper = np.clip((.13 + .03*cloud - d)*22, 0, 1)*.8; dark = np.maximum(mica, pepper)
+    rgb = blend(rgb, dark, 0) + dark[...,None]*lerp([24,24,31], [72,64,70], .5*c + .5*dust)
+    pale = np.clip((d - .955)*50, 0, 1)*np.clip((dust - .35)*4, 0, 1)
+    rgb = blend(rgb, pale*.85, [226,172,146])
+    rgb = np.stack([gaussian_filter(rgb[...,k], .42, mode='wrap') for k in range(3)], -1); rgb = at_rgb(rgb, x, y)
+    rgb = rgb*(1 + .62*(crystals(rng, 1150, X, Y, .5)-.5))[...,None] + rng.normal(0,1,(N,N)).astype('f')[...,None]*2.5
+    return rgb, 92 + 16*(c-.5) - 10*dark, 86, (700,700)
+
+def bahama_strom(rng):
+    # Fine-grained violet-grey gneiss: salt-and-pepper grain gathered into thin, broken, near-parallel streaks.
+    F=lambda r,a=None:flow(rng,r,r if a is None else a,Y,X)
+    wy=.021*F(3)+.010*F(8)+.0040*F(22);wx=.022*F(4)+.006*F(17)
+    y,x=Y+wy,X+wx;f=lambda ry,rx:flow(rng,ry,rx,y,x)
+    fine=crystals(rng,640,X,Y,.7);gr=crystals(rng,430,X,Y*1.0,.9)
+    a,b,c=f(18,4),f(54,9),f(130,22);pat=F(6)
+    v=.465+.034*pat+.046*a+.056*b+.070*c                                 # patches, bands, thin streaks
+    v=v+(gr-.5)*.62+(fine-.5)*.36
+    v=np.clip(v,0,1)
+    rgb=lerp([33,31,34],[97,95,98],np.clip(v/.5,0,1));rgb=blend(rgb,np.clip((v-.5)/.5,0,1),[198,200,202])
+    s=np.exp(-(np.abs(b-1.0)/.16)**1.5)*np.clip(.5+.6*a,0,1)*(gr>.35)
+    rgb=blend(rgb,s*.30,[190,190,193])                                  # pale wisps
+    d=np.exp(-(np.abs(c+1.1)/.24)**1.5)*np.clip(.55-.5*pat,0,1)
+    rgb=blend(rgb,d*.42,[40,36,42])                                      # dark mica seams
+    rgb=blend(rgb,np.clip(F(9)-.7,0,1)*.22,[104,88,96])                 # faint plum tint
+    return rgb,86+14*(fine-.5),88,(700,700)
+
+def bahama_oblaky(rng):
+    # Calm blue-grey gneiss: fine even grain, soft uneven clouds and torn hair-thin pale wisps running along u.
+    F=lambda r,a=None:flow(rng,r,r if a is None else a,Y,X)
+    y=Y+.013*F(3)+.008*F(7)+.0032*F(20);x=X+.018*F(4)+.007*F(15);f=lambda ry,rx:flow(rng,ry,rx,y,x)
+    fine=crystals(rng,700,X,Y,.7);gr=crystals(rng,470,X,Y,.8);a,b,c,e=f(14,4),f(46,10),f(110,24),f(170,60);pat=F(5)
+    v=.40+.035*pat+.045*a+.035*b+.03*c+(gr-.5)*.30+(fine-.5)*.24
+    rgb=lerp([40,44,54],[92,98,112],np.clip(v/.5,0,1));rgb=blend(rgb,np.clip((v-.5)/.5,0,1),[150,160,176])
+    gate=np.clip(.35+.55*a+.35*F(9),0,1);s=np.exp(-(np.abs(c-.9)/.20)**1.4)*gate+.6*np.exp(-(np.abs(e-1.0)/.25)**1.4)*gate
+    rgb=blend(rgb,np.clip(s*(.45+.7*(gr>.4)),0,1)*.42,[168,182,200])
+    rgb=blend(rgb,np.exp(-(np.abs(c+1.2)/.25)**1.5)*np.clip(.5-.5*pat,0,1)*.35,[34,34,42])
+    rgb=blend(rgb,np.clip(F(6)-.6,0,1)*.22,[96,86,84])
+    return rgb,84+12*(fine-.5),88,(700,700)
+
+def klad_zrnity(rng):
+    # Bush-hammered face: crushed pale crystals with dark pits between them.
+    a=crystals(rng,330,X,Y,1.0);b=crystals(rng,560,X,Y,.9);c=crystals(rng,820,X,Y,.6);w=flow(rng,16,14,Y,X)
+    v=.56+(a-.5)*.75+(b-.5)*.55+(c-.5)*.22+.04*w;v=np.clip(v,0,1)
+    rgb=lerp([62,74,96],[154,167,188],np.clip(v/.55,0,1));rgb=blend(rgb,np.clip((v-.55)/.45,0,1),[214,221,232])
+    return rgb,190+20*(b-.5),84,(700,700)
+
+def modra_patina(rng):
+    # Blue stone paint rubbed off on the crests, wear drawn along u.
+    y=Y+.010*flow(rng,8,8,Y,X);f=lambda r,q:flow(rng,r,q,y,X);fine=crystals(rng,520,X,Y,.8);a,b,c=f(90,26),f(200,60),f(12,8)
+    v=np.clip(.36+.17*a+.13*b+.10*c+(fine-.5)*.42,0,1);rgb=lerp([58,62,160],[96,98,186],1-v);rgb=blend(rgb,np.clip((v-.42)*1.6,0,1)*.75,[150,132,168])
+    return rgb,150+30*(fine-.5),86,(700,700)
+
+def kora_siva(rng):
+    # Chiselled bark: long wavering ridges, near-black furrows, dusty tan-grey crests. Runs along u.
+    F=lambda r,a=None:flow(rng,r,r if a is None else a,Y,X)
+    y=Y+.0050*F(6)+.0022*F(15);f=lambda ry,rx:flow(rng,ry,rx,y,X)
+    fine=crystals(rng,640,X,Y,.7);a,b,c=f(150,9),f(260,16),f(60,5)
+    v=.43+.17*a+.21*b+.03*c+(fine-.5)*.16
+    v=np.clip(v,0,1);rgb=lerp([15,13,13],[62,57,52],np.clip(v/.55,0,1));rgb=blend(rgb,np.clip((v-.55)/.45,0,1),[196,184,170])
+    return rgb,120+60*(1-v),86,(700,700)
+
+def striebrena_latka(rng):
+    # Silver paint dry-brushed over dark stone: thin broken strokes both ways, the ground shows only as fine grey thread.
+    a=.7*flow(rng,420,26,Y,X)+.5*flow(rng,700,60,Y,X); b=.7*flow(rng,30,380,Y,X)+.4*flow(rng,64,640,Y,X); cloud=flow(rng,9,7,Y,X)
+    pit=crystals(rng,520,X,Y,.6); t=np.clip(.70+.17*a+.10*b+.13*cloud,0,1)
+    rgb=lerp([134,141,147],[212,216,217],t); rgb=blend(rgb,np.clip((-(a+.6*b)-.75)*1.1,0,1)*np.clip(.55-cloud*.5,0,1)*.75,[92,97,104])
+    return blend(rgb,np.clip((.13-pit)*9,0,1)*.35,[98,102,108]),150+20*(pit-.5),84,(700,700)
+
+def bronzova_patina(rng):
+    # Black-brown patina with bronze powder rubbed on: the metal is caught only by the raised grain.
+    grain=crystals(rng,430,X,Y,.7); fine=crystals(rng,820,X,Y,.5); rub=.8*flow(rng,260,34,Y,X)+.5*flow(rng,90,70,Y,X); cloud=flow(rng,14,12,Y,X)
+    t=np.clip(.36+.24*rub+.22*cloud+.45*(grain-.5)+.35*(fine-.5),0,1)
+    rgb=lerp([40,28,18],[150,106,55],t); rgb=blend(rgb,np.clip((rub+cloud-1.25)*1.2,0,1)*np.clip(grain*1.4,0,1)*.7,[206,160,92])
+    return rgb,120+30*(fine-.5),84,(700,700)
+
+def bahama_stiepana(rng):
+    # Split face of the same stone: wet-dark ground, tiny glittering cleavage flecks sown in clusters, a rusty breath here and there.
+    ids,_=cells(rng,760,(1.2,1)); pick,tone,kind=per_cell(rng,ids,3); fine=crystals(rng,900,X,Y,.45); cl=.6*flow(rng,26,20,Y,X)+.5*flow(rng,90,80,Y,X); warm=flow(rng,9,8,Y,X)
+    rgb=lerp([38,36,36],[104,102,102],np.clip(.30+.5*(tone-.5)+.5*(fine-.5)+.26*cl,0,1)); rgb=blend(rgb,np.clip((kind-.72)*3,0,1)*np.clip(.5+.4*warm,0,1)*.45,[86,66,50])
+    spark=np.clip((pick-.93+.045*cl)*22,0,1)*(.45+.55*tone); rgb=blend(rgb,spark*.9,[206,212,214])
+    return np.stack([gaussian_filter(rgb[...,c],.4,mode='wrap') for c in range(3)],-1),120+50*(fine-.5),86,(700,700)
+
 RECIPES = {
+    'bahama-stiepana': bahama_stiepana,
+    'bronzova-patina': bronzova_patina,
+    'striebrena-latka': striebrena_latka,
+    'kora-siva': kora_siva,
+    'modra-patina': modra_patina,
+    'klad-zrnity': klad_zrnity,
+    'bahama-oblaky': bahama_oblaky,
+    'bahama-strom': bahama_strom,
+    'vanga-zrnita': vanga_zrnita,
     'bahama-blue-zrno': bahama_blue_zrno,
     'assoluto-zrnity': assoluto_zrnity,
     'himalaya-zrnita': himalaya_zrnita,

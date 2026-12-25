@@ -812,3 +812,5 @@ html.slant-ui.plus:root #sample-order button{border-radius:0}
 html.slant-ui.plus:root .viewer .camera .tools,html.slant-ui.plus:root .viewer .camera .tools button{border-radius:0}
 @media(max-width:760px){html.slant-ui.own-models.large-gallery.plus:root .choosing-model #profile.cards label:has(:checked){background:var(--buttonFill)!important}
   html.slant-ui.own-models.large-gallery.plus:root .choosing-model #profile.cards label:not(:has(:checked)),html.slant-ui.own-models.large-gallery.plus:root .choosing-model #profile.cards label:not(:has(:checked)) span{background:#fff!important}}
+/* The name on a chosen, filled card takes the letter colour of the firm's own buttons (black on orange). */
+html.firm-panel.firm-type.own-models.large-gallery.plus:root .layout :is(#product,#profile,#cover).cards label:has(:checked) span{color:var(--d-fill-ink)!important}
