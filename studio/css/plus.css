@@ -798,3 +798,5 @@ html.own-models .inks label{display:grid;justify-items:center;text-align:center}
 html.firm-type.dark-paper.plus:root :is(#step-track button[aria-current],.camera button[aria-pressed=true]){color:var(--ink)!important}
 /* The pale ground of the thumbnails also reaches the edge of the card on a dark panel. */
 html.firm-panel.own-models.large-gallery.plus:root .layout :is(#product,#profile,#cover).cards label img{background:#f0eee8!important}
+/* The view switch of a firm with a light page keeps dark letters on its light pill, also over a dark panel. */
+@media(max-width:760px){html.firm-panel.own-models.plus:root:not(.dark-paper) .viewer .camera .tools button[aria-pressed=true],html.firm-panel.own-models.plus:root:not(.dark-paper) .viewer .camera button[aria-pressed=true]{color:var(--ink)!important}}
