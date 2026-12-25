@@ -304,6 +304,8 @@ function pitched(satin,lift=.14){
 export function pomnik(model,polished,satin,makeCoverFace,selection={}){
   const {sirka:w,dlzka:d,vyskaStely:h}=model;
   const {type='jednohrob',shape='rovny',cover='cela'}=selection;
+  // A firm's measured grave is polished all round; another cover must not turn its plinth and rim into a second stone.
+  if(model.diely&&cover!=='realizacia')satin=polished;
   const group=new T.Group(),faces=[polished,satin];
   const assembly=model.zostava;
   const coverAssembly=model.kryciaZostava??assembly;
@@ -781,11 +783,11 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
   if(gravelBed){
     covers=[rectangle(-halfW,halfD-slabDepth,halfW,halfD)];
     const x=w/2-rail,z0=-halfD+slabDepth-.012,z1=d/2-rail;
-    const bedMat=new T.MeshStandardMaterial({color:0x8f8a80,roughness:1});
+    const bedMat=new T.MeshStandardMaterial({color:model.diely?0xb7b4ad:0x8f8a80,roughness:1});
     const bed=add(new T.PlaneGeometry(2*x,z1-z0),bedMat,0,shoulder-.012,(z0+z1)/2);
     bed.rotation.x=-Math.PI/2;bed.castShadow=false;
     const chips=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),
-      new T.MeshStandardMaterial({roughness:.58}),Math.round(2*x*(z1-z0)*2300));
+      new T.MeshStandardMaterial({roughness:.58}),Math.round(2*x*(z1-z0)*(model.diely?4200:2300)));
     const chip=new T.Object3D(),tone=new T.Color();
     let seed=9157;
     const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);

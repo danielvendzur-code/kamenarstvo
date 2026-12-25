@@ -41,7 +41,20 @@ function engraving(mesh,lines,font,finish,anisotropy,resolution,field=mesh.userD
   cut.fillStyle='white';cut.fillRect(0,0,height.width,height.height);
   // Fit each row before painting so paired names use the same letter height.
   const layout=[],rowSize=new Map();
+  // Two full dates that would come out tiny beside each other stand one under the other, as on the photographed stones.
+  const paired=([text,,size])=>cleanCut&&size===.082&&/\S {4}† /.test(text??'');
+  const stacked=lines.some(row=>{
+    if(!paired(row))return false;
+    ctx.font=row[2]*band*mask.height+'px '+font;
+    const [,y,size,center,span]=row,own=mesh.userData.face?.contour,mid=(1-top-y*band)*h,half=size*band*h*.7;
+    const [a,b]=own?fitColumn(own,mid-half,mid+half,left+w*(center-span/2),left+w*(center+span/2)):[0,w*span];
+    return Math.max(0,b-a)*mask.width/w*.82/ctx.measureText(row[0]).width<.74;
+  });
   const rows=lines.flatMap(row=>{
+    if(stacked&&paired(row)){
+      const [birth,death]=row[0].split('    ');
+      return [[birth,row[1]-.052,.068,row[3],row[4]],[death,row[1]+.038,.068,row[3],row[4]]];
+    }
     // A name so long that it would shrink below half its height breaks once, at the space or hyphen nearest its middle.
     const [text,y,size,center,span]=row;
     if(!text||size<.12)return [row];
@@ -88,7 +101,10 @@ function engraving(mesh,lines,font,finish,anisotropy,resolution,field=mesh.userD
   const verse=layout.filter(l=>l.verse);
   if(verse.length===2&&verse[0].y!==verse[1].y){
     const px=Math.min(...verse.map(l=>rowSize.get(l.y))),axis=verse.reduce((a,b)=>a.available<=b.available?a:b).x;
-    for(const l of verse){rowSize.set(l.y,px);l.x=axis;}
+    // Moved onto the common axis, the longer line still has to end inside its own part of the stone.
+    ctx.font=px+'px '+font;
+    const inside=Math.min(1,...verse.map(l=>Math.max(.5,(l.available*.96-2*Math.abs(axis-l.x))/ctx.measureText(l.text).width)));
+    for(const l of verse){rowSize.set(l.y,px*inside);l.x=axis;}
   }
   // On an irregular stone every row finds its own middle and size. Read together, the given name and the surname keep
   // nearly one size, and all rows of a column stand on one axis wherever the outline leaves room for it.
@@ -145,7 +161,7 @@ function engraving(mesh,lines,font,finish,anisotropy,resolution,field=mesh.userD
       .replace('#include <roughnessmap_fragment>',`
         vec2 letterUV=vec2((vStone.x-faceBox.x)/faceBox.y,(vStone.y-faceBox.w)/faceBox.z);
         vec4 glyph=texture2D(inscription,letterUV);
-        float ink=glyph.a*step(.95,faceNormalZ);
+        float ink=glyph.a*step(.95,faceNormalZ)*step(abs(letterUV.x-.5),.5)*step(abs(letterUV.y-.5),.5);
         vec3 infill=finishRough>.90?mix(diffuseColor.rgb,letterColor,.66):letterColor;
         float stoneLight=smoothstep(.18,.55,dot(diffuseColor.rgb,vec3(.2126,.7152,.0722)));
         float lip=smoothstep(.61,.89,texture2D(cutDepth,letterUV).r);

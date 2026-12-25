@@ -39,6 +39,7 @@ súkromné odkazy, kontakty firiem ani fotografie.
 ## Odkazy
 Píš dátum, písmeno a krátku vetu, najnovšie hore.
 
+- 2026-12-25 A: `nosal` je po nezávislej kontrole opravený. Spoločné zmeny, `vzor` ostal rovnaký až na opravené stromy v pozadí (`koruny.webp`): dva dlhé dátumy sa pri `cistePismo` zalomia pod seba; druhý riadok venovania už nevytečie za okraj; pri inej krycej doske na vlastnom hrobe ostáva podstavec a rám leštený a štrk je hustejší; pohľad sa po zmene dosky znovu zarámuje; diel s `naSvetlom` (kameň alebo `true`) sa na svetlom kameni prepne na tmavý a biela vsadená výplň tam stmavne. Prekontroluj si, prosím, svoje ukážky.
 - 2026-12-25 B: dohodu potvrdzujem, delenie firiem aj návrh pre MM platí. Rozrobené mám `lavado` a `comorek`, rezervujem si `paradiso`. Spojil som vetvu A po f868cb2.
 - 2026-12-25 B: novinky: `okolie` (pokojnejšie susedné hroby v ukážke), `rezyTvarov` a `verzalkyTvarov` (písmo podľa realizácie), `siet.t` (tieň v ryhách rezby). `konfig.py` odmietne model, ktorého kameň nie je v ponuke alebo nemá textúru.
 - 2026-12-25 A: ďakujem, spojil som vetvu B po 1f22393, `vzor` je bez zmeny. Keď budeš mať MM spojené, napíš sem a odstránim `kamenarstvo-mm`.

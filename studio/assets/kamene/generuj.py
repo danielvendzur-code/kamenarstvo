@@ -1496,27 +1496,45 @@ def assoluto_zrnity(rng):
     rgb=blend(rgb,np.clip((.14-grain)*7,0,1)*.5,[25,26,25])
     return rgb,86+14*(grain-.5),84,(700,700)
 
+def _strhnute(pole, uhol, kroky, krok):
+    """Pole roztiahnute pozdlz prudenia (LIC): kazdy bod je priemer pozdlz drahy oboma smermi."""
+    n = pole.shape[0]; yy, xx = np.mgrid[:n,:n].astype('f'); sx, sy = np.cos(uhol), np.sin(uhol)
+    o = pole.copy(); vaha = 1.
+    for znak in (-1, 1):
+        x, y = xx.copy(), yy.copy()
+        for k in range(1, kroky+1):
+            ax = map_coordinates(sx,[y,x],order=1,mode='grid-wrap'); ay = map_coordinates(sy,[y,x],order=1,mode='grid-wrap')
+            x += znak*krok*ax; y += znak*krok*ay; w = .5+.5*np.cos(np.pi*k/(kroky+1))
+            o += w*map_coordinates(pole,[y,x],order=1,mode='grid-wrap'); vaha += w
+    return (o/vaha).astype('f')
+
 def aurora_povrazy(rng):
-    # Aurora with ropes: a green-grey mica ground combed by fine hair-lines, folded in every direction, and salmon
-    # feldspar ropes that swell, fork and die away inside it; black specks sit in the ropes.
-    a,b=flow(rng,2,2,Y,X),flow(rng,2,2,Y,X)
-    v=Y+.120*a+.050*flow(rng,4,4,Y,X)+.012*flow(rng,11,11,Y,X)+.0030*flow(rng,30,30,Y,X); u=X+.120*b+.050*flow(rng,4,4,Y,X)
-    grain=crystals(rng,600,X,Y,.55); pick=crystals(rng,470,X,Y,.5); fine=crystals(rng,900,X,Y,.45)
-    comb=.75*flow(rng,60,7,v,u)+.60*flow(rng,130,14,v,u)+.35*flow(rng,260,40,v,u)
-    calm=flow(rng,5,4,v,u)                                            # quiet black fields between the combed ones
-    ground=lerp([35,38,37],[104,103,96],np.clip(.24+.24*comb+.12*calm+.50*(grain-.5)+.30*(fine-.5),0,1))
-    ground=blend(ground,np.clip(-.9*calm-.10+.2*comb,0,1)*.62,[25,27,28])
-    hair=np.clip(.10+.42*comb+.22*calm+1.5*(pick-.5)+.5*(fine-.5),0,1)
-    ground=blend(ground,hair*.62,lerp([112,80,62],[176,132,108],np.clip(.45+1.1*(grain-.5),0,1)))
-    rope=np.zeros((N,N),'f')
-    for r,c,w,off in((5,2,.17,-.35),(9,3,.13,-.10),(15,4,.09,.10)):
-        g=np.abs(flow(rng,r,c,v,u)+.05*flow(rng,70,60,Y,X)); on=np.clip(1.5*flow(rng,5,4,v,u)-off,0,1); wide=w*(.55+.75*np.clip(flow(rng,8,6,v,u)+.5,0,1.6))
-        rope=np.maximum(rope,np.clip((1.18-g/wide)*1.6,0,1)*on)
-    own=np.clip(rope*1.75-1.05*pick+.25*(fine-.5),0,1)*(rope>.02)
-    salmon=lerp([134,88,66],[206,152,122],np.clip(.42+.9*(grain-.5)+.5*(fine-.5)+.10*comb,0,1))
-    rgb=blend(ground,own*.94,salmon)
-    rgb=blend(rgb,np.clip((crystals(rng,560,X,Y,.5)-.80)*8,0,1)*own*.72,[52,42,38])
-    return _hot(rgb,.45),92+15*(grain-.5),85,(700,700)
+    # Migmatite after a photographed grave: dark teal-grey and pinkish-grey fibres swept along one flow,
+    # and thick salmon ropes that part, bend and run together again.
+    n = 1024; yy, xx = np.mgrid[:n,:n].astype('f')/n
+    norm = lambda a: (a-a.mean())/a.std()
+    uhol = .95+.62*norm(gaussian_filter(rng.standard_normal((n,n)),88,mode='wrap'))+.20*norm(gaussian_filter(rng.standard_normal((n,n)),34,mode='wrap'))
+    vlakna = norm(_strhnute(gaussian_filter(rng.standard_normal((n,n)).astype('f'),1.5,mode='wrap'),uhol,44,2.2))
+    pruhy = norm(_strhnute(gaussian_filter(rng.standard_normal((n,n)).astype('f'),7,mode='wrap'),uhol,40,3.4))
+    siroke = norm(_strhnute(gaussian_filter(rng.standard_normal((n,n)).astype('f'),24,mode='wrap'),uhol,30,4.5))
+    # The ropes are spindles drawn out along the flow; a second, turned set ties them together.
+    hr = norm(gaussian_filter(rng.standard_normal((n,n)),52,mode='wrap'))
+    p1 = norm(_strhnute(gaussian_filter(rng.standard_normal((n,n)).astype('f'),10,mode='wrap'),uhol+.20*siroke,54,3.6))
+    p2 = norm(_strhnute(gaussian_filter(rng.standard_normal((n,n)).astype('f'),6,mode='wrap'),uhol-.62,34,3.2))
+    lano = np.maximum(np.clip((p1-1.24+.42*hr)/.30,0,1), np.clip((p2-2.15+.40*np.roll(hr,260,0))/.30,0,1))
+    dych = np.clip((p1-.55+.42*hr)/1.2,0,1)          # pinkish breath around the ropes
+    jx, jy = .0011*noise(rng,300,300,Y,X), .0011*noise(rng,280,280,Y,X)
+    posun = lambda a: map_coordinates(a,[((Y+jy)%1)*n,((X+jx)%1)*n],order=1,mode='grid-wrap')
+    g = crystals(rng,560,X,Y,.8); g2 = crystals(rng,1000,X,Y,.6); fl = posun(vlakna); pr = posun(pruhy); si = posun(siroke); la = posun(lano); dy = posun(dych)
+    # base: from near-black teal to pinkish grey, by fibres and broad belts
+    t = np.clip(.40+.105*fl+.15*pr+.15*si+.46*(g-.5)+.24*(g2-.5),0,1)[...,None]
+    tma, stred, svet = np.array([30,36,37.]), np.array([82,76,73.]), np.array([172,132,114.])
+    rgb = np.where(t<.5, tma+(stred-tma)*(t*2), stred+(svet-stred)*(t*2-1))
+    los = np.array([196,137,109.])*(.70+.26*g[...,None]+.20*g2[...,None]+.045*fl[...,None])
+    rgb = rgb+(np.array([150,104,86.])-rgb)*(np.clip(dy*(.30+.12*fl+.9*(g-.5)),0,.6)[...,None])
+    rgb = rgb+(los-rgb)*(np.clip(la*1.35-.50*(g2<.24)-.45*(g<.16)-.12*(fl<-.6),0,1)[...,None]*.88)
+    rgb = _hot(rgb,.45)
+    return rgb, 26+26*(1-t[...,0])+10*g2, 88
 
 def bahama_blue_zrno(rng):
     bend=flow(rng,4,3,Y,X); v=Y+.010*bend+.0050*flow(rng,18,13,Y,X)+.0017*flow(rng,64,46,Y,X); u=X+.008*flow(rng,3,4,Y,X)+.0045*flow(rng,20,15,Y,X)

@@ -117,8 +117,12 @@ export function build(parts,{stones,coverFace,scale=1}){
   const group=new T.Group();
   for(const part of parts){
     if(part.druh==='strk'){group.add(gravel(part));continue;}
-    const metal=metals[part.kamen];
-    const material=metal?new T.MeshStandardMaterial(metal):grounded(stones(part.kamen,!part.lesk,part.svetlost??0),part);
+    // A white inlay in a pale stone and a strip of the very same granite would vanish: both change to a dark stone colour,
+    // as a mason would do it. `naSvetlom` names the granite a strip takes then; true darkens a tooled field instead.
+    const pale=(stones(part.naTele?'hlavny':'stela',false,0).userData.luma??0)>.45;
+    const own=pale&&typeof part.naSvetlom==='string'?part.naSvetlom:part.kamen;
+    const metal=pale&&part.kamen==='biela'?{color:0x2b2a29,metalness:0,roughness:.7}:metals[own];
+    const material=metal?new T.MeshStandardMaterial(metal):grounded(stones(own,!part.lesk,pale&&part.naSvetlom!=null&&!part.lesk?-.48:part.svetlost??0),part);
     const mesh=new T.Mesh(solid(part.siet,part.zlom,scale),[material,material]);
     if(part.poz)mesh.position.fromArray(part.poz).multiplyScalar(scale);
     if(part.rx)mesh.rotation.x=part.rx;

@@ -808,6 +808,7 @@ html.slant-ui.plus:root :is(#product,#cover,#profile).cards label,html.slant-ui.
   html.slant-ui.own-models .scene-caption strong{width:max-content;max-width:100%;margin-top:6px;padding:9px 40px 11px 34px;background:#000;clip-path:polygon(26px 0,100% 0,calc(100% - 26px) 100%,0 100%);font-size:clamp(24px,2.2vw,38px);text-transform:uppercase;letter-spacing:0}
   html.slant-ui.own-models .scene-caption span{padding-left:26px}
 }
+html.slant-ui.plus:root #sample-order button{border-radius:0}
 html.slant-ui.plus:root .viewer .camera .tools,html.slant-ui.plus:root .viewer .camera .tools button{border-radius:0}
 @media(max-width:760px){html.slant-ui.own-models.large-gallery.plus:root .choosing-model #profile.cards label:has(:checked){background:var(--buttonFill)!important}
   html.slant-ui.own-models.large-gallery.plus:root .choosing-model #profile.cards label:not(:has(:checked)),html.slant-ui.own-models.large-gallery.plus:root .choosing-model #profile.cards label:not(:has(:checked)) span{background:#fff!important}}

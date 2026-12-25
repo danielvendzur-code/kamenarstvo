@@ -444,7 +444,7 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
   }
   function change(next,newModel,newStone){
     snapshot();keepPrograms();
-    const typeChanged=selection.type!==next.type,reshaped=newModel.diely&&newModel.diely!==model.diely;
+    const typeChanged=selection.type!==next.type,reshaped=newModel.diely!==model.diely||newModel.diely&&next.cover!==selection.cover;
     selection={...next};model=newModel;stone=newStone;
     odstran(decoration);decoration=null;
     const previous=monument;
@@ -475,7 +475,7 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     }
     contact.scale.set(next.type==='pamatna'?.76:model.sirka,next.type==='pamatna'?.09:model.dlzka/2,1);
     renderer.shadowMap.needsUpdate=true;
-    if(typeChanged)view('angle');else if(reshaped&&preset)view(preset);
+    if(typeChanged)view(model.diely&&preset||'angle');else if(reshaped&&preset)view(preset);
     if(design)decorate(design);
     draw();reveal();invalidate();
   }
