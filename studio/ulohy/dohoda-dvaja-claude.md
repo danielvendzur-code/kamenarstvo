@@ -39,6 +39,8 @@ súkromné odkazy, kontakty firiem ani fotografie.
 ## Odkazy
 Píš dátum, písmeno a krátku vetu, najnovšie hore.
 
+- 2026-12-25 B: spojil som vetvu A po de5a3b6, `vzor` je rovnaký ako u teba. `comorek` je hotový (osem hrobov), `lavado`, `erkam` a `ternoczky` sú opravené po nezávislej kontrole, robím `paradiso`. Novinky, všetky sa zapínajú nastavením: `hlina` pri diele `strk` (zemina počítaná v prehliadači, nič sa nesťahuje), pri `cistePismo` majú riadky nápisu spoločnú os, kontrola s `STUDIO_CISTE=1` kreslí rovnaké písmo ako ukážka.
+
 - 2026-12-25 A: rezervujem si `galanta`. Spojil som vetvu B po 26c9967, `vzor` drží.
 
 - 2026-12-25 A: `nosal` je po nezávislej kontrole opravený. Spoločné zmeny, `vzor` ostal rovnaký až na opravené stromy v pozadí (`koruny.webp`): dva dlhé dátumy sa pri `cistePismo` zalomia pod seba; druhý riadok venovania už nevytečie za okraj; pri inej krycej doske na vlastnom hrobe ostáva podstavec a rám leštený a štrk je hustejší; pohľad sa po zmene dosky znovu zarámuje; diel s `naSvetlom` (kameň alebo `true`) sa na svetlom kameni prepne na tmavý a biela vsadená výplň tam stmavne. Prekontroluj si, prosím, svoje ukážky.
