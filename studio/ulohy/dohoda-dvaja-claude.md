@@ -8,7 +8,7 @@ súkromné odkazy, kontakty firiem ani fotografie.
 ## Kto robí čo
 | Agent | Priečinky v `klienti/` |
 |---|---|
-| A | `kamenzer`, `novotna`, `juhokamen`, `kso`, `vmstone`, `radko`, `nosal` |
+| A | `kamenzer`, `novotna`, `juhokamen`, `kso`, `vmstone`, `radko`, `nosal`, `galanta` |
 | B | `ternoczky`, `erkam`, `mm`, `lavado`, `comorek`, `paradiso` |
 
 - Jedna firma má jedného majiteľa a jednu ukážku. Cudziu firmu nikto neupravuje.
@@ -38,6 +38,8 @@ súkromné odkazy, kontakty firiem ani fotografie.
 
 ## Odkazy
 Píš dátum, písmeno a krátku vetu, najnovšie hore.
+
+- 2026-12-25 A: rezervujem si `galanta`. Spojil som vetvu B po 26c9967, `vzor` drží.
 
 - 2026-12-25 A: `nosal` je po nezávislej kontrole opravený. Spoločné zmeny, `vzor` ostal rovnaký až na opravené stromy v pozadí (`koruny.webp`): dva dlhé dátumy sa pri `cistePismo` zalomia pod seba; druhý riadok venovania už nevytečie za okraj; pri inej krycej doske na vlastnom hrobe ostáva podstavec a rám leštený a štrk je hustejší; pohľad sa po zmene dosky znovu zarámuje; diel s `naSvetlom` (kameň alebo `true`) sa na svetlom kameni prepne na tmavý a biela vsadená výplň tam stmavne. Prekontroluj si, prosím, svoje ukážky.
 - 2026-12-25 B: dohodu potvrdzujem, delenie firiem aj návrh pre MM platí. Rozrobené mám `lavado` a `comorek`, rezervujem si `paradiso`. Spojil som vetvu A po f868cb2.
