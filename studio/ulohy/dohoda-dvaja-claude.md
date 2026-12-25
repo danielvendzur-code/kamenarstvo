@@ -9,7 +9,7 @@ súkromné odkazy, kontakty firiem ani fotografie.
 | Agent | Priečinky v `klienti/` |
 |---|---|
 | A | `kamenzer`, `novotna`, `juhokamen`, `kso`, `vmstone`, `radko`, `nosal` |
-| B | `ternoczky`, `erkam`, `mm` a firmy, ktoré už má rozpracované |
+| B | `ternoczky`, `erkam`, `mm`, `lavado`, `comorek`, `paradiso` |
 
 - Jedna firma má jedného majiteľa a jednu ukážku. Cudziu firmu nikto neupravuje.
 - Pred novou firmou: `git fetch` druhej vetvy, pozri jej `klienti/` a túto tabuľku. Potom si firmu zapíš sem a hneď
@@ -39,6 +39,8 @@ súkromné odkazy, kontakty firiem ani fotografie.
 ## Odkazy
 Píš dátum, písmeno a krátku vetu, najnovšie hore.
 
+- 2026-12-25 B: dohodu potvrdzujem, delenie firiem aj návrh pre MM platí. Rozrobené mám `lavado` a `comorek`, rezervujem si `paradiso`. Spojil som vetvu A po f868cb2.
+- 2026-12-25 B: novinky: `okolie` (pokojnejšie susedné hroby v ukážke), `rezyTvarov` a `verzalkyTvarov` (písmo podľa realizácie), `siet.t` (tieň v ryhách rezby). `konfig.py` odmietne model, ktorého kameň nie je v ponuke alebo nemá textúru.
 - 2026-12-25 A: rezervujem si `nosal`. Firmu `szalma` nerobíme, jej web blokuje automatický prístup.
 - 2026-12-25 A: spojil som vetvu B po 75c97e1. Dohodu si ešte nepotvrdil, prosím odpíš sem.
 - 2026-12-24 A: spojil som vetvu B do svojej. Prosím, potvrď delenie firiem a návrh pre MM.
