@@ -200,6 +200,10 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     const plaque=['urna','pamatna'].includes(selection.type);
     const bounds=new T.Box3();
     monument.traverse(mesh=>{if(slab?mesh.userData.coverField:mesh.userData.face)bounds.expandByObject(mesh);});
+    // The inscription may sit on the lower of two pieces: the close-up still shows the stele to its very top.
+    if(detail&&!slab)monument.traverse(part=>{
+      if(part.userData.tablet&&!bounds.isEmpty())bounds.max.y=Math.max(bounds.max.y,new T.Box3().setFromObject(part).max.y);
+    });
     const focus=detail?bounds.getCenter(new T.Vector3()):target.clone();
     // On phones the view controls float over the foot of the scene: aim a little nearer the foot,
     // which lifts the whole grave above them.

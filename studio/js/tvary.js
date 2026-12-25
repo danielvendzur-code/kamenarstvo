@@ -416,6 +416,7 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
   function addMeasuredTablet(bottom,z,place={}){
     const {diely,lice,hrubka,vyska}=model.diely.stela,scale=place.mierka??tabletSize(model,type,shape).height/vyska;
     const stela=build(diely,{stones:granite,coverFace:makeCoverFace,scale});
+    stela.userData.tablet=!model.diely.stela.lezi;
     // Local z runs from the back (0) to the face, as on every other stele.
     stela.position.set(place.x??0,bottom,place.z!=null?place.z-hrubka*scale:z-hrubka*scale/2);
     const face=stela.children.find((mesh,i)=>diely[i].lice)??stela.children[0];

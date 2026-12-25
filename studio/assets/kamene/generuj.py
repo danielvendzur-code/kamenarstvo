@@ -1685,12 +1685,12 @@ def labrador_iskry(rng):
 
 def cervena_plamenna(rng):
     # Red migmatite of a photographed grave: wine and brick feldspar drawn into long tongues, black biotite wisps between them, grain visible everywhere.
-    u=_uhol(rng,.10,((95,.34),(34,.13))); g=crystals(rng,620,X,Y,.6); f=crystals(rng,1000,X,Y,.5)
-    u=u+.22*flow(rng,14,14,Y,X)[::2,::2]; s=_pole(rng,u,15,26,3.6); p=_pole(rng,u,5,18,2.8); v=_pole(rng,u,1.4,9,1.6); hr=flow(rng,3,3,Y,X)
-    t=np.clip(.40+.135*s+.105*p+.065*v+.62*(g-.5)+.30*(f-.5)+.05*hr,0,1)
-    rgb=np.where(t[...,None]<.5,lerp([42,25,24],[104,44,36],np.clip(t*2,0,1)),lerp([104,44,36],[172,82,60],np.clip(t*2-1,0,1)))
-    w=_pole(rng,u+.10,3.0,22,2.4); on=np.clip(.45-.45*s,0,1); rgb=blend(rgb,np.clip((w-.75)*.9+1.3*(g-.5),0,1)*(.30+.55*on),[28,24,27])
-    rgb=blend(rgb,np.clip((f-.93)*16,0,1)*np.clip(.4+.4*s,0,1)*.5,[190,124,100])
+    u=_uhol(rng,.10,((130,.17),(40,.06))); g=crystals(rng,560,X,Y,.6); f=crystals(rng,940,X,Y,.5)
+    s=_pole(rng,u,11,30,3.4); p=_pole(rng,u,3.6,20,2.6); v=_pole(rng,u,1.1,10,1.5)
+    t=np.clip(.45+.085*s+.075*p+.06*v+.85*(g-.5)+.50*(f-.5),0,1)
+    rgb=np.where(t[...,None]<.5,lerp([44,30,28],[108,57,46],np.clip(t*2,0,1)),lerp([108,57,46],[176,108,86],np.clip(t*2-1,0,1)))
+    w=_pole(rng,u+.05,4.5,34,3.0); q=_pole(rng,u-.04,1.5,24,2.0); slate=np.clip(w*.95-.70+.9*(g-.5),0,1)+.65*np.clip(q*.9-.75+1.0*(g-.5),0,1)
+    rgb=blend(rgb,np.clip(slate,0,.92),lerp([32,30,34],[78,72,76],f))
     return _hot(rgb,.45),84+14*(f-.5),88,(700,700)
 
 def modra_ihlicova(rng):
@@ -1727,8 +1727,8 @@ def kashmir_kvapkova(rng):
     a=_pole(rng,u,3.0,20,2.6); c=_pole(rng,u,12,34,4.0); q=_pole(rng,u,1.6,12,2.0); cl=flow(rng,5,4,Y,X)
     t=np.clip(.55+.07*a+.04*c+.62*(g-.5)+.36*(f-.5)+.07*q,0,1); rgb=lerp([112,111,107],[218,214,203],t)
     rgb=blend(rgb,np.clip(.25+.45*cl+.2*c,0,1)*.30,[206,190,156])
-    u=u+.4*flow(rng,40,40,Y,X)[::2,::2]; d=_pole(rng,u,1.5,3,1.4); drop=np.clip((d-1.75+.40*np.clip(c,-1,1.5)+1.7*(g-.5)+.6*(m-.5))*1.5,0,1); rgb=blend(rgb,drop*(.55+.5*f),[54,47,46])
-    d2=_pole(rng,u,.8,3,1.2); rgb=blend(rgb,np.clip((d2-1.75+.35*c)*2.4,0,1)*.72,[70,60,58])
+    u=u+.4*flow(rng,40,40,Y,X)[::2,::2]; d=_pole(rng,u,1.5,3,1.4); drop=np.clip((d-1.38+.40*np.clip(c,-1,1.5)+1.7*(g-.5)+.6*(m-.5))*1.5,0,1); rgb=blend(rgb,drop*(.55+.5*f),[54,47,46])
+    d2=_pole(rng,u,.8,3,1.2); rgb=blend(rgb,np.clip((d2-1.45+.35*c)*2.4,0,1)*.72,[70,60,58])
     return _hot(rgb,.5),92+14*(f-.5),88,(700,700)
 
 RECIPES = {

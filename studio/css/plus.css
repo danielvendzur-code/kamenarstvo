@@ -660,6 +660,9 @@ html.plus.client-preview #product input[value="detsky"] + img{content:var(--typ-
 /* A firm whose website runs on one single-weight typeface keeps it through the whole configurator. */
 html.single-weight{font-synthesis:none}
 html.single-weight.plus.collection :is(#step-title,#review,.firm-nav a){font-family:var(--d-head)}
+/* Headings in a true italic: menu and titles follow the firm's website. */
+html.firm-italic.plus.collection :is(#step-title,#review,.firm-nav a){font-family:var(--d-head)}
+html.firm-italic.plus.collection :is(#review,.firm-nav a){font-size:15px}
 /* A firm with a serif for headings only: titles follow it, the interface text stays plain. */
 html.firm-head.plus.collection #step-title{font-family:var(--d-head);font-weight:400}
 html.firm-sans.plus.collection :is(#step-title,#review,.firm-nav a){font-family:var(--d-head)}

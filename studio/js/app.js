@@ -60,10 +60,11 @@ async function start(){
     const root=document.documentElement.style,round=Number(tema.zaoblenie)||0,r=round<=4?0:Math.min(Math.round(round*.7),10);
     root.setProperty('--d-r',r+'px');
     root.setProperty('--d-br',parseFloat(tema.buttonRadius)>=20?'999px':r+'px');
-    root.setProperty('--d-serif',['Playfair','Cinzel','Marcellus','Georgia'].includes(tema.pismoNadpis)?tema.pismoNadpis:'Cormorant');
+    root.setProperty('--d-serif',['Playfair','Cinzel','Marcellus','Georgia','MerriweatherItalic'].includes(tema.pismoNadpis)?tema.pismoNadpis:'Cormorant');
     // A typeface with a single weight is never thickened by the browser; it also carries the collection's titles.
     if(tema.pismoNadpis==='Marcellus')document.documentElement.classList.add('single-weight');
     if(ukazka?.siete&&tema.pismoNadpis==='Cormorant')document.documentElement.classList.add('firm-cormorant');
+    if(tema.pismoNadpis==='MerriweatherItalic')document.documentElement.classList.add('firm-italic');
     if(tema.pismoNadpis==='Georgia')document.documentElement.classList.add('firm-head');
     // The header and titles may take the typeface of the firm's website, and its logo more room.
     if(tema.hlavickaPismo)document.documentElement.classList.add('firm-type');
@@ -475,7 +476,9 @@ async function start(){
     };
     ownCaption=()=>{
       const own=realization(profile.value,product.value);
-      kicker.textContent=own&&(cover.value!=='realizacia'||!photographed())?t.afterOwnWork:t.ownWork;
+      // A firm that numbers its works on its website finds the same number here.
+      const number=ukazka?.oznacenia?.[profile.value];
+      kicker.textContent=own&&(cover.value!=='realizacia'||!photographed())?t.afterOwnWork:t.ownWork+(number?' · '+number:'');
     };
     plate=document.createElement('strong');caption.append(kicker,plate);el('viewport').after(caption);
   }
