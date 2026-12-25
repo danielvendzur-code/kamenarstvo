@@ -50,7 +50,15 @@ function engraving(mesh,lines,font,finish,anisotropy,resolution,field=mesh.userD
     return [[first,y-size*.27,size*.48,center,span],[second,y+size*.27,size*.48,center,span]];
   });
   // A field whose outline ends above the last row (a second verse line on a shallow slab) draws all its rows a little closer.
-  const foot=mesh.userData.face?.contour?Math.min(...mesh.userData.face.contour.map(p=>p.y)):0;
+  // The foot is where the outline is at least a third of its full width: below that no line stays legible.
+  let foot=0;
+  const contour=mesh.userData.face?.contour;
+  if(contour){
+    const ys=contour.map(p=>p.y),low=Math.min(...ys),rise=Math.max(...ys)-low;
+    const widths=Array.from({length:40},(_,i)=>{const y=low+rise*(i+.5)/40,[a,b]=fitColumn(contour,y,y,left,right);return [y,b-a];});
+    const full=Math.max(...widths.map(([,v])=>v));
+    foot=widths.find(([,v])=>v>full/3)[0]-rise/80;
+  }
   const lowest=Math.max(0,...rows.filter(([text])=>text).map(([,y,size])=>y+size*.66+3/(band*mask.height)));
   const closer=foot>0?Math.min(1,((1-top-foot/h)/band-.004)/lowest):1;
   for(const [text,row,letter,center,span] of rows){
@@ -70,7 +78,13 @@ function engraving(mesh,lines,font,finish,anisotropy,resolution,field=mesh.userD
     }
     px*=Math.min(1,available*.82/Math.max(metrics.width,metrics.actualBoundingBoxLeft+metrics.actualBoundingBoxRight,1));
     rowSize.set(y,Math.min(rowSize.get(y)??px,px));
-    layout.push({text,x,y});
+    layout.push({text,x,y,verse:letter===.084&&row>=.78,available});
+  }
+  // The two lines of a verse read as one text: one letter height and one axis, those of the narrower line.
+  const verse=layout.filter(l=>l.verse);
+  if(verse.length===2&&verse[0].y!==verse[1].y){
+    const px=Math.min(...verse.map(l=>rowSize.get(l.y))),axis=verse.reduce((a,b)=>a.available<=b.available?a:b).x;
+    for(const l of verse){rowSize.set(l.y,px);l.x=axis;}
   }
   for(const {text,x,y} of layout){
     const px=rowSize.get(y);
@@ -244,7 +258,7 @@ export function personalizuj(monument,state,selection,model,aniso,resolution,sto
       const soloLeaf=book&&!double&&!separate;
       const [verseCenter,verseSpan]=columns?column(1):soloLeaf?[.5,1]:[sharedCenter,sharedSpan];
       state.epitaph.split(/\r?\n/).slice(0,2).forEach((line,i)=>lettering.push(
-        [line,soloLeaf&&!onLeaf(nameAt,index,0)?.44+i*.14:.78+i*.10,soloLeaf?.12:.084,verseCenter,verseSpan]));
+        [line,soloLeaf&&!onLeaf(nameAt,index,0)?.44+i*.14:.78+i*.088,soloLeaf?.12:.084,verseCenter,verseSpan]));
     }
     if(field.siroke){
       // A low, wide block (a plinth that carries the text) reads as rows: name and verse left, dates right.
