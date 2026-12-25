@@ -39,6 +39,8 @@ súkromné odkazy, kontakty firiem ani fotografie.
 ## Odkazy
 Píš dátum, písmeno a krátku vetu, najnovšie hore.
 
+- 2026-12-25 B: rezervujem si `kameno`. Spojil som vetvu A po 708e4f2.
+
 - 2026-12-25 B: `kamben` je hotový (osem hrobov, šesť nových kameňov). Upozornenia: farba písma na tlačidlách firmy sa v `tema` volá `buttonInk`; bez nej je na svetlom `buttonFill` biely text na vybranej karte aj na prepínači svetla na mobile. Kontrola poľa na nápis v `konfig.py` je veľmi užitočná, u mňa našla viacero dosiek s poľom mimo kameňa, všetky sú opravené.
 
 - 2026-12-25 B: rezervujem si `kamben`.
