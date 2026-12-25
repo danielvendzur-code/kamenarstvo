@@ -111,8 +111,14 @@ STONES = {
     'striebrena-latka': None,
     'bronzova-patina': None,
     'bahama-stiepana': None,
+    'labrador-iskry': None,
+    'cervena-plamenna': None,
+    'modra-ihlicova': None,
+    'zelena-supinova': None,
+    'siva-nitkova': None,
+    'kashmir-kvapkova': None,
 }
-SEEDS = {'siva-vlnita': 3948, 'hneda-virova': 3944, 'zlata-zrnita': 3945, 'siva-vlnena': 3946, 'fialovosiva-vlnena': 3947, 'viscount-vlnity': 5120, 'orion-luna': 4140, 'zlatenie-luna': 4141, 'multicolor-luk': 4150, 'modra-hodvabna': 5203, 'paradiso-ruzove': 5230, 'multicolor-oka': 5301, 'paradiso-vlakna': 5311, 'paradiso-zrno': 5312, 'multicolor-temny': 5321, 'zelenosiva-tecuca': 6102, 'siva-teplohneda': 6103, 'lom-biely': 6104, 'zlato-tepane': 6105, 'modra-svrnita': 6101, 'orion-hnedy': 5331, 'vanga-jemna': 3933, 'vizag-modra': 3934, 'vlaknita-sivozelena': 3935, 'aurora-tmava': 3936, 'slonovina-hneda': 3937, 'viscont-kresba': 3938, 'impala-tmava': 3939, 'zelena-chumacova': 3940, 'viscont-zrnity': 3941, 'fialova-iskrena': 3942, 'juparana-vlnita': 3943, 'multicolor-oblaky': 6110, 'himalaya-prudy': 7201, 'lom-modrocierny': 7202, 'impala-portal': 7203, 'biela-zilkovana': 7001, 'olive-verde-zrno': 7101, 'galaxy-jemna': 7103, 'piesok-sivy': 7204, 'viscont-prudy': 7002, 'paradiso-viry': 5343, 'siva-jemna-sol': 5344, 'himalaya-zrnita': 7301, 'assoluto-zrnity': 7302, 'modra-zrnita': 5341, 'paradiso-pruhy': 5342, 'bahama-blue-zrno': 7110, 'vanga-zrnita': 7501, 'bahama-strom': 7801, 'bahama-oblaky': 7803, 'klad-zrnity': 7804, 'modra-patina': 7805, 'kora-siva': 7802, 'striebrena-latka': 7402, 'bronzova-patina': 7403, 'bahama-stiepana': 7404, 'aurora-povrazy': 3949}
+SEEDS = {'siva-vlnita': 3948, 'hneda-virova': 3944, 'zlata-zrnita': 3945, 'siva-vlnena': 3946, 'fialovosiva-vlnena': 3947, 'viscount-vlnity': 5120, 'orion-luna': 4140, 'zlatenie-luna': 4141, 'multicolor-luk': 4150, 'modra-hodvabna': 5203, 'paradiso-ruzove': 5230, 'multicolor-oka': 5301, 'paradiso-vlakna': 5311, 'paradiso-zrno': 5312, 'multicolor-temny': 5321, 'zelenosiva-tecuca': 6102, 'siva-teplohneda': 6103, 'lom-biely': 6104, 'zlato-tepane': 6105, 'modra-svrnita': 6101, 'orion-hnedy': 5331, 'vanga-jemna': 3933, 'vizag-modra': 3934, 'vlaknita-sivozelena': 3935, 'aurora-tmava': 3936, 'slonovina-hneda': 3937, 'viscont-kresba': 3938, 'impala-tmava': 3939, 'zelena-chumacova': 3940, 'viscont-zrnity': 3941, 'fialova-iskrena': 3942, 'juparana-vlnita': 3943, 'multicolor-oblaky': 6110, 'himalaya-prudy': 7201, 'lom-modrocierny': 7202, 'impala-portal': 7203, 'biela-zilkovana': 7001, 'olive-verde-zrno': 7101, 'galaxy-jemna': 7103, 'piesok-sivy': 7204, 'viscont-prudy': 7002, 'paradiso-viry': 5343, 'siva-jemna-sol': 5344, 'himalaya-zrnita': 7301, 'assoluto-zrnity': 7302, 'modra-zrnita': 5341, 'paradiso-pruhy': 5342, 'bahama-blue-zrno': 7110, 'vanga-zrnita': 7501, 'bahama-strom': 7801, 'bahama-oblaky': 7803, 'klad-zrnity': 7804, 'modra-patina': 7805, 'kora-siva': 7802, 'striebrena-latka': 7402, 'bronzova-patina': 7403, 'bahama-stiepana': 7404, 'aurora-povrazy': 3949, 'labrador-iskry': 3950, 'cervena-plamenna': 3951, 'modra-ihlicova': 3952, 'zelena-supinova': 3953, 'siva-nitkova': 3954, 'kashmir-kvapkova': 3955}
 FIRST = list(STONES)[:6]
 
 def noise(rng, rows, cols, y, x):
@@ -1654,7 +1660,84 @@ def bahama_stiepana(rng):
     spark=np.clip((pick-.93+.045*cl)*22,0,1)*(.45+.55*tone); rgb=blend(rgb,spark*.9,[206,212,214])
     return np.stack([gaussian_filter(rgb[...,c],.4,mode='wrap') for c in range(3)],-1),120+50*(fine-.5),86,(700,700)
 
+def _pole(rng, uhol, sirka, kroky, krok):
+    """Normalised flow-drawn field, 1024 px, upsampled to the tile: `sirka` is the thread width, `kroky*krok` half its length."""
+    n = uhol.shape[0]; a = _strhnute(gaussian_filter(rng.standard_normal((n,n)).astype('f'),sirka,mode='wrap'),uhol,kroky,krok)
+    a = (a-a.mean())/a.std(); return map_coordinates(a,[Y*n,X*n],order=1,mode='grid-wrap')
+
+def _uhol(rng, stred, vlny):
+    a = np.zeros((1024,1024),'f')+stred
+    for sirka, sila in vlny:
+        p = gaussian_filter(rng.standard_normal((1024,1024)).astype('f'),sirka,mode='wrap'); a += sila*(p-p.mean())/p.std()
+    return a
+
+def labrador_iskry(rng):
+    # Labrador polished almost black: soft charcoal feldspar 1-2 cm across, and thin blue-white cleavage glints of all sizes sown over it.
+    big,_=cells(rng,120,(1.15,1),256); a,b=per_cell(rng,big,2); mid,_=cells(rng,330,(1.3,1)); c,d=per_cell(rng,mid,2); fine=crystals(rng,900,X,Y,.5)
+    a=gaussian_filter(a,1.6,mode='wrap'); t=np.clip(.20+.34*(a-.5)+.36*(c-.5)+.26*(fine-.5),0,1)
+    rgb=lerp([13,16,19],[62,72,80],t)
+    # A glint is one cleavage plane: a slim, straight-edged flake; its colour depends on how the plane is turned.
+    small,_=cells(rng,250,(1,2.1)); e,h=per_cell(rng,small,2); tiny,_=cells(rng,470,(1.7,1)); k,m=per_cell(rng,tiny,2); shard,_=cells(rng,640,(1,1.3)); q,=per_cell(rng,shard,1)
+    cl=.022*flow(rng,14,12,Y,X)
+    g=np.clip((e-.948+cl)*40,0,1)*np.clip((q-.25)*4,0,1); rgb=blend(rgb,g*(.42+.5*h),[150,178,200]); rgb=blend(rgb,g*(h>.62)*.55,[222,234,240])
+    g=np.clip((k-.955+cl)*40,0,1); rgb=blend(rgb,g*(.30+.6*m),[142,164,182]); rgb=blend(rgb,np.clip((d-.90)*9,0,1)*.42,[62,92,122])
+    return _hot(rgb,.5),70+14*(fine-.5),88,(700,700)
+
+def cervena_plamenna(rng):
+    # Red migmatite of a photographed grave: wine and brick feldspar drawn into long tongues, black biotite wisps between them, grain visible everywhere.
+    u=_uhol(rng,.10,((95,.34),(34,.13))); g=crystals(rng,620,X,Y,.6); f=crystals(rng,1000,X,Y,.5)
+    u=u+.22*flow(rng,14,14,Y,X)[::2,::2]; s=_pole(rng,u,15,26,3.6); p=_pole(rng,u,5,18,2.8); v=_pole(rng,u,1.4,9,1.6); hr=flow(rng,3,3,Y,X)
+    t=np.clip(.40+.135*s+.105*p+.065*v+.62*(g-.5)+.30*(f-.5)+.05*hr,0,1)
+    rgb=np.where(t[...,None]<.5,lerp([42,25,24],[104,44,36],np.clip(t*2,0,1)),lerp([104,44,36],[172,82,60],np.clip(t*2-1,0,1)))
+    w=_pole(rng,u+.10,3.0,22,2.4); on=np.clip(.45-.45*s,0,1); rgb=blend(rgb,np.clip((w-.75)*.9+1.3*(g-.5),0,1)*(.30+.55*on),[28,24,27])
+    rgb=blend(rgb,np.clip((f-.93)*16,0,1)*np.clip(.4+.4*s,0,1)*.5,[190,124,100])
+    return _hot(rgb,.45),84+14*(f-.5),88,(700,700)
+
+def modra_ihlicova(rng):
+    # Bahama-like gneiss: lavender-grey ground of short pale needles that turn together in slow curves, dark mica threads between them.
+    u=_uhol(rng,.75,((70,.50),(26,.22))); g=crystals(rng,760,X,Y,.55); f=crystals(rng,1050,X,Y,.45)
+    u=u+.35*flow(rng,40,40,Y,X)[::2,::2]; a=_pole(rng,u,.55,4,1.1); b=_pole(rng,u,.9,7,1.3); c=_pole(rng,u,6,12,3.0)
+    t=np.clip(.47+.150*a+.105*b+.035*c+.30*(g-.5)+.22*(f-.5),0,1)
+    rgb=np.where(t[...,None]<.5,lerp([44,43,54],[101,101,117],np.clip(t*2,0,1)),lerp([101,101,117],[186,187,204],np.clip(t*2-1,0,1)))
+    return _hot(rgb,.45),92+14*(f-.5),88,(700,700)
+
+def zelena_supinova(rng):
+    # Olive green gneiss: dark bottle-green ground with ragged flakes of pale grey-green feldspar 1-3 cm across, wide dark joints.
+    x,y=X+.0022*flow(rng,80,80,Y,X)+.0012*flow(rng,200,200,Y,X),Y+.0022*flow(rng,80,80,Y,X)+.0012*flow(rng,200,200,Y,X)
+    big,_=cells(rng,150,(1.2,1),300); a,b=per_cell(rng,big,2); a=at(a,x,y); b=at(b,x,y); g=crystals(rng,520,X,Y,.6); f=crystals(rng,900,X,Y,.5); m=crystals(rng,230,x,y,.9)
+    u=_uhol(rng,.35,((60,.45),(24,.25))); th=_pole(rng,u,.9,6,1.4); cl=flow(rng,9,8,Y,X)
+    flake=np.clip((a-.40+.07*cl+.55*(m-.5)+.10*th)*2.0,0,1)
+    t=np.clip(.27+.27*flake+.52*(g-.5)+.34*(f-.5)+.065*th+.10*(b-.5),0,1)
+    rgb=np.where(t[...,None]<.5,lerp([27,32,29],[86,94,84],np.clip(t*2,0,1)),lerp([86,94,84],[164,170,156],np.clip(t*2-1,0,1)))
+    rgb=blend(rgb,np.clip((-th-.9)*.8,0,1)*.45,[22,28,26])
+    return _hot(rgb,.45),90+14*(f-.5),88,(700,700)
+
+def siva_nitkova(rng):
+    # Warm grey gneiss cut along its foliation: thin parallel threads, a few cm long, grey, taupe and near-black, almost straight.
+    u=_uhol(rng,.0,((100,.13),(36,.07))); g=crystals(rng,760,X,Y,.55); f=crystals(rng,1050,X,Y,.45)
+    u=u+.16*flow(rng,30,30,Y,X)[::2,::2]; a=_pole(rng,u,.6,8,1.4); b=_pole(rng,u,.9,16,1.7); c=_pole(rng,u,7,30,4.0); w=_pole(rng,u,1.4,16,2.0)
+    t=np.clip(.40+.125*a+.080*b+.030*c+.32*(g-.5)+.22*(f-.5),0,1)
+    rgb=np.where(t[...,None]<.5,lerp([43,40,41],[107,101,99],np.clip(t*2,0,1)),lerp([107,101,99],[181,173,166],np.clip(t*2-1,0,1)))
+    rgb=blend(rgb,np.clip((w-.5)*.6,0,1)*.36,[140,116,92])
+    return _hot(rgb,.45),92+14*(f-.5),88,(700,700)
+
+def kashmir_kvapkova(rng):
+    # Kashmir White: milky feldspar with a cream breath, smoky quartz drawn along the stone and dark garnet-biotite drops strung in rows.
+    u=_uhol(rng,.25,((90,.25),(30,.14))); g=crystals(rng,480,X,Y,.7); f=crystals(rng,900,X,Y,.5); m=crystals(rng,300,X,Y,.9)
+    a=_pole(rng,u,3.0,20,2.6); c=_pole(rng,u,12,34,4.0); q=_pole(rng,u,1.6,12,2.0); cl=flow(rng,5,4,Y,X)
+    t=np.clip(.55+.07*a+.04*c+.62*(g-.5)+.36*(f-.5)+.07*q,0,1); rgb=lerp([112,111,107],[218,214,203],t)
+    rgb=blend(rgb,np.clip(.25+.45*cl+.2*c,0,1)*.30,[206,190,156])
+    u=u+.4*flow(rng,40,40,Y,X)[::2,::2]; d=_pole(rng,u,1.5,3,1.4); drop=np.clip((d-1.75+.40*np.clip(c,-1,1.5)+1.7*(g-.5)+.6*(m-.5))*1.5,0,1); rgb=blend(rgb,drop*(.55+.5*f),[54,47,46])
+    d2=_pole(rng,u,.8,3,1.2); rgb=blend(rgb,np.clip((d2-1.75+.35*c)*2.4,0,1)*.72,[70,60,58])
+    return _hot(rgb,.5),92+14*(f-.5),88,(700,700)
+
 RECIPES = {
+    'labrador-iskry': labrador_iskry,
+    'cervena-plamenna': cervena_plamenna,
+    'modra-ihlicova': modra_ihlicova,
+    'zelena-supinova': zelena_supinova,
+    'siva-nitkova': siva_nitkova,
+    'kashmir-kvapkova': kashmir_kvapkova,
     'bahama-stiepana': bahama_stiepana,
     'bronzova-patina': bronzova_patina,
     'striebrena-latka': striebrena_latka,
