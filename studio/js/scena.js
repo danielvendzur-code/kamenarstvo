@@ -206,6 +206,11 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     if(detail&&!slab)monument.traverse(part=>{
       if(part.userData.tablet&&!bounds.isEmpty())bounds.max.y=Math.max(bounds.max.y,new T.Box3().setFromObject(part).max.y);
     });
+    // A stele of two pieces that belong together (`cela`: a pillar with the cross beside the tablet) is shown whole.
+    if(detail&&!slab)monument.traverse(part=>{
+      if(!part.userData.tablet||!part.children.some(mesh=>mesh.userData.face?.cela))return;
+      const whole=new T.Box3().setFromObject(part);bounds.min.x=Math.min(bounds.min.x,whole.min.x);bounds.max.x=Math.max(bounds.max.x,whole.max.x);
+    });
     // A long, low stele with its lettering at one end (steps sweeping up to a tablet) is shown at that end.
     if(detail&&!slab&&bounds.max.x-bounds.min.x>2.2*(bounds.max.y-bounds.min.y))monument.traverse(mesh=>{
       const field=mesh.userData.face,wide=field&&field.right-field.left;

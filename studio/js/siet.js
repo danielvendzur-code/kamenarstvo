@@ -55,7 +55,8 @@ export function solid(pack,crease=32,scale=1){
   return geometry;
 }
 
-const metals={zlato:{color:0xc49a4a,metalness:.72,roughness:.34},striebro:{color:0xc4c8ca,metalness:.6,roughness:.36},
+// `sklo` and `plamen`: the milky pane of a stone lantern and the small flame behind it.
+const metals={sklo:{color:0x7f9096,metalness:0,roughness:.14,emissive:0x3a484d,emissiveIntensity:.4},plamen:{color:0xffc27a,metalness:0,roughness:.6,emissive:0xff9d3c,emissiveIntensity:1.1},zlato:{color:0xc49a4a,metalness:.72,roughness:.34},striebro:{color:0xc4c8ca,metalness:.6,roughness:.36},
   svetlozlato:{color:0xe6c56c,metalness:.32,roughness:.5},starozlato:{color:0x94713c,metalness:.66,roughness:.42},bronz:{color:0x6d5a37,metalness:.62,roughness:.46},biela:{color:0xf1efe8,metalness:0,roughness:.75},omietka:{color:0xa3a4a3,metalness:0,roughness:1},spara:{color:0x15120f,metalness:0,roughness:1}};
 
 // `tien` [[y,h,s],…] deepens the part where another one rests on it: from height y the light returns over h metres
@@ -217,12 +218,17 @@ function soil({obrys,y,farby=['#3a2f28','#2b2320'],vyska=.012,presah=.012}){
     x=x/s+k*17.3;z=z/s-k*9.1;const i=Math.floor(x),j=Math.floor(z),u=x-i,v=z-j,a=u*u*(3-2*u),b=v*v*(3-2*v);
     return (mix(i,j)*(1-a)+mix(i+1,j)*a)*(1-b)+(mix(i,j+1)*(1-a)+mix(i+1,j+1)*a)*b;
   };
-  // Rounded crumbs of about the size `s`: the height of the nearest one and its own tone.
-  const crumb=(x,z,s,k)=>{
+  // Loose clods of about the size `s`, no two alike and only `share` of the places taken: the height of the tallest one and its own tone.
+  const crumb=(x,z,s,k,share)=>{
     x=x/s+k*31.7;z=z/s+k*5.9;const i=Math.floor(x),j=Math.floor(z);let best=0,shade=.5;
     for(let p=-1;p<=1;p++)for(let q=-1;q<=1;q++){
-      const c=i+p,r=j+q,size=.42+mix(c+91,r-57)*.42,dx=x-c-mix(c,r+401),dz=z-r-mix(c-203,r),d=1-(dx*dx+dz*dz)/(size*size);
-      if(d>0&&Math.sqrt(d)*size>best){best=Math.sqrt(d)*size;shade=mix(c+7,r+13);}
+      const c=i+p,r=j+q;if(mix(c-19,r+77)>share)continue;
+      const size=.30+mix(c+91,r-57)**2*.62,turn=mix(c+5,r-31)*3.1416,ex=x-c-mix(c,r+401),ez=z-r-mix(c-203,r),flat=.62+.38*mix(c+61,r);
+      const dx=ex*Math.cos(turn)+ez*Math.sin(turn),dz=(ez*Math.cos(turn)-ex*Math.sin(turn))/flat;
+      // Broken, not rounded: a clod's rim is angular and its top slants.
+      const rim=Math.max(Math.abs(dx),Math.abs(dz),(Math.abs(dx)+Math.abs(dz))*.74),d=1-rim/size;
+      const high=Math.min(1,d*2.6)*size*(.8+.5*dx/size);
+      if(d>0&&high>best){best=high;shade=mix(c+7,r+13);}
     }
     return [best,shade];
   };
@@ -240,10 +246,12 @@ function soil({obrys,y,farby=['#3a2f28','#2b2320'],vyska=.012,presah=.012}){
   };
   const light=new T.Color(farby[0]),dark=new T.Color(farby.at(-1)),tone=new T.Color(),position=[],color=[],uv=[],index=[],kept=[];
   for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++){
-    const x=x0+w*i/nx,z=z0+l*j/nz,[a,m]=crumb(x,z,.030,1),[b,n]=crumb(x,z,.0135,2),swell=smooth(x,z,.16,3)*.6+smooth(x,z,.055,4)*.4;
-    const h=(swell-.5)*.75+a*.55+b*.38;
+    const x=x0+w*i/nx,z=z0+l*j/nz,wx=x+(smooth(x,z,.021,7)-.5)*.013,wz=z+(smooth(x,z,.019,8)-.5)*.013;
+    const [a,m]=crumb(wx,wz,.034,1,.34),[b,n]=crumb(wx,wz,.0155,2,.62),[c,o]=crumb(x,z,.0085,5,.75);
+    const swell=smooth(x,z,.16,3)*.5+smooth(x,z,.055,4)*.3+smooth(x,z,.018,6)*.2,h=(swell-.5)*.95+.24+a*.78+b*.40+c*.20;
     position.push(x,y+vyska*Math.max(0,h-.2),z);uv.push(x/.14,z/.14);
-    tone.copy(dark).lerp(light,Math.min(1,.15+.75*(a>.1?m:n))).multiplyScalar(.62+.55*Math.min(1,Math.max(0,h)));color.push(tone.r,tone.g,tone.b);
+    const own=a>.08?m:b>.08?n:o,damp=smooth(x,z,.09,9);
+    tone.copy(dark).lerp(light,Math.min(1,.22+.62*own+.22*damp)).multiplyScalar(.66+.46*Math.min(1,Math.max(0,h)));color.push(tone.r,tone.g,tone.b);
     kept.push(inside(x,z));
   }
   for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){
