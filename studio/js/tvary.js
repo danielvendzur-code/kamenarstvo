@@ -414,7 +414,12 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
   // A stele measured from the firm's photograph arrives as exact solids; `place` is where its own base holds it.
   const granite=graniteSource(faces,tabletFaces,model.dielyKamene);
   function addMeasuredTablet(bottom,z,place={}){
-    const {diely,lice,hrubka,vyska}=model.diely.stela,scale=place.mierka??tabletSize(model,type,shape).height/vyska;
+    const {diely,lice,hrubka,vyska}=model.diely.stela,{sirka:wide,spodok=0}=model.diely.stela;
+    let scale=place.mierka??tabletSize(model,type,shape).height/vyska;
+    // On a shared cover the stele stands on a plinth: never wider than it, and one that reaches below
+    // the photographed cover (`spodok`) is set down on its own foot.
+    if(place.y==null&&wide*scale>w*.985)scale=w*.95/wide;
+    if(place.y==null)bottom+=spodok*scale;
     const stela=build(diely,{stones:granite,coverFace:makeCoverFace,scale});
     stela.userData.tablet=!model.diely.stela.lezi;
     // Local z runs from the back (0) to the face, as on every other stele.
@@ -424,6 +429,14 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
     face.userData.face={left:lice.lava*scale,right:lice.prava*scale,height:lice.vyska*scale,z:lice.z*scale,contour:(c=>points([...c,c[0]]))(type==='dvojhrob'&&lice.obrysDvoch||lice.obrys),
       own:true,...(lice.pas?{pas:lice.pas}:{}),...(lice.siroke?{siroke:true}:{}),
       ...(type==='dvojhrob'&&lice.stlpce?{columns:lice.stlpce.map(([a,b])=>[a*scale,b*scale])}:{})};
+    // A cross that the photographed base carries on the stele goes with the stele to any other cover (`naStele`).
+    const seat=place.y==null&&model.diely.zaklady?.[type],carried=seat?seat.diely.filter(d=>d.naStele):[];
+    if(carried.length){
+      const k=scale/(seat.stela.mierka??1),parts=build(carried,{stones:granite,coverFace:makeCoverFace});
+      parts.scale.setScalar(k);
+      parts.position.set(-(seat.stela.x??0)*k,-seat.stela.y*k,hrubka*scale-seat.stela.z*k);
+      stela.add(parts);
+    }
     group.add(stela);
     return stela;
   }
@@ -692,10 +705,10 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
   if(measured){
     group.add(build(measured.diely,{stones:granite,coverFace:makeCoverFace}));
     const {x=0,y,z,mierka=1}=measured.stela;
-    if(model.diely.stela&&!(type==='urna'||type==='pamatna'))addMeasuredTablet(y,0,{x,z,mierka});
+    if(model.diely.stela&&!(type==='urna'||type==='pamatna'))addMeasuredTablet(y,0,{x,y,z,mierka});
     const {vrch,predokPodstavca,doplnky,vyrez}=measured.povrch;
     group.userData.surface={top:vrch,pedestalFront:predokPodstavca,stand:vrch,lift:null,gravelFrom:null,gravelTop:vrch,
-      plinth:doplnky?{top:doplnky.y,front:doplnky.z+.075,x:doplnky.x/w,swap:!!doplnky.vymena,vaza:doplnky.vaza}:null,free:measured.povrch.volne??null,flats:flats(measured.povrch.plochy),face:model.diely.stela?.lezi?null:model.diely.stela?.lice,
+      plinth:doplnky?{top:doplnky.y,front:doplnky.z+.075,x:doplnky.x/w,swap:!!doplnky.vymena,vaza:doplnky.vaza}:null,free:measured.povrch.volne??null,flats:flats(measured.povrch.plochy),taken:measured.povrch.obsadene??null,face:model.diely.stela?.lezi?null:model.diely.stela?.lice,
       recess:vyrez?{x0:vyrez[0],x1:vyrez[1],z0:vyrez[2],z1:vyrez[3]}:null};
     return group;
   }
@@ -865,7 +878,7 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
   function dropPath(grow){
     // A drop lying along the grave, its round end towards the foot, set off the centre line.
     // Grown or shrunk about its centre so the rim, the lip and the bed never cross.
-    const base=new T.Shape(),cx=-w*.17,tip=d*.30,foot=-d*.33,r=w*.16,cy=(tip+foot)/2;
+    const base=new T.Shape(),cx=-w*.17,tip=model.diely?Math.min(d*.30,halfD-pedestalReach-.06):d*.30,foot=-d*.33,r=w*.16,cy=(tip+foot)/2;
     base.moveTo(cx+w*.02,tip);
     base.bezierCurveTo(cx+r*.55,d*.12,cx+r*1.05,-d*.08,cx+r,-d*.2);
     base.bezierCurveTo(cx+r*.95,foot+d*.02,cx+r*.35,foot,cx,foot);

@@ -490,7 +490,7 @@ async function start(){
   const urlLight=new URLSearchParams(location.search).get('svetlo');
   const initial=allowed.includes(urlLight)?urlLight:allowed.includes('rano')?'rano':allowed.includes(requested)?requested:allowed[0];
   const group=el('environments');
-  let last=0,environmentId=initial,ready=false,pendingStone,pendingEnvironment;
+  let last=0,environmentId=initial,ready=false,pendingStone,pendingEnvironment,pendingModel;
   const showResult=resultPanel(t,{...dopyt,vzorNapisu:katalog.vzorNapisu},catalog,(i,part)=>{
     if(plus)goV(vsteps.findIndex(item=>item.p===i&&item.part===part));
     else{go(i);if(part)showShapePart(part);}
@@ -543,7 +543,7 @@ async function start(){
     if(later.has(profile.value)){
       const wanted=profile.value;
       layout.classList.add('model-waits');
-      loadRemaining().then(()=>{if(profile.value===wanted){apply();syncEditor();syncEditor.recommend(recommendedInk());syncEditor.flush();}})
+      pendingModel=loadRemaining().then(()=>{if(profile.value===wanted){apply();syncEditor();syncEditor.recommend(recommendedInk());syncEditor.flush();}})
         .catch(error=>{console.error(error);layout.classList.remove('model-waits');el('error').hidden=false;});
       return;
     }
@@ -666,7 +666,8 @@ async function start(){
   async function renderResult(){
     const revision=++resultVersion;
     el('to-inquiry').disabled=true;
-    await Promise.all([pendingStone,pendingEnvironment]);
+    // The picture and the words must show the same grave: a model still on its way is waited for.
+    await Promise.all([pendingStone,pendingEnvironment,pendingModel]);
     await syncEditor.flush();
     if(step!==5||revision!==resultVersion)return;
     const design=state();showResult(design,designLink(design));
@@ -834,6 +835,7 @@ async function start(){
   }
   if(restored)await syncEditor.restore(restored);
   else if(preset)await syncEditor.preset(preset);
+  if(document.documentElement.classList.contains('own-models'))showTypePreviews();
   ready=true;ownCaption();describe();
   if(restored){history.replaceState(null,'',designLink(state()));plus?goV(6):go(5);}
   window.addEventListener('hashchange',()=>location.reload());

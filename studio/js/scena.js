@@ -193,6 +193,8 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
   controls.addEventListener('start',()=>{preset=null;});
   function view(key,duration=640,easing='out'){
     preset=key;
+    // A grave that has just been swapped in still has to be measured where it stands.
+    monument.updateMatrixWorld(true);
     let fieldFound=false;
     monument.traverse(mesh=>{if(mesh.userData.coverField)fieldFound=true;});
     if(key==='slab'&&!fieldFound)key='detail';
@@ -203,6 +205,13 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     // The inscription may sit on the lower of two pieces: the close-up still shows the stele to its very top.
     if(detail&&!slab)monument.traverse(part=>{
       if(part.userData.tablet&&!bounds.isEmpty())bounds.max.y=Math.max(bounds.max.y,new T.Box3().setFromObject(part).max.y);
+    });
+    // A long, low stele with its lettering at one end (steps sweeping up to a tablet) is shown at that end.
+    if(detail&&!slab&&bounds.max.x-bounds.min.x>2.2*(bounds.max.y-bounds.min.y))monument.traverse(mesh=>{
+      const field=mesh.userData.face,wide=field&&field.right-field.left;
+      if(!field?.own||wide>.55*(bounds.max.x-bounds.min.x))return;
+      const x=mesh.getWorldPosition(new T.Vector3()).x;
+      bounds.min.x=Math.max(bounds.min.x,x+field.left-wide*.45);bounds.max.x=Math.min(bounds.max.x,x+field.right+wide*.45);
     });
     const focus=detail?bounds.getCenter(new T.Vector3()):target.clone();
     // On phones the view controls float over the foot of the scene: aim a little nearer the foot,
@@ -229,7 +238,7 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     if(matchMedia('(prefers-reduced-motion:reduce)').matches)duration=0;
     const start=performance.now();
     function step(now){
-      const t=duration?Math.min(1,(now-start)/duration):1, u=easing==='inOut'?(t<.5?4*t**3:1-(-2*t+2)**3/2):1-(1-t)**3;
+      const t=duration?T.MathUtils.clamp((now-start)/duration,0,1):1, u=easing==='inOut'?(t<.5?4*t**3:1-(-2*t+2)**3/2):1-(1-t)**3;
       const spherical=new T.Spherical(T.MathUtils.lerp(from.radius,to.radius,u),
         T.MathUtils.lerp(from.phi,to.phi,u),from.theta+delta*u);
       controls.target.lerpVectors(fromFocus,focus,u);

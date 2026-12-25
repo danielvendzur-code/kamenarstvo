@@ -819,3 +819,22 @@ html.slant-ui.plus:root .viewer .camera .tools,html.slant-ui.plus:root .viewer .
   html.slant-ui.own-models.large-gallery.plus:root .choosing-model #profile.cards label:not(:has(:checked)),html.slant-ui.own-models.large-gallery.plus:root .choosing-model #profile.cards label:not(:has(:checked)) span{background:#fff!important}}
 /* The name on a chosen, filled card takes the letter colour of the firm's own buttons (black on orange). */
 html.firm-panel.firm-type.own-models.large-gallery.plus:root .layout :is(#product,#profile,#cover).cards label:has(:checked) span{color:var(--d-fill-ink)!important}
+/* Own models: every control in the scene, the sample link and the summary's edit links take a whole thumb. */
+@media(max-width:760px){
+  html.own-models.plus:root .viewer #environments button,html.own-models.plus:root .viewer .camera .zoom button{min-height:44px;min-width:44px}
+  html.own-models.plus:root .viewer .camera .tools button{min-height:44px}
+  html.own-models.plus:root .example{min-height:44px;padding:0;line-height:44px;margin:0}
+  html.own-models.plus:root #summary button{min-height:44px;min-width:56px;margin-block:-11px;text-align:right}
+}
+/* The inquiry's button speaks in the same voice as the others. */
+html.own-models.plus:root #sample-order button{min-height:48px;padding:0 26px;border-radius:var(--buttonRadius);font:600 16px/1.2 var(--d-text);letter-spacing:0;text-transform:none}
+html.own-models.plus:root #close-inquiry{min-height:44px;padding:0 14px}
+/* Seven or eight models: a short phone gives the cards a little of the scene's height, an upright tablet sets four abreast. */
+@media(max-width:760px) and (max-height:790px){
+  html.own-models.plus.large-gallery:root .layout.choosing-model:has(#profile label:nth-of-type(7)){grid-template-rows:minmax(200px,39dvh) minmax(0,1fr)}
+  html.own-models.plus.large-gallery:root .layout.choosing-model #profile.cards:has(label:nth-of-type(7)){gap:6px}
+}
+@media(min-width:761px) and (max-width:1100px) and (orientation:portrait){
+  html.own-models.plus.large-gallery:root .layout.choosing-model #profile.cards:has(label:nth-of-type(7)){grid-template-columns:repeat(4,minmax(0,1fr))!important}
+  html.own-models.plus.large-gallery:root .layout.choosing-model #profile.cards:has(label:nth-of-type(7)) label img{height:clamp(80px,9.5dvh,120px)!important}
+}
