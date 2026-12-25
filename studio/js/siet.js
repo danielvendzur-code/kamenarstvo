@@ -116,7 +116,7 @@ function grounded(base,{tien,kryt,smer,drsne,bok,siet}){
 export function build(parts,{stones,coverFace,scale=1}){
   const group=new T.Group();
   for(const part of parts){
-    if(part.druh==='strk'){group.add(gravel(part));continue;}
+    if(part.druh==='strk'){group.add(part.hlina?soil(part):gravel(part));continue;}
     const metal=metals[part.kamen];
     const material=metal?new T.MeshStandardMaterial(metal):grounded(stones(part.kamen,!part.lesk,part.svetlost??0),part);
     const mesh=new T.Mesh(solid(part.siet,part.zlom,scale),[material,material]);
@@ -198,6 +198,63 @@ function gravel({obrys,y,zrno=.008,farby=['#a9a49a','#d8d5cc','#77736b'],hustota
     tone.copy(tones[Math.floor(random()*tones.length)]).multiplyScalar(.8+random()*.35);chips.setColorAt(i,tone);
   }
   chips.receiveShadow=true;chips.castShadow=!!oble;bed.add(chips);return bed;
+}
+
+// `hlina` on a loose fill: garden soil as one crumbled surface. It is computed here, so a bed of any size costs no download.
+// The surface runs a little under the surrounding stone, so no gap shows along the walls of the bed.
+let soilGrain;
+function soil({obrys,y,farby=['#3a2f28','#2b2320'],vyska=.012,presah=.012}){
+  const mix=(a,b)=>{let h=Math.imul(a,374761393)^Math.imul(b,668265263);h=Math.imul(h^(h>>>13),1274126177);return ((h^(h>>>16))>>>0)/4294967296;};
+  const smooth=(x,z,s,k)=>{
+    x=x/s+k*17.3;z=z/s-k*9.1;const i=Math.floor(x),j=Math.floor(z),u=x-i,v=z-j,a=u*u*(3-2*u),b=v*v*(3-2*v);
+    return (mix(i,j)*(1-a)+mix(i+1,j)*a)*(1-b)+(mix(i,j+1)*(1-a)+mix(i+1,j+1)*a)*b;
+  };
+  // Rounded crumbs of about the size `s`: the height of the nearest one and its own tone.
+  const crumb=(x,z,s,k)=>{
+    x=x/s+k*31.7;z=z/s+k*5.9;const i=Math.floor(x),j=Math.floor(z);let best=0,shade=.5;
+    for(let p=-1;p<=1;p++)for(let q=-1;q<=1;q++){
+      const c=i+p,r=j+q,size=.42+mix(c+91,r-57)*.42,dx=x-c-mix(c,r+401),dz=z-r-mix(c-203,r),d=1-(dx*dx+dz*dz)/(size*size);
+      if(d>0&&Math.sqrt(d)*size>best){best=Math.sqrt(d)*size;shade=mix(c+7,r+13);}
+    }
+    return [best,shade];
+  };
+  const xs=obrys.map(p=>p[0]),zs=obrys.map(p=>p[1]),x0=Math.min(...xs)-presah,z0=Math.min(...zs)-presah,w=Math.max(...xs)+presah-x0,l=Math.max(...zs)+presah-z0;
+  const step=Math.max(.0045,Math.sqrt(w*l/45000)),nx=Math.ceil(w/step),nz=Math.ceil(l/step);
+  const inside=(x,z)=>{
+    let hit=false,near=Infinity;
+    for(let i=0,j=obrys.length-1;i<obrys.length;j=i++){
+      const [ax,az]=obrys[i],[bx,bz]=obrys[j];
+      if((az>z)!==(bz>z)&&x<(bx-ax)*(z-az)/(bz-az)+ax)hit=!hit;
+      const ex=bx-ax,ez=bz-az,t=Math.min(1,Math.max(0,((x-ax)*ex+(z-az)*ez)/(ex*ex+ez*ez||1)));
+      near=Math.min(near,Math.hypot(x-ax-t*ex,z-az-t*ez));
+    }
+    return hit||near<=presah;
+  };
+  const light=new T.Color(farby[0]),dark=new T.Color(farby.at(-1)),tone=new T.Color(),position=[],color=[],uv=[],index=[],kept=[];
+  for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++){
+    const x=x0+w*i/nx,z=z0+l*j/nz,[a,m]=crumb(x,z,.030,1),[b,n]=crumb(x,z,.0135,2),swell=smooth(x,z,.16,3)*.6+smooth(x,z,.055,4)*.4;
+    const h=(swell-.5)*.75+a*.55+b*.38;
+    position.push(x,y+vyska*Math.max(0,h-.2),z);uv.push(x/.14,z/.14);
+    tone.copy(dark).lerp(light,Math.min(1,.15+.75*(a>.1?m:n))).multiplyScalar(.62+.55*Math.min(1,Math.max(0,h)));color.push(tone.r,tone.g,tone.b);
+    kept.push(inside(x,z));
+  }
+  for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){
+    const p=j*(nx+1)+i,q=p+1,r=p+nx+1,t=r+1;
+    if(kept[p]&&kept[q]&&kept[r]&&kept[t])index.push(p,r,q,q,r,t);
+  }
+  if(!soilGrain){
+    const size=256,data=new Uint8Array(size*size*4);
+    for(let j=0;j<size;j++)for(let i=0;i<size;i++){
+      const o=(j*size+i)*4,v=120+90*mix(i>>1,j>>1)+45*mix(i+900,j);data[o]=data[o+1]=data[o+2]=v;data[o+3]=255;
+    }
+    soilGrain=new T.DataTexture(data,size,size);soilGrain.colorSpace=T.SRGBColorSpace;soilGrain.wrapS=soilGrain.wrapT=T.RepeatWrapping;
+    soilGrain.magFilter=T.LinearFilter;soilGrain.minFilter=T.LinearMipmapLinearFilter;soilGrain.generateMipmaps=true;soilGrain.anisotropy=8;soilGrain.needsUpdate=true;
+  }
+  const g=new T.BufferGeometry();
+  g.setAttribute('position',new T.Float32BufferAttribute(position,3));g.setAttribute('color',new T.Float32BufferAttribute(color,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+  g.setIndex(index);g.computeVertexNormals();
+  const mesh=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,map:soilGrain,roughness:1,envMapIntensity:.45}));mesh.receiveShadow=true;
+  return mesh;
 }
 
 export function graniteSource(faces,tabletFaces,named={}){

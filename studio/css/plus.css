@@ -802,3 +802,5 @@ html.firm-panel.own-models.large-gallery.plus:root .layout :is(#product,#profile
 @media(max-width:760px){html.firm-panel.own-models.plus:root:not(.dark-paper) .viewer .camera .tools button[aria-pressed=true],html.firm-panel.own-models.plus:root:not(.dark-paper) .viewer .camera button[aria-pressed=true]{color:var(--ink)!important}}
 /* On the narrowest phones a two-line neighbour makes the row taller: the chosen card is filled to its foot. */
 @media(max-width:760px){html.firm-type.own-models.large-gallery.plus:root .choosing-model #profile.cards label:has(:checked){background:var(--buttonFill)!important}}
+/* The name on a chosen, filled card takes the letter colour of the firm's own buttons (black on orange). */
+html.firm-panel.firm-type.own-models.large-gallery.plus:root .layout :is(#product,#profile,#cover).cards label:has(:checked) span{color:var(--d-fill-ink)!important}
