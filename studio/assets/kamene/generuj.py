@@ -89,8 +89,13 @@ STONES = {
     'himalaya-prudy': None,
     'lom-modrocierny': None,
     'impala-portal': None,
+    'biela-zilkovana': None,
+    'olive-verde-zrno': None,
+    'galaxy-jemna': None,
+    'piesok-sivy': None,
+    'viscont-prudy': None,
 }
-SEEDS = {'siva-vlnita': 3948, 'hneda-virova': 3944, 'zlata-zrnita': 3945, 'siva-vlnena': 3946, 'fialovosiva-vlnena': 3947, 'viscount-vlnity': 5120, 'orion-luna': 4140, 'zlatenie-luna': 4141, 'multicolor-luk': 4150, 'modra-hodvabna': 5203, 'paradiso-ruzove': 5230, 'multicolor-oka': 5301, 'paradiso-vlakna': 5311, 'paradiso-zrno': 5312, 'multicolor-temny': 5321, 'zelenosiva-tecuca': 6102, 'siva-teplohneda': 6103, 'lom-biely': 6104, 'zlato-tepane': 6105, 'modra-svrnita': 6101, 'orion-hnedy': 5331, 'vanga-jemna': 3933, 'vizag-modra': 3934, 'vlaknita-sivozelena': 3935, 'aurora-tmava': 3936, 'slonovina-hneda': 3937, 'viscont-kresba': 3938, 'impala-tmava': 3939, 'zelena-chumacova': 3940, 'viscont-zrnity': 3941, 'fialova-iskrena': 3942, 'juparana-vlnita': 3943, 'multicolor-oblaky': 6110, 'himalaya-prudy': 7201, 'lom-modrocierny': 7202, 'impala-portal': 7203}
+SEEDS = {'siva-vlnita': 3948, 'hneda-virova': 3944, 'zlata-zrnita': 3945, 'siva-vlnena': 3946, 'fialovosiva-vlnena': 3947, 'viscount-vlnity': 5120, 'orion-luna': 4140, 'zlatenie-luna': 4141, 'multicolor-luk': 4150, 'modra-hodvabna': 5203, 'paradiso-ruzove': 5230, 'multicolor-oka': 5301, 'paradiso-vlakna': 5311, 'paradiso-zrno': 5312, 'multicolor-temny': 5321, 'zelenosiva-tecuca': 6102, 'siva-teplohneda': 6103, 'lom-biely': 6104, 'zlato-tepane': 6105, 'modra-svrnita': 6101, 'orion-hnedy': 5331, 'vanga-jemna': 3933, 'vizag-modra': 3934, 'vlaknita-sivozelena': 3935, 'aurora-tmava': 3936, 'slonovina-hneda': 3937, 'viscont-kresba': 3938, 'impala-tmava': 3939, 'zelena-chumacova': 3940, 'viscont-zrnity': 3941, 'fialova-iskrena': 3942, 'juparana-vlnita': 3943, 'multicolor-oblaky': 6110, 'himalaya-prudy': 7201, 'lom-modrocierny': 7202, 'impala-portal': 7203, 'biela-zilkovana': 7001, 'olive-verde-zrno': 7101, 'galaxy-jemna': 7103, 'piesok-sivy': 7204, 'viscont-prudy': 7002}
 FIRST = list(STONES)[:6]
 
 def noise(rng, rows, cols, y, x):
@@ -1327,7 +1332,84 @@ def impala_portal(rng):
     rgb=blend(rgb,np.clip((fine-.93)*14,0,1)*.7,[214,218,218])
     return rgb,86+14*(a-.5),84,(700,700)
 
+def biela_zilkovana(rng):
+    # Polished white slab: milky ground, a loose net of hair-fine grey veins, here and there a wider smoky branch.
+    wx,wy=.022*flow(rng,3,3,Y,X)+.006*flow(rng,11,11,Y,X)+.0016*flow(rng,42,42,Y,X),.022*flow(rng,3,3,Y,X)+.006*flow(rng,11,11,Y,X)+.0016*flow(rng,42,42,Y,X)
+    y,x=Y+wy,X+wx; cloud=flow(rng,4,4,Y,X); fine=crystals(rng,700,X,Y,.8); gate=flow(rng,5,5,Y,X); gate2=flow(rng,4,4,Y,X)
+    rgb=lerp([225,231,242],[237,242,252],.5+.22*cloud+.25*(fine-.5))
+    def web(r,wd,on,k,tint):
+        f=flow(rng,r,r,y,x); gy,gx=np.gradient(f); d=np.abs(f)/(np.hypot(gy,gx)*N+1e-3)      # distance to the vein in tile units
+        return blend(rgb,np.exp(-(d/wd)**1.3)*np.clip(on,0,1)*k,tint)
+    vary=np.clip(.7+.5*flow(rng,16,16,Y,X),.15,1.6)
+    rgb=web(3,.0105*np.clip(.6+.5*gate,.25,1.5),gate2*.9+.05,.26,[176,181,186])
+    rgb=web(4,.0021*vary,.75*gate+.55,.62,[158,162,164])
+    rgb=web(6,.0015*vary,.8*gate2+.35,.60,[160,163,164])
+    rgb=web(9,.0010*vary,.8*flow(rng,6,6,Y,X)+.05,.52,[166,168,168])
+    rgb=blend(rgb,np.clip((crystals(rng,90,X,Y,1.6)-.955)*14,0,1)*.12,[178,182,186])
+    return rgb,92+8*(fine-.5),88,(700,700)
+
+def olive_verde_zrno(rng):
+    a=flow(rng,2,2,Y,X); v=Y+.012*a+.0045*flow(rng,14,10,Y,X)+.0016*flow(rng,60,44,Y,X); u=X+.012*flow(rng,2,2,Y,X)+.006*flow(rng,16,12,Y,X)
+    ids,_=cells(rng,460,(2.0,1)); tone,pick,kind=per_cell(rng,ids,3); fine=crystals(rng,900,X,Y,.5)
+    big,_=cells(rng,74,(1.7,1)); bt,bk=per_cell(rng,big,2)                      # large feldspar laths, only a hint of their own tone
+    bt=gaussian_filter(at(bt,X+.0035*flow(rng,40,40,Y,X),Y+.0035*flow(rng,40,40,Y,X)),3,mode='wrap'); bk=gaussian_filter(at(bk,X+.0035*flow(rng,40,40,Y,X),Y+.0035*flow(rng,40,40,Y,X)),3,mode='wrap')
+    # mica gathers in short crooked chains between the laths; each grain decides for itself
+    net=np.exp(-(np.abs(flow(rng,34,20,v,u))/.17)**2)*np.clip(.55+.75*flow(rng,7,5,v,u),0,1.2)
+    bed=.30*flow(rng,10,4,v,u)+.42*flow(rng,46,17,v,u)+.50*flow(rng,120,46,v,u)
+    share=1/(1+np.exp(-1.25*(bed-.62)))+.62*net; share=.5*seed_value(share,ids)+.5*share
+    dark=np.clip((share-(.05+.95*pick))*1.9+.42,0,1)
+    rgb=lerp([72,83,86],[116,126,130],.45+.42*(bt-.5)+.50*(tone-.5)+.20*(fine-.5)+.07*flow(rng,18,7,v,u))
+    rgb=blend(rgb,np.clip((bk-.60)*3,0,1)*.34,[112,108,116])                    # a few laths lean to violet grey
+    rgb=blend(rgb,dark*(.62+.30*(1-tone)),[34,43,49])
+    rgb=blend(rgb,np.clip((kind-.955)*30,0,1)*(1-dark)*.55,[150,160,164]); rgb=blend(rgb,np.clip((.05-kind)*30,0,1)*.55,[26,33,37])
+    rgb=np.stack([gaussian_filter(rgb[...,c],.6,mode='wrap') for c in range(3)],-1)
+    return rgb,92+16*(fine-.5),84,(700,700)
+
+def galaxy_jemna(rng):
+    H=X.shape[0];mm=H/700;fine=crystals(rng,900,X,Y,.5)
+    s1,s2=np.zeros((H,H)),np.zeros((H,H))
+    def iskry(A,n,r0,r1,sila):
+        for x,y,r,a,e,k in zip(rng.random(n)*H,rng.random(n)*H,(r0+(r1-r0)*rng.random(n)**2.2)*mm,rng.random(n)*np.pi,.5+.5*rng.random(n),sila*(.35+.65*rng.random(n))):
+            w=int(np.ceil(r+2));i=np.arange(int(y)-w,int(y)+w+1);j=np.arange(int(x)-w,int(x)+w+1);v,u=np.meshgrid(i-y,j-x,indexing='ij');p,q=u*np.cos(a)+v*np.sin(a),(-u*np.sin(a)+v*np.cos(a))/e
+            m=np.clip((r-np.maximum(np.hypot(p,q),1.12*np.abs(p*.8+q*.5)))+.5,0,1)*k;I,J=np.ix_(i%H,j%H);A[I,J]=np.maximum(A[I,J],m)
+    iskry(s1,5200,.45,1.25,1.);iskry(s2,30000,.25,.55,.6)
+    warm=rng.random((8,8));rgb=lerp([15,16,18],[23,24,26],.5+.5*(fine-.5)+.08*flow(rng,40,40,Y,X))
+    rgb=blend(rgb,s2*.42,[92,92,92]);rgb=blend(rgb,s1*.80,[158,152,142])
+    return rgb,60+10*(fine-.5),60,(700,700)
+
+def piesok_sivy(rng):
+    # Sandblasted black granite: even mid grey, soft bruised mottling a few millimetres wide, faint darker pits.
+    a=crystals(rng,380,X,Y,.6); fine=crystals(rng,760,X,Y,.5); m=flow(rng,150,150,Y,X); c=flow(rng,10,8,Y,X)
+    rgb=lerp([86,85,83],[146,145,142],.50+.24*(a-.5)+.20*(fine-.5)+.06*m+.02*c)
+    rgb=blend(rgb,np.clip((.16-fine)*6,0,1)*.35,[72,71,70])
+    return rgb,170+16*(a-.5),84,(700,700)
+
+def viscont_prudy(rng):
+    # Migmatite: pale pinkish ground, dense blue-grey flow lines folded into eddies and tight S-bends.
+    F=lambda r,a=None:flow(rng,r,r if a is None else a,Y,X)
+    wx,wy=.058*F(4)+.028*F(9)+.0130*F(20)+.0042*F(46),.058*F(4)+.028*F(9)+.0130*F(20)+.0042*F(46)
+    y,x=Y+wy,X+wx;f=lambda ry,rx:flow(rng,ry,rx,y,x)
+    fine=crystals(rng,640,X,Y,.8);gr=crystals(rng,330,X,Y,1.0)
+    dens=np.clip(.62+.32*f(12,8)+.26*F(22),0,1)                       # where the grey streams gather
+    a,b,c=f(34,9),f(74,16),f(150,28)
+    ln=lambda v,w:np.exp(-(np.abs(v)/w)**1.4)
+    rgb=lerp([222,220,224],[250,241,237],np.clip(.55+.3*f(7,4)+.35*(gr-.5),0,1))
+    rgb=blend(rgb,np.clip(f(4,3)-.55,0,1)*np.clip(1-dens*1.2,0,1)*.5,[236,214,206])          # pink feldspar lenses
+    rgb=blend(rgb,dens**1.3*.46,[156,161,172])
+    rgb=blend(rgb,ln(a,.20)*(.40+.52*dens),[98,104,117])
+    rgb=blend(rgb,ln(b,.27)*(.42+.42*dens),[86,92,105])
+    rgb=blend(rgb,ln(c,.30)*(.36+.28*dens),[94,100,111])
+    rgb=blend(rgb,ln(b-.9,.22)*np.clip(1-dens,0,1)*.35,[248,243,241])
+    rgb=blend(rgb,np.clip((gr-.80)*5,0,1)*(.10+.38*dens),[84,92,106])
+    rgb=rgb*np.array([.735,.725,.72])+(fine-.5)[...,None]*13
+    return rgb,92+8*(fine-.5),88,(700,700)
+
 RECIPES = {
+    'viscont-prudy': viscont_prudy,
+    'piesok-sivy': piesok_sivy,
+    'galaxy-jemna': galaxy_jemna,
+    'olive-verde-zrno': olive_verde_zrno,
+    'biela-zilkovana': biela_zilkovana,
     'zelena-chumacova': zelena_chumacova,
     'juparana-vlnita': juparana_vlnita,
     'hneda-virova': hneda_virova,
