@@ -45,6 +45,11 @@ export function resultPanel(t,settings,catalog,edit,tabletStone,coverFixed){
   function checkContact(){
     const valid=email.value.trim()||phone.value.replace(/\D/g,'').length>=6;
     phone.setCustomValidity(valid?'':t.needContact);
+    // The browser would answer in its own language, so every field gets our wording.
+    const {name,consent}=form.elements;
+    name.setCustomValidity(name.value.trim()?'':t.needName);
+    email.setCustomValidity(email.validity.typeMismatch?t.needEmail:'');
+    consent.setCustomValidity(consent.checked?'':t.needConsent);
   }
   form.addEventListener('input',checkContact);
   checkContact();
