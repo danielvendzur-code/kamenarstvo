@@ -143,7 +143,9 @@ function engraving(mesh,lines,font,finish,anisotropy,resolution,field=mesh.userD
     const small=layout.filter(l=>l.small),grown=new Map();
     for(const l of small){
       const px=rowSize.get(l.y);ctx.font=px+'px '+font;
-      const room=(l.available*.9-2*Math.abs((l.free??l.x)-l.x))/ctx.measureText(l.text).width;
+      // Dates of two people side by side: the gap between the people stays wider than the gap inside one pair of dates.
+      const share=l.text.includes('    ')&&layout.some(o=>o!==l&&o.y===l.y)?.78:.9;
+      const room=(l.available*share-2*Math.abs((l.free??l.x)-l.x))/ctx.measureText(l.text).width;
       grown.set(l.y,Math.min(grown.get(l.y)??Infinity,Math.max(px,Math.min(px*Math.min(1.35,room),least*.74))));
     }
     for(const [y,px] of grown)rowSize.set(y,px);
