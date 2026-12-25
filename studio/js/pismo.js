@@ -37,7 +37,19 @@ function engraving(mesh,lines,font,finish,anisotropy,resolution,field=mesh.userD
   cut.fillStyle='white';cut.fillRect(0,0,height.width,height.height);
   // Fit each row before painting so paired names use the same letter height.
   const layout=[],rowSize=new Map();
-  for(const [text,y,size,center,span] of lines){
+  const rows=lines.flatMap(row=>{
+    // A name so long that it would shrink below half its height breaks once, at the space or hyphen nearest its middle.
+    const [text,y,size,center,span]=row;
+    if(!text||size<.12)return [row];
+    ctx.font=size*band*mask.height+'px '+font;
+    const width=s=>ctx.measureText(s).width;
+    if(mask.width*span*.82/width(text)>=.5)return [row];
+    const cuts=[...text.matchAll(/[ -]/g)].map(m=>[text.slice(0,m.index+(m[0]==='-'?1:0)),text.slice(m.index+1)]).filter(([p,q])=>p.trim()&&q.trim());
+    if(!cuts.length)return [row];
+    const [first,second]=cuts.sort((p,q)=>Math.max(...p.map(width))-Math.max(...q.map(width)))[0];
+    return [[first,y-size*.27,size*.48,center,span],[second,y+size*.27,size*.48,center,span]];
+  });
+  for(const [text,y,size,center,span] of rows){
     if(!text)continue;
     let px=size*band*mask.height;
     ctx.font=px+'px '+font;
