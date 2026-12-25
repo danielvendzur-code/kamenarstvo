@@ -193,7 +193,7 @@ function neighbours(random,stones=[],natural=false){
   }
   function grave(x,z,width,parent){
     const [polished,satin]=materials[Math.floor(random()*materials.length)];
-    const g=new T.Group();g.position.set(x,0,z);g.rotation.y=(random()-.5)*.02;parent.add(g);
+    const g=new T.Group();g.position.set(x,0,z);g.rotation.y=(random()-.5)*.02;g.userData.grave=true;parent.add(g);
     const d=width>1.5?2:1.95+random()*.1,rail=.12,body=.205,foot=.035,cover=.045,lip=.02;
     // Each grave sits in its own paved surround of concrete tiles.
     const band=.24,lift=random()*.004;

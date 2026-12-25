@@ -262,7 +262,21 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     photo.stop();clearTimeout(restTimer);
     restTimer=setTimeout(()=>{if(active&&!orbiting&&!lightened)photo.start();},320);
   }
+  // Seen from behind, a firm's own grave must not be hidden by the row of neighbours at its back:
+  // the graves the sight line crosses step aside while the camera is there.
+  let backRow=null;
+  function clearSight(){
+    if(!model.diely||!grounds)return;
+    backRow??=(()=>{const found=[];grounds.traverse(o=>{if(o.userData.grave)found.push(o);});return found;})();
+    const {x,z}=camera.position,behind=z<-1.2;
+    for(const grave of backRow){
+      const dx=controls.target.x-x,dz=controls.target.z-z,gx=grave.position.x,gz=grave.position.z;
+      const u=Math.max(0,Math.min(1,((gx-x)*dx+(gz-z)*dz)/(dx*dx+dz*dz)));
+      grave.visible=!behind||Math.hypot(gx-x-u*dx,gz-z-u*dz)>1.5;
+    }
+  }
   function draw(){
+    clearSight();
     renderer.render(scene,camera);
   }
   function invalidate(){

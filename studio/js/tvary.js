@@ -994,6 +994,9 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
   // the plinth then spans both stones, 3 cm past each outer edge, and sits off-centre under the pair.
   const apart=(obrysy[shape]?.detaily?.zadne??[]).filter(z=>z.samostatny).flatMap(z=>z.body.map(([x])=>x));
   let plinth=assembly?.podstavec!=null?w*assembly.podstavec:Math.min(w*.985,Math.max(tabletSize(model,type,shape).width+.06,reach*2+.06));
+  // A stele measured from a photograph brings its own width.
+  const own=model.diely?.stela;
+  if(own?.sirka)plinth=Math.max(plinth,Math.min(w*.985,own.sirka*tabletSize(model,type,shape).height/own.vyska+.06));
   if(model.minPodstavec)plinth=Math.max(plinth,w*model.minPodstavec);
   // Some catalogue stones stand off-centre on their plinth (the photo shows more plinth on one side).
   let plinthShift=model.posunPodstavca??0;

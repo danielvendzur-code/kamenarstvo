@@ -322,7 +322,7 @@ async function start(){
     if(ukazka)document.querySelector('.studio').textContent=catalog.kamene[stoneId].nazov;
     const m=definition(product.value,profile.value);
 
-    const dims=product.value==='pamatna'?[m.sirka,m.vyskaStely,m.dlzka]:[m.sirka,m.dlzka];
+    const dims=product.value==='pamatna'?[m.sirka,m.vyskaStely,m.dlzka]:m.hrob??[m.sirka,m.dlzka];
     el('size').textContent=dims.map(x=>Math.round(x*100)).join(' × ')+' '+t.unit;
     el('edge').parentElement.hidden=m.zrazenie==null||Boolean(ukazka?.siete&&cover.value==='realizacia');
     el('edge').textContent=Math.round((m.zrazenie??0)*1000)+' '+t.unitEdge;
@@ -825,7 +825,7 @@ async function start(){
   }
   if(restored)await syncEditor.restore(restored);
   else if(preset)await syncEditor.preset(preset);
-  ready=true;ownCaption();
+  ready=true;ownCaption();describe();
   if(restored){history.replaceState(null,'',designLink(state()));plus?goV(6):go(5);}
   window.addEventListener('hashchange',()=>location.reload());
   advance(4);await document.fonts.ready;

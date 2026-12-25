@@ -49,8 +49,13 @@ function engraving(mesh,lines,font,finish,anisotropy,resolution,field=mesh.userD
     const [first,second]=cuts.sort((p,q)=>Math.max(...p.map(width))-Math.max(...q.map(width)))[0];
     return [[first,y-size*.27,size*.48,center,span],[second,y+size*.27,size*.48,center,span]];
   });
-  for(const [text,y,size,center,span] of rows){
+  // A field whose outline ends above the last row (a second verse line on a shallow slab) draws all its rows a little closer.
+  const foot=mesh.userData.face?.contour?Math.min(...mesh.userData.face.contour.map(p=>p.y)):0;
+  const lowest=Math.max(0,...rows.filter(([text])=>text).map(([,y,size])=>y+size*.66+3/(band*mask.height)));
+  const closer=foot>0?Math.min(1,((1-top-foot/h)/band-.004)/lowest):1;
+  for(const [text,row,letter,center,span] of rows){
     if(!text)continue;
+    const y=row*closer,size=letter*closer;
     let px=size*band*mask.height;
     ctx.font=px+'px '+font;
     const metrics=ctx.measureText(text);
