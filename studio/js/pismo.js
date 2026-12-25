@@ -90,12 +90,15 @@ function engraving(mesh,lines,font,finish,anisotropy,resolution,field=mesh.userD
     const px=Math.min(...verse.map(l=>rowSize.get(l.y))),axis=verse.reduce((a,b)=>a.available<=b.available?a:b).x;
     for(const l of verse){rowSize.set(l.y,px);l.x=axis;}
   }
+  // On a mid-grey granite gilding needs a deeper cut and older gold to stand out.
+  const ground=(Array.isArray(mesh.material)?mesh.material[0]:mesh.material).userData;
+  const greyish=cleanCut&&finish==='zlata'&&ground.luma>.3;
   for(const {text,x,y} of layout){
     const px=rowSize.get(y);
     for(const c of [ctx,cut]){c.font=px+'px '+font;c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';}
     const baseline=(top+y*band)*mask.height;
     // The V-cut's shaded walls frame each gilded letter, which is what makes it read on a busy granite.
-    ctx.strokeStyle='rgb(0,0,0)';ctx.lineWidth=Math.max(6,px*.085);ctx.strokeText(text,x,baseline);
+    ctx.strokeStyle='rgb(0,0,0)';ctx.lineWidth=Math.max(6,px*(greyish?.12:.085));ctx.strokeText(text,x,baseline);
     ctx.fillStyle='white';ctx.fillText(text,x,baseline);
     ctx.strokeStyle='white';ctx.lineWidth=2.8;ctx.strokeText(text,x,baseline);
     cut.fillStyle='#999';cut.fillText(text,x,baseline);
@@ -109,7 +112,7 @@ function engraving(mesh,lines,font,finish,anisotropy,resolution,field=mesh.userD
   const original=mesh.material,base=Array.isArray(original)?original[0]:original,material=base.clone();
   // On a pale polished stone the gilding is read by its depth: old gold instead of bright.
   const pale=base.userData.gloss&&base.userData.luma>.5;
-  const [color,metalness,roughness]=pale&&finish==='zlata'?[0x8a5a14,.22,.42]:finishes[finish]??finishes.zlata;
+  const [color,metalness,roughness]=pale&&finish==='zlata'?[0x8a5a14,.22,.42]:greyish?[0xcd962c,.25,.4]:finishes[finish]??finishes.zlata;
   const maps=[texture(mask),texture(height)];
   material.customProgramCacheKey=()=>base.customProgramCacheKey()+'-engraved';
   material.onBeforeCompile=(shader,renderer)=>{
@@ -127,7 +130,7 @@ function engraving(mesh,lines,font,finish,anisotropy,resolution,field=mesh.userD
         vec3 infill=finishRough>.90?mix(diffuseColor.rgb,letterColor,.66):letterColor;
         float stoneLight=smoothstep(.18,.55,dot(diffuseColor.rgb,vec3(.2126,.7152,.0722)));
         float lip=smoothstep(.61,.89,texture2D(cutDepth,letterUV).r);
-        ${cleanCut?'infill=mix(min(infill*.15,diffuseColor.rgb*.5),infill,glyph.r);':'infill*=mix(.15,1.,glyph.r);'}
+        ${cleanCut?'infill=mix(min(infill*.05,diffuseColor.rgb*.4),infill,glyph.r);':'infill*=mix(.15,1.,glyph.r);'}
         infill*=1.0-stoneLight*(.39*finishMetal+.54*lip);
         diffuseColor.rgb=mix(diffuseColor.rgb,infill,ink);
         #include <roughnessmap_fragment>
