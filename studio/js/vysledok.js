@@ -100,6 +100,11 @@ export function resultPanel(t,settings,catalog,edit,tabletStone,coverFixed){
       row.append(dt,dd,...part==='fixed'?[]:[button]);return row;
     }));
     if(current?.url!==url){confirmation.textContent='';say(copy,t.copyLink);}
+    // The firm's own graves state their footprint and the wording on the picture in the inquiry as well.
+    if(own){
+      if(size)rows.splice(1,0,[t.size,size]);
+      if(!names.length&&!state.epitaph)rows.push([t.person,inscription]);
+    }
     const lines=rows.map(([k,v])=>k+' — '+v);
     if(state.extras.includes('fotokeramika'))lines.push(t.photoLater);
     current={url,summary:lines.join('\n')};

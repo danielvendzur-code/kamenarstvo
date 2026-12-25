@@ -81,7 +81,11 @@ function grounded(base,{tien,kryt,smer,drsne,bok,siet}){
     if(kryt)shader.vertexShader=shader.vertexShader.replace('#include <shadowmap_vertex>',T.ShaderChunk.shadowmap_vertex.replaceAll('directionalLightShadows[ i ].shadowNormalBias','0.0045'));
     if(hollow){
       shader.vertexShader='attribute float hollow;\nvarying float vHollow;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvHollow=hollow;');
-      shader.fragmentShader='varying float vHollow;\n'+shader.fragmentShader.replace('#include <opaque_fragment>','outgoingLight*=1.-vHollow;\n#include <opaque_fragment>');
+      shader.fragmentShader='varying float vHollow;\n'+shader.fragmentShader.replace('#include <opaque_fragment>','outgoingLight*=1.-vHollow;\n#include <opaque_fragment>')
+        // A carved, curved page gathers a lamp into one white spot or hairline; polished granite only brightens there.
+        .replace('#include <aomap_fragment>',`#include <aomap_fragment>
+        reflectedLight.directSpecular=min(reflectedLight.directSpecular,vec3(.05));clearcoatSpecularDirect=min(clearcoatSpecularDirect,vec3(.05));
+        reflectedLight.indirectSpecular=min(reflectedLight.indirectSpecular,vec3(.10));clearcoatSpecularIndirect=min(clearcoatSpecularIndirect,vec3(.10));`);
     }
     if(bok){
       shader.uniforms.shaded={value:bok};

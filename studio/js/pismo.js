@@ -8,8 +8,8 @@ const finishes={
 
 // `cistePismo` in a demo: the edge of a cut takes the shade of the stone, not of the gilding, and black ink is fully black.
 // Level 2 also lets the small rows (dates, a one-line verse) grow into the free width of the stone.
-let cleanCut=false,largerRows=false;
-export function cistePismo(level){cleanCut=true;largerRows=level===2;finishes.cierna=[0x050506,0,.38];}
+let cleanCut=false,largerRows=false,bright=false;
+export function cistePismo(level){cleanCut=true;largerRows=level>=2;bright=level>=3;finishes.cierna=[0x050506,0,.38];}
 
 // Intersect the lettering column with the flat stone at the top and bottom
 // of the glyph band, including every change of direction between those heights.
@@ -51,6 +51,7 @@ function engraving(mesh,lines,font,finish,anisotropy,resolution,field=mesh.userD
     const [a,b]=own?fitColumn(own,mid-half,mid+half,left+w*(center-span/2),left+w*(center+span/2)):[0,w*span];
     return Math.max(0,b-a)*mask.width/w*.82/ctx.measureText(row[0]).width<.74;
   });
+  let broken=false;
   const rows=lines.flatMap(row=>{
     if(stacked&&paired(row)){
       const [birth,death]=row[0].split('    ');
@@ -75,7 +76,8 @@ function engraving(mesh,lines,font,finish,anisotropy,resolution,field=mesh.userD
     const cuts=[...text.matchAll(/[ -]/g)].map(m=>[text.slice(0,m.index+(m[0]==='-'?1:0)),text.slice(m.index+1)]).filter(([p,q])=>p.trim()&&q.trim());
     if(!cuts.length)return [row];
     const [first,second]=cuts.sort((p,q)=>Math.max(...p.map(width))-Math.max(...q.map(width)))[0];
-    return [[first,y-size*.27,size*.48,center,span],[second,y+size*.27,size*.48,center,span]];
+    broken=true;
+    return [[first,y-size*.27,size*.48,center,span,y],[second,y+size*.27,size*.48,center,span,y]];
   });
   // A field whose outline ends above the last row (a second verse line on a shallow slab) draws all its rows a little closer.
   // The foot is where the outline is at least a third of its full width: below that no line stays legible.
@@ -89,7 +91,7 @@ function engraving(mesh,lines,font,finish,anisotropy,resolution,field=mesh.userD
   }
   const lowest=Math.max(0,...rows.filter(([text])=>text).map(([,y,size])=>y+size*.66+3/(band*mask.height)));
   const closer=foot>0?Math.min(1,((1-top-foot/h)/band-.004)/lowest):1;
-  for(const [text,row,letter,center,span] of rows){
+  for(const [text,row,letter,center,span,whole] of rows){
     if(!text)continue;
     const y=row*closer,size=letter*closer;
     let px=size*band*mask.height;
@@ -106,7 +108,7 @@ function engraving(mesh,lines,font,finish,anisotropy,resolution,field=mesh.userD
     }
     px*=Math.min(1,available*.82/Math.max(metrics.width,metrics.actualBoundingBoxLeft+metrics.actualBoundingBoxRight,1));
     rowSize.set(y,Math.min(rowSize.get(y)??px,px));
-    layout.push({text,x,free:x,y,verse:letter===.084&&row>=.78,available,name:row<.6&&letter>=.12,small:letter<.1&&row<.8,center});
+    layout.push({text,x,free:x,y,verse:letter===.084&&row>=.78,available,name:row<.6&&letter>=.12,small:letter<.1&&row<.8,center,whole});
   }
   // The two lines of a verse read as one text: one letter height and one axis, those of the narrower line.
   const verse=layout.filter(l=>l.verse);
@@ -146,15 +148,57 @@ function engraving(mesh,lines,font,finish,anisotropy,resolution,field=mesh.userD
     }
     for(const [y,px] of grown)rowSize.set(y,px);
   }
+  if(bright){
+    // Both halves of a broken surname are one name and one size; two people's names differ only a little.
+    const names=layout.filter(l=>l.name||l.whole!=null),least=Math.min(...names.map(l=>rowSize.get(l.y)));
+    for(const l of names)rowSize.set(l.y,Math.min(rowSize.get(l.y),least*1.25));
+    for(const l of names)if(l.whole!=null)rowSize.set(l.y,Math.min(...names.filter(n=>n.whole===l.whole).map(n=>rowSize.get(n.y))));
+  }
+  if(bright&&broken){
+    // Dates never outgrow the name they belong to.
+    const least=Math.min(...layout.filter(l=>l.name||l.whole!=null).map(l=>rowSize.get(l.y)));
+    for(const l of layout)if(l.small&&l.whole==null)rowSize.set(l.y,Math.min(rowSize.get(l.y),least));
+  }
+  const place=new Map(layout.map(l=>[l.y,l.y]));
+  if(bright&&(broken||stacked)){
+    // Rows shrunk by a long name would stand at uneven distances: share the free height between them again.
+    // A surname broken into two halves is one row two lines high; a short surname beside it stands at its middle.
+    const slot=l=>l.whole??l.y,ys=[...new Set(layout.map(slot))].sort((a,b)=>a-b);
+    const lineOf=l=>rowSize.get(l.y)*.72/(band*mask.height),split=y=>layout.filter(l=>l.whole===y);
+    const tall=y=>{const halves=split(y),line=Math.max(...layout.filter(l=>slot(l)===y).map(lineOf));return halves.length?line*2.5:line;};
+    const kind=y=>{const l=layout.find(l=>slot(l)===y);return l.name||l.whole!=null?0:l.verse||y>.76?2:1;};
+    const weight=ys.slice(1).map((y,i)=>kind(y)===kind(ys[i])?1:kind(y)===2?2.1:1.7);
+    const first=Math.min(...layout.map(l=>l.y)),last=Math.max(...layout.map(l=>l.y));
+    const from=first-Math.max(...layout.filter(l=>l.y===first).map(lineOf))/2,to=last+Math.max(...layout.filter(l=>l.y===last).map(lineOf))/2;
+    const unit=(to-from-ys.reduce((sum,y)=>sum+tall(y),0))/weight.reduce((a,b)=>a+b,0);
+    if(unit>0){
+      let at=from;
+      ys.forEach((y,i)=>{
+        const t=tall(y);place.set(y,at+t/2);
+        for(const l of split(y))place.set(l.y,at+t/2+(l.y<y?-1:1)*t*.3);
+        at+=t+unit*(weight[i]??0);
+      });
+      const contour=mesh.userData.face?.contour;
+      if(contour)for(const l of layout){
+        const px=rowSize.get(l.y),mid=(1-top-place.get(l.y)*band)*h,half=(px*.5+3)*h/mask.height;
+        const row=rows.find(r=>r[0]===l.text&&r[3]===l.center),reach=(row?.[4]??1)/2;
+        const [a,b]=fitColumn(contour,mid-half,mid+half,left+w*(l.center-reach),left+w*(l.center+reach));
+        const axis=left+l.x*w/mask.width,room=2*Math.min(axis-a,b-axis)*mask.width/w*.94;
+        ctx.font=px+'px '+font;const wide=ctx.measureText(l.text).width;
+        if(room>0&&wide>room)rowSize.set(l.y,px*room/wide);
+      }
+    }
+  }
   // On a mid-grey granite gilding needs a deeper cut and older gold to stand out.
   const ground=(Array.isArray(mesh.material)?mesh.material[0]:mesh.material).userData;
-  const greyish=cleanCut&&finish==='zlata'&&ground.luma>.3;
+  const deep=bright&&finish==='zlata'&&ground.luma>.55;  // a pale stone: dark bronze letters, only a hairline around them
+  const greyish=cleanCut&&finish==='zlata'&&ground.luma>.3&&!deep;
   for(const {text,x,y} of layout){
     const px=rowSize.get(y);
     for(const c of [ctx,cut]){c.font=px+'px '+font;c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';}
-    const baseline=(top+y*band)*mask.height;
+    const baseline=(top+place.get(y)*band)*mask.height;
     // The V-cut's shaded walls frame each gilded letter, which is what makes it read on a busy granite.
-    ctx.strokeStyle='rgb(0,0,0)';ctx.lineWidth=Math.max(6,px*(greyish?.12:.085));ctx.strokeText(text,x,baseline);
+    ctx.strokeStyle='rgb(0,0,0)';ctx.lineWidth=deep?Math.max(5,px*.055):Math.max(6,px*(greyish?bright?.17:.12:.085));ctx.strokeText(text,x,baseline);
     ctx.fillStyle='white';ctx.fillText(text,x,baseline);
     ctx.strokeStyle='white';ctx.lineWidth=2.8;ctx.strokeText(text,x,baseline);
     cut.fillStyle='#999';cut.fillText(text,x,baseline);
@@ -168,7 +212,7 @@ function engraving(mesh,lines,font,finish,anisotropy,resolution,field=mesh.userD
   const original=mesh.material,base=Array.isArray(original)?original[0]:original,material=base.clone();
   // On a pale polished stone the gilding is read by its depth: old gold instead of bright.
   const pale=base.userData.gloss&&base.userData.luma>.5;
-  const [color,metalness,roughness]=pale&&finish==='zlata'?[0x8a5a14,.22,.42]:greyish?[0xcd962c,.25,.4]:finishes[finish]??finishes.zlata;
+  const [color,metalness,roughness]=deep?[0x4c2c06,.06,.5]:pale&&finish==='zlata'?[0x8a5a14,.22,.42]:greyish?bright?[0xf5bb48,.10,.5]:[0xcd962c,.25,.4]:bright&&finish==='strieborna'?[0xf3f5f6,.08,.5]:finishes[finish]??finishes.zlata;
   const maps=[texture(mask),texture(height)];
   material.customProgramCacheKey=()=>base.customProgramCacheKey()+'-engraved';
   material.onBeforeCompile=(shader,renderer)=>{
@@ -275,16 +319,30 @@ export function personalizuj(monument,state,selection,model,aniso,resolution,sto
   const datesOf=p=>[p.birth&&'* '+p.birth,p.death&&'† '+p.death].filter(Boolean).join('    ');
   if(cover){
     const lines=[];
-    if(nameAt==='slab')people.forEach((p,i)=>{
+    // On a narrow measured slab two names side by side would be tiny: they stand one under the other.
+    const f=cover.userData.coverField,tall=people.length===2&&!!model.diely&&f.right-f.left<f.height*1.05;
+    if(nameAt==='slab'&&tall)people.forEach((p,i)=>lines.push([p.first,.10+i*.40,.105,.5,1],[p.last,.225+i*.40,.115,.5,1],[datesOf(p),.335+i*.40,.065,.5,1]));
+    else if(nameAt==='slab')people.forEach((p,i)=>{
       const center=(i+.5)/people.length,span=1/people.length;
       lines.push([p.first,.15,.15,center,span],[p.last,.35,.16,center,span],[datesOf(p),.54,.085,center,span]);
     });
-    if(verseAt==='slab')state.epitaph.split(/\r?\n/).forEach((s,i)=>lines.push([s,(nameAt==='slab'?.73:.40)+i*.12,.10,.5,1]));
+    if(verseAt==='slab')state.epitaph.split(/\r?\n/).forEach((s,i)=>lines.push([s,(nameAt==='slab'?tall?.88:.73:.40)+i*(tall?.075:.12),tall?.07:.10,.5,1]));
     if(lines.some(([s])=>s))group.userData.release.push(engraving(cover,lines,state.font,state.finish,aniso,resolution));
   }
   for(const [index,mesh] of faces.entries()){
     const {left,right,height,z}=mesh.userData.face;
     const surface=new T.Group();surface.applyMatrix4(monument.matrixWorld.clone().invert().multiply(mesh.matrixWorld));group.add(surface);
+    // Ornaments lie on the stone where they stand, also on a page that curves or a leaf that is turned a little.
+    const seated=field=>object=>{
+      if(!field.own)return object;
+      const ray=new T.Raycaster(new T.Vector3(object.position.x,object.position.y,z+.5).applyMatrix4(mesh.matrixWorld),
+        new T.Vector3(0,0,-1).transformDirection(mesh.matrixWorld));
+      const hit=ray.intersectObject(mesh,false)[0];if(!hit)return object;
+      const off=object.position.z-z;
+      object.position.copy(mesh.worldToLocal(hit.point.clone())).addScaledVector(hit.face.normal,off);
+      object.quaternion.setFromUnitVectors(new T.Vector3(0,0,1),hit.face.normal);
+      return object;
+    };
     const lettering=[];
     const columns=double&&!book&&people.length===2?mesh.userData.face.columns:null;
     // Keep a single inscription and its ornaments in the original field.
@@ -342,16 +400,18 @@ export function personalizuj(monument,state,selection,model,aniso,resolution,sto
       const decorWidth=decorRight-decorLeft;
       if(state.extras.has('fotokeramika')){
         const photo=ovalPortrait(state.photo),size=decor?.unit??height;photo.scale.set(size*.063,size*.083,1);
-        photo.position.set(decor?decor.at('fotokeramika'):decorLeft+decorWidth*.5,decor?.y??height*.76,z+(decor?.0024:.0008)+(mesh.userData.face.curveWidth?.014:0));surface.add(photo);
+        photo.position.set(decor?decor.at('fotokeramika'):decorLeft+decorWidth*.5,decor?.y??height*.76,z+(decor?.0024:.0008)+(mesh.userData.face.curveWidth?.014:0));surface.add(seated(field)(photo));
       }
       const sign=state.extras.has('kriz'),rose=state.extras.has('ornament-ruza');
       if(sign||rose){
-        const bronze=new T.MeshStandardMaterial({color:0xb29a65,metalness:.65,roughness:.35});
-        const unit=decor?.unit??height;
+        // On a measured stele the sign is as bold as the letters beside it, and dark on a pale stone.
+        const bold=decor&&bright,paleStone=[mesh.material].flat()[0].userData.luma>.55;
+        const bronze=new T.MeshStandardMaterial(bold?{color:paleStone?0x5a3a12:0xe2bb62,metalness:.35,roughness:.45}:{color:0xb29a65,metalness:.65,roughness:.35});
+        const unit=(decor?.unit??height)*(bold?1.3:1);
         function wire(points,r,id){
           const curve=new T.CatmullRomCurve3(points.map(([x,y])=>new T.Vector3(x*unit,y*unit,0)));
-          const line=new T.Mesh(new T.TubeGeometry(curve,Math.max(10,points.length*2),r*unit,6,false),bronze);
-          line.position.set(decor?decor.at(id):decorLeft+decorWidth*(sign&&rose?.26:sign?.28:.72),decor?.y??height*.77,z+.002+(mesh.userData.face.curveWidth?.014:0));surface.add(line);return line;
+          const line=new T.Mesh(new T.TubeGeometry(curve,Math.max(10,points.length*2),r*unit*(bold?1.5:1),6,false),bronze);
+          line.position.set(decor?decor.at(id):decorLeft+decorWidth*(sign&&rose?.26:sign?.28:.72),decor?.y??height*.77,z+.002+(mesh.userData.face.curveWidth?.014:0));surface.add(seated(field)(line));return line;
         }
         if(sign){wire([[0,-.052],[0,.055]],.004,'kriz');wire([[-.031,.014],[.031,.014]],.004,'kriz');}
         if(rose){
@@ -370,7 +430,7 @@ export function personalizuj(monument,state,selection,model,aniso,resolution,sto
         dove.position.set(decorLeft+decorWidth*at,height*(at===.5?.79:.74),lift);
         if(decor)dove.position.set(decor.at('holubica'),decor.y,lift);
         if(at<.5&&!decor)dove.scale.x=-1;
-        surface.add(dove);
+        surface.add(seated(field)(dove));
       }
       if(state.extras.has('klasy')){
         const contourBase=contour?fitColumn(contour,height*.05,height*.30,left,right):[left,right];
@@ -418,6 +478,7 @@ export function personalizuj(monument,state,selection,model,aniso,resolution,sto
     const overlaps=(a,b)=>a[0]<b[1]&&b[0]<a[1]&&a[2]<b[3]&&b[2]<a[3];
     if(bed.recess)blocked.push([bed.recess.x0-.02,bed.recess.x1+.02,bed.recess.z0-.02,bed.recess.z1+.02]);
     const slabText=cover&&((nameAt==='slab'&&people.length)||(verseAt==='slab'&&state.epitaph.trim()));
+    for(const r of bed.taken??[])blocked.push(r);
     if(slabText){const f=cover.userData.coverField;blocked.push([f.left,f.right,-(f.bottom+f.height),-f.bottom]);}
     const standing=x=>model.diely&&bed.plinth?[(bed.plinth.swap?-x:x)*w*bed.plinth.x,bed.plinth.front-.075]:[x*w*.365,headZ];
     if(bed.flats)for(const [x,z] of taken)blocked.push(rect(x,z,.07,.07));
@@ -434,7 +495,7 @@ export function personalizuj(monument,state,selection,model,aniso,resolution,sto
       if(model.diely){
         // On a measured grave every piece looks for the free place nearest to its usual one: nothing may stand in
         // another piece, over an edge or on the words. A piece too large for the grave is taken a size smaller.
-        const [x0,x1,z0,z1]=(bed.flats?null:bed.free)??[-w/2+.02,w/2-.02,-d/2+.02,d/2-.02],[sx,sz]=slots[order[0]],tall=id==='zardiniera';
+        const [x0,x1,z0,z1]=(bed.flats?null:bed.free)??[-w/2+.02,w/2-.02,-d/2+.02,d/2-.02],[sx,sz]=slots[order[0]],tall=id==='zardiniera'||id==='kamenny-lampas';
         for(const size of [1,.8,.62]){
           const gx=fx*size,gz=fz*size;let best=Infinity;
           for(let z=z0+gz;z<=z1-gz+1e-6;z+=.02)for(let x=x0+gx;x<=x1-gx+1e-6;x+=.02){

@@ -60,10 +60,11 @@ async function start(){
     const root=document.documentElement.style,round=Number(tema.zaoblenie)||0,r=round<=4?0:Math.min(Math.round(round*.7),10);
     root.setProperty('--d-r',r+'px');
     root.setProperty('--d-br',parseFloat(tema.buttonRadius)>=20?'999px':r+'px');
-    root.setProperty('--d-serif',['Playfair','Cinzel','Marcellus','Georgia'].includes(tema.pismoNadpis)?tema.pismoNadpis:'Cormorant');
+    root.setProperty('--d-serif',['Playfair','Cinzel','Marcellus','Georgia','Cardo','MerriweatherItalic'].includes(tema.pismoNadpis)?tema.pismoNadpis:'Cormorant');
     // A typeface with a single weight is never thickened by the browser; it also carries the collection's titles.
     if(tema.pismoNadpis==='Marcellus')document.documentElement.classList.add('single-weight');
     if(ukazka?.siete&&tema.pismoNadpis==='Cormorant')document.documentElement.classList.add('firm-cormorant');
+    if(tema.pismoNadpis==='MerriweatherItalic')document.documentElement.classList.add('firm-italic');
     if(tema.pismoNadpis==='Georgia')document.documentElement.classList.add('firm-head');
     // The header and titles may take the typeface of the firm's website, and its logo more room.
     if(tema.hlavickaPismo)document.documentElement.classList.add('firm-type');
@@ -475,7 +476,9 @@ async function start(){
     };
     ownCaption=()=>{
       const own=realization(profile.value,product.value);
-      kicker.textContent=own&&(cover.value!=='realizacia'||!photographed())?t.afterOwnWork:t.ownWork;
+      // A firm that numbers its works on its website finds the same number here.
+      const number=ukazka?.oznacenia?.[profile.value];
+      kicker.textContent=own&&(cover.value!=='realizacia'||!photographed())?t.afterOwnWork:t.ownWork+(number?' · '+number:'');
     };
     plate=document.createElement('strong');caption.append(kicker,plate);el('viewport').after(caption);
   }
@@ -487,7 +490,7 @@ async function start(){
   const urlLight=new URLSearchParams(location.search).get('svetlo');
   const initial=allowed.includes(urlLight)?urlLight:allowed.includes('rano')?'rano':allowed.includes(requested)?requested:allowed[0];
   const group=el('environments');
-  let last=0,environmentId=initial,ready=false,pendingStone,pendingEnvironment;
+  let last=0,environmentId=initial,ready=false,pendingStone,pendingEnvironment,pendingModel;
   const showResult=resultPanel(t,{...dopyt,vzorNapisu:katalog.vzorNapisu},catalog,(i,part)=>{
     if(plus)goV(vsteps.findIndex(item=>item.p===i&&item.part===part));
     else{go(i);if(part)showShapePart(part);}
@@ -536,16 +539,18 @@ async function start(){
   }
   function apply(){
     if(largeGallery&&document.documentElement.classList.contains('own-models'))showTypePreviews();
-    if(plate)plate.textContent=t[profile.value];
-    ownCaption();if(ready)countSteps();
+    if(ready)countSteps();
     if(later.has(profile.value)){
       const wanted=profile.value;
       layout.classList.add('model-waits');
-      loadRemaining().then(()=>{if(profile.value===wanted){apply();syncEditor();syncEditor.recommend(recommendedInk());syncEditor.flush();}})
+      pendingModel=loadRemaining().then(()=>{if(profile.value===wanted){apply();syncEditor();syncEditor.recommend(recommendedInk());syncEditor.flush();}})
         .catch(error=>{console.error(error);layout.classList.remove('model-waits');el('error').hidden=false;});
       return;
     }
     layout.classList.remove('model-waits');
+    // The caption changes together with the grave, not while the new one is still on its way.
+    if(plate)plate.textContent=t[profile.value];
+    ownCaption();
     viewer.change(selection(),modelFor(),catalog.kamene[stoneId]);
     describe();persist();
   }
@@ -565,7 +570,15 @@ async function start(){
     if(largeGallery&&stone===catalog.kamene['blue-pearl']&&stone.odporucanePismo==='strieborna')return 'biela';
     return light?'cierna':stone.odporucanePismo;
   }
+  function toneOf(stone){
+    const hex=parseInt((stone?.farba??'#000000').slice(1),16);return (.2126*(hex>>16&255)+.7152*(hex>>8&255)+.0722*(hex&255))/255;
+  }
   const syncEditor=editor(katalog,t,product,viewer,detail,persist,()=>profile.value,()=>viewer.hasCoverField());
+  if(ukazka?.siete)syncEditor.ground=()=>{
+    if(syncEditor.state().nameAt==='slab')return toneOf(catalog.kamene[stoneId]);
+    const tablet=definition(product.value,profile.value).diely?.stela?.diely?.find(d=>d.lice)?.kamen;
+    return toneOf(catalog.kamene[tablet]??(isStudioProfile(profile.value)&&definition(product.value,profile.value).dvojfarebny?steleStone():catalog.kamene[stoneId]));
+  };
   // `rezyTvarov`: until the visitor picks a typeface, each model shows the one cut on the photographed stone.
   if(ukazka?.cistePismo)cistePismo(ukazka.cistePismo);
   if(ukazka?.rezyTvarov){
@@ -661,7 +674,8 @@ async function start(){
   async function renderResult(){
     const revision=++resultVersion;
     el('to-inquiry').disabled=true;
-    await Promise.all([pendingStone,pendingEnvironment]);
+    // The picture and the words must show the same grave: a model still on its way is waited for.
+    await Promise.all([pendingStone,pendingEnvironment,pendingModel]);
     await syncEditor.flush();
     if(step!==5||revision!==resultVersion)return;
     const design=state();showResult(design,designLink(design));
@@ -829,6 +843,7 @@ async function start(){
   }
   if(restored)await syncEditor.restore(restored);
   else if(preset)await syncEditor.preset(preset);
+  if(document.documentElement.classList.contains('own-models'))showTypePreviews();
   ready=true;ownCaption();describe();
   if(restored){history.replaceState(null,'',designLink(state()));plus?goV(6):go(5);}
   window.addEventListener('hashchange',()=>location.reload());
