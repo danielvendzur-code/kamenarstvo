@@ -100,8 +100,9 @@ STONES = {
     'siva-jemna-sol': None,
     'himalaya-zrnita': None,
     'assoluto-zrnity': None,
+    'bahama-blue-zrno': None,
 }
-SEEDS = {'siva-vlnita': 3948, 'hneda-virova': 3944, 'zlata-zrnita': 3945, 'siva-vlnena': 3946, 'fialovosiva-vlnena': 3947, 'viscount-vlnity': 5120, 'orion-luna': 4140, 'zlatenie-luna': 4141, 'multicolor-luk': 4150, 'modra-hodvabna': 5203, 'paradiso-ruzove': 5230, 'multicolor-oka': 5301, 'paradiso-vlakna': 5311, 'paradiso-zrno': 5312, 'multicolor-temny': 5321, 'zelenosiva-tecuca': 6102, 'siva-teplohneda': 6103, 'lom-biely': 6104, 'zlato-tepane': 6105, 'modra-svrnita': 6101, 'orion-hnedy': 5331, 'vanga-jemna': 3933, 'vizag-modra': 3934, 'vlaknita-sivozelena': 3935, 'aurora-tmava': 3936, 'slonovina-hneda': 3937, 'viscont-kresba': 3938, 'impala-tmava': 3939, 'zelena-chumacova': 3940, 'viscont-zrnity': 3941, 'fialova-iskrena': 3942, 'juparana-vlnita': 3943, 'multicolor-oblaky': 6110, 'himalaya-prudy': 7201, 'lom-modrocierny': 7202, 'impala-portal': 7203, 'biela-zilkovana': 7001, 'olive-verde-zrno': 7101, 'galaxy-jemna': 7103, 'piesok-sivy': 7204, 'viscont-prudy': 7002, 'paradiso-viry': 5343, 'siva-jemna-sol': 5344, 'himalaya-zrnita': 7301, 'assoluto-zrnity': 7302, 'modra-zrnita': 5341, 'paradiso-pruhy': 5342}
+SEEDS = {'siva-vlnita': 3948, 'hneda-virova': 3944, 'zlata-zrnita': 3945, 'siva-vlnena': 3946, 'fialovosiva-vlnena': 3947, 'viscount-vlnity': 5120, 'orion-luna': 4140, 'zlatenie-luna': 4141, 'multicolor-luk': 4150, 'modra-hodvabna': 5203, 'paradiso-ruzove': 5230, 'multicolor-oka': 5301, 'paradiso-vlakna': 5311, 'paradiso-zrno': 5312, 'multicolor-temny': 5321, 'zelenosiva-tecuca': 6102, 'siva-teplohneda': 6103, 'lom-biely': 6104, 'zlato-tepane': 6105, 'modra-svrnita': 6101, 'orion-hnedy': 5331, 'vanga-jemna': 3933, 'vizag-modra': 3934, 'vlaknita-sivozelena': 3935, 'aurora-tmava': 3936, 'slonovina-hneda': 3937, 'viscont-kresba': 3938, 'impala-tmava': 3939, 'zelena-chumacova': 3940, 'viscont-zrnity': 3941, 'fialova-iskrena': 3942, 'juparana-vlnita': 3943, 'multicolor-oblaky': 6110, 'himalaya-prudy': 7201, 'lom-modrocierny': 7202, 'impala-portal': 7203, 'biela-zilkovana': 7001, 'olive-verde-zrno': 7101, 'galaxy-jemna': 7103, 'piesok-sivy': 7204, 'viscont-prudy': 7002, 'paradiso-viry': 5343, 'siva-jemna-sol': 5344, 'himalaya-zrnita': 7301, 'assoluto-zrnity': 7302, 'modra-zrnita': 5341, 'paradiso-pruhy': 5342, 'bahama-blue-zrno': 7110}
 FIRST = list(STONES)[:6]
 
 def noise(rng, rows, cols, y, x):
@@ -1494,7 +1495,22 @@ def assoluto_zrnity(rng):
     rgb=blend(rgb,np.clip((.14-grain)*7,0,1)*.5,[25,26,25])
     return rgb,86+14*(grain-.5),84,(700,700)
 
+def bahama_blue_zrno(rng):
+    bend=flow(rng,4,3,Y,X); v=Y+.010*bend+.0050*flow(rng,18,13,Y,X)+.0017*flow(rng,64,46,Y,X); u=X+.008*flow(rng,3,4,Y,X)+.0045*flow(rng,20,15,Y,X)
+    wisp=lambda r,c,w:np.exp(-(np.abs(flow(rng,r,c,v,u))/w)**1.7)                 # thin crooked threads along the grain
+    patch=.12*flow(rng,7,4,v,u)+.36*flow(rng,30,16,v,u)+.55*flow(rng,84,44,v,u)   # where mica gathers, 1-4 cm
+    fine=crystals(rng,820,X,Y,.6); ids,_=cells(rng,520,(2.2,1)); tone,_=per_cell(rng,ids,2); tone=gaussian_filter(tone,.7,mode='wrap')
+    big,_=cells(rng,250,(1.9,1)); pick,=per_cell(rng,big,1); pick=gaussian_filter(at(pick,X+.002*flow(rng,60,60,Y,X),Y+.002*flow(rng,60,60,Y,X)),1.2,mode='wrap')   # threads break up into flecks 4-12 mm
+    dark=wisp(150,56,.34)*np.clip(.40+.62*patch,0,1.1)+.85*wisp(250,96,.28)*np.clip(.34+.55*patch,0,1)
+    dark=np.clip(dark*np.clip(1.75*pick-.10,0,1.35)-.05,0,1)
+    light=np.clip(wisp(170,56,.17)*np.clip(.42-.45*patch,0,1),0,1)
+    rgb=lerp([60,65,75],[88,93,104],.48+.07*flow(rng,5,3,v,u)+.12*flow(rng,60,24,v,u)+.55*(tone-.5)+.22*(fine-.5)-.10*patch)
+    rgb=blend(rgb,light*.40,[124,130,142]); rgb=blend(rgb,dark*.76,[24,27,35])
+    rgb=np.stack([gaussian_filter(rgb[...,c],.55,mode='wrap') for c in range(3)],-1)
+    return rgb,92+14*(fine-.5),84,(700,700)
+
 RECIPES = {
+    'bahama-blue-zrno': bahama_blue_zrno,
     'assoluto-zrnity': assoluto_zrnity,
     'himalaya-zrnita': himalaya_zrnita,
     'siva-jemna-sol': siva_jemna_sol,
