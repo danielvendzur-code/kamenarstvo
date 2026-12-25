@@ -82,13 +82,32 @@ function engraving(mesh,lines,font,finish,anisotropy,resolution,field=mesh.userD
     }
     px*=Math.min(1,available*.82/Math.max(metrics.width,metrics.actualBoundingBoxLeft+metrics.actualBoundingBoxRight,1));
     rowSize.set(y,Math.min(rowSize.get(y)??px,px));
-    layout.push({text,x,y,verse:letter===.084&&row>=.78,available});
+    layout.push({text,x,y,verse:letter===.084&&row>=.78,available,name:row<.6&&letter>=.12,center});
   }
   // The two lines of a verse read as one text: one letter height and one axis, those of the narrower line.
   const verse=layout.filter(l=>l.verse);
   if(verse.length===2&&verse[0].y!==verse[1].y){
     const px=Math.min(...verse.map(l=>rowSize.get(l.y))),axis=verse.reduce((a,b)=>a.available<=b.available?a:b).x;
     for(const l of verse){rowSize.set(l.y,px);l.x=axis;}
+  }
+  // On an irregular stone every row finds its own middle and size. Read together, the given name and the surname keep
+  // nearly one size, and all rows of a column stand on one axis wherever the outline leaves room for it.
+  if(cleanCut)for(const center of new Set(layout.map(l=>l.center))){
+    const column=layout.filter(l=>l.center===center),names=column.filter(l=>l.name);
+    const least=Math.min(...names.map(l=>rowSize.get(l.y)));
+    for(const l of names)rowSize.set(l.y,Math.min(rowSize.get(l.y),least*1.15));
+    // How much a row must shrink to be centred on another axis inside its own part of the outline.
+    const shrink=(l,axis)=>{
+      ctx.font=rowSize.get(l.y)+'px '+font;
+      return Math.min(1,Math.max(0,l.available*.94-2*Math.abs(axis-l.x))/ctx.measureText(l.text).width);
+    };
+    const worst=axis=>Math.min(...column.map(l=>shrink(l,axis)));
+    const axis=column.map(l=>l.x).reduce((a,b)=>worst(b)>worst(a)?b:a),scale=worst(axis);
+    if(scale>=.78)for(const l of column){
+      const own=l.name?Math.min(...names.map(n=>shrink(n,axis))):shrink(l,axis);
+      l.scaled=rowSize.get(l.y)*own;
+    }
+    if(scale>=.78)for(const l of column){rowSize.set(l.y,Math.min(rowSize.get(l.y),l.scaled));l.x=axis;}
   }
   // On a mid-grey granite gilding needs a deeper cut and older gold to stand out.
   const ground=(Array.isArray(mesh.material)?mesh.material[0]:mesh.material).userData;

@@ -800,3 +800,5 @@ html.firm-type.dark-paper.plus:root :is(#step-track button[aria-current],.camera
 html.firm-panel.own-models.large-gallery.plus:root .layout :is(#product,#profile,#cover).cards label img{background:#f0eee8!important}
 /* The view switch of a firm with a light page keeps dark letters on its light pill, also over a dark panel. */
 @media(max-width:760px){html.firm-panel.own-models.plus:root:not(.dark-paper) .viewer .camera .tools button[aria-pressed=true],html.firm-panel.own-models.plus:root:not(.dark-paper) .viewer .camera button[aria-pressed=true]{color:var(--ink)!important}}
+/* On the narrowest phones a two-line neighbour makes the row taller: the chosen card is filled to its foot. */
+@media(max-width:760px){html.firm-type.own-models.large-gallery.plus:root .choosing-model #profile.cards label:has(:checked){background:var(--buttonFill)!important}}

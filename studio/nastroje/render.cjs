@@ -13,6 +13,7 @@ const out=await p.evaluate(async U=>{
  const mk=(typ)=>({...kat.pomniky[typ],diely:D,dielyKamene:kat.kamene,remeslo:true,...(U.stela?{kamenStely:kat.kamene[U.stela]}:{}),zostava:{},...D.zaklady[typ].rozmery});
  const vis=scena(document.getElementById('v'),mk(U.sady[0].typ),kam,()=>{},{type:U.sady[0].typ,shape:'m',cover:'realizacia'},[]);
  await vis.environment(U.svetlo||'rano');const {renderer,scene,camera}=vis.jadro;const R=[];
+ if(U.ciste)(await import('./js/pismo.js')).cistePismo();
  if(U.napis){const pis=U.napis.font||'Cinzel';await document.fonts.load('24px '+pis,'Aáčšľť†');vis.decorate({nameAt:'face',verseAt:'face',font:pis,finish:U.napis.farba||'zlata',extras:new Set(U.napis.doplnky||[]),photo:null,epitaph:U.napis.epitaf||'',people:U.napis.osoby});}
  for(const s of U.sady){
   if(s.typ!==vis._t&&vis._t)vis.change({type:s.typ,shape:'m',cover:s.kryt||'realizacia'},mk(s.typ),kam);vis._t=s.typ;
