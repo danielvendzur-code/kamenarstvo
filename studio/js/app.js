@@ -539,8 +539,7 @@ async function start(){
   }
   function apply(){
     if(largeGallery&&document.documentElement.classList.contains('own-models'))showTypePreviews();
-    if(plate)plate.textContent=t[profile.value];
-    ownCaption();if(ready)countSteps();
+    if(ready)countSteps();
     if(later.has(profile.value)){
       const wanted=profile.value;
       layout.classList.add('model-waits');
@@ -549,6 +548,9 @@ async function start(){
       return;
     }
     layout.classList.remove('model-waits');
+    // The caption changes together with the grave, not while the new one is still on its way.
+    if(plate)plate.textContent=t[profile.value];
+    ownCaption();
     viewer.change(selection(),modelFor(),catalog.kamene[stoneId]);
     describe();persist();
   }
@@ -570,7 +572,7 @@ async function start(){
   }
   const syncEditor=editor(katalog,t,product,viewer,detail,persist,()=>profile.value,()=>viewer.hasCoverField());
   // `rezyTvarov`: until the visitor picks a typeface, each model shows the one cut on the photographed stone.
-  if(ukazka?.cistePismo)cistePismo();
+  if(ukazka?.cistePismo)cistePismo(ukazka.cistePismo);
   if(ukazka?.rezyTvarov){
     const ink=syncEditor.recommend;
     syncEditor.capitals=()=>Boolean(ukazka.verzalkyTvarov?.includes(profile.value));
