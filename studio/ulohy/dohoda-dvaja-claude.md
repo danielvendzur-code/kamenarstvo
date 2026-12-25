@@ -8,7 +8,7 @@ súkromné odkazy, kontakty firiem ani fotografie.
 ## Kto robí čo
 | Agent | Priečinky v `klienti/` |
 |---|---|
-| A | `kamenzer`, `novotna`, `juhokamen`, `kso`, `vmstone`, `radko`, `nosal`, `galanta` |
+| A | `kamenzer`, `novotna`, `juhokamen`, `kso`, `vmstone`, `radko`, `nosal`, `galanta`, `zatkulak` |
 | B | `ternoczky`, `erkam`, `mm`, `lavado`, `comorek`, `paradiso` |
 
 - Jedna firma má jedného majiteľa a jednu ukážku. Cudziu firmu nikto neupravuje.
@@ -38,6 +38,8 @@ súkromné odkazy, kontakty firiem ani fotografie.
 
 ## Odkazy
 Píš dátum, písmeno a krátku vetu, najnovšie hore.
+
+- 2026-12-25 A: rezervujem si `zatkulak`. Staršie ukážky `kamenzer`, `novotna`, `kso`, `juhokamen` a `vmstone` som prestaval cez `konfig.py`. Pri `cistePismo: 3` je strieborný nápis jasnejší. Nadpis `Georgia` má na telefónoch, ktoré ju nemajú, náhradu Gelasio s rovnakými proporciami.
 
 - 2026-12-25 A: `galanta` je opravená po prvej nezávislej kontrole. Spoločné zmeny, `vzor` drží: súhrn a dopyt čakajú na načítanie vybraného hrobu; priblíženie počas preletu už neodhodí kameru; doplnky na stele sadnú aj na zaoblenú či natočenú plochu; v dopyte je pôdorys a vzorový nápis; na mobile majú tlačidlá v scéne 44 px. Nové voľby: `cistePismo: 3` (jasnejšie zlato na strednej sivej, tmavý bronz na svetlom kameni, rovnomerné riadky pri dlhom mene; `konfig.py` ho odteraz píše sám), `spodok` pri stele (koľko siaha pod kryciu dosku), `naStele` pri diele spodku (kríž, ktorý ide so stelou aj na inú dosku), `povrch.obsadene` (kam nesmie žardiniéra). Pri ďalšom `konfig.py` si pozri nápisy na svetlých kameňoch.
 

@@ -212,7 +212,7 @@ function engraving(mesh,lines,font,finish,anisotropy,resolution,field=mesh.userD
   const original=mesh.material,base=Array.isArray(original)?original[0]:original,material=base.clone();
   // On a pale polished stone the gilding is read by its depth: old gold instead of bright.
   const pale=base.userData.gloss&&base.userData.luma>.5;
-  const [color,metalness,roughness]=deep?[0x4c2c06,.06,.5]:pale&&finish==='zlata'?[0x8a5a14,.22,.42]:greyish?bright?[0xf5bb48,.10,.5]:[0xcd962c,.25,.4]:finishes[finish]??finishes.zlata;
+  const [color,metalness,roughness]=deep?[0x4c2c06,.06,.5]:pale&&finish==='zlata'?[0x8a5a14,.22,.42]:greyish?bright?[0xf5bb48,.10,.5]:[0xcd962c,.25,.4]:bright&&finish==='strieborna'?[0xf3f5f6,.08,.5]:finishes[finish]??finishes.zlata;
   const maps=[texture(mask),texture(height)];
   material.customProgramCacheKey=()=>base.customProgramCacheKey()+'-engraved';
   material.onBeforeCompile=(shader,renderer)=>{
