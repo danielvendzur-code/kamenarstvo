@@ -427,7 +427,7 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
     const face=stela.children.find((mesh,i)=>diely[i].lice)??stela.children[0];
     const points=list=>list.map(([x,y])=>new T.Vector2(x*scale,y*scale));
     face.userData.face={left:lice.lava*scale,right:lice.prava*scale,height:lice.vyska*scale,z:lice.z*scale,contour:(c=>points([...c,c[0]]))(type==='dvojhrob'&&lice.obrysDvoch||lice.obrys),
-      own:true,...(lice.pas?{pas:lice.pas}:{}),...(lice.siroke?{siroke:true}:{}),
+      own:true,...(lice.pas?{pas:lice.pas}:{}),...(lice.siroke?{siroke:true}:{}),...(lice.cela?{cela:true}:{}),
       ...(type==='dvojhrob'&&lice.stlpce?{columns:lice.stlpce.map(([a,b])=>[a*scale,b*scale])}:{})};
     // A cross that the photographed base carries on the stele goes with the stele to any other cover (`naStele`).
     const seat=place.y==null&&model.diely.zaklady?.[type],carried=seat?seat.diely.filter(d=>d.naStele):[];

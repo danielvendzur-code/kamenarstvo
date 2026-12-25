@@ -2066,20 +2066,22 @@ def orion_ihlicovy(rng):
     return _hot(rgb,.40),92+14*(f-.5),88,(700,700)
 
 def aurora_vlny(rng):
-    # India Aurora of a photographed slab: steel-dark and taupe threads swept along folded fingers, salmon spindles between them, every border broken grain by grain.
-    a=flow(rng,2,2,Y,X); b=flow(rng,2,3,Y,X); c=flow(rng,5,7,Y,X)
-    h=(.072*a+.034*np.sin(2*np.pi*(2*Y+.22*b))+.013*c)[::2,::2]
-    hx=(np.roll(h,-1,1)-np.roll(h,1,1))*512+1; hy=(np.roll(h,-1,0)-np.roll(h,1,0))*512; u=np.arctan2(hx,-hy).astype('f')
-    g=crystals(rng,780,X,Y,.5); f=crystals(rng,1100,X,Y,.4); loc=flow(rng,3,3,Y,X)
-    l=_pole(rng,u,1.4,46,2.4); k=_pole(rng,u,.9,20,1.8); m=_pole(rng,u,3.6,48,3.4); n=_pole(rng,u,12,34,5.0)
-    p=_pole(rng,u,2.6,46,3.2); q=_pole(rng,u,1.3,36,2.4); r=_pole(rng,u,5.2,44,3.8)
-    t=np.clip(.42+.085*l+.050*k+.060*m+.050*n+.66*(g-.5)+.50*(f-.5),0,1)
-    rgb=np.where(t[...,None]<.45,lerp([34,39,48],[90,82,83],np.clip(t/.45,0,1)),lerp([90,82,83],[172,142,132],np.clip((t-.45)/.55,0,1)))
-    s=np.maximum(np.maximum(p-.85,.85*r-.80),.8*q-1.05)-.12+.26*loc; los=lerp([128,84,70],[204,150,130],np.clip(.05+.55*g+.55*f,0,1))
-    w=np.clip((s+1.25*(g-.5)+1.0*(f-.5))*1.35,0,1); rgb=blend(rgb,w*.86,los)
-    d=np.clip((np.maximum(-m,-.9*r)-.95+.8*(g-.5)+.10*n)*1.5,0,1)*(1-w); rgb=blend(rgb,d*.70,lerp([28,34,46],[74,80,94],f))
-    ids,_=cells(rng,760); tone,=per_cell(rng,ids,1); rgb=blend(rgb,gaussian_filter((tone<.07).astype('f'),.6,mode='wrap')*.6,[38,38,44])
-    return _hot(rgb,.40).transpose(1,0,2),(88+16*(f-.5)).T,88,(700,700)   # the slab lays the tile across: turned so the fingers run its length
+    # India Aurora of a photographed slab: hair-fine steel-dark and taupe threads fanned in packets, each packet bent into and cut off by an oblique shear band; salmon seams and
+    # spindles follow the threads, dark lenses stay between them, every border broken grain by grain.
+    y,x=Y[::2,::2],X[::2,::2]; F=lambda r,c:flow(rng,r,c,Y,X)[::2,::2]
+    s=4*x+1*y+.34*F(2,2)+.10*F(4,3); d=np.abs(s-np.round(s))*2; sila=np.clip(.62+.75*F(2,3),.08,1)
+    blizko=np.exp(-(d/(.34+.10*F(3,3)))**2)*sila; vnutri=.42*F(3,2)+.20*F(6,5)+.09*F(13,11)
+    u=(vnutri*(1-.6*blizko)-1.30*blizko).astype('f')
+    g=crystals(rng,860,X,Y,.5); f=crystals(rng,1200,X,Y,.4); loc=flow(rng,3,3,Y,X); up=lambda a:map_coordinates(a.astype('f'),[Y*1024,X*1024],order=1,mode='grid-wrap'); pas=up(np.exp(-(d/.13)**2)*sila)
+    l=_pole(rng,u,.8,40,1.8); k=_pole(rng,u,1.5,40,2.2); m=_pole(rng,u,3.0,44,3.0); n=_pole(rng,u,9,34,4.4)
+    p=_pole(rng,u,1.7,44,2.8); q=_pole(rng,u,.9,32,2.0); r=_pole(rng,u,3.9,44,3.2); z=_pole(rng,u,6.5,40,3.8)
+    t=np.clip(.40+.095*l+.085*k+.060*m+.060*n+.52*(g-.5)+.42*(f-.5),0,1)
+    rgb=np.where(t[...,None]<.45,lerp([36,41,52],[92,84,87],np.clip(t/.45,0,1)),lerp([92,84,87],[166,142,136],np.clip((t-.45)/.55,0,1)))
+    s=np.maximum(np.maximum(.80*p-1.02,.85*r-1.02),np.maximum(.66*q-1.10,.80*z-1.16))+.22*loc+.40*pas-.02; los=lerp([124,86,76],[196,150,134],np.clip(.05+.55*g+.55*f,0,1))
+    w=np.clip((s+1.15*(g-.5)+.95*(f-.5))*1.3,0,1); rgb=blend(rgb,w*.80,los)
+    e=np.clip((np.maximum(-.95*z,np.maximum(-m,-.8*r))-.86+.10*n-.5*pas+.75*(g-.5))*1.7,0,1)*(1-w); rgb=blend(rgb,e*.84,lerp([27,34,48],[70,78,94],f))
+    ids,_=cells(rng,820); tone,=per_cell(rng,ids,1); rgb=blend(rgb,gaussian_filter((tone<.07).astype('f'),.6,mode='wrap')*.6,[38,38,44])
+    return _hot(rgb,.36),88+16*(f-.5),88,(700,700)
 
 def himalaja_zily(rng):
     # Himalaya Blue of the photographed double graves: blue-grey ground of fine short needles, soft slate islands, and thin tan to salmon veils running round them.
