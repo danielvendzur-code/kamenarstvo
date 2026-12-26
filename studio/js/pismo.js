@@ -143,7 +143,9 @@ function engraving(mesh,lines,font,finish,anisotropy,resolution,field=mesh.userD
     const small=layout.filter(l=>l.small),grown=new Map();
     for(const l of small){
       const px=rowSize.get(l.y);ctx.font=px+'px '+font;
-      const room=(l.available*.9-2*Math.abs((l.free??l.x)-l.x))/ctx.measureText(l.text).width;
+      // Dates of two people side by side: the gap between the people stays wider than the gap inside one pair of dates.
+      const share=l.text.includes('    ')&&layout.some(o=>o!==l&&o.y===l.y)?.78:.9;
+      const room=(l.available*share-2*Math.abs((l.free??l.x)-l.x))/ctx.measureText(l.text).width;
       grown.set(l.y,Math.min(grown.get(l.y)??Infinity,Math.max(px,Math.min(px*Math.min(1.35,room),least*.74))));
     }
     for(const [y,px] of grown)rowSize.set(y,px);
@@ -447,6 +449,15 @@ export function personalizuj(monument,state,selection,model,aniso,resolution,sto
   // Small graves bring the pedestal forward; keep the vase and lantern in front of it.
   const headZ=grave?Math.max(-model.dlzka*.23,(bed?.pedestalFront??-Infinity)+.09):.075;
   const taken=[];
+  // A lantern or vase that the photographed grave already has gives way to the one the customer picks, on the same spot.
+  const spots={},home=monument.matrixWorld.clone().invert();
+  monument.traverse(mesh=>{
+    const id=mesh.userData.nahradza;if(!id)return;
+    const by=state.extras.has(id)?id:id==='lampas'&&state.extras.has('kamenny-lampas')?'kamenny-lampas':null;
+    mesh.visible=!by;
+    if(by)(spots[by]??=new T.Box3()).union(new T.Box3().setFromObject(mesh,true).applyMatrix4(home));
+  });
+  const spotOf=id=>spots[id]&&new T.Vector3((spots[id].min.x+spots[id].max.x)/2,spots[id].min.y,(spots[id].min.z+spots[id].max.z)/2);
   for(const [id,side] of [['vaza',-1],['lampas',1]])if(state.extras.has(id)){
     const obj=standingAccessory(id);
     obj.position.set(side*(grave?model.sirka*.365:model.sirka*.50+.038),grave?(bed?.stand??.035+model.vyskaObruby+model.hrubkaDosky)+(bed?.lift?.(side*model.sirka*.365,-headZ)??0):.058,headZ);
@@ -455,8 +466,9 @@ export function personalizuj(monument,state,selection,model,aniso,resolution,sto
     if(grave&&bed?.plinth)obj.position.set((bed.plinth.swap?-side:side)*model.sirka*bed.plinth.x,bed.plinth.top,bed.plinth.front-.075);
     // A grave that is not symmetrical names the place of its vase outright.
     const own=grave&&id==='vaza'&&bed?.plinth?.vaza;if(own)obj.position.set(own.x,own.y??bed.plinth.top,own.z);
+    if(spots[id])obj.position.copy(spotOf(id));
     // The usual place may lie over a joint or an edge of a measured grave: the nearest whole flat spot takes it.
-    if(grave&&bed?.flats){
+    else if(grave&&bed?.flats){
       const {x,y,z}=obj.position,g=.052;let best=Infinity;
       for(let i=-22;i<=22;i++)for(let j=-22;j<=22;j++){
         const px=x+i*.02,pz=z+j*.02,cost=Math.hypot(i,j);
@@ -483,14 +495,20 @@ export function personalizuj(monument,state,selection,model,aniso,resolution,sto
     const standing=x=>model.diely&&bed.plinth?[(bed.plinth.swap?-x:x)*w*bed.plinth.x,bed.plinth.front-.075]:[x*w*.365,headZ];
     if(bed.flats)for(const [x,z] of taken)blocked.push(rect(x,z,.07,.07));
     else{
-      if(state.extras.has('vaza'))blocked.push(rect(...(bed.plinth?.vaza?[bed.plinth.vaza.x,bed.plinth.vaza.z]:standing(-1)),.07,.07));
-      if(state.extras.has('lampas'))blocked.push(rect(...standing(1),.07,.07));
+      if(state.extras.has('vaza')&&!spots.vaza)blocked.push(rect(...(bed.plinth?.vaza?[bed.plinth.vaza.x,bed.plinth.vaza.z]:standing(-1)),.07,.07));
+      if(state.extras.has('lampas')&&!spots.lampas)blocked.push(rect(...standing(1),.07,.07));
     }
     const slots={F:[0,.40*d],FL:[-.28*w,.38*d],FR:[.28*w,.38*d],ML:[-.30*w,.10*d],MR:[.30*w,.10*d],HL:[-.365*w,headZ],HR:[.365*w,headZ]};
     // `volne` [x0,x1,z0,z1]: the only open part of an asymmetrical grave; every loose piece keeps to it.
     if(bed.free&&!bed.flats){const [x0,x1,z0,z1]=bed.free;for(const key in slots){const [x,z]=slots[key];slots[key]=[x0+(x1-x0)*(x/w+.5),z0+(z1-z0)*T.MathUtils.clamp(z/d/.8+.5,0,1)];}}
     for(const [id,build,order] of loose){
       const obj=build(faces),[fx,fz]=obj.userData.footprint;
+      if(spots[id]){
+        // No taller than a hand over the one it replaces, so it still belongs to the stone beside it.
+        const own=spots[id],tall=new T.Box3().setFromObject(obj);
+        obj.scale.setScalar(Math.min(1,(own.max.y-own.min.y)*1.12/(tall.max.y-tall.min.y)));
+        obj.position.copy(spotOf(id));group.add(obj);continue;
+      }
       let spot;
       if(model.diely){
         // On a measured grave every piece looks for the free place nearest to its usual one: nothing may stand in
