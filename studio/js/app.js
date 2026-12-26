@@ -7,6 +7,7 @@ import {editor} from './editor.js';
 import {scena} from './scena.js';
 import {decalsReady} from './tvary.js';
 import {cistePismo} from './pismo.js';
+import {odrazZeme} from './siet.js';
 
 async function json(path){
   const response=await fetch(path);
@@ -42,6 +43,7 @@ async function start(){
   const {firma,tema,katalog,prostredia,dopyt,ukazka}=config;
   // The second visual generation is opt-in, so earlier previews keep their look.
   // Every private preview now shares the workshop design; a config may still opt out with "klasik".
+  odrazZeme(ukazka?.odrazZeme);
   const plus=(ukazka?.dizajn??config.dizajn??(ukazka?'plus':''))==='plus';
   const collection=plus&&Array.isArray(ukazka?.kolekcia)&&ukazka.kolekcia.length?ukazka.kolekcia:null;
   if(collection)document.documentElement.classList.add('collection');

@@ -63,19 +63,38 @@ const metals={cire:{color:0xb4c0c6,metalness:.4,roughness:.07},ocel:{color:0xc9c
 // (h below zero: downwards, as under an overhanging cover) and s is the share lost at the contact.
 // Carved covers also take a wider normal bias, so a shallow cut never catches the raster of its own shadow.
 const CONTACTS=8;
+// `odrazZeme` in a demo: a polished upright side mirrors what lies before it – first the grave's own ledge, then the paving, then the lawn –
+// so a black body shows the pale band every polished front has outdoors. Only truly black stones show it, veined ones keep their pattern. The strength 1 is a plain polish; a part may set its own `zem` (0 = none).
+let groundMirror=0;
+export function odrazZeme(level){groundMirror=+level||0;}
+function box(part){
+  const pack=part.siet,{p}=points(pack),b=[1e9,-1e9,1e9,-1e9,1e9,-1e9],o=part.poz??[0,0,0];
+  for(let i=0;i<p.length;i++){const k=i%3,v=p[i]+o[k];if(v<b[k*2])b[k*2]=v;if(v>b[k*2+1])b[k*2+1]=v;}
+  return b;
+}
+// The ledge a body stands on: the widest part that ends where this one begins and reaches out in front of it.
+function ledges(parts,scale){
+  const boxes=new Map(parts.filter(p=>p.siet&&!p.rx&&!p.ry).map(p=>[p,box(p)]));
+  return part=>{
+    const b=boxes.get(part);if(!b)return null;let best=null;
+    for(const [other,o] of boxes)if(other!==part&&o[3]<=b[2]+.012&&(o[5]>b[5]+.004||o[1]>b[1]+.004)&&o[1]-o[0]>.5&&(!best||o[5]-o[4]>best[5]-best[4]))best=o;
+    return {b:b.map(v=>v*scale),o:(best??[0,0,-9,0,0,0]).map(v=>v*scale)};
+  };
+}
 // `smer` (degrees) turns the grain of this one part, as when the stele was cut from another block than the cover.
 // `bok` (0–1) takes the sky's glare off upright polished sides: they face the ground and the neighbours, not the sky.
 // `drsne` (0–1) is a tooled surface: the point of the chisel leaves pale bruises and darker pits a few millimetres wide.
-function grounded(base,{tien,kryt,smer,drsne,bok,siet}){
+function grounded(base,{tien,kryt,smer,drsne,bok,siet,poz,rx,ry,zem},ledge,scale){
+  const mirror=!rx&&!ry&&base.userData.mirrorsGarden&&base.userData.luma<.095&&ledge?(zem??groundMirror):0;
   const hollow=!!siet?.t;
-  if(!tien&&!kryt&&!drsne&&!bok&&smer==null&&!hollow||!base.isMeshPhysicalMaterial)return base;
+  if(!tien&&!kryt&&!drsne&&!bok&&smer==null&&!hollow&&!mirror||!base.isMeshPhysicalMaterial)return base;
   const material=base.clone();material.userData={...base.userData};
   const key=base.customProgramCacheKey();
   // The values travel as uniforms, so every model shares one compiled program.
   const contacts=(tien??[]).slice(0,CONTACTS).map(([y,h,s])=>new T.Vector3(y,h,s));
   const code=contacts.length?`for(int i=0;i<${CONTACTS};i++)outgoingLight*=1.-contacts[i].z*pow(1.-clamp((vStone.y-contacts[i].x)/contacts[i].y,0.,1.),2.);`:'';
   while(code&&contacts.length<CONTACTS)contacts.push(new T.Vector3(0,1,0));
-  material.customProgramCacheKey=()=>key+(code?'t':'')+(kryt?'k':'')+(drsne?'d':'')+(bok?'b':'')+(hollow?'h':'');
+  material.customProgramCacheKey=()=>key+(code?'t':'')+(kryt?'k':'')+(drsne?'d':'')+(bok?'b':'')+(hollow?'h':'')+(mirror?'z':'');
   material.onBeforeCompile=(shader,renderer)=>{
     base.onBeforeCompile(shader,renderer);
     if(smer!=null)shader.uniforms.stoneTurn={value:smer*Math.PI/180};
@@ -93,6 +112,27 @@ function grounded(base,{tien,kryt,smer,drsne,bok,siet}){
       shader.fragmentShader='uniform float shaded;\n'+shader.fragmentShader.replace('#include <aomap_fragment>',`#include <aomap_fragment>
         float upright=shaded*(1.-smoothstep(.25,.6,abs(inverseTransformDirection(normal,viewMatrix).y)));
         reflectedLight.indirectSpecular*=1.-upright;clearcoatSpecularIndirect*=1.-upright;`);
+    }
+    if(mirror){
+      const {b,o}=ledge;
+      Object.assign(shader.uniforms,{groundShare:{value:mirror},partAt:{value:new T.Vector3(...(poz??[0,0,0])).multiplyScalar(scale)},ledgeX:{value:new T.Vector3(o[0],o[1],o[3])},ledgeZ:{value:new T.Vector2(o[4],o[5])}});
+      shader.vertexShader='varying vec3 vPlace;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvPlace=(modelMatrix*vec4(position,1.)).xyz;');
+      shader.fragmentShader='uniform float groundShare; uniform vec3 partAt,ledgeX; uniform vec2 ledgeZ; varying vec3 vPlace;\n'+shader.fragmentShader.replace('#include <aomap_fragment>',`#include <aomap_fragment>
+        {
+          vec3 facing=inverseTransformDirection(normal,viewMatrix),ray=normalize(vPlace-cameraPosition),away=reflect(ray,facing),here=vStone+partAt;
+          float side=groundShare*(1.-smoothstep(.12,.45,abs(facing.y)))*smoothstep(-.015,-.10,away.y);
+          vec2 near=here.xz+away.xz*max(here.y-ledgeX.z,0.)/max(-away.y,.02),far=here.xz+away.xz*max(here.y,0.)/max(-away.y,.02);
+          // Soft borders: a hand-polished face never mirrors a hairline.
+          vec2 inX=smoothstep(vec2(-.006),vec2(.006),vec2(near.x-ledgeX.x,ledgeX.y-near.x)),inZ=smoothstep(vec2(-.006),vec2(.006),vec2(near.y-ledgeZ.x,ledgeZ.y-near.y));
+          float ledge=inX.x*inX.y*inZ.x*inZ.y*step(-5.,-abs(ledgeX.z));
+          float run=length(far-here.xz);
+          vec2 slabs=abs(fract(far/vec2(.5,.4))-.5);float joint=smoothstep(.488,.497,max(slabs.x,slabs.y));
+          vec3 land=mix(vec3(.60,.575,.53)*(1.-.35*joint),vec3(.30,.31,.20),smoothstep(.75,1.15,run))*smoothstep(-.05,.16,run);
+          vec3 seen=mix(land,diffuseColor.rgb*.5+vec3(.035,.04,.046),ledge);
+          float fresnel=min(.055+.95*pow(1.-clamp(dot(-ray,facing),0.,1.),5.),.16);
+          reflectedLight.indirectSpecular=mix(reflectedLight.indirectSpecular,seen*fresnel*1.5,side);
+          clearcoatSpecularIndirect*=1.-side;
+        }`);
     }
     if(drsne){
       shader.uniforms.tooled={value:drsne};
@@ -118,8 +158,9 @@ function grounded(base,{tien,kryt,smer,drsne,bok,siet}){
 }
 
 // `stones(id,satin)` returns the granite for a part: the chosen stone, the stele's stone, or a named one.
-export function build(parts,{stones,coverFace,scale=1}){
-  const group=new T.Group();
+// `ground`: these parts stand on the ground (the base); a stele mirrors its own cover slab instead and keeps its look.
+export function build(parts,{stones,coverFace,scale=1,ground=false}){
+  const group=new T.Group(),under=ground&&groundMirror?ledges(parts,scale):null;
   for(const part of parts){
     if(part.druh==='strk'){group.add(part.hlina?soil(part):gravel(part));continue;}
     // A white inlay in a pale stone and a strip of the very same granite would vanish: both change to a dark stone colour,
@@ -127,7 +168,7 @@ export function build(parts,{stones,coverFace,scale=1}){
     const pale=(stones(part.naTele?'hlavny':'stela',false,0).userData.luma??0)>.45;
     const own=pale&&typeof part.naSvetlom==='string'?part.naSvetlom:part.kamen;
     const metal=pale&&part.kamen==='biela'?{color:0x2b2a29,metalness:0,roughness:.7}:metals[own];
-    const material=metal?new T.MeshStandardMaterial(metal):grounded(stones(own,!part.lesk,pale&&part.naSvetlom!=null&&!part.lesk?-.48:part.svetlost??0),part);
+    const material=metal?new T.MeshStandardMaterial(metal):grounded(stones(own,!part.lesk,pale&&part.naSvetlom!=null&&!part.lesk?-.48:part.svetlost??0),part,under?.(part),scale);
     const mesh=new T.Mesh(solid(part.siet,part.zlom,scale),[material,material]);
     if(part.poz)mesh.position.fromArray(part.poz).multiplyScalar(scale);
     if(part.rx)mesh.rotation.x=part.rx;

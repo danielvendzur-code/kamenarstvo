@@ -703,7 +703,7 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
   // The complete photographed assembly: its own body, cover, plinth and base, none of them from the shared kit.
   const measured=cover==='realizacia'&&model.diely?.zaklady?.[type];
   if(measured){
-    group.add(build(measured.diely,{stones:granite,coverFace:makeCoverFace}));
+    group.add(build(measured.diely,{stones:granite,coverFace:makeCoverFace,ground:true}));
     const {x=0,y,z,mierka=1}=measured.stela;
     if(model.diely.stela&&!(type==='urna'||type==='pamatna'))addMeasuredTablet(y,0,{x,y,z,mierka});
     const {vrch,predokPodstavca,doplnky,vyrez}=measured.povrch;
