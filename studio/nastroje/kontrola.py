@@ -3,7 +3,7 @@ import sys,json,os;S=os.environ['STUDIO_PRACA'].rstrip('/');sys.path[:0]=[os.pat
 from uloha import *;import numpy as np,cv2
 F,n=sys.argv[1:3];m=[x for x in json.load(open(f'{S}/{F}/modely.json')) if x['siet']==n][0];O=f'{S}/vystup/{F}/{n}/';os.makedirs(O,exist_ok=True)
 D=json.load(open(f'{S}/{F}/{n}.siet.json'));K=json.load(open(f'{S}/{F}/{n}.kam.json'));img=cv2.imread(f"{S}/{F}/foto/{m['foto']}.jpg");H,W=img.shape[:2]
-for x0,y0,x1,y1 in m.get('rozmaz',[]):img[y0:y1,x0:x1]=cv2.GaussianBlur(cv2.resize(cv2.resize(img[y0:y1,x0:x1],(max(1,(x1-x0)//22),max(1,(y1-y0)//22)),interpolation=cv2.INTER_AREA),(x1-x0,y1-y0)),(31,31),0)
+for x0,y0,x1,y1 in m.get('rozmaz',[]):img[y0:y1,x0:x1]=cv2.GaussianBlur(cv2.resize(cv2.resize(img[y0:y1,x0:x1],(max(1,(x1-x0)//44),max(1,(y1-y0)//44)),interpolation=cv2.INTER_AREA),(x1-x0,y1-y0)),(31,31),0)
 cv2.imwrite(O+'01-referencia.jpg',img,[1,92])
 z=D['zaklady']['jednohrob'];r=z['rozmery'];w,l=r['sirka'],r['dlzka'];st=z['stela'];h=D['stela']['vyska']*st.get('mierka',1);sx,sy,sz=st['x'],st['y'],st['z'];J=dict(typ='jednohrob')
 P=lambda nm,poz,ciel,fov=30,**k:dict(J,vystup=O+nm,poz=poz,ciel=ciel,fov=fov,w=k.get('w',1500),h=k.get('h',1125))
