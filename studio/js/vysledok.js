@@ -40,7 +40,24 @@ export function resultPanel(t,settings,catalog,edit,tabletStone){
     const url=new URL(settings.gdprUrl,location.href);
     if(['http:','https:'].includes(url.protocol)){policy.href=url.href;policy.hidden=false;}
   }
-  if(!settings?.emailjs)byId('simulation').hidden=false;
+  const demo=!settings?.emailjs;
+  const {phone,email}=form.elements;
+  function checkContact(){
+    const valid=email.value.trim()||phone.value.replace(/\D/g,'').length>=6;
+    phone.setCustomValidity(valid?'':t.needContact);
+  }
+  form.addEventListener('input',checkContact);
+  checkContact();
+  if(demo){
+    byId('simulation').hidden=false;
+    byId('sample-order').hidden=false;
+    form.hidden=true;
+    byId('try-order').onclick=()=>{
+      byId('sample-order').hidden=true;
+      form.hidden=false;
+      form.elements.name.focus();
+    };
+  }
   function show(state,url){
     const people=state.type==='dvojhrob'?state.people:state.people.slice(0,1);
     const stone=catalog.kamene[state.stone].nazov;
@@ -48,7 +65,7 @@ export function resultPanel(t,settings,catalog,edit,tabletStone){
     const materials=tablet ? stone+' · '+tablet : stone;
     const rows=[[t.product,t[state.type]],[t.profile,t[state.shape]]];
     if(state.cover)rows.push([t.cover,t[state.cover]]);
-    rows.push([t.stone,materials],[t.font,t[state.font]],[t.finish,t[state.finish]]);
+    rows.push([t.stone,materials],[t.font,t[state.font]],[t.letterFinish,t[state.finish]]);
     for(const p of people){
       const name=[p.first,p.last].filter(Boolean).join(' ');
       const dates=[p.birth&&'* '+p.birth,p.death&&'† '+p.death].filter(Boolean).join('   ');
@@ -61,10 +78,12 @@ export function resultPanel(t,settings,catalog,edit,tabletStone){
     byId('step-title').textContent=t[state.type]+' · '+catalog.kamene[state.stone].nazov;
     const names=people.map(p=>[p.first,p.last,[p.birth,p.death].filter(Boolean).join(' – ')].filter(Boolean).join(' ')).filter(Boolean);
     const inscription=[...names,state.epitaph].filter(Boolean).join(' · ')||t.emptyInscription;
-    const groups=[[t.product,t[state.type]],[t.profile,[t[state.shape],t[state.cover]].filter(Boolean).join(' · ')],[t.stone,materials],[t.person,inscription],[t.accessories,state.extras.map(id=>t[id]).join(', ')||t.none]];
-    summary.replaceChildren(...groups.map(([key,value],index)=>{
+    const groups=[[t.product,t[state.type],0],[t.profile,t[state.shape],1,'profile']];
+    if(state.cover)groups.push([t.cover,t[state.cover],1,'cover']);
+    groups.push([t.stone,materials,2],[t.person,inscription,3],[t.accessories,state.extras.map(id=>t[id]).join(', ')||t.none,4]);
+    summary.replaceChildren(...groups.map(([key,value,index,part])=>{
       const row=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd'),button=document.createElement('button');
-      dt.textContent=key;dd.textContent=value;dd.title=value;button.textContent=t.edit;button.type='button';button.setAttribute('aria-label',t.edit+' · '+key);button.onclick=()=>edit(index);
+      dt.textContent=key;dd.textContent=value;dd.title=value;button.textContent=t.edit;button.type='button';button.setAttribute('aria-label',t.edit+' · '+key);button.onclick=()=>edit(index,part);
       if(index===3&&(names.length||state.epitaph)){
         const details=document.createElement('details'),toggle=document.createElement('summary');
         const preview=document.createElement('span'),full=document.createElement('p');
@@ -80,6 +99,11 @@ export function resultPanel(t,settings,catalog,edit,tabletStone){
     const lines=rows.map(([k,v])=>k+' — '+v);
     if(state.extras.includes('fotokeramika'))lines.push(t.photoLater);
     current={url,summary:lines.join('\n')};
+    if(demo){
+      byId('sample-text').textContent=current.summary;
+      byId('sample-order').hidden=false;
+      form.hidden=true;
+    }
     link.value=url;link.hidden=true;
   }
   copy.onclick=async()=>{
@@ -103,7 +127,7 @@ export function resultPanel(t,settings,catalog,edit,tabletStone){
         });
         if(!response.ok)throw Error();
       }
-      confirmation.textContent=cfg?t.thanks:t.simulatedThanks;form.reset();
+      confirmation.textContent=cfg?t.thanks:t.simulatedThanks;form.reset();checkContact();confirmation.scrollIntoView({block:'nearest'});
     }catch{confirmation.textContent=t.sendError;}
     finally{button.disabled=false;}
   };

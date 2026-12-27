@@ -509,6 +509,135 @@ html.logo-dark #loader #load-name{color:#f1eee8}
   #loader :is(.intro-firm,.load-kicker,#private-intro){opacity:1}
   #loader .firm-rule{transform:none}
 }
+
+/* The firm's own collection opens directly in the model picker. */
+html.plus.collection body{display:flex;flex-direction:column;height:100dvh}
+html.plus.collection .layout{flex:1;min-height:0;height:auto}
+html.plus.collection .scene-header{position:relative;inset:auto;height:72px;background:var(--hlavicka);color:var(--hlavickaText);border:0}
+html.plus.collection .scene-header::before{content:none}
+html.plus.collection .brand{display:flex;gap:12px;align-items:center}
+html.plus.collection .brand #logo{height:40px;padding:0}
+html.plus.collection #brand.wordmark{display:block;color:inherit;font:600 16px/1.2 var(--d-text);letter-spacing:.04em;text-transform:uppercase}
+html.plus.collection #review{display:block;margin-left:auto;color:inherit;font:400 16px/1.3 Georgia,serif;padding:10px 0;border-bottom:2px solid var(--akcent);background:transparent}
+html.plus.collection .camera .tools{top:22px}
+@media(max-width:760px){
+  html.plus.collection .scene-header{height:58px;gap:8px}
+  html.plus.collection .brand{gap:8px}
+  html.plus.collection .brand #logo{height:32px}
+  html.plus.collection #brand.wordmark{font-size:12px;max-width:112px}
+  html.plus.collection #review{font-size:14px}
+  html.plus.collection .camera .tools{top:auto}
+}
+html.plus.collection #loader :is(.intro-host,.intro-night,.intro-flare){display:none}
+html.plus.collection #loader .intro-firm,html.plus.collection #loader #private-intro{opacity:1}
+html.plus.collection #loader .firm-rule{transform:scaleX(var(--loaded))}
+
+html.plus.collection #review{text-transform:none;letter-spacing:0;border-bottom-color:var(--hlavickaLinka)}
+html.plus.collection aside:has([data-step="1"]:not([hidden]) #profile-field:not([hidden])){
+  --ink:var(--hlavickaText);--d-paper:var(--hlavicka);--d-muted:color-mix(in srgb,var(--ink) 76%,var(--d-paper));
+  --d-line:color-mix(in srgb,var(--ink) 19%,var(--d-paper));--d-accent:var(--hlavickaLinka);
+  --d-fill:var(--hlavickaText);--d-fill-ink:var(--hlavicka);color:var(--ink);background:var(--d-paper)}
+html.plus.collection #profile.cards label{background:color-mix(in srgb,var(--hlavickaText) 9%,var(--hlavicka));color:var(--hlavickaText)}
+html.plus.collection #profile.cards label span{color:inherit}
+html.plus.collection #profile.cards label:has(:checked){background:var(--buttonFill);border-color:var(--hlavickaLinka)}
+html.plus.collection #profile.cards label img{object-fit:contain;background:var(--nahladPozadie)}
+html.plus.collection #step-title{font-family:Georgia,serif}
+@media(min-width:761px){
+  html.plus.collection #profile.cards{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  html.plus.collection #profile.cards label img{height:clamp(110px,17vh,208px);width:100%;aspect-ratio:auto!important}
+}
+@media(max-width:760px){
+  html.plus.collection:root .layout:not(.show-result) #profile.cards{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-flow:row;gap:8px;overflow:visible;margin:0;padding:2px 0}
+  html.plus.collection:root .layout:not(.show-result) #profile.cards label{
+    display:flex;flex-direction:row;align-items:center;gap:6px;min-width:0;padding:4px;min-height:70px}
+  html.plus.collection:root .layout:not(.show-result) #profile.cards label img{width:37%;height:auto;aspect-ratio:1.15!important;margin:0}
+  html.plus.collection:root .layout:not(.show-result) #profile.cards label span{font-size:12px;line-height:15px;overflow-wrap:anywhere}
+  html.plus.collection .layout:not(.show-result) .measure{margin-top:14px}
+}
+html.plus.collection .firm-nav{display:flex;gap:28px;margin-left:auto}
+html.plus.collection .firm-nav a{color:inherit;text-decoration:none;font:400 16px/1.3 Georgia,serif;padding-block:12px}
+html.plus.collection .firm-nav a:hover{text-decoration:underline;text-underline-offset:6px}
+@media(min-width:761px){html.plus.collection .firm-nav+#review{margin-left:0}}
+@media(max-width:760px){html.plus.collection .firm-nav{display:none}}
+html.plus.collection #result>#to-inquiry{margin:0 0 18px}
+@media(max-width:760px){
+  html.plus.collection #summary div{grid-template-columns:minmax(0,1fr) auto}
+}
+
+
+/* Compact six-model collection. Keep the radio names for assistive technology. */
+html.large-gallery .choosing-model :is(#step-kicker,#step-hint,#next-hint,.measure){display:none}
+html.large-gallery .choosing-model #profile.cards label span{
+  position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+html.large-gallery .choosing-model #step-title{
+  font-size:clamp(26px,2.25vw,36px);line-height:1.12;text-wrap:balance;margin:0 0 18px}
+html.large-gallery .choosing-model #step-scroll{padding-block:20px}
+html.large-gallery .choosing-model #profile.cards{gap:12px}
+html.large-gallery .choosing-model #profile.cards label{padding:5px;border-radius:var(--d-r);min-width:0}
+html.large-gallery .choosing-model #profile.cards label img{
+  width:100%;height:clamp(115px,calc((100dvh - 380px)/3),195px);margin:0;object-fit:contain}
+html.large-gallery .choosing-model #profile.cards label:has(:checked){
+  border-color:var(--d-fill);background:var(--d-fill);box-shadow:none}
+html.large-gallery .choosing-model #profile.cards label:has(:focus-visible){
+  outline:3px solid var(--d-accent);outline-offset:3px}
+html.large-gallery .choosing-model #next{width:100%;font-size:17px}
+@media(max-width:760px){
+  html.plus.large-gallery .layout.choosing-model{grid-template-rows:minmax(210px,45dvh) minmax(0,1fr)}
+  html.plus.large-gallery .layout.choosing-model #step-scroll{padding:10px 14px}
+  html.plus.large-gallery .layout.choosing-model #step-title{font-size:22px;line-height:25px;margin-bottom:10px}
+  html.plus.large-gallery:root .layout.choosing-model #profile.cards{
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px}
+  html.plus.large-gallery:root .layout.choosing-model #profile.cards label{min-height:0;padding:3px}
+  html.plus.large-gallery:root .layout.choosing-model #profile.cards label img{
+    width:100%;height:clamp(68px,calc(26dvh - 116px),130px);margin:0}
+  html.plus.large-gallery .layout.choosing-model #step-track{display:none}
+}
+
+
+html.large-gallery .choosing-type #product.cards label:has(img[hidden]) :is(span,small){grid-column:1/-1}
+/* Each size uses the selected monument's own render. */
+html.large-gallery .choosing-type :is(#step-kicker,#step-hint,#next-hint){display:none}
+html.large-gallery .choosing-type #step-title{margin-bottom:18px}
+html.large-gallery .choosing-type #product.cards label img{
+  content:normal;background:var(--nahladPozadie);object-fit:contain}
+html.large-gallery .choosing-type #product.cards label span{font-size:17px}
+html.large-gallery .choosing-type #product.cards label small{font-size:14px}
+html.large-gallery .choosing-model #profile.cards label:has(:checked)::before{
+  content:'';position:absolute;top:10px;right:10px;width:20px;height:20px;border-radius:50%;
+  box-shadow:0 0 0 2px #fff;background:var(--buttonFill) center/14px no-repeat
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M3 10l5 5 9-10' stroke='white' fill='none' stroke-width='2.5'/%3E%3C/svg%3E")}
+@media(max-width:760px){
+  html.plus.large-gallery:root .layout.choosing-type #product.cards{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-flow:row;gap:8px;
+    margin:0;padding:2px;overflow:visible}
+  html.plus.large-gallery:root .layout.choosing-type #product.cards label{
+    display:grid;grid-template-columns:40% minmax(0,1fr);grid-template-rows:1fr 1fr;
+    column-gap:6px;min-height:clamp(72px,11dvh,106px);padding:4px}
+  html.plus.large-gallery:root .layout.choosing-type #product.cards label img{
+    grid-row:1/3;align-self:stretch;height:100%;margin:0;aspect-ratio:auto!important}
+  html.plus.large-gallery:root .layout.choosing-type #product.cards label span{
+    font-size:clamp(13px,3.55vw,16px);line-height:1.2;align-self:end}
+  html.plus.large-gallery:root .layout.choosing-type #product.cards label small{
+    font-size:12px;line-height:1.3;align-self:start;margin-top:3px}
+  html.large-gallery .choosing-model #profile.cards label:has(:checked)::before{
+    top:6px;right:6px;width:16px;height:16px;background-size:12px}
+}
+
+
+html.large-gallery .layout.expanded-scene{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr)}
+html.large-gallery .layout.expanded-scene>aside{display:none}
+html.large-gallery .layout.expanded-scene .viewer{grid-area:1/1/-1/-1}
+html.large-gallery .zoom .expand-scene::before{
+  content:'';width:18px;height:18px;background:currentColor;
+  mask:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M2 8V2h6m4 0h6v6m0 4v6h-6m-4 0H2v-6' fill='none' stroke='black' stroke-width='2'/%3E%3C/svg%3E")}
+html.large-gallery .expanded-scene .zoom .expand-scene::before{
+  mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M3 3l14 14m0-14L3 17' stroke='black' stroke-width='2'/%3E%3C/svg%3E")}
+@media(max-width:760px){
+  html.plus.large-gallery .layout.expanded-scene:not(.show-result){grid-template-rows:minmax(0,1fr)}
+  html.plus.large-gallery:root .camera .zoom button{width:38px;min-height:40px}
+}
+
 /* A firm's encrypted theme may provide its own 3D views of the four grave types. */
 html.plus.client-preview #product input[value="jednohrob"] + img{content:var(--typ-jednohrob,normal)}
 html.plus.client-preview #product input[value="dvojhrob"] + img{content:var(--typ-dvojhrob,normal)}
