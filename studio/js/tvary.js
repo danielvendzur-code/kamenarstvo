@@ -409,6 +409,26 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
       face.left=-sw*.20;
     }
   }
+  // Portal tablets have a separate round support. Keep the opening empty
+  // all the way through, including where the lintel meets the upright.
+  function portal(stela,width,height,depth,bottom,z){
+    const {pata,preklad,stlp}=assembly.portal;
+    const origin=bottom;
+    function course({od,do:to,spodok,vrch,hlbka}){
+      const size=width*(to-od);
+      const beam=block(size,height*(vrch-spodok),depth*hlbka,origin+height*spodok,z,tabletFaces);
+      beam.position.x=width*((od+to)/2-.5);
+      stela.attach(beam);
+    }
+    course(pata);
+    course(preklad);
+    const r=width*stlp.polomer;
+    const h=height*(preklad.spodok-pata.vrch);
+    const e=Math.min(.004,r*.08);
+    const profile=[ [0,0],[r-e,0],[r,e],[r,h-e],[r-e,h],[0,h] ];
+    const column=new T.LatheGeometry(profile.map(([x,y])=>new T.Vector2(x,y)),64);
+    stela.attach(add(column,tabletFaces[0],width*(stlp.os-.5),origin+pata.vrch*height,z));
+  }
   function addTablet(depth,bottom,z,tilt){
     const {width:sw,height:h,offsetX=0}=tabletSize(model,type,shape);
     const second=model.druhyKamen?[vytvorZulu(model.druhyKamen),vytvorZulu(model.druhyKamen,{satin:true})]:faces;
@@ -618,6 +638,7 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
       if(letterFace&&type==='dvojhrob'&&columns?.length===2){
         letterFace.columns=columns.map(([l,r])=>[l*sw/2,r*sw/2]);
       }
+      if(assembly?.portal)portal(stela,sw,h,depth,bottom,z);
       stela.rotation.x=tilt;
     }
   }
@@ -980,7 +1001,7 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
   cap.setAttribute('position',new T.Float32BufferAttribute(capPositions,3));
   cap.computeVertexNormals();
   // Only the upper plane reflects the scene. The reveal around it remains polished.
-  const raised=cover==='cela'&&base?.nadstavba;
+  const raised=(cover==='cela'||(cover==='delena'&&base?.nadstavba?.delena))&&base?.nadstavba;
   const faceGeometry=markSlabs(bookLift?bendSlab(cap,bookLift,bookGrid):cap);
   const face=raised?new T.Mesh(faceGeometry,base.kontrast&&model.druhyKamen?vytvorZulu(model.druhyKamen):polished):makeCoverFace(faceGeometry);
   face.userData.part='cover';
@@ -1018,9 +1039,20 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
   // A stele set straight into the head of the grave (plinth height 0) has no plinth at all.
   if(baseHeight>0){
     const mats=signature?.tmavyPodstavec?tabletFaces:faces;
-    const foot=base?.stupen??0;
-    if(foot)block(plinth,foot,plinthDepth,top,z,mats).position.x=plinthShift;
-    block(plinth-(foot ? .048 : 0),baseHeight-foot,plinthDepth-(foot ? .032 : 0),top+foot,z,mats).position.x=plinthShift;
+    if(base?.sokelVrstvy){
+      // Each course is measured from the same centre line. The overhanging
+      // light shelf and the narrower dark footing share contact planes.
+      let level=top;
+      for(const row of base.sokelVrstvy){
+        const thickness=baseHeight*row.podiel;
+        block(plinth*row.sirka,thickness,plinthDepth*row.hlbka,level,z,row.svetla?faces:mats).position.x=plinthShift;
+        level+=thickness;
+      }
+    }else{
+      const foot=base?.stupen??0;
+      if(foot)block(plinth,foot,plinthDepth,top,z,mats).position.x=plinthShift;
+      block(plinth-(foot ? .048 : 0),baseHeight-foot,plinthDepth-(foot ? .032 : 0),top+foot,z,mats).position.x=plinthShift;
+    }
     // Occlusion under the plinth on the cover and under the stele on the plinth.
     group.add(contactShade(plinth*.98,plinthDepth*.96,top+.0009,z,.07,.42));
     group.children.at(-1).position.x=plinthShift;
@@ -1032,7 +1064,7 @@ export function pomnik(model,polished,satin,makeCoverFace,selection={}){
   let lift=bookLift,platform;
   if(raised){
     const edge=.004,half=w*raised.sirka/2,mid=w*(raised.posun??0);
-    const rear=z+plinthDepth/2+.015,front=d/2-raised.odstup;
+    const rear=z+plinthDepth/2+(raised.medzera??.015),front=d/2-raised.odstup;
     const h=raised.vyska,len=front-rear,center=(front+rear)/2;
     const side=add(blockGeometry(2*half,h,len,edge,true),[polished,polished],mid,top+h/2,center);
     side.userData.part='cover';
@@ -1662,6 +1694,7 @@ function tracedDetails(stela,sw,h,spec,stoneMats,path,second,baseStone){
       mesh.material[0]=reliefMaterial;
     }
     // `plocha`: the piece carries the lettering (a heart set in front of the block that holds it).
+    if(v.napisNaCele&&face)face.z=host.z+out;
     if(v.plocha&&face){
       const hm=hosts['vlozka'+(i+1)];
       hm.mesh.userData.face={...face,z:hm.z,contour:band.getPoints(64)};
