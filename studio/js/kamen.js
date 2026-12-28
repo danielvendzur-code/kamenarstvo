@@ -28,8 +28,8 @@ export function vytvorZulu(stone,{satin=false,mirror=null,strength=1,pieces=fals
   // `lesk` gives a lighter stone the same full polish on every face, plinth and sides included.
   const gloss=stone.lesk===true,dark=luma<.09||gloss;
   const material=new T.MeshPhysicalMaterial({
-    color:0xffffff,roughness:satin?.85:dark?soft?.24:.075:soft?.26:.19,ior:1.53,metalness:0,
-    clearcoat:satin?.02:dark?soft?.2:.42:soft?.1:.16,clearcoatRoughness:soft?.25:.05,fog:false
+    color:0xffffff,roughness:satin?.85:dark?soft?.17:.075:soft?.22:.19,ior:1.53,metalness:0,
+    clearcoat:satin?.02:dark?soft?.32:.42:soft?.15:.16,clearcoatRoughness:soft?.16:.05,fog:false
   });
   material.userData.mirrorsGarden=dark&&!satin;material.userData.luma=luma;material.userData.gloss=gloss;
   material.customProgramCacheKey=()=>(mirror?'granite-planar':satin?'granite-satin':'granite-polished')+(gloss&&!satin?'-gloss':'')+(pieces?'-pieces':'')+(soft?'-soft':'');
@@ -82,6 +82,8 @@ export function vytvorZulu(stone,{satin=false,mirror=null,strength=1,pieces=fals
           reflectedLight.directSpecular*=gleam;reflectedLight.indirectSpecular*=gleam;clearcoatSpecularDirect*=gleam;clearcoatSpecularIndirect*=gleam;
           reflectedLight.directDiffuse*=mix(.55,1.,gleam);
         }
+        // On the satin sheen the sun is a soft lightening, never a white patch that swallows the lettering.
+        reflectedLight.directSpecular=min(reflectedLight.directSpecular,vec3(.035));clearcoatSpecularDirect=min(clearcoatSpecularDirect,vec3(.05));
         #include <aomap_fragment>`);
     }
     if(satin)shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',`
@@ -107,7 +109,7 @@ export function vytvorZulu(stone,{satin=false,mirror=null,strength=1,pieces=fals
       // shader still applies its dielectric Fresnel, grain and clear coat once.
       shader.uniforms.reflectedScene=mirror.tDiffuse;
       // `soft`: polish on stone, not glass. The reflection is a quiet, blurred sheen, so a slab never looks see-through.
-      shader.uniforms.mirrorStrength={value:(soft?luma<.09?.17:.09:.40)*strength};
+      shader.uniforms.mirrorStrength={value:(soft?luma<.09?.26:.17:.40)*strength};
       shader.uniforms.mirrorMatrix=mirror.textureMatrix;
       shader.vertexShader='uniform mat4 mirrorMatrix; varying vec4 mirrorUV;\n'+
         shader.vertexShader.replace('#include <begin_vertex>',
