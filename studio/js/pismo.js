@@ -223,11 +223,19 @@ function engraving(mesh,lines,font,finish,anisotropy,resolution,field=mesh.userD
       inscription:{value:maps[0]},cutDepth:{value:maps[1]},letterColor:{value:new T.Color(color)},
       faceBox:{value:new T.Vector4(left,w,h,mesh.userData.coverField?.bottom??0)},finishMetal:{value:metalness},finishRough:{value:roughness}
     });
+    const far=cleanCut;
     shader.vertexShader='varying float faceNormalZ;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nfaceNormalZ=normal.z;');
     shader.fragmentShader='varying float faceNormalZ;uniform sampler2D inscription,cutDepth;uniform vec4 faceBox;uniform vec3 letterColor;uniform float finishMetal,finishRough;\n'+shader.fragmentShader
       .replace('#include <roughnessmap_fragment>',`
         vec2 letterUV=vec2((vStone.x-faceBox.x)/faceBox.y,(vStone.y-faceBox.w)/faceBox.z);
-        vec4 glyph=texture2D(inscription,letterUV);
+        vec4 glyph=texture2D(inscription,letterUV${far?',-.6':''});
+        ${far?`// Seen from afar one pixel holds a letter and its dark cut at once. The share of gilding is taken from what the
+        // letter really covers, and a hair more of it, so the inscription stays bright and readable instead of sinking into its shade.
+        vec2 dense=vec2(textureSize(inscription,0));
+        float afar=smoothstep(1.2,4.,max(length(dFdx(letterUV)*dense),length(dFdy(letterUV)*dense)));
+        glyph.r=clamp(glyph.r/max(glyph.a,.004),0.,1.);
+        glyph.r=mix(glyph.r,smoothstep(0.,.72,glyph.r),afar);
+        glyph.a=mix(glyph.a,min(1.,glyph.a*1.12),afar);`:'float afar=0.;'}
         float ink=glyph.a*step(.95,faceNormalZ)*step(abs(letterUV.x-.5),.5)*step(abs(letterUV.y-.5),.5);
         vec3 infill=finishRough>.90?mix(diffuseColor.rgb,letterColor,.66):letterColor;
         float stoneLight=smoothstep(.18,.55,dot(diffuseColor.rgb,vec3(.2126,.7152,.0722)));
@@ -244,7 +252,7 @@ function engraving(mesh,lines,font,finish,anisotropy,resolution,field=mesh.userD
         vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);
         vec3 r1=cross(sy,normal),r2=cross(normal,sx);
         float determinant=dot(sx,r1);
-        normal=normalize(normal-sign(determinant)*(dFdx(depth)*r1+dFdy(depth)*r2)*ink/max(abs(determinant),1e-12));`);
+        normal=normalize(normal-sign(determinant)*(dFdx(depth)*r1+dFdy(depth)*r2)*ink*(1.-.8*afar)/max(abs(determinant),1e-12));`);
   };
   mesh.material=Array.isArray(original)?[material,original[1]]:material;
   return ()=>{mesh.material=original;maps.forEach(map=>map.dispose());material.dispose();};

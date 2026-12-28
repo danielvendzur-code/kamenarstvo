@@ -3,6 +3,7 @@ import {standingAccessory} from './pismo.js';
 import {kahance,zardiniera} from './doplnky.js';
 import {vytvorZulu} from './kamen.js';
 import {outline} from './profily.js';
+import {zluc} from './zluc.js';
 
 const root=new URL('../assets/prostredie/',import.meta.url);
 const loader=new T.TextureLoader();
@@ -64,11 +65,12 @@ function hedgeGeometry(length,random){
 }
 
 // Cast concrete tiles: every tile has its own tone, a fine speckle and damp, darker seams. Set in world space, so one material serves all.
-export function betonove(mat){
-  mat.customProgramCacheKey=()=>'beton';
+export function betonove(mat,pieces=false){
+  mat.customProgramCacheKey=()=>'beton'+(pieces?'-pieces':'');
   mat.onBeforeCompile=shader=>{
     shader.vertexShader='varying vec3 tilePoint;varying vec3 tileMiddle;\n'+shader.vertexShader.replace('#include <begin_vertex>',
-      '#include <begin_vertex>\ntilePoint=(modelMatrix*vec4(position,1.)).xyz;tileMiddle=modelMatrix[3].xyz;');
+      '#include <begin_vertex>\ntilePoint=(modelMatrix*vec4(position,1.)).xyz;tileMiddle='+(pieces?'kusStred;':'modelMatrix[3].xyz;'));
+    if(pieces)shader.vertexShader='attribute vec3 kusStred;\n'+shader.vertexShader;
     shader.fragmentShader=`varying vec3 tilePoint;varying vec3 tileMiddle;
       float grit(vec2 v){return fract(sin(dot(v,vec2(127.1,311.7)))*43758.5453);}
       float soft(vec2 v){vec2 c=floor(v),f=fract(v);f=f*f*(3.-2.*f);
@@ -181,6 +183,12 @@ function neighbours(random,stones=[],natural=false){
   const materials=real.length?real:fallback;
   const paving=new T.MeshStandardMaterial({color:0x96928a,roughness:.94});
   if(natural)betonove(paving);
+  // The same materials for graves joined into a few meshes (zluc.js).
+  const joined=new Map();
+  if(real.length)stones.forEach((stone,i)=>[{},{satin:true}].forEach((finish,j)=>{
+    const m=vytvorZulu(stone,{...finish,pieces:true});m.envMapIntensity=.6;joined.set(real[i][j],m);
+  }));
+  if(natural)joined.set(paving,betonove(paving.clone(),true));
   const lipShadow=new T.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.38,depthWrite:false,toneMapped:false});
   const outlines=['zvon','kvapka','luk','portal-obluk','dvojvlna','vlna','obluk','goticky','rovny','plachta'];
   function box(w,h,d,mat,x,y,z,parent){
@@ -239,6 +247,8 @@ function neighbours(random,stones=[],natural=false){
   // Front row beside the designed grave, a second row behind it.
   for(const x of [-4.7,-3.35,-2.15,2.15,3.35,4.7])grave(x,-.35,x===-4.7||x===4.7?1.6:.95+random()*.1,group);
   for(let x=-4.6;x<=4.6;x+=1.3+random()*.25)grave(x,-2.75,.9+random()*.25,group);
+  const shared=new Map();
+  for(const g of group.children)zluc(g,joined,shared);
   return group;
 }
 

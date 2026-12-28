@@ -17,7 +17,7 @@ export function loadStone(stone){
   }
   return maps.get(id).then(pair=>{stone.maps=pair;});
 }
-export function vytvorZulu(stone,{satin=false,mirror=null,strength=1}={}){
+export function vytvorZulu(stone,{satin=false,mirror=null,strength=1,pieces=false}={}){
   // Dark granites polish to a near mirror (their beauty is the reflection); lighter ones keep a softer
   // polish so their grain and the lettering stay readable.
   const hex=parseInt((stone.farba??'#555555').slice(1),16);
@@ -29,7 +29,7 @@ export function vytvorZulu(stone,{satin=false,mirror=null,strength=1}={}){
     clearcoat:satin?.02:dark?.42:.16,clearcoatRoughness:.05,fog:false
   });
   material.userData.mirrorsGarden=dark&&!satin;material.userData.luma=luma;material.userData.gloss=gloss;
-  material.customProgramCacheKey=()=>(mirror?'granite-planar':satin?'granite-satin':'granite-polished')+(gloss&&!satin?'-gloss':'');
+  material.customProgramCacheKey=()=>(mirror?'granite-planar':satin?'granite-satin':'granite-polished')+(gloss&&!satin?'-gloss':'')+(pieces?'-pieces':'');
   material.onBeforeCompile=shader=>{
     shader.uniforms.stoneLift={value:stone.zosvetlenie??0};
     shader.uniforms.stoneScale={value:stone.mierkaZrna??1};
@@ -49,6 +49,9 @@ export function vytvorZulu(stone,{satin=false,mirror=null,strength=1}={}){
       cutPos+=slabCut*vec3(.41,.63,.28);
       slabAxis=vec2(cos(angle),sin(angle));
       cutNormal=normal;`);
+    // Pieces joined into one mesh (zluc.js) carry their own place and direction, so the stone is cut exactly as before.
+    if(pieces)shader.vertexShader='attribute vec3 kusBod,kusNormala,kusStred;\n'+shader.vertexShader
+      .replace('cutPos=position*','cutPos=kusBod*').replaceAll('modelMatrix[3].xyz','kusStred').replace('cutNormal=normal;','cutNormal=kusNormala;');
     shader.fragmentShader=`
       varying vec3 vStone,cutPos,cutNormal; varying vec2 slabAxis;
       uniform sampler2D slab,grit; uniform float stoneLift,stoneContrast,stoneSat; uniform vec3 stoneMid;
