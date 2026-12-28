@@ -4,7 +4,6 @@ import {bookLeaf} from './profily.js';
 // Five multi-part monuments shared by every firm. Each is built from several
 // stones: polished tablets, real split-face relief, a second granite, a glazed opening.
 export const exclusiveProfiles=['dvojkamen','ramova','vlna-prierez','kniha-podstavec','srdce-dvoch','kriz-kamenny','stupne','balvan'];
-export const needsSecondStone=new Set(['dvojkamen','ramova','srdce-dvoch']);
 
 function hash(x,y,z){
   const s=Math.sin(x*127.1+y*311.7+z*74.7)*43758.5453;return s-Math.floor(s);
