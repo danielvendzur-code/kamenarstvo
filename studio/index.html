@@ -9,6 +9,36 @@
   <link rel="stylesheet" href="./css/studio.css">
   <link rel="stylesheet" href="./css/plus.css">
   <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+  <link rel="modulepreload" href="./vendor/three.module.min.js">
+  <link rel="modulepreload" href="./vendor/OrbitControls.js">
+  <link rel="modulepreload" href="./vendor/Reflector.js">
+  <link rel="modulepreload" href="./js/app.js">
+  <link rel="modulepreload" href="./js/doplnky.js">
+  <link rel="modulepreload" href="./js/dotiahni.js">
+  <link rel="modulepreload" href="./js/editor.js">
+  <link rel="modulepreload" href="./js/exkluzivne.js">
+  <link rel="modulepreload" href="./js/fotografia.js">
+  <link rel="modulepreload" href="./js/ikony.js">
+  <link rel="modulepreload" href="./js/kamen.js">
+  <link rel="modulepreload" href="./js/obrysy.js">
+  <link rel="modulepreload" href="./js/pismo.js">
+  <link rel="modulepreload" href="./js/profily.js">
+  <link rel="modulepreload" href="./js/prostredie.js">
+  <link rel="modulepreload" href="./js/scena.js">
+  <link rel="modulepreload" href="./js/siet.js">
+  <link rel="modulepreload" href="./js/sukromna-ukazka.js">
+  <link rel="modulepreload" href="./js/tvary.js">
+  <link rel="modulepreload" href="./js/volby.js">
+  <link rel="modulepreload" href="./js/vysledok.js">
+  <link rel="modulepreload" href="./js/zluc.js">
+  <link rel="preload" href="./i18n/sk.json" as="fetch" crossorigin>
+  <script>
+    // The firm's file is asked for before the program itself has arrived.
+    (()=>{const slug=/^([a-z0-9-]+)\.mojchatbot\.sk$/.exec(location.hostname)?.[1]??new URLSearchParams(location.search).get('k')??'vzor';
+      if(!/^[a-z0-9-]+$/.test(slug))return;
+      const link=document.createElement('link');link.rel='preload';link.as='fetch';link.crossOrigin='anonymous';
+      link.href='./klienti/'+slug+'/'+(new URLSearchParams(location.search).get('cx30')==='1'?'cx30.json':'config.json');document.head.append(link);})();
+  </script>
 </head>
 <body>
   <div id="loader" role="status">

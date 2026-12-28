@@ -1,7 +1,8 @@
 import {openConfig} from './sukromna-ukazka.js';
 import {setStudioProfiles,isStudioProfile,tabletSize,sculpturalProfiles,retiredProfiles} from './profily.js';
 import {choiceSet} from './volby.js';
-import {loadStone,vzorka} from './kamen.js';
+import {loadStone,holdStone,stoneReady,vzorka} from './kamen.js';
+import {prednacitaj} from './prostredie.js';
 import {readDesign,designLink,resultPanel} from './vysledok.js';
 import {editor} from './editor.js';
 import {scena} from './scena.js';
@@ -81,8 +82,19 @@ async function start(){
   }
   // Further firm profiles arrive either keyed by id or as a list with ids; both read the same.
   // Exact solids measured from the firm's photographs travel in their own envelope, opened with the same key.
-  if(ukazka?.siete&&/^[a-z0-9-]+\.json$/.test(ukazka.siete)){
-    const measured=await openConfig(await json(base+ukazka.siete));
+  // Everything the opening needs is asked for at once; nothing waits in a queue behind another file.
+  const catalogFile=json('./katalog/'+encodeURIComponent(katalog.zaklad)+'.json');catalogFile.catch(()=>{});
+  const measuredFile=ukazka?.siete&&/^[a-z0-9-]+\.json$/.test(ukazka.siete)?json(base+ukazka.siete).then(openConfig):null;
+  if(measuredFile){
+    measuredFile.catch(()=>{});
+    if(prostredia?.povolene?.includes('rano'))prednacitaj(['travnik','tuja','koruny','rano']);
+    const opening=ukazka.materialy?.[ukazka.navrh?.stone];
+    if(opening&&!location.hash.includes('navrh='))loadStone(opening).catch(()=>{});
+  }
+  // The firm's own graves open with one granite; all the others follow once the scene is on the screen.
+  const progressive=Boolean(measuredFile);
+  if(measuredFile){
+    const measured=await measuredFile;
     for(const [id,parts] of Object.entries(measured)){
       const own=id==='atelierovy'?ukazka:Array.isArray(ukazka.dalsieProfily)?ukazka.dalsieProfily.find(v=>v.id===id):ukazka.dalsieProfily?.[id];
       if(own)own.diely=parts;
@@ -95,7 +107,8 @@ async function start(){
     return remaining??=(async()=>{
       const measured=await openConfig(await json(base+ukazka.sieteDalsie));
       const granites=Object.values(measured).flatMap(v=>[v.stela,...Object.values(v.zaklady??{})]).flatMap(p=>p?.diely??[]).map(d=>catalog.kamene[d.kamen]).filter(Boolean);
-      await Promise.all([...new Set(granites)].map(loadStone));
+      if(progressive)for(const stone of granites)holdStone(stone);
+      else await Promise.all([...new Set(granites)].map(loadStone));
       for(const [id,parts] of Object.entries(measured))if(variants?.[id]){variants[id].diely=parts;later.delete(id);}
     })().catch(error=>{remaining=null;throw error;});
   }
@@ -117,7 +130,7 @@ async function start(){
     // Models measured from the firm's own graves: named cards and a camera fitted to every grave.
     if(ukazka.siete){document.documentElement.classList.add('own-models');if(katalog.vzorNapisu)t.emptyInscription=t.sampleInscription;}
   }
-  const catalog=await json('./katalog/'+encodeURIComponent(katalog.zaklad)+'.json');
+  const catalog=await catalogFile;
   for(const [key,value] of Object.entries(tema)){
     document.documentElement.style.setProperty('--'+key,value);
   }
@@ -164,6 +177,14 @@ async function start(){
     const kicker=document.createElement('p');kicker.className='load-kicker';kicker.textContent=t.introKicker;
     el('private-intro').before(kicker);
   }
+  // In a firm's own collection the titles play while the scene is loading, so they never add to the wait.
+  let titlesStart=0;
+  if(collection){
+    const logo=el('load-logo');
+    if(!logo.hidden)await Promise.race([logo.decode().catch(()=>{}),new Promise(done=>setTimeout(done,400))]);
+    el('loader').classList.add('ready');titlesStart=performance.now();
+    await new Promise(done=>requestAnimationFrame(()=>setTimeout(done,0)));
+  }
   const types=[...katalog.pomniky,...(katalog.dosky??[])];
   const featuredType=ukazka?.dalsieProfily?(ukazka.navrh?.type??'jednohrob'):'jednohrob';
   // The second generation shows every type in the same grey render; firm renders stay in the classic look.
@@ -202,11 +223,12 @@ async function start(){
       ...(variant?.diely?{diely:variant.diely,dielyKamene:catalog.kamene}:{}),...(measured?.rozmery??{})};
   }
   const accented=[ukazka?.zostava,...Object.values(variants??{}).map(v=>v.zostava)];
-  await Promise.all([...new Set(accented.map(a=>catalog.kamene[a?.kamenStely]).filter(Boolean))].map(loadStone));
+  const gather=progressive?async stone=>holdStone(stone):loadStone;
+  await Promise.all([...new Set(accented.map(a=>catalog.kamene[a?.kamenStely]).filter(Boolean))].map(gather));
   // Granites that belong to one part of a photographed grave whatever stone is chosen (a grey plinth under a brown cover).
   const fixedStones=[ukazka,...Object.entries(variants??{}).filter(([id])=>!later.has(id)).map(([,v])=>v)].flatMap(v=>v?.diely?[v.diely.stela,...Object.values(v.diely.zaklady??{})]:[])
     .flatMap(p=>p?.diely??[]).map(d=>catalog.kamene[d.kamen]).filter(Boolean);
-  await Promise.all([...new Set(fixedStones)].map(loadStone));
+  await Promise.all([...new Set(fixedStones)].map(gather));
   const product=choiceSet(el('product'),types,typeLabels,'profiles',featuredImage?{[featuredType]:featuredImage}:{});
 
   for(const label of product.container.children){
@@ -347,7 +369,7 @@ async function start(){
   const selection=()=>({type:product.value,shape:profile.value,cover:cover.value});
   // Exclusive two-stone models pair the chosen granite with a contrasting one.
   const companions=['viscont-white','absolute-black'].filter(id=>catalog.kamene[id]);
-  await Promise.all(companions.map(id=>loadStone(catalog.kamene[id])));
+  await Promise.all(companions.map(id=>gather(catalog.kamene[id])));
   function companion(){
     if(accentId)return catalog.kamene[accentId];
     const hex=parseInt((catalog.kamene[stoneId].farba??'#555555').slice(1),16);
@@ -367,11 +389,18 @@ async function start(){
   };
   // The neighbouring graves are cut from the two granites most seen on Slovak cemeteries.
   const neighbourStones=['absolute-black','impala','viscont-white'].map(id=>catalog.kamene[id]).filter(Boolean);
-  await Promise.all(neighbourStones.map(loadStone));
+  await Promise.all(neighbourStones.map(gather));
+  // The granites seen on the grave as it is chosen now; the model never appears before they are here.
+  function worn(){
+    const own=profile.value==='atelierovy'?ukazka:variants?.[profile.value],model=modelFor();
+    const parts=[own?.diely?.stela,cover.value==='realizacia'?own?.diely?.zaklady?.[product.value]:null].flatMap(p=>p?.diely??[]).map(d=>catalog.kamene[d.kamen]);
+    return [...new Set([catalog.kamene[stoneId],model.kamenStely,usesAccent()?companion():null,...parts].filter(Boolean))];
+  }
+  if(progressive&&!later.has(profile.value))await Promise.all(worn().map(loadStone));
   // `okolie` ({mierka, kontrast}) gives the neighbours a finer, calmer grain, so the eye stays on the firm's own work.
   const surroundings=ukazka?.okolie;
   if(surroundings)neighbourStones.forEach((stone,i)=>{neighbourStones[i]={...stone,mierkaZrna:(stone.mierkaZrna??1)*(surroundings.mierka??1),kontrast:surroundings.kontrast??stone.kontrast};});
-  if(later.has(profile.value))await loadRemaining();
+  if(later.has(profile.value)){await loadRemaining();if(progressive)await Promise.all(worn().map(loadStone));}
   const viewer=scena(el('viewport'),modelFor(),catalog.kamene[stoneId],()=>mark(null),selection(),neighbourStones);
   if(plus&&ukazka&&catalog.kamene.impala){
     // Firm profiles are photographed here, off screen, in the catalogue's framing and all in grey impala.
@@ -408,7 +437,7 @@ async function start(){
         const frame=document.createElement('div'),host=document.createElement('div');
         frame.style.cssText='position:fixed;left:-4000px;top:0;width:360px;height:310px';host.style.cssText='width:100%;height:100%';
         frame.append(host);document.body.append(frame);
-        const stone=catalog.kamene.impala;await loadStone(stone);
+        const stone=catalog.kamene.impala;await Promise.all([stone,catalog.kamene['viscont-white']].filter(Boolean).map(loadStone));
         let mini=null;
         for(const id of missing){
           await calm();
@@ -451,21 +480,65 @@ async function start(){
     expand.type='button';
     expand.className='expand-scene';
     expand.setAttribute('aria-controls','viewport');
-    const toggle=active=>{
-      layout.classList.toggle('expanded-scene',active);
-      expand.title=active?t.restorePanel:t.expandScene;
+    // A phone or a tablet always gets the same view of our own: the scene fixed over the whole page (`full-scene`).
+    // The browser's Fullscreen API is left alone on purpose: an iPhone lacks it, Android may refuse it or drop it with
+    // a gesture. A desktop only folds the panel away (`expanded-scene`).
+    const root=document.documentElement;
+    const open=()=>root.classList.contains('full-scene')||layout.classList.contains('expanded-scene');
+    let page=[0,0,0],leaving=false,turned=-Infinity;
+    const label=()=>{
+      expand.title=open()?t.restorePanel:t.expandScene;
       expand.setAttribute('aria-label',expand.title);
     };
-    toggle(false);
-    expand.onclick=()=>toggle(!layout.classList.contains('expanded-scene'));
+    function show(){
+      if(!matchMedia('(max-width:760px),(pointer:coarse)').matches)layout.classList.add('expanded-scene');
+      else{
+        // An open keyboard would leave the page shifted under the scene.
+        if(document.activeElement?.matches('input,textarea,select'))document.activeElement.blur();
+        page=[scrollX,scrollY,el('step-scroll').scrollTop];scrollTo(0,0);
+        root.classList.add('full-scene');
+        // The Back button or gesture closes the scene instead of leaving the page.
+        if(!history.state?.fullScene)history.pushState({fullScene:true},'');
+      }
+      label();
+    }
+    function hide(){
+      if(root.classList.contains('full-scene')){
+        root.classList.remove('full-scene');
+        scrollTo(page[0],page[1]);el('step-scroll').scrollTop=page[2];  // turning the phone may have moved the list
+      }
+      layout.classList.remove('expanded-scene');
+      label();
+    }
+    function close(){
+      if(!open())return;
+      hide();
+      if(history.state?.fullScene&&!leaving){leaving=true;history.back();}
+    }
+    label();
+    expand.onclick=event=>{turned=event.timeStamp;open()?close():show();};
+    // The second tap of a double tap lands on whatever has just appeared there: it must neither undo the first nor
+    // press a control of the page. The time of the tap counts, a slow redraw may hold its handling back.
+    for(const type of ['pointerdown','click'])document.addEventListener(type,event=>{
+      if(event.timeStamp-turned<450){event.preventDefault();event.stopImmediatePropagation();}
+    },true);
     document.querySelector('.zoom').append(expand);
+    addEventListener('popstate',()=>{
+      const full=root.classList.contains('full-scene');
+      if(!full&&!leaving)return;
+      // A design changed over the full scene keeps its address.
+      if(address&&address!==location.href)history.replaceState(history.state,'',address);
+      if(leaving&&full)history.pushState({fullScene:true},'');  // opened again before the last step back was done
+      else hide();
+      leaving=false;
+    });
     document.addEventListener('keydown',event=>{
-      if(event.key==='Escape'&&layout.classList.contains('expanded-scene')){
-        toggle(false);
+      if(event.key==='Escape'&&open()){
+        close();
         expand.focus({preventScroll:true});
       }
     });
-    el('review').addEventListener('click',()=>toggle(false));
+    el('review').addEventListener('click',close);
   }
   const supported=['rano','podvecer','atelier'];
   const allowed=[...new Set(prostredia?.povolene??['atelier'])].filter(id=>supported.includes(id));
@@ -503,10 +576,10 @@ async function start(){
     return {v:1,type:product.value,shape:profile.value,cover:katalog.dosky?.includes(product.value)?null:cover.value,
       stone:stoneId,accent:accentId,environment:environmentId,...inscription};
   }
-  let saveTimer;
+  let saveTimer,address;
   function persist(){
     if(!ready)return;
-    clearTimeout(saveTimer);saveTimer=setTimeout(()=>{const url=designLink(state());if(url!==location.href)history.replaceState(null,'',url);},160);
+    clearTimeout(saveTimer);saveTimer=setTimeout(()=>{const url=designLink(state());if(url!==location.href)history.replaceState(history.state,'',url);address=url;},160);
   }
   async function choose(id){
     const turn=++last;
@@ -525,10 +598,11 @@ async function start(){
   function apply(){
     if(largeGallery&&document.documentElement.classList.contains('own-models'))showTypePreviews();
     if(ready)countSteps();
-    if(later.has(profile.value)){
+    const missing=later.has(profile.value)?null:progressive?worn().filter(stone=>!stoneReady(stone)):[];
+    if(!missing||missing.length){
       const wanted=profile.value;
       layout.classList.add('model-waits');
-      pendingModel=loadRemaining().then(()=>{if(profile.value===wanted){apply();syncEditor();syncEditor.recommend(recommendedInk());syncEditor.flush();}})
+      pendingModel=(missing?Promise.all(missing.map(loadStone)):loadRemaining()).then(()=>{if(profile.value===wanted){apply();syncEditor();syncEditor.recommend(recommendedInk());syncEditor.flush();}})
         .catch(error=>{console.error(error);layout.classList.remove('model-waits');el('error').hidden=false;});
       return;
     }
@@ -843,7 +917,8 @@ async function start(){
   if(document.documentElement.classList.contains('own-models'))showTypePreviews();
   ready=true;describe();
   if(restored){history.replaceState(null,'',designLink(state()));plus?goV(6):go(5);}
-  window.addEventListener('hashchange',()=>location.reload());
+  // Stepping back out of the full scene has already put the current design's address back.
+  window.addEventListener('hashchange',event=>{if(event.newURL===location.href)location.reload();});
   advance(4);await document.fonts.ready;
   // Every shader is compiled and the first frame drawn while the loading screen still shows,
   // so the scene is smooth from its first moment. Then the loading screen fades; the camera stays still.
@@ -860,16 +935,28 @@ async function start(){
     loader.classList.add('leaving');
     await new Promise(done=>setTimeout(done,1000));
   }
+  if(collection&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
+    await new Promise(done=>setTimeout(done,Math.max(0,titlesStart+2300-performance.now())));
+    loader.classList.add('built');await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
+    loader.classList.add('leaving');await new Promise(done=>setTimeout(done,750));
+  }
   el('loader').hidden=true;introDone();
+  if(progressive)setTimeout(()=>viewer.sheen().catch(error=>console.warn(error)),250);
   const rest=later.size?loadRemaining().catch(error=>console.warn(error)):null;
   // The granites of the other graves arrive one by one in quiet moments, so another shape never waits for its colour.
   if(ukazka?.siete&&ukazka.kameneTvarov)(async()=>{
+    if(progressive){
+      // First what stands in the background, then the rest.
+      for(const stone of neighbourStones)try{await loadStone(stone);viewer.refresh();}catch{}
+    }
     await rest;
-    for(const id of new Set(Object.values(ukazka.kameneTvarov))){
+    const parts=progressive?Object.values(custom).flatMap(v=>[v?.diely?.stela,...Object.values(v?.diely?.zaklady??{})]).flatMap(p=>p?.diely??[]).map(d=>d.kamen):[];
+    for(const id of new Set([...Object.values(ukazka.kameneTvarov),...parts])){
       const stone=catalog.kamene[id];if(!stone)continue;
       try{await loadStone(stone);}catch{continue;}
       await new Promise(done=>window.requestIdleCallback?requestIdleCallback(done,{timeout:3000}):setTimeout(done,200));
-      viewer.prepare(stone);
+      // A phone keeps them downloaded only: eight granites at once would fill its graphics memory.
+      if(!matchMedia('(pointer:coarse)').matches)viewer.prepare(stone);
     }
   })();
   mark(restored?'front':'angle');

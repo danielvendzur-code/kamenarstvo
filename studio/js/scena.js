@@ -1,9 +1,9 @@
 import {fotografia} from './fotografia.js';
 import * as T from 'three';
-import {garden,parkSky} from './prostredie.js';
+import {garden,parkSky,svetloZahrady} from './prostredie.js';
 import {Reflector} from '../vendor/Reflector.js';
 import {OrbitControls} from '../vendor/OrbitControls.js';
-import {vytvorZulu,jemnyLesk} from './kamen.js';
+import {vytvorZulu,jemnyLesk,odraz} from './kamen.js';
 import {dotiahni} from './dotiahni.js';
 import {personalizuj,odstran} from './pismo.js';
 import {pomnik} from './tvary.js';
@@ -127,6 +127,7 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
       return {texture:tDiffuse.value,matrix:textureMatrix.value.clone().multiply(face.matrixWorld.clone().invert())};
     };
     face.onBeforeRender=(renderer,scene,camera)=>{
+      if(soft&&!odraz.value)return;
       if(soft&&face.matrixWorld.elements[9]>.999){
         if(capturing)return;
         const main=mainFace();
@@ -411,6 +412,8 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     }
   }
   function draw(){
+    // Nothing is drawn behind the opening screen before the surroundings are set: those pictures nobody sees cost seconds.
+    if(finish&&!active)return;
     clearSight();
     if(finish)finish.render();else renderer.render(scene,camera);
   }
@@ -483,6 +486,7 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
   }
   const studioEnv=scene.environment, studioFog=scene.fog;
   const skies=new Map(), probes=new Map();
+  const lights=new Map();let gardenLight=null;
   let grounds, groundsPending, active, revision=0, fade;
   function snapshot(){
     const old=host.querySelector('.scene-fade');
@@ -503,7 +507,9 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     if(name!=='atelier'){
       groundsPending??=garden(mobile,neighbourStones,!!initialModel.diely).catch(error=>{groundsPending=null;throw error;});
       if(!skies.has(name))skies.set(name,parkSky(name).catch(error=>{skies.delete(name);throw error;}));
-      const [park,sky]=await Promise.all([groundsPending,skies.get(name)]);
+      if(initialModel.diely&&!lights.has(name))lights.set(name,svetloZahrady(name).catch(()=>null));
+      const [park,sky]=await Promise.all([groundsPending,skies.get(name),lights.get(name)]);
+      gardenLight=await lights.get(name);
       if(request!==revision)return;
       if(!grounds){
         grounds=park;grounds.visible=false;scene.add(grounds);
@@ -534,19 +540,23 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     sun.position.set(-3,6,3.5);
     if(!studio&&!dusk&&initialModel.diely){
       // Clear morning sun low from the left: warm light, cool shade, and the grave throws a real shadow.
-      sun.color.set(0xffedd2);sun.intensity=2.25;sun.position.set(-4.2,5.2,2.9);
+      sun.color.set(0xfff6ea);sun.intensity=2.3;sun.position.set(-4.2,5.2,2.9);
       hemi.color.set(0xdfe9f7);hemi.groundColor.set(0x8d8f78);hemi.intensity=.86;fill.intensity=.40;rim.intensity=.75;
-      renderer.toneMappingExposure=1.04;
+      renderer.toneMappingExposure=1.11;
     }
     if(dusk&&model.diely){
       // Close to a firm's own grave the sky is out of view, so the low golden sun itself has to tell the hour.
-      sun.color.set(0xffb06a);sun.intensity=2.1;sun.position.set(-5.2,3.3,3.6);
+      sun.color.set(0xffc48c);sun.intensity=2.1;sun.position.set(-5.2,3.3,3.6);
       hemi.color.set(0xd5d6e6);hemi.groundColor.set(0x7d6a58);hemi.intensity=.78;fill.intensity=.34;rim.intensity=.5;
       renderer.toneMappingExposure=1.02;
     }
     const extent=studio?2:mobile?3.6:6.8;
     Object.assign(sun.shadow.camera,{left:-extent,right:extent,top:extent,bottom:-extent,far:studio?12:20});
     sun.shadow.camera.updateProjectionMatrix();
+    if(!studio&&!probes.has(name)&&gardenLight){
+      const pmrem=new T.PMREMGenerator(renderer);
+      probes.set(name,pmrem.fromEquirectangular(gardenLight));gardenLight.dispose();pmrem.dispose();
+    }
     if(!studio&&!probes.has(name)){
       // Capture all six directions at the stela in the actual garden, once per light setup.
       const target=new T.WebGLCubeRenderTarget(mobile?128:256,{type:T.HalfFloatType});
@@ -570,10 +580,30 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     monument.traverse(mesh=>{
       if(mesh.userData.face){const m=mesh.material[0];m.envMap=m.userData.mirrorsGarden&&!studio?probes.get(name).texture:studioEnv;m.envMapIntensity=1;}
     });
+    if(first&&finish&&initialModel.diely){
+      odraz.value=0;finish.compile();await programsReady();
+      if(request!==revision)return;
+    }
     if(first){camera.position.set(3,2.05,4.4);controls.target.copy(target);controls.update();view('angle',0);}
     draw();rest();
     renderer.domElement.style.visibility='visible';
     reveal();
+  }
+  // The page stays alive while the driver prepares the shaders; where it cannot tell, the first picture waits for them.
+  async function programsReady(){
+    const until=performance.now()+8000;
+    while(performance.now()<until&&renderer.info.programs.some(p=>!p.isReady()))await new Promise(done=>setTimeout(done,25));
+  }
+  // The sheen of the slabs, once the visitor already sees the grave.
+  async function sheen(){
+    if(odraz.value)return;
+    const target=new T.WebGLRenderTarget(4,4);
+    renderer.setRenderTarget(target);
+    try{renderer.compile(scene,camera);}finally{renderer.setRenderTarget(null);}
+    await programsReady();target.dispose();
+    const from=performance.now(),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const step=()=>{odraz.value=still?1:Math.min(1,Math.max(.02,(performance.now()-from)/450));draw();if(odraz.value<1)requestAnimationFrame(step);else rest();};
+    step();
   }
   function reveal(){
     const overlay=host.querySelector('.scene-fade');
@@ -705,6 +735,7 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
   }
   // `jadro` lets the control renders place the camera exactly where a photograph was taken.
   // A granite that waits on the graphics card already: the grave cut from it appears without a hitch.
+  function refresh(){draw();rest();}
   function prepare(stone){for(const map of stone.maps??[])renderer.initTexture(map);}
-  return {view,zoom,canvas,environment,change,prepare,decorate,frontImage,hasCoverField,warm,jadro:{scene,camera,renderer}};
+  return {view,zoom,canvas,environment,change,refresh,sheen,prepare,decorate,frontImage,hasCoverField,warm,jadro:{scene,camera,renderer}};
 }
