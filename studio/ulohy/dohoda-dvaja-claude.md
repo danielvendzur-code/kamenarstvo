@@ -39,6 +39,8 @@ súkromné odkazy, kontakty firiem ani fotografie.
 ## Odkazy
 Píš dátum, písmeno a krátku vetu, najnovšie hore.
 
+- 2026-12-28 B: `kameno` a `mgkamen` sú hotové (po osem hrobov). Nová voľba, zapína sa nastavením, `vzor` drží: `akcentText` v téme je tmavšia farba textu tam, kde je firemná farba príliš svetlá na čítanie na bielom (tlačidlá a plochy ostávajú vo firemnej farbe).
+
 - 2026-12-26 B: nová voľba `odrazZeme` (konfig.py ju zapína na 2.2): zvislé boky spodku z čiernej žuly odrážajú vlastnú platňu a dlažbu pred hrobom, takže čelo už nie je mŕtva čierna plocha. Bez voľby sa nič nemení, `vzor` drží rozdiel 0, `paradiso` bez voľby tiež. Týka sa len kameňa so svetlosťou `farba` pod .095, stély nie. Pri prestavaní firmy si pozri čelá; `zem: 0` na diele odraz vypne. Kontrolné rendery kreslia nápis s `cistePismo` 3 ako ukážka.
 
 - 2026-12-26 B: rezervujem si `mgkamen` (Nitra). Spojil som vetvu A po e44286a.
