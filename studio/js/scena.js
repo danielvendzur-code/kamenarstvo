@@ -50,6 +50,7 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
   generator.dispose();
   scene.background=panorama;scene.backgroundBlurriness=0.17;
   scene.fog=new T.FogExp2(0xeee8dc,.12);
+  const lesk=!new URLSearchParams(location.search).has('odraz');
   const mirrorSize=initialModel.diely?mobile?384:512:mobile?640:1024;
   let fastMotion=false;
   // How strong the device is: 0 has power to spare, 3 is truly slow (see measure()). The picture itself never changes
@@ -105,6 +106,9 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     // The cover's mirror renders the whole cemetery again; on the matte polish 1024 is as sharp as 2048 and four times cheaper.
     // A firm's own graves show a soft sheen instead (kamen.js), which needs far fewer points still.
     const soft=!!initialModel.diely,size=mirrorSize;
+    if(soft&&lesk){
+      const face=new T.Mesh(geometry,vytvorZulu(granite,{cover:true}));face.receiveShadow=true;return face;
+    }
     const face=new Reflector(geometry,{
       textureWidth:size,textureHeight:size,clipBias:0,multisample:0
     });
@@ -323,10 +327,12 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     const detailDistance=.5*1.26*Math.max(size.x/(available/host.clientHeight),size.y,size.z)/tangent+size.z*.4;
     // `strana` -1: the firm photographed this grave from its left, so it opens from there.
     const garden=[1.5*(model.diely?.strana??1),1.16,2.55];
-    const own=model.diely&&!detail&&!plaque?fitted(key==='angle'&&outside?garden:direction):null;
+    // The studio looks from the same side, so nothing turns over when the scene is resized there.
+    const aim=model.diely&&key==='angle'&&!outside&&!slab&&!detail?[direction[0]*(model.diely.strana??1),direction[1],direction[2]]:direction;
+    const own=model.diely&&!detail&&!plaque?fitted(key==='angle'&&outside?garden:aim):null;
     if(own)focus.copy(own.focus);
     controls.maxDistance=own?Math.max(7,own.distance*1.2):7;
-    const end=new T.Vector3().fromArray(own&&key==='angle'&&outside?garden:direction).normalize()
+    const end=new T.Vector3().fromArray(own&&key==='angle'&&outside?garden:aim).normalize()
       .multiplyScalar(detail?detailDistance*(mobile?1.24:1):own?own.distance:distance());
     const fromFocus=controls.target.clone(), from=new T.Spherical().setFromVector3(camera.position.clone().sub(fromFocus));
     const to=new T.Spherical().setFromVector3(end);
@@ -378,7 +384,6 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
   function motionDetail(low){fastMotion=low;}
   function motion(){
     if(!fastMotion)motionDetail(true);
-    // One sharpness for the whole turn; what was learned meanwhile counts from the next one.
     if(!turning)pixels();
     turning=true;
     clearTimeout(settleTimer);
@@ -427,7 +432,8 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
         const wait=performance.now()-asked;
         // Sixty pictures a second are fluid on any display; a single long wait is a shader or another tab, not weakness.
         if(wait<250)slowFrames=wait>(level===2?48:Math.max(26,beat*1.7))?slowFrames+2:Math.max(0,slowFrames-1);
-        if(slowFrames>20){level++;slowFrames=0;}
+        // A device that cannot keep up is helped at once, in the middle of the very turn; the step is too small to be seen.
+        if(slowFrames>20){level++;slowFrames=0;pixels();}
       }
       // While damping carries the camera on, keep drawing: update() reports a move through 'change' below.
       if(controls.enableDamping)controls.update();
@@ -463,7 +469,8 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     if(!host.clientWidth||!host.clientHeight)return;
     const aspect=host.clientWidth/host.clientHeight;
     // Allow a portrait canvas to retain the full width of a double grave.
-    if(gallery)controls.maxDistance=7/Math.min(1,aspect);
+    // Never nearer than the view it opened with: leaving the full screen must not push the visitor's own view closer.
+    if(gallery)controls.maxDistance=Math.max(controls.maxDistance,7/Math.min(1,aspect));
     if((mobile||gallery)&&previousAspect&&aspect!==previousAspect){
       if(gallery)cancelAnimationFrame(flight);
       // Keep the stone's horizontal framing as the sheet changes the canvas height.
@@ -596,7 +603,7 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
   }
   // The sheen of the slabs, once the visitor already sees the grave.
   async function sheen(){
-    if(odraz.value)return;
+    if(lesk||odraz.value)return;
     const target=new T.WebGLRenderTarget(4,4);
     renderer.setRenderTarget(target);
     try{renderer.compile(scene,camera);}finally{renderer.setRenderTarget(null);}
@@ -735,7 +742,10 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
   }
   // `jadro` lets the control renders place the camera exactly where a photograph was taken.
   // A granite that waits on the graphics card already: the grave cut from it appears without a hitch.
-  function refresh(){draw();rest();}
+  // Work that would hold up a turn waits for a moment when the view stands still and no finger is on it.
+  const still=()=>!orbiting&&!turning&&performance.now()-asked>400;
+  const quiet=()=>new Promise(done=>setTimeout(done,150));
+  function refresh(){if(still())draw();else invalidate();rest();}
   function prepare(stone){for(const map of stone.maps??[])renderer.initTexture(map);}
-  return {view,zoom,canvas,environment,change,refresh,sheen,prepare,decorate,frontImage,hasCoverField,warm,jadro:{scene,camera,renderer}};
+  return {view,zoom,canvas,environment,change,refresh,still,quiet,sheen,prepare,decorate,frontImage,hasCoverField,warm,jadro:{scene,camera,renderer}};
 }

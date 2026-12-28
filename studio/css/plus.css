@@ -561,7 +561,10 @@ html.plus.collection.logo-dark #loader{--gold:#d8d0c2}
 html.plus.collection.logo-dark #loader .load-kicker{color:#d8d0c2}
 html.plus.collection #loader.ready .load-kicker{animation-delay:.8s}
 html.plus.collection #loader.ready #private-intro{animation-delay:1s}
-html.plus.collection #loader.ready .firm-rule{animation:none;transform:scaleX(var(--loaded));transition:transform .9s cubic-bezier(.25,.6,.3,1)}
+/* One unbroken movement that the graphics card runs by itself, so it never stops while the scene is being prepared;
+   the script lets it run out to the end when everything is ready. */
+html.plus.collection #loader.ready .firm-rule{animation:rule-fill 16s cubic-bezier(.12,.62,.3,1) .3s both}
+@keyframes rule-fill{from{transform:scaleX(0)}to{transform:scaleX(.95)}}
 html.plus.collection #loader.leaving{transition-duration:.7s}
 
 html.plus.collection #review{text-transform:none;letter-spacing:0;border-bottom-color:var(--menuLinka,var(--hlavickaLinka))}
@@ -849,7 +852,11 @@ html.slant-ui.plus:root .viewer .camera .tools,html.slant-ui.plus:root .viewer .
 @media(max-width:760px){html.slant-ui.own-models.large-gallery.plus:root .choosing-model #profile.cards label:has(:checked){background:var(--buttonFill)!important}
   html.slant-ui.own-models.large-gallery.plus:root .choosing-model #profile.cards label:not(:has(:checked)),html.slant-ui.own-models.large-gallery.plus:root .choosing-model #profile.cards label:not(:has(:checked)) span{background:#fff!important}}
 /* The name on a chosen, filled card takes the letter colour of the firm's own buttons (black on orange). */
-html.firm-panel.firm-type.own-models.large-gallery.plus:root .layout :is(#product,#profile,#cover).cards label:has(:checked) span{color:var(--d-fill-ink)!important}
+html.firm-panel.firm-type.own-models.large-gallery.plus:root .layout #profile.cards label:has(:checked) span{color:var(--d-fill-ink)!important}
+/* On the panel of models the firm's colours are weighed against the panel, not against the page. */
+html.own-models.plus.collection aside:has([data-step="1"]:not([hidden]) #profile-field:not([hidden])){--d-accent-ink:var(--panel-ink)}
+/* A long name of a stone breaks inside its card. */
+html.own-models.plus #samples button span{overflow-wrap:anywhere;hyphens:auto}
 /* Own models: every control in the scene, the sample link and the summary's edit links take a whole thumb. */
 @media(max-width:760px){
   html.own-models.plus:root .viewer #environments button,html.own-models.plus:root .viewer .camera .zoom button{min-height:44px;min-width:44px}
@@ -884,3 +891,4 @@ html.own-models.plus .fonts{container-type:inline-size}
   animation:model-ring .9s linear infinite,fade-in .25s .15s both}
 @keyframes model-ring{to{transform:rotate(1turn)}}
 @media(prefers-reduced-motion:reduce){.layout.model-waits #viewport::after{animation:none}}
+html.own-models.plus.collection:not(.logo-dark) #loader .load-kicker{color:var(--d-accent-ink)}

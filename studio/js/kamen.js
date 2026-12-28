@@ -3,14 +3,18 @@ import * as T from 'three';
 const root=new URL('../assets/kamene/',import.meta.url);
 const loader=new T.ImageLoader(), maps=new Map();
 export function vzorka(stone){return stone.vzorka??new URL(stone.textura+'-vzorka.webp',root).href;}
-export function loadStone(stone){
+// `when` holds the last step back, e.g. until the view no longer turns: handing a picture to the graphics card takes a while.
+export function loadStone(stone,when){
   const entry=slab(stone),id=stone.textura;
   entry.pending??=Promise.all(['','-drsnost'].map(async (suffix,i)=>{
     const texture=suffix?(stone.drsnostTextura??id):id;
     const image=await loader.loadAsync(new URL(texture+suffix+'.webp',root).href);
+    if(when?.still){await image.decode?.().catch(()=>{});while(!entry.wanted&&!when.still())await when.quiet();}
     // The plain tone gives way to the granite in the same texture, so whatever already wears it needs no change.
     entry.pair[i].dispose();entry.pair[i].image=image;entry.pair[i].needsUpdate=true;
   })).then(()=>{entry.done=true;}).catch(error=>{entry.pending=null;throw error;});
+  // Asked for by the visitor after all: no more holding back.
+  if(!when?.still)entry.wanted=true;
   return entry.pending.then(()=>{stone.maps=entry.pair;});
 }
 // Until its picture arrives, a granite is its own plain tone; `holdStone` lets a model be built with it at once.
@@ -32,7 +36,7 @@ let soft=false;
 // The sheen comes a moment after the opening: 0 until its shaders are ready, then it fades in.
 export const odraz={value:1};
 export function jemnyLesk(on){soft=on;}
-export function vytvorZulu(stone,{satin=false,mirror=null,strength=1,pieces=false}={}){
+export function vytvorZulu(stone,{satin=false,mirror=null,strength=1,pieces=false,cover=false}={}){
   // Dark granites polish to a near mirror (their beauty is the reflection); lighter ones keep a softer
   // polish so their grain and the lettering stay readable.
   const hex=parseInt((stone.farba??'#555555').slice(1),16);
@@ -103,12 +107,14 @@ export function vytvorZulu(stone,{satin=false,mirror=null,strength=1,pieces=fals
       float det=dot(dx,rx);
       normal=normalize(normal-.00065*sign(det)*(dFdx(surfaceGrain)*rx+dFdy(surfaceGrain)*ry)/max(abs(det),1e-12));`);
     if(!mirror&&!satin){
+      if(soft)shader.uniforms.skyOnTop={value:cover?.2:.38};
       const ibl=T.ShaderChunk.envmap_physical_pars_fragment.replace(
         'vec4 envMapColor = textureCubeUV( envMap, reflectVec, roughness );',
         `vec4 envMapColor=textureCubeUV(envMap,reflectVec,roughness);
          float upright=1.0-abs(inverseTransformDirection(normal,viewMatrix).y);
          ${gloss?'envMapColor.rgb=mix(vec3(dot(envMapColor.rgb,vec3(.2126,.7152,.0722))),envMapColor.rgb,.45);':''}
-         envMapColor.rgb*=mix(.38,1.25,upright);`);
+         envMapColor.rgb*=mix(${soft?'skyOnTop':'.38'},1.25,upright);`);
+      if(soft)shader.fragmentShader='uniform float skyOnTop;\n'+shader.fragmentShader;
       shader.fragmentShader=shader.fragmentShader.replace('#include <envmap_physical_pars_fragment>',ibl);
     }
     // On a wide mirror top the bare sun would burn a white disc into the slab, so its glint is held back here and in the mirrored sky below.
