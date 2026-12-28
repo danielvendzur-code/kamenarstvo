@@ -40,7 +40,7 @@ export function fotografia({renderer,scene,camera,sun,mobile,forced=false,occlus
         gl_FragColor=vec4(facing*getShadowMask(),facing,0.,1.);`)
       .replace('#include <tonemapping_fragment>','').replace('#include <colorspace_fragment>','');
   };
-  let before,shot,light,sky,run=0,handle=0,done=false,off=false;
+  let before,shot,light,sky,run=0,handle=0,done=false,strikes=0,again=0;
   const size=new T.Vector2();
   function targets(){
     renderer.getDrawingBufferSize(size);
@@ -111,20 +111,21 @@ export function fotografia({renderer,scene,camera,sun,mobile,forced=false,occlus
     show.uniforms.before.value=before.texture;show.uniforms.light.value=light.texture;show.uniforms.sky.value=sky.texture;show.uniforms.t.value=t;
     paint(show,null,false);
   }
-  function stop(){run++;cancelAnimationFrame(handle);done=false;delete renderer.domElement.dataset.foto;}
+  function stop(){run++;clearTimeout(again);cancelAnimationFrame(handle);done=false;delete renderer.domElement.dataset.foto;}
   // `level`: a weaker device averages fewer pictures, so it is done sooner and stays ready for the next touch.
   function start(level=0){
-    if(off||document.hidden)return;
+    if(strikes>3||document.hidden)return;
     stop();targets();
-    if(!forced)[pictures,skies]=level>2?[6,12]:level>1?[9,18]:mobile?[10,20]:[16,36];
+    if(!forced)[pictures,skies]=level>2||strikes>1?[6,12]:level>1||strikes?[9,18]:mobile?[10,20]:[16,36];
     const mine=run,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;let i=0,last=performance.now(),slow=0,shown=0;
     const next=()=>{if(mine===run)handle=requestAnimationFrame(step);};
     function step(now){
       if(mine!==run)return;
       const gap=now-last;last=now;
-      // A device that needs too long for one picture keeps the ordinary frame.
-      // One very long picture is enough to tell; the first sky picture is excused, it compiles its shader.
-      if(!forced&&i>1&&i!==pictures+1&&(gap>900||gap>300&&++slow>3)){off=true;return;}
+      // A device that needs too long for one picture keeps the ordinary frame for now. The pause may as well have come from
+      // elsewhere (a file unpacked, another tab), so a shorter photograph is tried again; only the fourth failure is final.
+      // The first sky picture is excused, it compiles its shader.
+      if(!forced&&i>1&&i!==pictures+1&&(gap>900||gap>300&&++slow>3)){strikes++;again=setTimeout(()=>{if(mine===run)start(level);},1500);return;}
       if(i<pictures){
         picture(i,shot);add.uniforms.picture.value=shot.texture;
         if(!i&&live)live(before);
@@ -134,11 +135,11 @@ export function fotografia({renderer,scene,camera,sun,mobile,forced=false,occlus
         const k=i-pictures;direction(k);add.uniforms.picture.value=shot.texture;add.uniforms.share.value=1/skies;paint(add,sky,k===0);
       }else{
         shown||=now;const t=calm?1:Math.min(1,(now-shown)/420);present(t*t*(3-2*t));
-        if(t===1){done=true;renderer.domElement.dataset.foto='1';return;}
+        if(t===1){done=true;strikes=0;renderer.domElement.dataset.foto='1';return;}
       }
       i++;next();
     }
     next();
   }
-  return {start,stop,repeat(){if(done)present(1);return done;}};
+  return {start,stop,forgive(){strikes=0;},repeat(){if(done)present(1);return done;}};
 }
