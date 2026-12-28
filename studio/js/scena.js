@@ -532,6 +532,12 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     sun.color.set(dusk?0xffe2c4:0xffffff);
     sun.intensity=1.35;
     sun.position.set(-3,6,3.5);
+    if(!studio&&!dusk&&initialModel.diely){
+      // Clear morning sun low from the left: warm light, cool shade, and the grave throws a real shadow.
+      sun.color.set(0xffedd2);sun.intensity=2.25;sun.position.set(-4.2,5.2,2.9);
+      hemi.color.set(0xdfe9f7);hemi.groundColor.set(0x8d8f78);hemi.intensity=.86;fill.intensity=.40;rim.intensity=.75;
+      renderer.toneMappingExposure=1.04;
+    }
     if(dusk&&model.diely){
       // Close to a firm's own grave the sky is out of view, so the low golden sun itself has to tell the hour.
       sun.color.set(0xffb06a);sun.intensity=2.1;sun.position.set(-5.2,3.3,3.6);
@@ -688,6 +694,14 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     let last=await new Promise(done=>requestAnimationFrame(done)),least=Infinity;
     for(let i=0;i<4;i++){const now=await new Promise(done=>requestAnimationFrame(done));least=Math.min(least,now-last);last=now;}
     beat=T.MathUtils.clamp(least,8,34);
+  }
+  // `?stav=1` tells what this very device draws, to settle a complaint about sharpness or speed without guessing.
+  if(new URLSearchParams(location.search).has('stav')){
+    const note=document.createElement('pre'),gl=renderer.getContext(),card=gl.getExtension('WEBGL_debug_renderer_info');
+    note.style.cssText='position:absolute;left:8px;bottom:8px;z-index:9;margin:0;padding:8px;background:#000c;color:#fff;font:12px/1.4 monospace;pointer-events:none;white-space:pre-wrap;max-width:90%';
+    host.append(note);let shown=0,from=performance.now();const count=draw;
+    draw=()=>{shown++;count();};
+    setInterval(()=>{const now=performance.now();note.textContent=`uroven ${level} | obraz ${canvas.width}x${canvas.height} | jemnost ${share().toFixed(2)} | displej x${devicePixelRatio} | ${(shown*1000/(now-from)).toFixed(0)} fps | ${card?gl.getParameter(card.UNMASKED_RENDERER_WEBGL):''}`;shown=0;from=now;},1000);
   }
   // `jadro` lets the control renders place the camera exactly where a photograph was taken.
   // A granite that waits on the graphics card already: the grave cut from it appears without a hitch.
