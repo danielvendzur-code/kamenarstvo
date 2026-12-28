@@ -74,14 +74,7 @@ export function vytvorZulu(stone,{satin=false,mirror=null,strength=1,pieces=fals
       .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
         roughnessFactor+= (surfaceGrain-.375)*${satin?'.65':'.25'};`);
     if(soft){
-      // The gleam of a ground edge narrower than a pixel is averaged with its surroundings instead of breaking into dots.
-      shader.vertexShader='attribute float slim; varying float vSlim;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvSlim=slim;');
-      shader.fragmentShader='varying float vSlim;\n'+shader.fragmentShader.replace('#include <aomap_fragment>',`
-        if(vSlim>0.){
-          float across=vSlim*max(length(dFdx(vStone)),length(dFdy(vStone))),gleam=1.-smoothstep(.35,1.6,across);
-          reflectedLight.directSpecular*=gleam;reflectedLight.indirectSpecular*=gleam;clearcoatSpecularDirect*=gleam;clearcoatSpecularIndirect*=gleam;
-          reflectedLight.directDiffuse*=mix(.55,1.,gleam);
-        }
+      shader.fragmentShader=shader.fragmentShader.replace('#include <aomap_fragment>',`
         // On the satin sheen the sun is a soft lightening, never a white patch that swallows the lettering.
         reflectedLight.directSpecular=min(reflectedLight.directSpecular,vec3(.035));clearcoatSpecularDirect=min(clearcoatSpecularDirect,vec3(.05));
         #include <aomap_fragment>`);

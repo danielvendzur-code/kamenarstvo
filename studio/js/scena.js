@@ -91,8 +91,10 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
       mesh.geometry.computeBoundingBox();const size=mesh.geometry.boundingBox.getSize(new T.Vector3());
       level.push({mesh,area:size.x*size.y,y:mesh.matrixWorld.elements[13]});
     });
-    // The topmost of the broad ones: nothing but the stele stands above it.
-    const most=Math.max(...level.map(l=>l.area)),face=level.filter(l=>l.area>most*.3).sort((a,b)=>b.y-a.y||b.area-a.area)[0]?.mesh??null;
+    // The height with the most stone in the open, not a wide base that hides under its own slab.
+    const near=(a,b)=>Math.abs(a.y-b.y)<.0005,sum=list=>list.reduce((all,l)=>all+l.area,0);
+    for(const l of level)l.open=sum(level.filter(o=>near(o,l)))-sum(level.filter(o=>o.y>l.y&&!near(o,l)));
+    const face=level.sort((a,b)=>b.open-a.open||b.area-a.area)[0]?.mesh??null;
     widest={of:monument,face,level:level.map(l=>l.mesh)};return face;
   }
   function coverFace(geometry,strength=1,own=null,lift=0){
@@ -107,7 +109,8 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     const captureMaterial=face.material;
     face.material=vytvorZulu(granite,{mirror:captureMaterial.uniforms,strength});
     captureMaterial.dispose();
-    if(soft){const map=face.getRenderTarget().texture;map.generateMipmaps=true;map.minFilter=T.LinearMipmapLinearFilter;}
+    // Eight bits are plenty for a blurred sheen, and a single invalid point can no longer spread through the blur as a stain.
+    if(soft){const map=face.getRenderTarget().texture;map.generateMipmaps=true;map.type=T.UnsignedByteType;map.minFilter=T.LinearMipmapLinearFilter;}
     const capture=face.onBeforeRender;
     face.userData.capture=(renderer,scene,camera)=>{
       const backgroundBlur=scene.backgroundBlurriness,frame=camera.projectionMatrix.elements,offset=frame[8];

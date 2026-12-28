@@ -46,16 +46,6 @@ export function solid(pack,crease=32,scale=1){
   const geometry=new T.BufferGeometry();
   geometry.setAttribute('position',new T.BufferAttribute(pos,3));
   geometry.setAttribute('normal',new T.BufferAttribute(nor,3));
-  // `slim`: 1 / width of a long narrow facet, such as the ground edge of a slab. Once it is thinner than a pixel its gleam
-  // would break into white dots that crawl while the view turns; the granite fades it out by this (kamen.js).
-  const slim=new Float32Array(index.length);let any=false;
-  for(let t=0;t<tri;t++){
-    let long=0;const at=t*9;
-    for(let e=0;e<3;e++){const u=at+e*3,v=at+(e+1)%3*3;long=Math.max(long,Math.hypot(pos[u]-pos[v],pos[u+1]-pos[v+1],pos[u+2]-pos[v+2]));}
-    const width=Math.hypot(normal[t*3],normal[t*3+1],normal[t*3+2])*scale*scale/(long||1);
-    if(width<.006&&long>width*10){slim.fill(1/Math.max(width,1e-4),t*3,t*3+3);any=true;}
-  }
-  if(any)geometry.setAttribute('slim',new T.BufferAttribute(slim,1));
   // `t`: how deep in a carved hollow each point lies (0–255), measured on the solid when it was exported.
   if(hollow){
     const depth=new Uint8Array(index.length);for(let k=0;k<index.length;k++)depth[k]=hollow[index[k]];
