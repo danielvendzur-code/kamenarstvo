@@ -77,7 +77,12 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
   }
   // A firm's own grave: every level slab, the upper ones and the rims around them, shows one and the same soft reflection,
   // taken above the widest open slab in every picture. Rims refreshed in turns used to jump beside the slab while turning.
-  let widest=null;
+  let widest=null,small=null;
+  function smallThings(){
+    if(!grounds)return [];
+    if(!small){small=[];grounds.traverse(o=>{if(o.isInstancedMesh||o.isPoints)small.push(o);});}
+    return small;
+  }
   function mainFace(){
     if(widest?.of===monument)return widest.face;
     const level=[];
@@ -109,9 +114,11 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
       scene.backgroundBlurriness=0;frame[8]=-offset;
       const {tDiffuse,textureMatrix}=captureMaterial.uniforms;tDiffuse.value=face.getRenderTarget().texture;capturing=true;
       // Seen from below the slabs show nothing, and none may draw from the very picture that is being taken.
-      const hidden=widest.level.filter(mesh=>mesh.visible);for(const mesh of hidden)mesh.visible=false;
+      // Blurred as it is, the reflection needs neither the blades of grass and small things nor the softened shadows.
+      const hidden=[...widest.level,...smallThings()].filter(mesh=>mesh.visible),shade=quickShade.value;
+      for(const mesh of hidden)mesh.visible=false;quickShade.value=1;
       try{capture(renderer,scene,camera);}
-      finally{for(const mesh of hidden)mesh.visible=true;frame[8]=offset;scene.backgroundBlurriness=backgroundBlur;capturing=false;}
+      finally{for(const mesh of hidden)mesh.visible=true;quickShade.value=shade;frame[8]=offset;scene.backgroundBlurriness=backgroundBlur;capturing=false;}
       return {texture:tDiffuse.value,matrix:textureMatrix.value.clone().multiply(face.matrixWorld.clone().invert())};
     };
     face.onBeforeRender=(renderer,scene,camera)=>{
@@ -337,7 +344,15 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
   // A resting view of a firm's own grave on a phone uses the display's true pixels (up to three per CSS pixel),
   // so arrises and lettering are as sharp as the glass allows; turning keeps the lighter, fluid resolution.
   const restDpr=()=>photo&&mobile?Math.max(fullDpr,Math.min(devicePixelRatio,3,Math.sqrt(1.4e6/Math.max(1,host.clientWidth*host.clientHeight)))):fullDpr;
-  const turnDpr=()=>Math.min(fullDpr,Math.max(.6,fullDpr*[1,.78,.62,.5][level]));
+  // As sharp while turning as this device can draw in time: the measured cost of one picture says how many points fit
+  // into it, and a device that still falls behind gives up a little more (weaker()). A phone with power to spare goes
+  // above its usual ratio, so the lettering stays readable on the move.
+  let cost=0,given=1;
+  const turnDpr=()=>{
+    const most=photo&&mobile?Math.min(devicePixelRatio,2.25):fullDpr,least=Math.min(fullDpr,level>2?.6:.8);
+    const fits=forcedLevel!==null?[1,.88,.76,.6][level]:cost?Math.sqrt(13/cost):1;
+    return T.MathUtils.clamp(fullDpr*fits*given,least,most);
+  };
   let mirrorShare=1;
   function pixels(ratio,mirrors=1){
     if(Math.abs(renderer.getPixelRatio()-ratio)>.01)renderer.setPixelRatio(ratio);
@@ -348,7 +363,7 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
       const size=Math.round(mirrorSize*mirrors);mesh.getRenderTarget().setSize(size,size);mesh.userData.captured=false;
     });
   }
-  function weaker(){if(level<3){level++;slowFrames=0;}}
+  function weaker(){if(level<3){level++;given*=.84;slowFrames=0;}}
   // The time of a real moving frame, read back from the graphics card once the scene is ready: a weak device starts
   // out light instead of stuttering through its first turn.
   function measure(){
@@ -359,21 +374,14 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
       const from=performance.now();draw();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel);
       if(i)best=Math.min(best,performance.now()-from);
     }
-    motionDetail(low);level=best>45?3:best>26?2:best>13?1:0;
+    motionDetail(low);cost=best;level=best>50?3:best>30?2:best>14?1:0;
   }
-  let moving=false, slowFrames=0;
-  let motionDpr=Math.min(.80,fullDpr);
+  let slowFrames=0;
   let orbiting=false,turning=false,asked=0;
   function motionDetail(low){
     fastMotion=low;quickShade.value=low&&level>0?1:0;
-    // Nothing is swapped out while moving any more: hiding the grass blades or reusing the mirror
-    // made the picture pop when the view stopped. Smoothness comes from one fixed resolution instead.
   }
   function motion(){
-    // Phones and desktops keep one fixed resolution: lowering it mid-drag blurred the stone into blocks
-    // and every change reallocated the GPU buffers. While the view moves, the cover's mirror reuses its last
-    // capture and the grass blades rest, so each moving frame draws the scene once; full detail returns
-    // as soon as the view settles.
     if(!fastMotion)motionDetail(true);
     turning=true;
     clearTimeout(settleTimer);
@@ -382,9 +390,14 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
   // A firm's own measured grave is worked up into a photograph once the view rests (see fotografia.js).
   const photo=initialModel.diely?fotografia({renderer,scene,camera,sun,mobile,
     reuse:on=>monument.traverse(mesh=>{if(mesh.getRenderTarget)mesh.userData.reuse=on;}),forced:new URLSearchParams(location.search).has('foto')}):null;
-  let restTimer;
+  let restTimer,sharpTimer;
   function rest(){
-    photo?.stop();clearTimeout(restTimer);
+    photo?.stop();clearTimeout(restTimer);clearTimeout(sharpTimer);
+    // Full sharpness comes back the moment the view stops, the photograph a little later.
+    if(photo&&turning)sharpTimer=setTimeout(()=>{
+      if(!active||orbiting||Math.abs(renderer.getPixelRatio()-restDpr())<.01)return;
+      turning=false;motionDetail(false);pixels(restDpr());draw();
+    },90);
     restTimer=setTimeout(()=>{
       if(!active||orbiting)return;
       // Whatever the turning cost, a view at rest gets its full sharpness back.
@@ -442,10 +455,7 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
   // A photographed ornament arrives after the model is built; draw once more when it does.
   window.addEventListener('studio-redraw',()=>{renderer.shadowMap.needsUpdate=true;invalidate();});
   controls.addEventListener('start',()=>{orbiting=true;slowFrames=0;cancelAnimationFrame(flight);onOrbit();});
-  controls.addEventListener('end',()=>{
-    orbiting=false;
-    if(!mobile&&moving){moving=false;motionDetail(false);invalidate();}
-  });
+  controls.addEventListener('end',()=>{orbiting=false;});
   function zoom(factor){
     preset=null;
     cancelAnimationFrame(flight);

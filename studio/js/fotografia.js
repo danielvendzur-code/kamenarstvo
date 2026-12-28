@@ -138,5 +138,5 @@ export function fotografia({renderer,scene,camera,sun,mobile,forced=false,occlus
     }
     next();
   }
-  return {start,stop,repeat(){if(done)present(1);return done;},get ready(){return done;}};
+  return {start,stop,repeat(){if(done)present(1);return done;}};
 }
