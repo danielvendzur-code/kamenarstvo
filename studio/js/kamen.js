@@ -44,12 +44,14 @@ export function vytvorZulu(stone,{satin=false,mirror=null,strength=1,pieces=fals
   const luma=(.2126*(hex>>16&255)+.7152*(hex>>8&255)+.0722*(hex&255))/255;
   // `lesk` gives a lighter stone the same full polish on every face, plinth and sides included.
   const gloss=stone.lesk===true,dark=luma<.09||gloss;
+  // How much open sky lies on a level slab: all of it on black, none on a mid grey.
+  const sky=soft?Math.min(1,Math.max(0,(.16-luma)/.05)):0;
   const material=new T.MeshPhysicalMaterial({
     color:0xffffff,roughness:satin?.85:dark?soft?.17:.075:soft?.22:.19,ior:1.53,metalness:0,
     clearcoat:satin?.02:dark?soft?.32:.42:soft?.15:.16,clearcoatRoughness:soft?.16:.05,fog:false
   });
   material.userData.mirrorsGarden=dark&&!satin;material.userData.luma=luma;material.userData.gloss=gloss;
-  material.customProgramCacheKey=()=>(mirror?'granite-planar':satin?'granite-satin':'granite-polished')+(gloss&&!satin?'-gloss':'')+(pieces?'-pieces':'')+(soft?'-soft':'');
+  material.customProgramCacheKey=()=>(mirror?'granite-planar':satin?'granite-satin':'granite-polished')+(gloss&&!satin?'-gloss':'')+(pieces?'-pieces':'')+(soft?sky?'-soft-sky':'-soft':'');
   material.onBeforeCompile=shader=>{
     shader.uniforms.stoneLift={value:stone.zosvetlenie??0};
     shader.uniforms.stoneScale={value:stone.mierkaZrna??1};
@@ -114,8 +116,14 @@ export function vytvorZulu(stone,{satin=false,mirror=null,strength=1,pieces=fals
         `vec4 envMapColor=textureCubeUV(envMap,reflectVec,roughness);
          float upright=1.0-abs(inverseTransformDirection(normal,viewMatrix).y);
          ${gloss?'envMapColor.rgb=mix(vec3(dot(envMapColor.rgb,vec3(.2126,.7152,.0722))),envMapColor.rgb,.45);':''}
-         envMapColor.rgb*=mix(${soft?'skyOnTop':'.38'},1.25,upright);`);
-      if(soft)shader.fragmentShader='uniform float skyOnTop;\n'+shader.fragmentShader;
+         envMapColor.rgb*=mix(${soft?'skyOnTop':'.38'},1.25,upright);
+         ${sky?`// A level slab of black granite is never a black hole: the open sky lies on it as a broad pale light, stronger
+         // toward the low angles, with a slow swell in it. No object shows, so it stays stone and not a mirror.
+         vec3 toSky=inverseTransformDirection(reflectVec,viewMatrix);vec2 far=toSky.xz/(toSky.y+.3);float low=1.-clamp(toSky.y,0.,1.);
+         float swell=sin(far.x*2.1+sin(far.y*1.7+1.3)*1.1)*sin(far.y*2.6+sin(far.x*1.4)*.9+.6)*.5+.5;
+         envMapColor.rgb+=skyLight*(1.-upright)*vec3(.64,.69,.76)*(.12+.42*low*low+.26*swell*low);`:''}`);
+      if(sky)shader.uniforms.skyLight={value:sky};
+      if(soft)shader.fragmentShader='uniform float skyOnTop'+(sky?',skyLight':'')+';\n'+shader.fragmentShader;
       shader.fragmentShader=shader.fragmentShader.replace('#include <envmap_physical_pars_fragment>',ibl);
     }
     // On a wide mirror top the bare sun would burn a white disc into the slab, so its glint is held back here and in the mirrored sky below.
