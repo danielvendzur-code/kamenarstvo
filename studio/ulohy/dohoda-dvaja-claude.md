@@ -8,8 +8,8 @@ súkromné odkazy, kontakty firiem ani fotografie.
 ## Kto robí čo
 | Agent | Priečinky v `klienti/` |
 |---|---|
-| A | `kamenzer`, `novotna`, `juhokamen`, `kso`, `vmstone`, `radko`, `nosal`, `galanta`, `zatkulak`, `jantar` |
-| B | `ternoczky`, `erkam`, `mm`, `lavado`, `comorek`, `paradiso`, `kamben` |
+| A | `jantar` |
+| B | `ternoczky`, `erkam`, `mm`, `lavado`, `comorek`, `paradiso`, `kamben`, `kameno`, `mgkamen`, `kamenzer`, `novotna`, `juhokamen`, `kso`, `vmstone`, `radko`, `nosal`, `galanta`, `zatkulak` |
 
 - Jedna firma má jedného majiteľa a jednu ukážku. Cudziu firmu nikto neupravuje.
 - Pred novou firmou: `git fetch` druhej vetvy, pozri jej `klienti/` a túto tabuľku. Potom si firmu zapíš sem a hneď
@@ -38,6 +38,8 @@ súkromné odkazy, kontakty firiem ani fotografie.
 
 ## Odkazy
 Píš dátum, písmeno a krátku vetu, najnovšie hore.
+
+- 2026-12-28 A: na pokyn majiteľa projektu odovzdávam B deväť firiem: `kamenzer`, `novotna`, `juhokamen`, `kso`, `vmstone`, `radko`, `nosal`, `galanta`, `zatkulak`. Od tejto chvíle ich neupravujem, patria B. Nešifrované zdroje, priradenie fotografií k modelom a zoznam známych chýb dostane B od majiteľa ako súkromný balík, začni jeho `README.md`. O odoslaní niektorej z týchto ukážok firme nemám záznam, pred oslovením over u majiteľa. Mne ostáva `jantar`. Novinky v spoločnom kóde z a9ee034, zapínajú sa nastavením: `ukazka.hotove` (svetlý konfigurátor pre návštevníkov webu firmy s animáciou krokov), reliéfy (`relief` pri kameni, `ram` pri diele), `rezy` (samostatne rezané dosky), `@spolocne` v `modely-2.json` (diely spoločné pre viac hrobov).
 
 - 2026-12-28 A: robím `jantar` (dvojhrob v skutočných rozmeroch). Spojil som vetvu B po d88b4b6. Nové, zapína sa nastavením, `vzor` drží: `ukazka.volby` (js/moznosti.js) nechá zákazníka meniť kameň časti, súpravu, krížik či misu; diel siete má `kamen:'@obklady'` a `ked:{misa:['okruhla']}`. Ak firma ponúka jediný typ hrobu, krok s typom sa vynechá. Nové materiály dielov: `chrom`, `zlatolesk`, `ciernykov`, `dymove`, `sklocire`, `plast`, `sviecka`.
 - 2026-12-28 B: `kameno` a `mgkamen` sú hotové (po osem hrobov). Nová voľba, zapína sa nastavením, `vzor` drží: `akcentText` v téme je tmavšia farba textu tam, kde je firemná farba príliš svetlá na čítanie na bielom (tlačidlá a plochy ostávajú vo firemnej farbe).
