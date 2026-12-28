@@ -115,7 +115,7 @@ export function fotografia({renderer,scene,camera,sun,mobile,forced=false,occlus
   function start(level=0){
     if(off||document.hidden)return;
     stop();targets();
-    if(!forced)[pictures,skies]=level>1?[6,12]:level?[9,18]:mobile?[10,20]:[16,36];
+    if(!forced)[pictures,skies]=level>2?[6,12]:level>1?[9,18]:mobile?[10,20]:[16,36];
     const mine=run,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;let i=0,last=performance.now(),slow=0,shown=0;
     const next=()=>{if(mine===run)handle=requestAnimationFrame(step);};
     function step(now){

@@ -51,9 +51,10 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
   scene.fog=new T.FogExp2(0xeee8dc,.12);
   const mirrorSize=initialModel.diely?mobile?384:512:mobile?640:1024;
   let fastMotion=false;
-  // How weak the device is: 0 keeps everything while turning, 3 keeps only what a moving picture needs (see measure()).
+  // How strong the device is: 0 has power to spare, 3 is truly slow (see measure()). The picture itself never changes
+  // between turning and resting, only how many points it is drawn with.
   const forcedLevel=new URLSearchParams(location.search).get('vykon');
-  let level=forcedLevel?Math.min(3,+forcedLevel||0):0,beat=16.7;
+  let level=forcedLevel?Math.min(3,+forcedLevel||0):1,beat=16.7;
   const quickShade={value:0};
   // Slabs lying in one plane see the very same reflection: it is captured once per picture and shared between them.
   const captures=[];let capturing=false,turn=0,levels=null;
@@ -347,45 +348,30 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
   // A resting view of a firm's own grave on a phone uses the display's true pixels (up to three per CSS pixel),
   // so arrises and lettering are as sharp as the glass allows; turning keeps the lighter, fluid resolution.
   const restDpr=()=>photo&&mobile?Math.max(fullDpr,Math.min(devicePixelRatio,3,Math.sqrt(1.4e6/Math.max(1,host.clientWidth*host.clientHeight)))):fullDpr;
-  // As sharp while turning as this device can draw in time: the measured cost of one picture says how many points fit
-  // into it, and a device that still falls behind gives up a little more (weaker()). A phone with power to spare goes
-  // above its usual ratio, so the lettering stays readable on the move.
-  let cost=0,given=1;
-  const turnDpr=()=>{
-    const most=photo&&mobile?Math.min(devicePixelRatio,2.25):fullDpr,least=Math.min(fullDpr,level>2?.6:.8);
-    const fits=forcedLevel!==null?[1,.88,.76,.6][level]:cost?Math.sqrt(13/cost):1;
-    return T.MathUtils.clamp(fullDpr*fits*given,least,most);
-  };
-  let mirrorShare=1;
-  function pixels(ratio,mirrors=1){
-    if(Math.abs(renderer.getPixelRatio()-ratio)>.01)renderer.setPixelRatio(ratio);
-    if(mirrors===mirrorShare)return;
-    mirrorShare=mirrors;
-    monument.traverse(mesh=>{
-      if(!mesh.getRenderTarget)return;
-      const size=Math.round(mirrorSize*mirrors);mesh.getRenderTarget().setSize(size,size);mesh.userData.captured=false;
-    });
-  }
-  function weaker(){if(level<3){level++;given*=.84;slowFrames=0;}}
-  // The time of a real moving frame, read back from the graphics card once the scene is ready: a weak device starts
-  // out light instead of stuttering through its first turn.
+  // A device with power to spare draws more points than the glass has, moving or not: calm grain, clean arrises and
+  // lettering that stays readable on the move. Nobody goes below the usual ratio but a truly slow, fine-grained screen.
+  const richDpr=()=>Math.max(restDpr(),Math.min(2,fullDpr*1.5,Math.sqrt(4.5e6/Math.max(1,host.clientWidth*host.clientHeight))));
+  const turnDpr=()=>photo&&level===0?richDpr():level<3?fullDpr:Math.min(fullDpr,1.5);
+  const stillDpr=()=>photo&&level===0?richDpr():restDpr();
+  function pixels(ratio){if(Math.abs(renderer.getPixelRatio()-ratio)>.01)renderer.setPixelRatio(ratio);}
+  // The time of a real frame, read back from the graphics card once the scene is ready. Loading makes it look slower
+  // than it is, so it may only find power to spare or shorten the photograph; the rest is learned from real turning.
   function measure(){
-    if(forcedLevel!==null||!active)return;
+    if(forcedLevel!==null||!active||!photo)return;
     const gl=renderer.getContext(),pixel=new Uint8Array(4);let best=Infinity;
-    const low=fastMotion;motionDetail(true);
     for(let i=0;i<4&&(i<2||best<80);i++){
       const from=performance.now();draw();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel);
       if(i)best=Math.min(best,performance.now()-from);
     }
-    motionDetail(low);cost=best;level=best>50?3:best>30?2:best>14?1:0;
+    level=best<5?0:best<30?1:2;pixels(stillDpr());
   }
   let slowFrames=0;
-  let orbiting=false,turning=false,asked=0;
-  function motionDetail(low){
-    fastMotion=low;quickShade.value=low&&level>0?1:0;
-  }
+  let orbiting=false,turning=false,asked=0,movingDpr=fullDpr;
+  function motionDetail(low){fastMotion=low;}
   function motion(){
     if(!fastMotion)motionDetail(true);
+    // One sharpness for the whole turn; what was learned meanwhile counts from the next one.
+    if(!turning)movingDpr=turnDpr();
     turning=true;
     clearTimeout(settleTimer);
     settleTimer=setTimeout(()=>{motionDetail(false);invalidate();},180);
@@ -393,21 +379,16 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
   // A firm's own measured grave is worked up into a photograph once the view rests (see fotografia.js).
   const photo=initialModel.diely?fotografia({renderer,scene,camera,sun,mobile,
     reuse:on=>monument.traverse(mesh=>{if(mesh.getRenderTarget)mesh.userData.reuse=on;}),forced:new URLSearchParams(location.search).has('foto')}):null;
-  let restTimer,sharpTimer;
+  let restTimer;
   function rest(){
-    photo?.stop();clearTimeout(restTimer);clearTimeout(sharpTimer);
-    // Full sharpness comes back the moment the view stops, the photograph a little later.
-    if(photo&&turning)sharpTimer=setTimeout(()=>{
-      if(!active||orbiting||Math.abs(renderer.getPixelRatio()-restDpr())<.01)return;
-      turning=false;motionDetail(false);pixels(restDpr());draw();
-    },90);
+    photo?.stop();clearTimeout(restTimer);
     restTimer=setTimeout(()=>{
       if(!active||orbiting)return;
       // Whatever the turning cost, a view at rest gets its full sharpness back.
       turning=false;motionDetail(false);
-      if(Math.abs(renderer.getPixelRatio()-restDpr())>.01||mirrorShare!==1){pixels(restDpr());draw();}
+      if(Math.abs(renderer.getPixelRatio()-stillDpr())>.01){pixels(stillDpr());draw();}
       photo?.start(level);
-    },level?480:320);
+    },320);
   }
   // Seen from behind, a firm's own grave must not be hidden by the row of neighbours at its back:
   // the graves the sight line crosses step aside while the camera is there.
@@ -431,16 +412,15 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     if(!frame)asked=performance.now();
     if(!frame)frame=requestAnimationFrame(()=>{
       frame=0;
-      // A device that cannot keep up while the view turns steps down to a lighter moving picture and stays there;
-      // it never switches back and forth. The wait is counted from the request, so a finger held still is no delay.
+      // The wait is counted from the request, so a finger held still is no delay.
       if(turning&&level<3&&forcedLevel===null){
         const wait=performance.now()-asked;
-        slowFrames=wait>beat*3.5?slowFrames+5:wait>beat*1.5?slowFrames+2:Math.max(0,slowFrames-1);
-        if(slowFrames>15)weaker();
+        slowFrames=wait>(level===2?48:beat*1.7)?slowFrames+2:Math.max(0,slowFrames-1);
+        if(slowFrames>20){level++;slowFrames=0;}
       }
       // While damping carries the camera on, keep drawing: update() reports a move through 'change' below.
       if(controls.enableDamping)controls.update();
-      if(turning)pixels(turnDpr(),level>1?.6:1);
+      if(turning)pixels(movingDpr);
       draw();
     });
   }
@@ -600,7 +580,7 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     const typeChanged=selection.type!==next.type,reshaped=newModel.diely!==model.diely||newModel.diely&&next.cover!==selection.cover;
     selection={...next};model=newModel;stone=newStone;
     odstran(decoration);decoration=null;
-    const previous=monument;levels=null;mirrorShare=1;
+    const previous=monument;levels=null;
     monument=pomnik(model,vytvorZulu(stone),vytvorZulu(stone,{satin:true}),coverFace,selection);
     scene.remove(previous);scene.add(monument);paving();
     const oldMaterials=new Set();
