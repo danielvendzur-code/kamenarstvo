@@ -51,7 +51,10 @@ export function fotografia({renderer,scene,camera,sun,mobile,forced=false,occlus
       t.texture.colorSpace=T.SRGBColorSpace;t.texture.internalFormat='RGBA8';t.isXRRenderTarget=true;return t;
     };
     const sum=()=>new T.WebGLRenderTarget(size.x,size.y,{type:T.HalfFloatType,depthBuffer:false,generateMipmaps:false});
-    before=picture();shot=picture();light=sum();sky=sum();show.uniforms.texel.value.set(1/size.x,1/size.y);
+    shot=picture();
+    // The picture the photograph fades in from is a plain copy: only one large smoothed target is kept in memory.
+    before=new T.WebGLRenderTarget(size.x,size.y,{depthBuffer:false,generateMipmaps:false});
+    light=sum();sky=sum();show.uniforms.texel.value.set(1/size.x,1/size.y);
   }
   function paint(material,target,clear){
     const auto=renderer.autoClear,shadows=renderer.shadowMap.needsUpdate;
@@ -118,7 +121,9 @@ export function fotografia({renderer,scene,camera,sun,mobile,forced=false,occlus
       // One very long picture is enough to tell; the first sky picture is excused, it compiles its shader.
       if(!forced&&i>1&&i!==pictures+1&&(gap>420||gap>140&&++slow>3)){off=true;return;}
       if(i<pictures){
-        picture(i,i?shot:before);add.uniforms.picture.value=(i?shot:before).texture;add.uniforms.share.value=1/pictures;paint(add,light,i===0);
+        picture(i,shot);add.uniforms.picture.value=shot.texture;
+        if(!i){add.uniforms.share.value=1;paint(add,before,true);}
+        add.uniforms.share.value=1/pictures;paint(add,light,i===0);
       }else if(i<pictures+skies){
         const k=i-pictures;direction(k);add.uniforms.picture.value=shot.texture;add.uniforms.share.value=1/skies;paint(add,sky,k===0);
       }else{
