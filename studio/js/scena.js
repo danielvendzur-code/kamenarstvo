@@ -360,7 +360,7 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
   // left on arrises and lettering. A weaker device draws fewer points; a coarse screen never fewer than it shows.
   const share=()=>{
     const points=Math.max(1,host.clientWidth*host.clientHeight)*fullDpr*fullDpr;
-    const wanted=mobile?[1.15,.85,.72,.6][level]:fullDpr<1.6?[2,1.25,1.1,1][level]:[1.4,1.1,1,.8][level];
+    const wanted=mobile?[1.2,1,.78,.6][level]:fullDpr<1.6?[2,1.4,1.2,1][level]:[1.4,1.15,1,.8][level];
     return Math.min(wanted,Math.max(mobile?.6:1,Math.sqrt((level?4.2e6:6.5e6)/points)));
   };
   function pixels(){
@@ -370,14 +370,18 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
   }
   // The time of a real frame, read back from the graphics card once the scene is ready. Loading makes it look slower
   // than it is, so it may only find power to spare or shorten the photograph; the rest is learned from real turning.
-  function measure(){
+  function measure(quietly=false){
     if(forcedLevel!==null||!active||!photo)return;
     const gl=renderer.getContext(),pixel=new Uint8Array(4);let best=Infinity;
     for(let i=0;i<4&&(i<2||best<80);i++){
       const from=performance.now();draw();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel);
       if(i)best=Math.min(best,performance.now()-from);
     }
-    level=best<5?0:best<30?1:2;pixels();draw();
+    const found=best<5?0:best<30?1:2,known=level;
+    // Weighed once more after everything has arrived: what slowed the first turn may have been the loading, not the device.
+    level=quietly?Math.min(level,found):found;
+    if(quietly){photo.forgive();if(level===known&&photo.repeat())return;}
+    pixels();draw();if(quietly)rest();
   }
   let slowFrames=0;
   let orbiting=false,turning=false,asked=0;
@@ -738,7 +742,7 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     note.style.cssText='position:absolute;left:8px;bottom:8px;z-index:9;margin:0;padding:8px;background:#000c;color:#fff;font:12px/1.4 monospace;pointer-events:none;white-space:pre-wrap;max-width:90%';
     host.append(note);let shown=0,from=performance.now();const count=draw;
     draw=()=>{shown++;count();};
-    setInterval(()=>{const now=performance.now();note.textContent=`uroven ${level} | obraz ${canvas.width}x${canvas.height} | jemnost ${share().toFixed(2)} | displej x${devicePixelRatio} | ${(shown*1000/(now-from)).toFixed(0)} fps | ${card?gl.getParameter(card.UNMASKED_RENDERER_WEBGL):''}`;shown=0;from=now;},1000);
+    setInterval(()=>{const now=performance.now();note.textContent=`uroven ${level} | obraz ${canvas.width}x${canvas.height} | jemnost ${share().toFixed(2)} | displej x${devicePixelRatio} | ${(shown*1000/(now-from)).toFixed(0)} fps | foto ${canvas.dataset.foto?'ano':'nie'} | ${card?gl.getParameter(card.UNMASKED_RENDERER_WEBGL):''}`;shown=0;from=now;},1000);
   }
   // `jadro` lets the control renders place the camera exactly where a photograph was taken.
   // A granite that waits on the graphics card already: the grave cut from it appears without a hitch.
@@ -747,5 +751,5 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
   const quiet=()=>new Promise(done=>setTimeout(done,150));
   function refresh(){if(still())draw();else invalidate();rest();}
   function prepare(stone){for(const map of stone.maps??[])renderer.initTexture(map);}
-  return {view,zoom,canvas,environment,change,refresh,still,quiet,sheen,prepare,decorate,frontImage,hasCoverField,warm,jadro:{scene,camera,renderer}};
+  return {view,zoom,canvas,environment,change,refresh,still,quiet,weigh:()=>measure(true),sheen,prepare,decorate,frontImage,hasCoverField,warm,jadro:{scene,camera,renderer}};
 }
