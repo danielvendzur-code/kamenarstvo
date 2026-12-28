@@ -550,9 +550,19 @@ html.plus.collection .camera .tools{top:22px}
   html.plus.collection #review{font-size:14px}
   html.plus.collection .camera .tools{top:auto}
 }
-html.plus.collection #loader :is(.intro-host,.intro-night,.intro-flare){display:none}
-html.plus.collection #loader .intro-firm,html.plus.collection #loader #private-intro{opacity:1}
-html.plus.collection #loader .firm-rule{transform:scaleX(var(--loaded))}
+/* Here the titles play while the scene loads: the firm's mark comes at once and its gold rule shows the progress. */
+html.plus.collection #loader .intro-host{animation-duration:.5s;animation-delay:0s}
+html.plus.collection #loader.ready .intro-night{animation:fade-out .9s cubic-bezier(.45,0,.55,1) both}
+html.plus.collection #loader.ready .intro-host{animation:host-out .5s cubic-bezier(.45,0,.55,1) both}
+html.plus.collection #loader.ready .intro-flare{animation:flare 2.1s .1s cubic-bezier(.4,0,.3,1) both}
+html.plus.collection #loader.ready .intro-firm{animation:firm-in 1.2s .5s cubic-bezier(.2,.65,.25,1) both}
+/* On a dark surface the small line and the rule are light, whatever the firm's accent. */
+html.plus.collection.logo-dark #loader{--gold:#d8d0c2}
+html.plus.collection.logo-dark #loader .load-kicker{color:#d8d0c2}
+html.plus.collection #loader.ready .load-kicker{animation-delay:.8s}
+html.plus.collection #loader.ready #private-intro{animation-delay:1s}
+html.plus.collection #loader.ready .firm-rule{animation:none;transform:scaleX(var(--loaded));transition:transform .9s cubic-bezier(.25,.6,.3,1)}
+html.plus.collection #loader.leaving{transition-duration:.7s}
 
 html.plus.collection #review{text-transform:none;letter-spacing:0;border-bottom-color:var(--menuLinka,var(--hlavickaLinka))}
 html.plus.collection aside:has([data-step="1"]:not([hidden]) #profile-field:not([hidden])){
@@ -652,13 +662,33 @@ html.large-gallery .layout.expanded-scene>aside{display:none}
 html.large-gallery .layout.expanded-scene .viewer{grid-area:1/1/-1/-1}
 html.large-gallery .zoom .expand-scene::before{
   content:'';width:18px;height:18px;background:currentColor;
-  mask:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M2 8V2h6m4 0h6v6m0 4v6h-6m-4 0H2v-6' fill='none' stroke='black' stroke-width='2'/%3E%3C/svg%3E")}
-html.large-gallery .expanded-scene .zoom .expand-scene::before{
-  mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M3 3l14 14m0-14L3 17' stroke='black' stroke-width='2'/%3E%3C/svg%3E")}
+  --icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M2 8V2h6m4 0h6v6m0 4v6h-6m-4 0H2v-6' fill='none' stroke='black' stroke-width='2'/%3E%3C/svg%3E");
+  -webkit-mask:var(--icon) center/contain no-repeat;mask:var(--icon) center/contain no-repeat}
+html.large-gallery :is(.expanded-scene,.full-scene *) .zoom .expand-scene::before{
+  --icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M3 3l14 14m0-14L3 17' stroke='black' stroke-width='2'/%3E%3C/svg%3E")}
 @media(max-width:760px){
   html.plus.large-gallery .layout.expanded-scene:not(.show-result){grid-template-rows:minmax(0,1fr)}
   html.plus.large-gallery:root .camera .zoom button{width:38px;min-height:40px}
+  /* A tap that leaves its hover behind must not paint the icon in the firm's accent, black in some themes. */
+  html.plus.large-gallery:root .camera .zoom button{color:var(--ink)!important}
 }
+/* Phones and tablets: the scene lies fixed over the whole page. The page under it keeps its layout and scroll
+   (the pseudo-element holds the scene's cell), so closing it brings back exactly what was there. */
+html.full-scene,html.full-scene body{overflow:hidden;overscroll-behavior:none;background:#0e110d}
+html.full-scene .layout::before{content:'';min-width:0;min-height:0}
+html.full-scene :is(.layout>aside,.scene-header){visibility:hidden}
+html.full-scene.plus:root .layout .viewer{position:fixed;inset:0;z-index:9;width:auto;height:auto;max-height:none;touch-action:none}
+html.full-scene.plus:root .viewer :is(.camera,#environments){
+  margin:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+/* The way back is dark on white in every firm's colours. */
+html.full-scene.large-gallery.plus:root .viewer .camera .zoom .expand-scene{
+  min-width:44px;min-height:44px;background:#fff!important}
+html.full-scene.large-gallery.plus:root .viewer .zoom .expand-scene::before{background:#151814!important}
+html.full-scene.large-gallery.plus:root .viewer .camera .zoom .expand-scene:focus-visible{outline:2px solid #151814;outline-offset:-5px}
+/* A quick second tap must not zoom the page, nor may an iPhone zoom into a field with letters under 16px: a zoomed
+   page shows only a part of the full scene. */
+button{touch-action:manipulation}
+@media(pointer:coarse){html.plus:root :is(input:not([type=radio],[type=checkbox],[type=file]),textarea,select){font-size:16px!important}}
 
 /* A firm's encrypted theme may provide its own 3D views of the four grave types. */
 html.plus.client-preview #product input[value="jednohrob"] + img{content:var(--typ-jednohrob,normal)}
@@ -846,3 +876,11 @@ html.own-models.plus:root .inks{grid-template-columns:repeat(auto-fit,minmax(98p
 html.own-models.plus .inks label{padding:10px 4px}
 html.own-models.plus .fonts i{font-size:clamp(15px,4.4cqi,20px)}
 html.own-models.plus .fonts{container-type:inline-size}
+
+/* The chosen model is still on its way: a quiet ring over the scene says the choice was heard. */
+.layout.model-waits #viewport{position:relative}
+.layout.model-waits #viewport::after{content:'';position:absolute;z-index:2;left:50%;top:50%;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;
+  border:3px solid rgb(255 255 255 / .35);border-top-color:#fff;filter:drop-shadow(0 1px 3px rgb(0 0 0 / .5));pointer-events:none;
+  animation:model-ring .9s linear infinite,fade-in .25s .15s both}
+@keyframes model-ring{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){.layout.model-waits #viewport::after{animation:none}}

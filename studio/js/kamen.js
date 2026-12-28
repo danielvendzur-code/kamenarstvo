@@ -1,24 +1,36 @@
 import * as T from 'three';
 
 const root=new URL('../assets/kamene/',import.meta.url);
-const loader=new T.TextureLoader(), maps=new Map();
+const loader=new T.ImageLoader(), maps=new Map();
 export function vzorka(stone){return stone.vzorka??new URL(stone.textura+'-vzorka.webp',root).href;}
 export function loadStone(stone){
-  const id=stone.textura;
-  if(!maps.has(id)){
-    const pending=Promise.all(['','-drsnost'].map(async suffix=>{
-      const texture=suffix?(stone.drsnostTextura??id):id;
-      const map=await loader.loadAsync(new URL(texture+suffix+'.webp',root).href);
-      map.wrapS=map.wrapT=T.RepeatWrapping;map.anisotropy=8;map.minFilter=T.LinearMipmapLinearFilter;
-      if(!suffix)map.colorSpace=T.SRGBColorSpace;
-      return map;
-    })).catch(error=>{maps.delete(id);throw error;});
-    maps.set(id,pending);
-  }
-  return maps.get(id).then(pair=>{stone.maps=pair;});
+  const entry=slab(stone),id=stone.textura;
+  entry.pending??=Promise.all(['','-drsnost'].map(async (suffix,i)=>{
+    const texture=suffix?(stone.drsnostTextura??id):id;
+    const image=await loader.loadAsync(new URL(texture+suffix+'.webp',root).href);
+    // The plain tone gives way to the granite in the same texture, so whatever already wears it needs no change.
+    entry.pair[i].dispose();entry.pair[i].image=image;entry.pair[i].needsUpdate=true;
+  })).then(()=>{entry.done=true;}).catch(error=>{entry.pending=null;throw error;});
+  return entry.pending.then(()=>{stone.maps=entry.pair;});
 }
+// Until its picture arrives, a granite is its own plain tone; `holdStone` lets a model be built with it at once.
+function slab(stone){
+  if(!maps.has(stone.textura))maps.set(stone.textura,{done:false,pending:null,pair:[stone.farba??'#808080','#808080'].map((tone,i)=>{
+    const dot=document.createElement('canvas');dot.width=dot.height=1;
+    const ctx=dot.getContext('2d');ctx.fillStyle=tone;ctx.fillRect(0,0,1,1);
+    const map=new T.Texture(dot);
+    map.wrapS=map.wrapT=T.RepeatWrapping;map.anisotropy=8;map.minFilter=T.LinearMipmapLinearFilter;
+    if(!i)map.colorSpace=T.SRGBColorSpace;
+    map.needsUpdate=true;return map;
+  })});
+  return maps.get(stone.textura);
+}
+export function holdStone(stone){stone.maps??=slab(stone).pair;}
+export const stoneReady=stone=>Boolean(maps.get(stone.textura)?.done);
 // Polish on stone, not glass: the graves of a firm take a satin sheen, so no picture of the garden stands in them.
 let soft=false;
+// The sheen comes a moment after the opening: 0 until its shaders are ready, then it fades in.
+export const odraz={value:1};
 export function jemnyLesk(on){soft=on;}
 export function vytvorZulu(stone,{satin=false,mirror=null,strength=1,pieces=false}={}){
   // Dark granites polish to a near mirror (their beauty is the reflection); lighter ones keep a softer
@@ -105,17 +117,18 @@ export function vytvorZulu(stone,{satin=false,mirror=null,strength=1,pieces=fals
     if(mirror){
       // The reflected scene replaces incident specular radiance. The physical
       // shader still applies its dielectric Fresnel, grain and clear coat once.
-      shader.uniforms.reflectedScene=mirror.tDiffuse;
+      shader.uniforms.reflectedScene=mirror.tDiffuse;if(soft)shader.uniforms.sheen=odraz;
       // `soft`: polish on stone, not glass. The reflection is a quiet, blurred sheen, so a slab never looks see-through.
-      shader.uniforms.mirrorStrength={value:(soft?luma<.09?.26:.17:.40)*strength};
+      shader.uniforms.mirrorStrength={value:(soft?luma<.09?.13:.15:.40)*strength};
       shader.uniforms.mirrorMatrix=mirror.textureMatrix;
       shader.vertexShader='uniform mat4 mirrorMatrix; varying vec4 mirrorUV;\n'+
         shader.vertexShader.replace('#include <begin_vertex>',
           '#include <begin_vertex>\nmirrorUV=mirrorMatrix*vec4(position,1.0);');
       const ibl=T.ShaderChunk.envmap_physical_pars_fragment.replace(
         'vec4 envMapColor = textureCubeUV( envMap, reflectVec, roughness );',
-        `vec4 envMapColor = ${soft?`softMirror(mirrorUV.xy/mirrorUV.w)`:gloss?'min(texture2DProj(reflectedScene,mirrorUV),vec4(1.1))':'texture2DProj(reflectedScene,mirrorUV)'}*mirrorStrength;`);
+        `vec4 envMapColor = ${soft?`softMirror(mirrorUV.xy/mirrorUV.w)*sheen`:gloss?'min(texture2DProj(reflectedScene,mirrorUV),vec4(1.1))':'texture2DProj(reflectedScene,mirrorUV)'}*mirrorStrength;`);
       shader.fragmentShader='uniform sampler2D reflectedScene; uniform float mirrorStrength; varying vec4 mirrorUV;\n'+(soft?`
+        uniform float sheen;
         vec4 softMirror(vec2 at){
           vec4 sum=textureLod(reflectedScene,at,3.)*.2;
           sum+=textureLod(reflectedScene,at+vec2(.0088,.0034),3.)*.2;sum+=textureLod(reflectedScene,at-vec2(.0088,.0034),3.)*.2;
