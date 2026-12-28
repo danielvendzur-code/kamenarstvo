@@ -139,6 +139,18 @@ async function start(){
     const hex=/^#([0-9a-f]{6})$/i.exec(color??'');if(!hex)return false;
     const n=parseInt(hex[1],16);return (.2126*(n>>16)+.7152*(n>>8&255)+.0722*(n&255))/255<.45;
   };
+  if(ukazka?.siete){
+    // The opening screen shows the mark on the very colour of the firm's own header, so white letters in a logo never vanish.
+    if(!tema.logoSurface&&isDark(tema.hlavicka)){tema.logoSurface=tema.hlavicka;document.documentElement.style.setProperty('--logoSurface',tema.hlavicka);}
+    // Words take the first of the firm's colours that can really be read on its page.
+    const light=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0);
+    const apart=(a,b)=>{const [x,y]=[light(a),light(b)].sort((m,n)=>n-m);return (x+.05)/(y+.05);};
+    const readable=(ground,...colours)=>{const list=colours.filter(c=>/^#[0-9a-f]{6}$/i.test(c??''));return list.find(c=>apart(c,ground)>=4.5)??list.at(-1);};
+    const look=document.documentElement.style,ink=readable(tema.pozadie,tema.akcentText,tema.akcent2,tema.akcent,tema.text);
+    look.setProperty('--d-accent-ink',ink);
+    if(tema.akcent2&&apart(tema.akcent2,tema.pozadie)<1.5)look.setProperty('--d-accent',ink);
+    look.setProperty('--panel-ink',readable(tema.panelPozadie??tema.hlavicka,tema.akcentText,tema.hlavickaLinka,tema.panelText??tema.hlavickaText));
+  }
   document.documentElement.classList.toggle('logo-dark',isDark(tema.logoSurface));
   // A firm whose own web is dark keeps it: the whole sheet turns dark.
   document.documentElement.classList.toggle('dark-paper',isDark(tema.pozadie));
@@ -687,9 +699,10 @@ async function start(){
     button.type='button';button.value=id;button.title=catalog.kamene[id].nazov;button.setAttribute('aria-label',button.title);
     img.alt='';img.src=vzorka(catalog.kamene[id]);const name=document.createElement('span');name.textContent=button.title;button.append(img,name);el('samples').append(button);
     async function selectStone(){
-      requestedStone=id;
+      const awaited=requestedStone;requestedStone=id;
       const job=++materialRequest;
-      if(stoneId===id)return;
+      // Back to the stone already shown while another model was on its way in its own: the model still has to come.
+      if(stoneId===id){if(awaited!==id)apply();return;}
       try{await loadStone(catalog.kamene[id]);}
       catch(error){if(job===materialRequest){requestedStone=stoneId;console.error(error);el('error').hidden=false;}return;}
       if(job!==materialRequest)return;
@@ -937,6 +950,8 @@ async function start(){
   }
   if(collection&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
     await new Promise(done=>setTimeout(done,Math.max(0,titlesStart+2300-performance.now())));
+    const rule=loader.querySelector('.firm-rule');
+    rule.animate([{transform:getComputedStyle(rule).transform},{transform:'none'}],{duration:420,easing:'ease-out',fill:'forwards'});
     loader.classList.add('built');await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
     loader.classList.add('leaving');await new Promise(done=>setTimeout(done,750));
   }
@@ -947,16 +962,16 @@ async function start(){
   if(ukazka?.siete&&ukazka.kameneTvarov)(async()=>{
     if(progressive){
       // First what stands in the background, then the rest.
-      for(const stone of neighbourStones)try{await loadStone(stone);viewer.refresh();}catch{}
+      for(const stone of neighbourStones)try{await loadStone(stone,viewer);viewer.refresh();}catch{}
     }
     await rest;
     const parts=progressive?Object.values(custom).flatMap(v=>[v?.diely?.stela,...Object.values(v?.diely?.zaklady??{})]).flatMap(p=>p?.diely??[]).map(d=>d.kamen):[];
     for(const id of new Set([...Object.values(ukazka.kameneTvarov),...parts])){
       const stone=catalog.kamene[id];if(!stone)continue;
-      try{await loadStone(stone);}catch{continue;}
+      try{await loadStone(stone,viewer);}catch{continue;}
       await new Promise(done=>window.requestIdleCallback?requestIdleCallback(done,{timeout:3000}):setTimeout(done,200));
       // A phone keeps them downloaded only: eight granites at once would fill its graphics memory.
-      if(!matchMedia('(pointer:coarse)').matches)viewer.prepare(stone);
+      if(!matchMedia('(pointer:coarse)').matches){while(!viewer.still())await viewer.quiet();viewer.prepare(stone);}
     }
   })();
   mark(restored?'front':'angle');
