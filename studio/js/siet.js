@@ -59,7 +59,7 @@ export function solid(pack,crease=32,scale=1){
 const metals={cire:{color:0xb4c0c6,metalness:.4,roughness:.07},ocel:{color:0xc9ced2,metalness:.95,roughness:.17},sklo:{color:0x93897a,metalness:0,roughness:.14,emissive:0x3b352b,emissiveIntensity:.4},plamen:{color:0xffc27a,metalness:0,roughness:.6,emissive:0xff9d3c,emissiveIntensity:1.1},zlato:{color:0xc49a4a,metalness:.72,roughness:.34},striebro:{color:0xc4c8ca,metalness:.6,roughness:.36},
   svetlozlato:{color:0xe6c56c,metalness:.32,roughness:.5},starozlato:{color:0x94713c,metalness:.66,roughness:.42},bronz:{color:0x6d5a37,metalness:.62,roughness:.46},biela:{color:0xf1efe8,metalness:0,roughness:.75},omietka:{color:0xa3a4a3,metalness:0,roughness:1},spara:{color:0x15120f,metalness:0,roughness:1},
   // Bought fittings: mirror-polished steel, the same in gold and in black, smoked and clear lantern glass, the black liner of a vase or a bowl, a white candle.
-  chrom:{color:0xe3e5e7,metalness:1,roughness:.10},zlatolesk:{color:0xf2c878,metalness:1,roughness:.16},ciernykov:{color:0x17181a,metalness:.55,roughness:.28},
+  chrom:{color:0xe3e5e7,metalness:1,roughness:.10},saten:{color:0xdfe2e5,metalness:.86,roughness:.36},satenzlato:{color:0xecc26c,metalness:.86,roughness:.36},zlatolesk:{color:0xf2c878,metalness:1,roughness:.16},ciernykov:{color:0x17181a,metalness:.55,roughness:.28},
   dymove:{color:0x5a4b41,metalness:.1,roughness:.05,transparent:true,opacity:.34,depthWrite:false},sklocire:{color:0xdfe7ea,metalness:.1,roughness:.04,transparent:true,opacity:.20,depthWrite:false},
   plast:{color:0x131415,metalness:0,roughness:.42},sviecka:{color:0xf0ebdf,metalness:0,roughness:.6}};
 

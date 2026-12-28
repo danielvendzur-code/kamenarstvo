@@ -2495,31 +2495,38 @@ def zelenosiva_zilkovana(rng):
     return _hot(rgb,.5),88+14*(f-.5),86,(700,700)
 
 def azul_noche(rng):
-    # Azul Noche: near-black biotite packed between grey feldspar grains 2-6 mm wide, and through it, all leaning one way, scattered pale
-    # feldspar eyes 1.5-4 cm long, whitish, faintly blue-green, broken inside into facets and frayed at the rim.
+    # Azul Noche, read off a slab rectified to scale: an even near-black and grey pepper of 1-4 mm grains, and in it feldspar laths, straight-sided,
+    # 1-6 cm long and a third as wide, lying mostly along two directions, huddled in loose groups. Few are bright; most only just lift from the ground.
     def soft(s):
         n=gaussian_filter(rng.standard_normal((N,N)).astype('f'),s,mode='wrap');return n/n.std()
     x,y=jittered(rng,.0006)
-    ids,_=cells(rng,330,(1.7,1));g1,g2,g3=per_cell(rng,ids,3)
-    ids2,_=cells(rng,620,(1.4,1));h1,h2=per_cell(rng,ids2,2);f=crystals(rng,900,X,Y,.45);d=soft(9)
+    ids,_=cells(rng,430,(1.5,1));g1,g2,g3=per_cell(rng,ids,3)
+    ids2,_=cells(rng,700,(1.3,1));h1,h2=per_cell(rng,ids2,2);f=crystals(rng,980,X,Y,.42);d=soft(26);cloud=soft(70)
     g1,g2,h1,h2=(at(q,x,y) for q in(g1,g2,h1,h2))
-    rgb=lerp([25,27,30],[58,61,64],.2+.55*h1+.4*(f-.5)+.05*d)
-    rgb=blend(rgb,np.clip((g1-.56+.05*d)*9,0,1)*(.50+.5*f),lerp([84,89,92],[138,143,145],g2))
-    rgb=blend(rgb,np.clip((h1-.76)*11,0,1)*(.45+.55*f)*.85,lerp([104,110,112],[164,169,169],h2))
-    # the pale eyes: periodic ellipses with a warped rim
-    wx=.0022*flow(rng,40,40,Y,X)+.0014*flow(rng,150,150,Y,X);wy=.0015*flow(rng,40,40,Y,X)+.0013*flow(rng,150,150,Y,X);eye=np.zeros((N,N),'f');tone=np.zeros((N,N),'f')
-    pts=[]
-    while len(pts)<400:
-        p=rng.random(2)
-        if all(np.hypot(*((p-q+.5)%1-.5))>.024 for q in pts):pts.append(p)
+    rgb=lerp([27,29,32],[78,81,85],.10+.60*h1+.45*(f-.5)+.05*d)
+    rgb=blend(rgb,np.clip((g1-.60+.05*d)*7,0,1)*(.35+.55*f),lerp([78,83,87],[126,131,134],g2))
+    rgb=blend(rgb,np.clip((h1-.80)*11,0,1)*(.40+.55*f)*.75,lerp([100,105,108],[156,161,162],h2))
+    # a fine two-scale warp frays the rims without bending the laths
+    wx=.0003*flow(rng,90,90,Y,X)+.0007*flow(rng,340,340,Y,X);wy=.0003*flow(rng,90,90,Y,X)+.0007*flow(rng,340,340,Y,X)
+    eye=np.zeros((N,N),'f');tone=np.zeros((N,N),'f');side=np.zeros((N,N),'f')
+    pts=[];tries=0
+    while len(pts)<4200 and tries<60000:
+        p=rng.random(2);tries+=1
+        # groups: a lath is likelier where the slow cloud is high
+        if rng.random()>np.clip(.50+.20*cloud[int(p[1]*N),int(p[0]*N)],.08,1):continue
+        pts.append(p)
     for q in pts:
-        L=.0058+.0120*rng.random()**1.6;S=max(.0025,L*(.20+.20*rng.random()));a=rng.normal(.12,.22);c,s=np.cos(a),np.sin(a);r=int(N*(L*1.9+.02));ci,cj=int(q[1]*N),int(q[0]*N)
+        big=rng.random();L=.0032+.0140*big**3.4;S=max(.0015,L*(.24+.22*rng.random()));a=(rng.normal(.42,.20) if rng.random()<.55 else rng.normal(1.15,.24)) if rng.random()<.82 else rng.random()*np.pi
+        glow=(.18+.30*rng.random()) if rng.random()<.70 else .42+.36*rng.random()
+        c,s=np.cos(a),np.sin(a);r=int(N*(L*1.35+.008));ci,cj=int(q[1]*N),int(q[0]*N)
         I=np.arange(ci-r,ci+r)%N;J=np.arange(cj-r,cj+r)%N;K=np.ix_(I,J);dy=(np.arange(-r,r)/N)[:,None]+wy[K];dx=(np.arange(-r,r)/N)[None]+wx[K]
-        k=((np.abs(dx*c+dy*s)/L)**2.3+(np.abs(dy*c-dx*s)/S)**2.3);w=np.clip(1.3-k,0,1)*(.42+.58*rng.random()**.7);m=w>eye[K];t=rng.random()
-        E_=eye[K];E_[m]=w[m];eye[K]=E_;T_=tone[K];T_[m]=t;tone[K]=T_
-    facet=np.clip(.30+.75*g3+.35*(f-.5)+.25*(h2-.5),0,1);keep=np.clip(1.25-1.5*np.clip(h1-.70,0,1)*3.2,.1,1)
-    rgb=blend(rgb,np.clip(eye*1.5,0,1)*keep*.84,lerp(lerp([112,121,124],[136,143,143],tone),[186,193,191],facet))
-    rgb=np.stack([gaussian_filter(rgb[...,i],.45,mode='wrap') for i in range(3)],-1)
+        u=np.abs(dx*c+dy*s)/L;v_=(dy*c-dx*s)/S;w=np.clip((1-u)*L/.0016,0,1)*np.clip((1-np.abs(v_))*S/.0013,0,1)*glow
+        m=w>eye[K];e_=eye[K];e_[m]=w[m];eye[K]=e_;t_=tone[K];t_[m]=rng.random();tone[K]=t_
+        # twinned feldspar: one half of the lath a shade brighter
+        z=side[K];z[m]=(np.broadcast_to(v_>0,m.shape)[m]*1.);side[K]=z
+    grit=np.clip(.52+.85*(g3-.5)+.62*(f-.5)+.45*(h2-.5),.10,1);hole=np.clip(1.15-2.6*np.clip(g1-.72,0,1)-1.3*np.clip(h1-.80,0,1),.15,1)
+    rgb=blend(rgb,np.clip(eye*(.25+1.15*grit)*hole,0,.86),lerp(lerp([128,136,140],[150,156,158],tone),[172,179,181],np.clip(grit+.12*(side-.5),0,1)))
+    rgb=np.stack([gaussian_filter(rgb[...,i],.42,mode='wrap') for i in range(3)],-1)
     return rgb,88+12*(f-.5),88,(700,700)
 def impala_nitkova(rng):
     # Dark polished gabbro: an almost black ground crowded with tiny sharp feldspar flakes, 1 mm wide and 1-3 mm long, lying in all directions and huddling in loose clusters.
