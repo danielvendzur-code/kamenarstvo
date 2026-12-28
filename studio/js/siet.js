@@ -122,15 +122,14 @@ function grounded(base,{tien,kryt,smer,drsne,bok,siet,poz,rx,ry,zem},ledge,scale
           vec3 facing=inverseTransformDirection(normal,viewMatrix),ray=normalize(vPlace-cameraPosition),away=reflect(ray,facing),here=vStone+partAt;
           float side=groundShare*(1.-smoothstep(.12,.45,abs(facing.y)))*smoothstep(-.015,-.10,away.y);
           vec2 near=here.xz+away.xz*max(here.y-ledgeX.z,0.)/max(-away.y,.02),far=here.xz+away.xz*max(here.y,0.)/max(-away.y,.02);
-          // Soft borders: a hand-polished face never mirrors a hairline.
-          vec2 inX=smoothstep(vec2(-.006),vec2(.006),vec2(near.x-ledgeX.x,ledgeX.y-near.x)),inZ=smoothstep(vec2(-.006),vec2(.006),vec2(near.y-ledgeZ.x,ledgeZ.y-near.y));
+          // Only a soft change of light, never a picture: it is stone, not a mirror, so no paving joints and no edges show in it.
+          vec2 inX=smoothstep(vec2(-.05),vec2(.05),vec2(near.x-ledgeX.x,ledgeX.y-near.x)),inZ=smoothstep(vec2(-.05),vec2(.05),vec2(near.y-ledgeZ.x,ledgeZ.y-near.y));
           float ledge=inX.x*inX.y*inZ.x*inZ.y*step(-5.,-abs(ledgeX.z));
           float run=length(far-here.xz);
-          vec2 slabs=abs(fract(far/vec2(.5,.4))-.5);float joint=smoothstep(.488,.497,max(slabs.x,slabs.y));
-          vec3 land=mix(vec3(.60,.575,.53)*(1.-.35*joint),vec3(.30,.31,.20),smoothstep(.75,1.15,run))*smoothstep(-.05,.16,run);
+          vec3 land=mix(vec3(.60,.575,.53),vec3(.30,.31,.20),smoothstep(.5,1.4,run))*smoothstep(-.05,.3,run);
           vec3 seen=mix(land,diffuseColor.rgb*.5+vec3(.035,.04,.046),ledge);
           float fresnel=min(.055+.95*pow(1.-clamp(dot(-ray,facing),0.,1.),5.),.16);
-          reflectedLight.indirectSpecular=mix(reflectedLight.indirectSpecular,seen*fresnel*1.5,side);
+          reflectedLight.indirectSpecular=mix(reflectedLight.indirectSpecular,seen*fresnel*.42,side);
           clearcoatSpecularIndirect*=1.-side;
         }`);
     }
