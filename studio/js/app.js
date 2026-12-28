@@ -70,6 +70,8 @@ async function start(){
     if(tema.pismoNadpis==='Georgia')document.documentElement.classList.add('firm-head');
     // The header and titles may take the typeface of the firm's website, and its logo more room.
     if(tema.hlavickaPismo)document.documentElement.classList.add('firm-type');
+    // A pale brand colour (lime, yellow) stays on fills and lines; words on white take a darker one.
+    if(tema.akcentText)root.setProperty('--d-accent-ink',tema.akcentText);
     if(tema.panelPozadie)document.documentElement.classList.add('firm-panel');
     if(tema.nazovPismom)document.documentElement.classList.add('firm-title');
     // A firm whose own website is set in a sans-serif keeps it in the headings too (demos with measured models).
