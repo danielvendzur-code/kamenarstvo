@@ -14,7 +14,7 @@ export function editor(config,t,product,viewer,detail,changed,shape,slabOk=()=>t
   }
   function cards(key,ids,kind){
     const group=document.createElement('fieldset'),legend=document.createElement('legend'),choices=document.createElement('div');
-    legend.textContent=t[key];choices.id='letter-'+key;group.className='letter-choice';
+    legend.textContent=key==='finish'?t.letterFinish:t[key];choices.id='letter-'+key;group.className='letter-choice';
     group.append(legend,choices);letters.append(group);
     return choiceSet(choices,ids,t,kind);
   }
@@ -161,24 +161,38 @@ export function editor(config,t,product,viewer,detail,changed,shape,slabOk=()=>t
     // Until the customer writes anything, the stone shows the sample lettering; the first keystroke replaces it.
     const typed=people.some(p=>Object.values(p).some(input=>input.value.trim()))||Boolean(epitaph.value.trim());
     const sample=showSample&&!typed&&config.vzorNapisu;
+    // A model whose stone was cut in capitals shows the lettering in capitals too; the enquiry keeps what was typed.
+    const cut=text=>sync.capitals?.()?text.toLocaleUpperCase('sk'):text;
     viewer.decorate({nameAt:locations.nameAt.select.value,verseAt:locations.verseAt.select.value,font:family,finish:finish.value,extras:selected,photo,
-      epitaph:(sample?config.vzorNapisu.epitaf??'':epitaph.value).normalize('NFC'),
-      people:sample?people.map((_,i)=>({...{first:'',last:'',birth:'',death:''},...config.vzorNapisu.osoby?.[i]})):people.map(person=>Object.fromEntries(Object.entries(person).map(([k,input])=>[k,input.value.trim().normalize('NFC')])))});
+      epitaph:cut((sample?config.vzorNapisu.epitaf??'':epitaph.value).normalize('NFC')),
+      people:(sample?people.map((_,i)=>({...{first:'',last:'',birth:'',death:''},...config.vzorNapisu.osoby?.[i]})):people.map(person=>Object.fromEntries(Object.entries(person).map(([k,input])=>[k,input.value.trim().normalize('NFC')]))))
+        .map(person=>sync.capitals?.()?Object.fromEntries(Object.entries(person).map(([k,text])=>[k,cut(text)])):person)});
     changed();
   }
-  let chosen=false;
-  finish.container.addEventListener('change',()=>{chosen=true;});
+  let chosen=false,chosenFont=false;
+  font.container.addEventListener('change',()=>{chosenFont=true;});
+  sync.suggestFont=id=>{if(!chosenFont&&config.pisma.includes(id)&&font.value!==id){font.select(id);update();}};
+  finish.container.addEventListener('change',()=>{chosen=true;note();});
   const recommendation=document.createElement('small');
   finish.container.after(recommendation);
   let recommended='';
+  // A lettering colour that melts into the chosen granite is still allowed, but the page says so at once.
+  const inkTone={cierna:.05,strieborna:.82,biela:.93};
+  function note(){
+    const ground=sync.ground?.(),tone=finish.value==='piesokovana'&&ground!=null?ground*.34+.53:inkTone[finish.value];
+    const weak=ground!=null&&tone!=null&&Math.abs(tone-ground)<.25;
+    recommendation.classList.toggle('ink-warning',weak);recommendation.setAttribute('role','status');
+    recommendation.textContent=(weak?t.weakInk+' ':'')+(config.farbyPisma?.includes(recommended)?t.recommended+' · '+t[recommended]:'');
+  }
   sync.recommend=id=>{
     recommended=id;
-    recommendation.textContent=config.farbyPisma?.includes(id)?t.recommended+' · '+t[id]:'';
+    note();
     for(const input of finish.container.querySelectorAll('input')){
       input.parentElement.title=t[input.value]+(input.value===id?' · '+t.recommended:'');
       input.parentElement.toggleAttribute('data-recommended',input.value===id);
     }
     if(!chosen&&config.farbyPisma?.includes(id)){finish.select(id);update();}
+    note();
   };
   sync.preset=async p=>{
     if(config.pisma.includes(p.font))font.select(p.font);
@@ -199,7 +213,7 @@ export function editor(config,t,product,viewer,detail,changed,shape,slabOk=()=>t
     const family=d.font==='cormorant'?'playfair':d.font;
     if(config.pisma.includes(family))font.select(family);
     if(config.farbyPisma.includes(d.finish))finish.select(d.finish);
-    chosen=d.customFinish===true;
+    chosen=d.customFinish===true;chosenFont=true;
     people.forEach((person,i)=>{for(const [key,e] of Object.entries(person)){
       const value=d.people?.[i]?.[key];e.value=typeof value==='string'?value.slice(0,e.maxLength):'';
     }});

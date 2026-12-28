@@ -6,6 +6,8 @@ import {readDesign,designLink,resultPanel} from './vysledok.js';
 import {editor} from './editor.js';
 import {scena} from './scena.js';
 import {decalsReady} from './tvary.js';
+import {cistePismo} from './pismo.js';
+import {odrazZeme} from './siet.js';
 
 async function json(path){
   const response=await fetch(path);
@@ -41,7 +43,12 @@ async function start(){
   const {firma,tema,katalog,prostredia,dopyt,ukazka}=config;
   // The second visual generation is opt-in, so earlier previews keep their look.
   // Every private preview now shares the workshop design; a config may still opt out with "klasik".
+  odrazZeme(ukazka?.odrazZeme);
   const plus=(ukazka?.dizajn??config.dizajn??(ukazka?'plus':''))==='plus';
+  const collection=plus&&Array.isArray(ukazka?.kolekcia)&&ukazka.kolekcia.length?ukazka.kolekcia:null;
+  if(collection)document.documentElement.classList.add('collection');
+  const largeGallery=collection&&ukazka.velkaGaleria;
+  if(largeGallery)document.documentElement.classList.add('large-gallery');
   if(plus){
     document.documentElement.classList.add('plus');
     // One call to action in the header: straight to the summary with the enquiry. Not in the private previews.
@@ -55,11 +62,43 @@ async function start(){
     const root=document.documentElement.style,round=Number(tema.zaoblenie)||0,r=round<=4?0:Math.min(Math.round(round*.7),10);
     root.setProperty('--d-r',r+'px');
     root.setProperty('--d-br',parseFloat(tema.buttonRadius)>=20?'999px':r+'px');
-    root.setProperty('--d-serif',['Playfair','Cinzel'].includes(tema.pismoNadpis)?tema.pismoNadpis:'Cormorant');
+    root.setProperty('--d-serif',['Playfair','Cinzel','Marcellus','Georgia','Cardo','MerriweatherItalic'].includes(tema.pismoNadpis)?tema.pismoNadpis:'Cormorant');
+    // A typeface with a single weight is never thickened by the browser; it also carries the collection's titles.
+    if(tema.pismoNadpis==='Marcellus')document.documentElement.classList.add('single-weight');
+    if(ukazka?.siete&&tema.pismoNadpis==='Cormorant')document.documentElement.classList.add('firm-cormorant');
+    if(tema.pismoNadpis==='MerriweatherItalic')document.documentElement.classList.add('firm-italic');
+    if(tema.pismoNadpis==='Georgia')document.documentElement.classList.add('firm-head');
+    // The header and titles may take the typeface of the firm's website, and its logo more room.
+    if(tema.hlavickaPismo)document.documentElement.classList.add('firm-type');
+    // A pale brand colour (lime, yellow) stays on fills and lines; words on white take a darker one.
+    if(tema.akcentText)root.setProperty('--d-accent-ink',tema.akcentText);
+    if(tema.panelPozadie)document.documentElement.classList.add('firm-panel');
+    if(tema.nazovPismom)document.documentElement.classList.add('firm-title');
+    // A firm whose own website is set in a sans-serif keeps it in the headings too (demos with measured models).
+    if(ukazka?.siete&&['OpenSans','Montserrat','Poppins','Raleway','Inter','Manrope','Lexend'].includes(tema.pismoNadpis)){root.setProperty('--d-serif',tema.pismoNadpis);document.documentElement.classList.add('firm-sans');}
     // On phones the header sits above the scene; on wider screens it floats over a blurred strip.
-    if(matchMedia('(max-width:760px)').matches)document.querySelector('.layout').before(document.querySelector('.scene-header'));
+    if(collection||matchMedia('(max-width:760px)').matches)document.querySelector('.layout').before(document.querySelector('.scene-header'));
   }
   // Further firm profiles arrive either keyed by id or as a list with ids; both read the same.
+  // Exact solids measured from the firm's photographs travel in their own envelope, opened with the same key.
+  if(ukazka?.siete&&/^[a-z0-9-]+\.json$/.test(ukazka.siete)){
+    const measured=await openConfig(await json(base+ukazka.siete));
+    for(const [id,parts] of Object.entries(measured)){
+      const own=id==='atelierovy'?ukazka:Array.isArray(ukazka.dalsieProfily)?ukazka.dalsieProfily.find(v=>v.id===id):ukazka.dalsieProfily?.[id];
+      if(own)own.diely=parts;
+    }
+  }
+  // A large collection opens with its first model; the solids and granites of the others (`sieteDalsie`) follow behind it.
+  const later=ukazka?.sieteDalsie&&/^[a-z0-9-]+\.json$/.test(ukazka.sieteDalsie)?new Set((Array.isArray(ukazka.dalsieProfily)?ukazka.dalsieProfily.map(v=>v.id):Object.keys(ukazka.dalsieProfily??{}))):new Set();
+  let remaining=null;
+  function loadRemaining(){
+    return remaining??=(async()=>{
+      const measured=await openConfig(await json(base+ukazka.sieteDalsie));
+      const granites=Object.values(measured).flatMap(v=>[v.stela,...Object.values(v.zaklady??{})]).flatMap(p=>p?.diely??[]).map(d=>catalog.kamene[d.kamen]).filter(Boolean);
+      await Promise.all([...new Set(granites)].map(loadStone));
+      for(const [id,parts] of Object.entries(measured))if(variants?.[id]){variants[id].diely=parts;later.delete(id);}
+    })().catch(error=>{remaining=null;throw error;});
+  }
   if(Array.isArray(ukazka?.dalsieProfily))ukazka.dalsieProfily=Object.fromEntries(ukazka.dalsieProfily.map(v=>[v.id,v]));
   const custom=ukazka?Object.fromEntries([
     ['atelierovy',ukazka.profil],
@@ -75,17 +114,23 @@ async function start(){
     // A firm may present shared catalogue shapes that come from its own catalogue under its own names.
     for(const [id,name] of Object.entries(ukazka.nazvy??{}))t[id]=name;
     document.documentElement.classList.add('client-preview');
+    // Models measured from the firm's own graves: named cards and a camera fitted to every grave.
+    if(ukazka.siete){document.documentElement.classList.add('own-models');if(katalog.vzorNapisu)t.emptyInscription=t.sampleInscription;}
   }
   const catalog=await json('./katalog/'+encodeURIComponent(katalog.zaklad)+'.json');
   for(const [key,value] of Object.entries(tema)){
     document.documentElement.style.setProperty('--'+key,value);
   }
   // A light logo is shown on a dark surface; the loading screen then turns dark too, so the logo stays visible.
-  const surface=/^#([0-9a-f]{6})$/i.exec(tema.logoSurface??'');
-  if(surface){
-    const n=parseInt(surface[1],16),light=(.2126*(n>>16)+.7152*(n>>8&255)+.0722*(n&255))/255;
-    document.documentElement.classList.toggle('logo-dark',light<.45);
-  }
+  const isDark=color=>{
+    const hex=/^#([0-9a-f]{6})$/i.exec(color??'');if(!hex)return false;
+    const n=parseInt(hex[1],16);return (.2126*(n>>16)+.7152*(n>>8&255)+.0722*(n&255))/255<.45;
+  };
+  document.documentElement.classList.toggle('logo-dark',isDark(tema.logoSurface));
+  // A firm whose own web is dark keeps it: the whole sheet turns dark.
+  document.documentElement.classList.toggle('dark-paper',isDark(tema.pozadie));
+  // `skosene`: a firm whose site speaks in slanted black tags and square corners.
+  document.documentElement.classList.toggle('slant-ui',Boolean(tema.skosene));
   document.documentElement.style.setProperty('--radius',tema.zaoblenie+'px');
   document.title=t.title;
   el('brand').textContent=firma.nazov;
@@ -132,6 +177,9 @@ async function start(){
     types.unshift(featuredType);
   }
   if(ukazka?.materialy)Object.assign(catalog.kamene,ukazka.materialy);
+  // `realizacia` is the photographed assembly of the chosen model; the shared covers stay available beside it.
+  let chosenCover=()=>null;
+  const realization=(shape,type)=>hasFirmProfiles(type)?(shape==='atelierovy'?ukazka:variants?.[shape])?.diely?.zaklady?.[type]:null;
   function definition(id,shape='atelierovy'){
     const baseModel=catalog.pomniky[id]??catalog.dosky[id];
     if(!ukazka||!hasFirmProfiles(id))return variants?{...baseModel,tvarPodlaVyhotovenia:true}:baseModel;
@@ -140,6 +188,7 @@ async function start(){
     // One firm model may stand on its own base (a wide plinth carrying the lantern and vase).
     const ownAssembly=ukazka.zostavaTvarov?.[shape];
     const {vyskaStely,hrubkaStely}=variant?.rozmery??{};
+    const measured=chosenCover()==='realizacia'?realization(shape,id):null;
     return {...baseModel,...ukazka.rozmery,
       // Per-shape sizes from the firm's photos (e.g. a taller base under one catalogue stele).
       ...(ukazka.rozmeryTvarov?.[shape]??{}),
@@ -149,10 +198,15 @@ async function start(){
       // The firm's own models keep the two-stone pairing of their photographs (a black stele on a coloured grave).
       // The firm's models are built in the stone chosen for the whole grave; a second stone only on request (accent).
       kamenStely:undefined,dvojfarebny:Boolean(assembly?.kamenStely??(assembly?.tmavyPodstavec?ukazka.zostava?.kamenStely:undefined)),
-      detailStely:variant?.detailStely};
+      detailStely:variant?.detailStely,
+      ...(variant?.diely?{diely:variant.diely,dielyKamene:catalog.kamene}:{}),...(measured?.rozmery??{})};
   }
   const accented=[ukazka?.zostava,...Object.values(variants??{}).map(v=>v.zostava)];
   await Promise.all([...new Set(accented.map(a=>catalog.kamene[a?.kamenStely]).filter(Boolean))].map(loadStone));
+  // Granites that belong to one part of a photographed grave whatever stone is chosen (a grey plinth under a brown cover).
+  const fixedStones=[ukazka,...Object.entries(variants??{}).filter(([id])=>!later.has(id)).map(([,v])=>v)].flatMap(v=>v?.diely?[v.diely.stela,...Object.values(v.diely.zaklady??{})]:[])
+    .flatMap(p=>p?.diely??[]).map(d=>catalog.kamene[d.kamen]).filter(Boolean);
+  await Promise.all([...new Set(fixedStones)].map(loadStone));
   const product=choiceSet(el('product'),types,typeLabels,'profiles',featuredImage?{[featuredType]:featuredImage}:{});
 
   for(const label of product.container.children){
@@ -178,11 +232,28 @@ async function start(){
   const profileThumbs={};
   const profile=choiceSet(el('profile'),[],t,'profiles');
   // At least five covers: the firm's own first, then the universal ones.
-  const coverIds=plus?[...new Set([...(katalog.krycieDosky??[]),'cela','delena','otvorena-kniha','vlnita-skara','sikma-skara','dvojfarebna','oblukova-dvojfarebna','zahon-kvapka','esovity-zahon','priecne-delena','polovicna','strk','kvety'])]:katalog.krycieDosky??['cela'];
-  const cover=choiceSet(el('cover'),coverIds,t,'profiles');
+  const measuredCovers=Object.keys(custom).some(id=>realization(id,featuredType));
+  const coverIds=plus?[...new Set([...(measuredCovers?['realizacia']:[]),...(katalog.krycieDosky??[]),'cela','delena','otvorena-kniha','vlnita-skara','sikma-skara','dvojfarebna','oblukova-dvojfarebna','zahon-kvapka','esovity-zahon','priecne-delena','polovicna','strk','kvety'])]:katalog.krycieDosky??['cela'];
+  const cover=choiceSet(el('cover'),coverIds,t,'profiles',measuredCovers?{realizacia:'./assets/dosky/cela.webp'}:{});
+  chosenCover=()=>cover.value;
+  // The model opens as photographed; a cover the visitor picked by hand stays through later changes.
+  let manualCover=false;
+  function offerRealization(){
+    const card=cover.container.querySelector('input[value="realizacia"]')?.closest('label');
+    if(!card)return;
+    const own=realization(profile.value,product.value);
+    card.hidden=!own;
+    const photo=ukazka.nahladyRealizacii?.[profile.value];
+    if(own&&photo&&card.querySelector('img').getAttribute('src')!==photo)card.querySelector('img').src=photo;
+    if(!own&&cover.value==='realizacia')cover.select('cela');
+    else if(own&&(!manualCover||onlyRealization()))cover.select('realizacia');
+  }
+  // A grave that is one composition (a lying cross, a heart on its own base) has no other cover to offer.
+  const onlyRealization=()=>Boolean(ukazka?.lenRealizacia?.includes(profile.value)&&realization(profile.value,product.value));
   const restored=readDesign();
   // A firm may open on its own typical build instead of the bare default.
   const preset=restored?null:ukazka?.navrh??config.navrh??null;
+  Object.assign(profileThumbs,ukazka?.nahladyProfilov);
   const start=restored??preset;
   if(types.includes(start?.type))product.select(start.type);
   let stoneId=katalog.kamene.includes(start?.stone)?start.stone:katalog.kamene[0];
@@ -219,6 +290,7 @@ async function start(){
       const curated=ukazka.zdielane??['zvon','kvapka','vlna-prierez','cibula','kniha','okno','srdce-polmesiac','srdce-zlate','stit-kriz','plachta-ruze','stela-kriz','priroda-kriz','kala','luk','dvojvlna','portal-obluk','kniha-podstavec','srdce-dvoch','lalia','vlnovka','plachta','mussla','ovalna-mussla'];
       // A firm's own catalogue shapes lead, then its custom models, then the shared collection.
       sculpted=[...new Set([...(ukazka.prve??[]).filter(id=>available.includes(id)),...own,...curated])];
+      if(collection&&hasFirmProfiles(product.value))sculpted=collection.filter(id=>available.includes(id));
       const savedIsAvailable=available.includes(savedShape)||
         (variants&&[...retiredProfiles,...universal].includes(savedShape));
       if(savedIsAvailable&&!sculpted.includes(savedShape))sculpted.push(savedShape);
@@ -253,13 +325,14 @@ async function start(){
     else if(offered('zvon'))profile.select('zvon');
   }
   if(coverIds.includes(start?.cover))cover.select(start.cover);
+  manualCover=Boolean(restored);offerRealization();
   function describe(){
     if(ukazka)document.querySelector('.studio').textContent=catalog.kamene[stoneId].nazov;
     const m=definition(product.value,profile.value);
 
-    const dims=product.value==='pamatna'?[m.sirka,m.vyskaStely,m.dlzka]:[m.sirka,m.dlzka];
+    const dims=product.value==='pamatna'?[m.sirka,m.vyskaStely,m.dlzka]:m.hrob??[m.sirka,m.dlzka];
     el('size').textContent=dims.map(x=>Math.round(x*100)).join(' × ')+' '+t.unit;
-    el('edge').parentElement.hidden=m.zrazenie==null;
+    el('edge').parentElement.hidden=m.zrazenie==null||Boolean(ukazka?.siete&&cover.value==='realizacia');
     el('edge').textContent=Math.round((m.zrazenie??0)*1000)+' '+t.unitEdge;
     for(const b of el('samples').children)b.setAttribute('aria-pressed',String(b.value===stoneId));
     el('accent-field').hidden=!usesAccent();
@@ -281,15 +354,24 @@ async function start(){
     const light=((hex>>16&255)*.2126+(hex>>8&255)*.7152+(hex&255)*.0722)/255>.42;
     return catalog.kamene[light?'absolute-black':'viscont-white']??catalog.kamene[stoneId];
   }
+  // The second granite of a measured realization is the one in its photograph, until the visitor picks another.
+  const steleStone=()=>{
+    const own=profile.value==='atelierovy'?ukazka:variants?.[profile.value];
+    return catalog.kamene[accentId??(own?.diely?own.zostava?.kamenStely:null)];
+  };
   const modelFor=()=>{
     const model={...definition(product.value,profile.value),druhyKamen:companion(),remeslo:plus};
     // A firm's two-stone model takes the chosen accent for its stele.
-    if(accentId&&model.dvojfarebny)model.kamenStely=catalog.kamene[accentId];
+    if(model.dvojfarebny)model.kamenStely=steleStone();
     return model;
   };
   // The neighbouring graves are cut from the two granites most seen on Slovak cemeteries.
   const neighbourStones=['absolute-black','impala','viscont-white'].map(id=>catalog.kamene[id]).filter(Boolean);
   await Promise.all(neighbourStones.map(loadStone));
+  // `okolie` ({mierka, kontrast}) gives the neighbours a finer, calmer grain, so the eye stays on the firm's own work.
+  const surroundings=ukazka?.okolie;
+  if(surroundings)neighbourStones.forEach((stone,i)=>{neighbourStones[i]={...stone,mierkaZrna:(stone.mierkaZrna??1)*(surroundings.mierka??1),kontrast:surroundings.kontrast??stone.kontrast};});
+  if(later.has(profile.value))await loadRemaining();
   const viewer=scena(el('viewport'),modelFor(),catalog.kamene[stoneId],()=>mark(null),selection(),neighbourStones);
   if(plus&&ukazka&&catalog.kamene.impala){
     // Firm profiles are photographed here, off screen, in the catalogue's framing and all in grey impala.
@@ -306,6 +388,8 @@ async function start(){
     };
     const missing=[];
     for(const id of Object.keys(custom)){
+      if(profileThumbs[id])continue;
+      if(largeGallery&&!offered(id))continue;
       let kept=null;try{kept=localStorage.getItem(thumbKey(id));}catch{}
       if(kept){profileThumbs[id]=kept;showThumb(id);}else missing.push(id);
     }
@@ -362,6 +446,46 @@ async function start(){
     if(button.dataset.action==='reset'){viewer.view('angle');mark('angle');}
     else{viewer.zoom(button.dataset.action==='plus'?1/1.18:1.18);mark(null);}
   };
+  if(largeGallery){
+    const expand=document.createElement('button');
+    expand.type='button';
+    expand.className='expand-scene';
+    expand.setAttribute('aria-controls','viewport');
+    const toggle=active=>{
+      layout.classList.toggle('expanded-scene',active);
+      expand.title=active?t.restorePanel:t.expandScene;
+      expand.setAttribute('aria-label',expand.title);
+    };
+    toggle(false);
+    expand.onclick=()=>toggle(!layout.classList.contains('expanded-scene'));
+    document.querySelector('.zoom').append(expand);
+    document.addEventListener('keydown',event=>{
+      if(event.key==='Escape'&&layout.classList.contains('expanded-scene')){
+        toggle(false);
+        expand.focus({preventScroll:true});
+      }
+    });
+    el('review').addEventListener('click',()=>toggle(false));
+  }
+  // The model's name stands in the scene itself, as a caption under a photograph.
+  let plate,ownCaption=()=>{};
+  if(document.documentElement.classList.contains('own-models')){
+    const caption=document.createElement('div'),kicker=document.createElement('span');
+    caption.className='scene-caption';caption.setAttribute('aria-hidden','true');
+    // Only the grave as photographed is the firm's own work; under another cover it is a design after it.
+    // So it is on another footprint or in another granite.
+    const photographed=()=>{
+      const photoStone=ukazka?.kameneTvarov?.[profile.value];
+      return (!photoStone||stoneId===photoStone)&&product.value===(ukazka?.typyTvarov?.[profile.value]??'jednohrob');
+    };
+    ownCaption=()=>{
+      const own=realization(profile.value,product.value);
+      // A firm that numbers its works on its website finds the same number here.
+      const number=ukazka?.oznacenia?.[profile.value];
+      kicker.textContent=own&&(cover.value!=='realizacia'||!photographed())?t.afterOwnWork:t.ownWork+(number?' · '+number:'');
+    };
+    plate=document.createElement('strong');caption.append(kicker,plate);el('viewport').after(caption);
+  }
   const supported=['rano','podvecer','atelier'];
   const allowed=[...new Set(prostredia?.povolene??['atelier'])].filter(id=>supported.includes(id));
   if(!allowed.length)allowed.push('atelier');
@@ -370,20 +494,28 @@ async function start(){
   const urlLight=new URLSearchParams(location.search).get('svetlo');
   const initial=allowed.includes(urlLight)?urlLight:allowed.includes('rano')?'rano':allowed.includes(requested)?requested:allowed[0];
   const group=el('environments');
-  let last=0,environmentId=initial,ready=false,pendingStone,pendingEnvironment;
-  const showResult=resultPanel(t,dopyt,catalog,i=>{
-    if(plus)goV([0,1,3,4,5][i]);else go(i);
+  let last=0,environmentId=initial,ready=false,pendingStone,pendingEnvironment,pendingModel;
+  const showResult=resultPanel(t,{...dopyt,vzorNapisu:katalog.vzorNapisu},catalog,(i,part)=>{
+    if(plus)goV(vsteps.findIndex(item=>item.p===i&&item.part===part));
+    else{go(i);if(part)showShapePart(part);}
     const visible=selector=>[...panels[i].querySelectorAll(selector)].find(node=>node.getClientRects().length);
     const target=visible('[aria-pressed="true"],input:checked')??visible('button,input')??el('step-title');
     target.focus({preventScroll:true});
   },state=>{
+    // Measured graves name every further granite that shows on them, such as a pale slab under a dark stele.
+    if(ukazka?.siete&&(!state.cover||state.cover==='realizacia')){
+      const parts=(state.shape==='atelierovy'?ukazka:variants?.[state.shape])?.diely;
+      const names=[...new Set([...(parts?.stela?.diely??[]),...(parts?.zaklady?.[state.type]?.diely??[])]
+        .map(d=>d.kamen).filter(id=>katalog.kamene.includes(id)&&id!==state.stone).map(id=>catalog.kamene[id].nazov))];
+      if(names.length)return names.join(' · ');
+    }
     // The second stone, when the design has one: the firm's stele or the chosen accent.
     const own=isStudioProfile(state.shape)&&definition(state.type,state.shape).dvojfarebny;
     const chosen=state.accent&&catalog.kamene[state.accent];
-    if(own){if(!chosen)return null;const name=chosen.nazov;return name===catalog.kamene[state.stone].nazov?null:t.face+' '+name;}
+    if(own){const stele=chosen||steleStone();if(!stele)return null;const name=stele.nazov;return name===catalog.kamene[state.stone].nazov?null:t.face+' '+name;}
     if(chosen&&(['dvojfarebna','oblukova-dvojfarebna'].includes(state.cover)||accentShapes.includes(state.shape)))return t.accent+' '+chosen.nazov;
     return null;
-  });
+  },()=>onlyRealization());
   function state(){
     const inscription=syncEditor.state();
     if(product.value!=='dvojhrob')inscription.people=inscription.people.slice(0,1);
@@ -410,29 +542,78 @@ async function start(){
     group.append(button);
   }
   function apply(){
+    if(largeGallery&&document.documentElement.classList.contains('own-models'))showTypePreviews();
+    if(ready)countSteps();
+    if(later.has(profile.value)){
+      const wanted=profile.value;
+      layout.classList.add('model-waits');
+      pendingModel=loadRemaining().then(()=>{if(profile.value===wanted){apply();syncEditor();syncEditor.recommend(recommendedInk());syncEditor.flush();}})
+        .catch(error=>{console.error(error);layout.classList.remove('model-waits');el('error').hidden=false;});
+      return;
+    }
+    layout.classList.remove('model-waits');
+    // The caption changes together with the grave, not while the new one is still on its way.
+    if(plate)plate.textContent=t[profile.value];
+    ownCaption();
     viewer.change(selection(),modelFor(),catalog.kamene[stoneId]);
     describe();persist();
   }
   function recommendedInk(){
     const twoStone=isStudioProfile(profile.value) && syncEditor.state().nameAt!=='slab' && definition(product.value,profile.value).dvojfarebny;
-    const material=twoStone&&accentId?catalog.kamene[accentId]:null;
+    const material=twoStone?steleStone():null;
     const stone=material||catalog.kamene[stoneId];
-    // A pale stone always takes dark lettering, whatever else is suggested.
+    // In the stone it was photographed in, a measured model keeps the lettering of the photograph.
+    const own=ukazka?.pismoTvarov?.[profile.value];
+    if(own&&stoneId===ukazka.kameneTvarov?.[profile.value])return own;
+    // Lettering of a measured model never changes with the stone around it when its tablet keeps its own granite.
+    const tablet=definition(product.value,profile.value).diely?.stela?.diely?.find(d=>d.lice)?.kamen;
+    if(own&&tablet&&catalog.kamene[tablet])return own;
+    // Otherwise a pale stone takes dark lettering, whatever else is suggested.
     const hex=parseInt((stone.farba??'#000000').slice(1),16);
     const light=(.2126*(hex>>16&255)+.7152*(hex>>8&255)+.0722*(hex&255))/255>.45;
+    if(largeGallery&&stone===catalog.kamene['blue-pearl']&&stone.odporucanePismo==='strieborna')return 'biela';
     return light?'cierna':stone.odporucanePismo;
   }
+  function toneOf(stone){
+    const hex=parseInt((stone?.farba??'#000000').slice(1),16);return (.2126*(hex>>16&255)+.7152*(hex>>8&255)+.0722*(hex&255))/255;
+  }
   const syncEditor=editor(katalog,t,product,viewer,detail,persist,()=>profile.value,()=>viewer.hasCoverField());
+  if(ukazka?.siete)syncEditor.ground=()=>{
+    if(syncEditor.state().nameAt==='slab')return toneOf(catalog.kamene[stoneId]);
+    const tablet=definition(product.value,profile.value).diely?.stela?.diely?.find(d=>d.lice)?.kamen;
+    return toneOf(catalog.kamene[tablet]??(isStudioProfile(profile.value)&&definition(product.value,profile.value).dvojfarebny?steleStone():catalog.kamene[stoneId]));
+  };
+  // `rezyTvarov`: until the visitor picks a typeface, each model shows the one cut on the photographed stone.
+  if(ukazka?.cistePismo)cistePismo(ukazka.cistePismo);
+  if(ukazka?.rezyTvarov){
+    const ink=syncEditor.recommend;
+    syncEditor.capitals=()=>Boolean(ukazka.verzalkyTvarov?.includes(profile.value));
+    syncEditor.recommend=id=>{syncEditor.suggestFont(ukazka.rezyTvarov[profile.value]);ink(id);};
+  }
 
-  product.container.onchange=()=>{profiles();syncEditor();syncEditor.recommend(recommendedInk());apply();syncEditor();syncEditor.flush();mark('angle');};
+  let manualType=Boolean(restored);
+  product.container.onchange=()=>{manualType=true;profiles(collection?profile.value:undefined);offerRealization();syncEditor();syncEditor.recommend(recommendedInk());apply();syncEditor();syncEditor.flush();mark('angle');};
+  let manualStone=Boolean(restored);
+  const stoneOptions=new Map();
   profile.container.onchange=()=>{
+    if(largeGallery&&vstep===0)el('step-title').textContent=t[profile.value];
+    // Another measured grave always opens as it was photographed, also in width: a double grave as a double grave.
+    if(ukazka?.siete)manualCover=false;
+    const photoType=ukazka?.typyTvarov&&!manualType&&(ukazka.typyTvarov[profile.value]??'jednohrob');
+    if(photoType&&types.includes(photoType)&&product.value!==photoType){product.select(photoType);syncEditor();}
+    offerRealization();
+    if(collection&&!manualStone){
+      const recommended=ukazka.kameneTvarov?.[profile.value]??preset?.stone;
+      const select=stoneOptions.get(recommended);
+      if(select)pendingStone=select();
+    }
     // Choosing a shape keeps the visitor's granite: only the thumbnails show the stone of the firm's photograph.
     apply();syncEditor();syncEditor.recommend(recommendedInk());syncEditor.flush();};
   el('letters').addEventListener('change',event=>{
     if(event.target.matches('[data-placement=nameAt]'))syncEditor.recommend(recommendedInk());
   });
   // Gravel covers can remove the lettering field, so placements follow the new cover.
-  cover.container.onchange=()=>{apply();syncEditor();syncEditor.flush();};
+  cover.container.onchange=()=>{manualCover=true;apply();syncEditor();syncEditor.flush();};
   let materialRequest=0,requestedStone=stoneId;
   for(const id of katalog.kamene){
     const button=document.createElement('button'),img=document.createElement('img');
@@ -447,7 +628,8 @@ async function start(){
       if(job!==materialRequest)return;
       stoneId=id;syncEditor.recommend(recommendedInk());apply();
     }
-    button.onclick=()=>pendingStone=selectStone();
+    stoneOptions.set(id,selectStone);
+    button.onclick=()=>{manualStone=true;pendingStone=selectStone();};
   }
   let accentRequest=0;
   for(const id of ['',...katalog.kamene]){
@@ -495,18 +677,44 @@ async function start(){
   }).observe(frame.parentElement);
   async function renderResult(){
     const revision=++resultVersion;
-    await Promise.all([pendingStone,pendingEnvironment]);
+    el('to-inquiry').disabled=true;
+    // The picture and the words must show the same grave: a model still on its way is waited for.
+    await Promise.all([pendingStone,pendingEnvironment,pendingModel]);
     await syncEditor.flush();
     if(step!==5||revision!==resultVersion)return;
     const design=state();showResult(design,designLink(design));
-    refreshPrint();frame.hidden=false;
+    refreshPrint();frame.hidden=false;el('to-inquiry').disabled=false;
   }
   const panels=[...document.querySelectorAll('[data-step]')];
   const stepViews=['angle','angle','angle','angle','angle','front'];
   // The second generation splits the shape into profile and cover; the result closes the guide.
   const vsteps=[{p:0},{p:1,part:'profile'},{p:1,part:'cover'},{p:2},{p:3},{p:4},{p:5}];
+  const labels=[...t.plusTabs];
+  if(collection){
+    [vsteps[0],vsteps[1]]=[vsteps[1],vsteps[0]];
+    [labels[0],labels[1]]=[t.models,labels[0]];
+    el('review').textContent=t.designInquiry;
+    el('result').prepend(el('to-inquiry'));
+    if(!dopyt?.emailjs)el('to-inquiry').textContent=t.previewInquiry;
+    if(/^https?:\/\//.test(firma.web??'')&&ukazka.menu){
+      const nav=document.createElement('nav');
+      nav.className='firm-nav';
+      nav.setAttribute('aria-label',firma.nazov);
+      for(const [key,path] of Object.entries(ukazka.menu)){
+        const url=new URL(path,firma.web);
+        if(url.origin!==new URL(firma.web).origin||!t.firmMenu[key])continue;
+        const link=document.createElement('a');
+        link.href=url.href;
+        link.target='_blank';
+        link.rel='noopener noreferrer';
+        link.textContent=t.firmMenu[key];
+        nav.append(link);
+      }
+      el('review').before(nav);
+    }
+  }
   let vstep=0;
-  const tabs=(plus?t.plusTabs:t.editTabs).map((label,i)=>{
+  const tabs=(plus?labels:t.editTabs).map((label,i)=>{
     const button=document.createElement('button');button.type='button';
     button.textContent=label;
     button.onclick=()=>plus?goV(i):go(i);el('step-track').append(button);return button;
@@ -518,26 +726,66 @@ async function start(){
     stepKicker=document.createElement('p');stepKicker.id='step-kicker';el('step-title').before(stepKicker);
     nextHint=document.createElement('span');nextHint.id='next-hint';el('next').before(nextHint);
   }
-  el('review').onclick=()=>go(5);
+  el('review').onclick=()=>plus?goV(6):go(5);
   el('next').onclick=()=>plus?goV(vstep+1):go(step+1);el('back').onclick=()=>plus?goV(vstep-1,true,-1):go(step-1);
-  const noCover=()=>Boolean(katalog.dosky?.includes(product.value));
+  const noCover=()=>Boolean(katalog.dosky?.includes(product.value))||onlyRealization();
+  // The same profile, shown on each available grave footprint. Older links can
+  // restore a shape outside the collection and must not inherit another preview.
+  function showTypePreviews(){
+    if(!largeGallery)return;
+    const previews=ukazka.nahladyTypov?.[profile.value];
+    for(const input of product.container.querySelectorAll('input')){
+      const img=input.closest('label').querySelector('img');
+      const src=previews?.[input.value];
+      img.hidden=!src;
+      if(src&&img.getAttribute('src')!==src)img.src=src;
+      // A measured realization states its own footprint, not the catalogue's.
+      const size=realization(profile.value,input.value)?.rozmery,dim=input.closest('label').querySelector('small');
+      // The paving around a grave belongs to the picture, not to its size.
+      if(size&&dim)dim.textContent=(size.hrob??[size.sirka,size.dlzka]).map(v=>Math.round(v*100)).join(' × ')+' '+t.unit;
+    }
+  }
+  // The cover step comes and goes with the chosen model and type.
+  function countSteps(){
+    if(!plus)return;
+    tabs[2].hidden=noCover();
+    const skipped=onlyRealization();
+    stepKicker.textContent=vstep===6?t.design:t.stepOf.replace('{n}',vstep+(skipped&&vstep>2?0:1)).replace('6',skipped?'5':'6');
+  }
   function goV(v,move=true,direction=1){
     if(v===2&&noCover())v+=direction;
     v=Math.max(0,Math.min(6,v));vstep=v;
     const {p,part}=vsteps[v];
+    if(largeGallery){
+      layout.classList.toggle('choosing-model',part==='profile');
+      layout.classList.toggle('choosing-type',p===0&&!!ukazka.nahladyTypov);
+      if(p===0&&ukazka.nahladyTypov)showTypePreviews();
+    }
     go(p,move);
+    el('back').hidden=v===0;
+    if(collection)el('review').hidden=v===6;
     if(part){showShapePart(part);stepHint.textContent=part==='cover'?t.coverHint:t.stepHints[1];}
+    if(collection&&part==='profile'){
+      el('step-title').textContent=largeGallery?t[profile.value]:t.collectionTitle;
+      stepHint.textContent=t.collectionHint;
+    }
     tabs.forEach((tab,j)=>{
       tab.setAttribute('aria-pressed',String(j===v));tab.toggleAttribute('data-done',j<v);
       j===v?tab.setAttribute('aria-current','step'):tab.removeAttribute('aria-current');
-      tab.hidden=j===2&&noCover();
     });
     el('step-track').style.setProperty('--step',v);
-    stepKicker.textContent=v===6?t.design:t.stepOf.replace('{n}',v+1);
+    countSteps();
     const following=v===1&&noCover()?3:v+1;
-    nextHint.textContent=v<5?t.nextStep.replace('{krok}',t.plusTabs[following]):v===5?t.nextStep.replace('{krok}',t.review):'';
+    nextHint.textContent=v<5?t.nextStep.replace('{krok}',labels[following]):v===5?t.nextStep.replace('{krok}',t.review):'';
     nextLabel.textContent=v===5?t.finish:t.next;
     requestAnimationFrame(fitCards);
+    // On a phone the choices run sideways: the chosen one is brought into view.
+    if(largeGallery)requestAnimationFrame(()=>{
+      for(const row of [el('cover'),el('samples')]){
+        const on=row.querySelector('[aria-pressed="true"]')??row.querySelector('input:checked')?.closest('label');
+        if(on&&row.scrollWidth>row.clientWidth+1)row.scrollLeft+=on.getBoundingClientRect().left-row.getBoundingClientRect().left-16;
+      }
+    });
   }
   // Cards spread over the panel: two choices share one row, four make a square, more go three abreast.
   // A short list that would still scroll on a desktop gains one column; long lists scroll.
@@ -578,7 +826,12 @@ async function start(){
     if(move){const view=i===3&&syncEditor.focus()==='slab'?'slab':stepViews[i];viewer.view(view);mark(view);}
   }
   const inquiryDialog=el('inquiry-dialog');
-  el('to-inquiry').onclick=()=>{inquiryDialog.showModal();el('inquiry').elements.name.focus();};
+  el('to-inquiry').onclick=()=>{
+    if(!el('sample-order').hidden)el('sample-image').src=el('rendered').src;
+    inquiryDialog.showModal();
+    inquiryDialog.scrollTop=0;
+    if(!el('inquiry').hidden)el('inquiry').elements.name.focus();
+  };
   if(plus){
     const download=el('download');download.hidden=false;
     download.onclick=()=>{
@@ -594,15 +847,17 @@ async function start(){
   }
   if(restored)await syncEditor.restore(restored);
   else if(preset)await syncEditor.preset(preset);
-  ready=true;
+  if(document.documentElement.classList.contains('own-models'))showTypePreviews();
+  ready=true;ownCaption();describe();
   if(restored){history.replaceState(null,'',designLink(state()));plus?goV(6):go(5);}
   window.addEventListener('hashchange',()=>location.reload());
   advance(4);await document.fonts.ready;
   // Every shader is compiled and the first frame drawn while the loading screen still shows,
   // so the scene is smooth from its first moment. Then the loading screen fades; the camera stays still.
+  if(plate)plate.textContent=t[profile.value];
   await viewer.warm();
   const loader=el('loader');
-  if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
+  if(!collection&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
     // The scene is ready and the main thread idle: the interface is laid out under the black frame first,
     // then the titles play with nothing else competing for the frame, and the curtain opens on the scene.
     const wait=ms=>new Promise(done=>setTimeout(done,ms)),frame=()=>new Promise(done=>requestAnimationFrame(()=>done()));
@@ -614,6 +869,7 @@ async function start(){
     await new Promise(done=>setTimeout(done,1000));
   }
   el('loader').hidden=true;introDone();
+  if(later.size)loadRemaining().catch(error=>console.warn(error));
   mark(restored?'front':'angle');
 }
 start().catch(error=>{console.error(error);el('error').hidden=false;});

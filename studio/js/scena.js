@@ -1,3 +1,4 @@
+import {fotografia} from './fotografia.js';
 import * as T from 'three';
 import {garden,parkSky} from './prostredie.js';
 import {Reflector} from '../vendor/Reflector.js';
@@ -28,7 +29,8 @@ function studioReflection(outdoor=false){
 }
 
 export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob',shape:'rovny',cover:'cela'},neighbourStones=[]){
-  let selection={...initialSelection};
+  let selection={...initialSelection};const initialModel=model;
+  const gallery=document.documentElement.classList.contains('large-gallery');
   const mobile=matchMedia('(max-width:760px)').matches;
   const renderer=new T.WebGLRenderer({antialias:true,powerPreference:mobile?'low-power':'high-performance'});
   // Sharpness first: phones render at up to twice their CSS size, so lettering and grain stay crisp.
@@ -47,14 +49,16 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
   scene.background=panorama;scene.backgroundBlurriness=0.17;
   scene.fog=new T.FogExp2(0xeee8dc,.12);
   let fastMotion=false;
-  function coverFace(geometry){
+  function coverFace(geometry,strength=1,own=null,lift=0){
+    // A photographed slab may be of its own stone (`own`) or a shade lighter or darker than it (`lift`).
+    const granite=own||lift?{...(own??stone),zosvetlenie:((own??stone).zosvetlenie??0)+lift}:stone;
     // The cover's mirror renders the whole cemetery again; on the matte polish 1024 is as sharp as 2048 and four times cheaper.
     const size=mobile?640:1024;
     const face=new Reflector(geometry,{
       textureWidth:size,textureHeight:size,clipBias:0,multisample:0
     });
     const captureMaterial=face.material;
-    face.material=vytvorZulu(stone,{mirror:captureMaterial.uniforms});
+    face.material=vytvorZulu(granite,{mirror:captureMaterial.uniforms,strength});
     captureMaterial.dispose();
     const capture=face.onBeforeRender;
     face.onBeforeRender=(renderer,scene,camera)=>{
@@ -62,8 +66,11 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
       // and the reflected stele seemed to lag. The grass blades rest while moving (motionDetail).
       const backgroundBlur=scene.backgroundBlurriness;
       scene.backgroundBlurriness=0;
+      // The mirrored camera sees left and right swapped, so an off-centre frame has to be swapped with it.
+      const frame=camera.projectionMatrix.elements,offset=frame[8];
+      frame[8]=-offset;
       try{capture(renderer,scene,camera);}
-      finally{scene.backgroundBlurriness=backgroundBlur;}
+      finally{frame[8]=offset;scene.backgroundBlurriness=backgroundBlur;}
     };
     face.receiveShadow=true;
     return face;
@@ -151,10 +158,43 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     // Phones frame the grave closer so the stone and its lettering fill the small view.
     // The studio has nothing around the grave, so it frames it closer than the cemetery does.
     const studioFrame=active==='atelier'?(mobile?1.0:.84):1;
-    return Math.max(4.72,4.74/camera.aspect)*fit*(mobile?.84:1)*studioFrame;
+    return Math.max(4.72,4.74/camera.aspect)*fit*(mobile&&!gallery ? .84 : 1)*studioFrame;
   }
-  let flight=0;
+  // A grave measured from a photograph is framed by its own outline: tall or low, it fills the part of the scene
+  // the floating controls leave free.
+  function fitted(direction){
+    const v=new T.Vector3().fromArray(direction).normalize(),right=new T.Vector3(0,1,0).cross(v).normalize(),up=v.clone().cross(right);
+    const points=[],corner=new T.Vector3(),half=new T.Vector2(model.sirka/2+.06,model.dlzka/2+.06);
+    monument.updateMatrixWorld(true);
+    monument.traverse(mesh=>{
+      if(!mesh.isMesh||!mesh.geometry.attributes.position)return;
+      mesh.geometry.computeBoundingBox();const {min,max}=mesh.geometry.boundingBox;
+      const box=[];let height=0;
+      for(let i=0;i<8;i++){
+        corner.set(i&1?max.x:min.x,i&2?max.y:min.y,i&4?max.z:min.z).applyMatrix4(mesh.matrixWorld);
+        // helper surfaces may reach under the ground or past the grave
+        corner.set(T.MathUtils.clamp(corner.x,-half.x,half.x),Math.max(0,corner.y),T.MathUtils.clamp(corner.z,-half.y,half.y));
+        height=Math.max(height,corner.y);box.push([corner.dot(right),corner.dot(up),corner.dot(v)]);
+      }
+      if(height>.035)points.push(...box);  // the paving and shadows under the grave do not count
+    });
+    const h=host.clientHeight,w=host.clientWidth,tan=Math.tan(T.MathUtils.degToRad(camera.fov/2));
+    const top=1-2*(mobile?62:84)/h,foot=-1+2*(mobile?(gallery?66:30):88)/h,side=1-2*(mobile?14:Math.max(28,w*.05))/w;
+    let x=0,y=0,z=0,d=4;
+    for(let i=0;i<40;i++){
+      let l=1e9,r=-1e9,b=1e9,t=-1e9;
+      for(const p of points){const k=1/((d+z-p[2])*tan),a=(p[0]-x)*k/camera.aspect,c=(p[1]-y)*k;l=Math.min(l,a);r=Math.max(r,a);b=Math.min(b,c);t=Math.max(t,c);}
+      d*=T.MathUtils.clamp(Math.max((r-l)/(2*side),(t-b)/(top-foot)),.8,1.25);
+      x+=(l+r)/2*d*tan*camera.aspect*.8;y+=((b+t)-(top+foot))/2*d*tan*.8;
+    }
+    return {focus:right.multiplyScalar(x).addScaledVector(up,y).addScaledVector(v,z),distance:d};
+  }
+  let flight=0,preset='angle';  // the named view on screen; null once the visitor turns or zooms
+  controls.addEventListener('start',()=>{preset=null;});
   function view(key,duration=640,easing='out'){
+    preset=key;
+    // A grave that has just been swapped in still has to be measured where it stands.
+    monument.updateMatrixWorld(true);
     let fieldFound=false;
     monument.traverse(mesh=>{if(mesh.userData.coverField)fieldFound=true;});
     if(key==='slab'&&!fieldFound)key='detail';
@@ -162,18 +202,40 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     const plaque=['urna','pamatna'].includes(selection.type);
     const bounds=new T.Box3();
     monument.traverse(mesh=>{if(slab?mesh.userData.coverField:mesh.userData.face)bounds.expandByObject(mesh);});
+    // The inscription may sit on the lower of two pieces: the close-up still shows the stele to its very top.
+    if(detail&&!slab)monument.traverse(part=>{
+      if(part.userData.tablet&&!bounds.isEmpty())bounds.max.y=Math.max(bounds.max.y,new T.Box3().setFromObject(part).max.y);
+    });
+    // A stele of two pieces that belong together (`cela`: a pillar with the cross beside the tablet) is shown whole.
+    if(detail&&!slab)monument.traverse(part=>{
+      if(!part.userData.tablet||!part.children.some(mesh=>mesh.userData.face?.cela))return;
+      const whole=new T.Box3().setFromObject(part);bounds.min.x=Math.min(bounds.min.x,whole.min.x);bounds.max.x=Math.max(bounds.max.x,whole.max.x);
+    });
+    // A long, low stele with its lettering at one end (steps sweeping up to a tablet) is shown at that end.
+    if(detail&&!slab&&bounds.max.x-bounds.min.x>2.2*(bounds.max.y-bounds.min.y))monument.traverse(mesh=>{
+      const field=mesh.userData.face,wide=field&&field.right-field.left;
+      if(!field?.own||wide>.55*(bounds.max.x-bounds.min.x))return;
+      const x=mesh.getWorldPosition(new T.Vector3()).x;
+      bounds.min.x=Math.max(bounds.min.x,x+field.left-wide*.45);bounds.max.x=Math.min(bounds.max.x,x+field.right+wide*.45);
+    });
     const focus=detail?bounds.getCenter(new T.Vector3()):target.clone();
     // On phones the view controls float over the foot of the scene: aim a little nearer the foot,
     // which lifts the whole grave above them.
-    if(mobile&&!detail&&!plaque&&key!=='front')focus.add(new T.Vector3(.08,-.1,.32));
+    if(mobile&&!detail&&!plaque&&key!=='front')focus.add(new T.Vector3(.08,gallery ? .165 : -.1,.32));
     // On a phone the view controls float over the foot of the scene: lift the face clear of them.
-    if(detail&&mobile)focus.y-=bounds.getSize(new T.Vector3()).y*.08;
+    if(detail&&mobile&&!gallery)focus.y-=bounds.getSize(new T.Vector3()).y*.08;
     const size=bounds.getSize(new T.Vector3());
-    const direction=slab?[0,2.5,1]:detail?(selection.type==='urna'?[0,2,.8]:[0,.025,1]):outside&&key==='angle'?[1.57,.54,2.55]:directions[key];
+    const direction=slab?[0,2.5,1]:detail?(selection.type==='urna'?[0,2,.8]:model.diely&&size.z>size.y*.45?[0,Math.min(2.5,size.z/size.y),1]:[0,.025,1]):outside&&key==='angle'?[1.57,.54,2.55]:model.diely?.stela?.lezi&&key==='front'?[0,1.6,2.4]:directions[key];
     const available=Math.max(1,host.clientWidth-24);
     const tangent=Math.tan(T.MathUtils.degToRad(camera.fov/2));
     const detailDistance=.5*1.26*Math.max(size.x/(available/host.clientHeight),size.y,size.z)/tangent+size.z*.4;
-    const end=new T.Vector3().fromArray(direction).normalize().multiplyScalar(detail?detailDistance*(mobile?1.24:1):distance());
+    // `strana` -1: the firm photographed this grave from its left, so it opens from there.
+    const garden=[1.5*(model.diely?.strana??1),1.16,2.55];
+    const own=model.diely&&!detail&&!plaque?fitted(key==='angle'&&outside?garden:direction):null;
+    if(own)focus.copy(own.focus);
+    controls.maxDistance=own?Math.max(7,own.distance*1.2):7;
+    const end=new T.Vector3().fromArray(own&&key==='angle'&&outside?garden:direction).normalize()
+      .multiplyScalar(detail?detailDistance*(mobile?1.24:1):own?own.distance:distance());
     const fromFocus=controls.target.clone(), from=new T.Spherical().setFromVector3(camera.position.clone().sub(fromFocus));
     const to=new T.Spherical().setFromVector3(end);
     const delta=Math.atan2(Math.sin(to.theta-from.theta),Math.cos(to.theta-from.theta));
@@ -181,7 +243,7 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     if(matchMedia('(prefers-reduced-motion:reduce)').matches)duration=0;
     const start=performance.now();
     function step(now){
-      const t=duration?Math.min(1,(now-start)/duration):1, u=easing==='inOut'?(t<.5?4*t**3:1-(-2*t+2)**3/2):1-(1-t)**3;
+      const t=duration?T.MathUtils.clamp((now-start)/duration,0,1):1, u=easing==='inOut'?(t<.5?4*t**3:1-(-2*t+2)**3/2):1-(1-t)**3;
       const spherical=new T.Spherical(T.MathUtils.lerp(from.radius,to.radius,u),
         T.MathUtils.lerp(from.phi,to.phi,u),from.theta+delta*u);
       controls.target.lerpVectors(fromFocus,focus,u);
@@ -210,16 +272,29 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     clearTimeout(settleTimer);
     settleTimer=setTimeout(()=>{motionDetail(false);invalidate();},180);
   }
-  // When the view rests on a desktop, one extra frame is drawn supersampled for crisp edges and lettering.
-  const restDpr=Math.min(2,fullDpr*1.5);let sharpTimer,sharp=false;
+  // A firm's own measured grave is worked up into a photograph once the view rests (see fotografia.js).
+  const photo=initialModel.diely?fotografia({renderer,scene,camera,sun,mobile,forced:new URLSearchParams(location.search).has('foto')}):null;
+  let restTimer;
   function rest(){
-    // Disabled: the supersampled resting frame resized the canvas at every stop and start of a drag.
-    return;
-    clearTimeout(sharpTimer);
-    if(sharp){sharp=false;renderer.setPixelRatio(fullDpr);}
-    sharpTimer=setTimeout(()=>{if(moving)return;sharp=true;renderer.setPixelRatio(restDpr);draw();},350);
+    if(!photo)return;
+    photo.stop();clearTimeout(restTimer);
+    restTimer=setTimeout(()=>{if(active&&!orbiting&&!lightened)photo.start();},320);
+  }
+  // Seen from behind, a firm's own grave must not be hidden by the row of neighbours at its back:
+  // the graves the sight line crosses step aside while the camera is there.
+  let backRow=null;
+  function clearSight(){
+    if(!model.diely||!grounds)return;
+    backRow??=(()=>{const found=[];grounds.traverse(o=>{if(o.userData.grave)found.push(o);});return found;})();
+    const {x,z}=camera.position,behind=z<-1.2;
+    for(const grave of backRow){
+      const dx=controls.target.x-x,dz=controls.target.z-z,gx=grave.position.x,gz=grave.position.z;
+      const u=Math.max(0,Math.min(1,((gx-x)*dx+(gz-z)*dz)/(dx*dx+dz*dz)));
+      grave.visible=!behind||Math.hypot(gx-x-u*dx,gz-z-u*dz)>1.5;
+    }
   }
   function draw(){
+    clearSight();
     renderer.render(scene,camera);
   }
   function invalidate(){
@@ -235,13 +310,19 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
         if(slowFrames>12){lightened=true;renderer.setPixelRatio(Math.max(1,Math.min(1.5,fullDpr*.75)));}
       }
       lastMove=now;
-      // While damping carries the camera on, keep drawing; update() reports whether it still moved.
-      const gliding=controls.enableDamping&&controls.update();
+      // While damping carries the camera on, keep drawing: update() reports a move through 'change' below.
+      if(controls.enableDamping)controls.update();
       draw();
-      if(gliding)invalidate();
     });
   }
-  controls.addEventListener('change',()=>{motion();invalidate();});
+  // For some framings the controls' own rounding flips the last digit of the target on every update and reports
+  // it as movement; only a shift that could be seen keeps the scene drawing, otherwise it would never rest.
+  const seenFrom=new T.Vector3(1e6,0,0), seenAt=new T.Vector3(1e6,0,0);
+  controls.addEventListener('change',()=>{
+    if(camera.position.distanceToSquared(seenFrom)<1e-12&&controls.target.distanceToSquared(seenAt)<1e-12)return;
+    seenFrom.copy(camera.position);seenAt.copy(controls.target);
+    motion();invalidate();
+  });
   // A photographed ornament arrives after the model is built; draw once more when it does.
   window.addEventListener('studio-redraw',()=>{renderer.shadowMap.needsUpdate=true;invalidate();});
   controls.addEventListener('start',()=>{orbiting=true;lastMove=0;slowFrames=0;cancelAnimationFrame(flight);onOrbit();});
@@ -250,6 +331,7 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     if(!mobile&&moving){moving=false;motionDetail(false);if(!lightened)renderer.setPixelRatio(fullDpr);invalidate();}
   });
   function zoom(factor){
+    preset=null;
     cancelAnimationFrame(flight);
     const offset=camera.position.clone().sub(controls.target);
     camera.position.copy(offset.setLength(T.MathUtils.clamp(offset.length()*factor,controls.minDistance,controls.maxDistance))).add(controls.target);
@@ -257,8 +339,12 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
   }
   let previousAspect;
   function resize(){
+    if(!host.clientWidth||!host.clientHeight)return;
     const aspect=host.clientWidth/host.clientHeight;
-    if(mobile&&previousAspect&&aspect!==previousAspect){
+    // Allow a portrait canvas to retain the full width of a double grave.
+    if(gallery)controls.maxDistance=7/Math.min(1,aspect);
+    if((mobile||gallery)&&previousAspect&&aspect!==previousAspect){
+      if(gallery)cancelAnimationFrame(flight);
       // Keep the stone's horizontal framing as the sheet changes the canvas height.
       const offset=camera.position.clone().sub(controls.target);
       offset.multiplyScalar(Math.min(previousAspect,1)/Math.min(aspect,1));
@@ -267,6 +353,7 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     previousAspect=aspect;camera.aspect=aspect;
     camera.updateProjectionMatrix();
     renderer.setSize(host.clientWidth,host.clientHeight,false);invalidate();
+    if(model.diely&&preset)view(preset,0);
   }
   const studioEnv=scene.environment, studioFog=scene.fog;
   const skies=new Map(), probes=new Map();
@@ -274,7 +361,7 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
   function snapshot(){
     const old=host.querySelector('.scene-fade');
     if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
-      draw();
+      if(!photo?.repeat())draw();
       const overlay=document.createElement('canvas');
       overlay.width=renderer.domElement.width;overlay.height=renderer.domElement.height;
       overlay.className='scene-fade';overlay.setAttribute('aria-hidden','true');
@@ -283,12 +370,12 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
       fade?.cancel();old?.remove();host.append(overlay);
     }
   }
-  function paving(){monument.traverse(m=>{if(m.userData.apron)m.visible=!!active&&active!=='atelier';});}
+  function paving(){monument.traverse(m=>{if(m.userData.apron)m.visible=!!active&&active!=='atelier';});if(grounds)grounds.position.y=model.diely?.dlazba===0?-.02:0;}
   async function environment(name){
     const request=++revision;
     if(name===active)return;
     if(name!=='atelier'){
-      groundsPending??=garden(mobile,neighbourStones).catch(error=>{groundsPending=null;throw error;});
+      groundsPending??=garden(mobile,neighbourStones,!!initialModel.diely).catch(error=>{groundsPending=null;throw error;});
       if(!skies.has(name))skies.set(name,parkSky(name).catch(error=>{skies.delete(name);throw error;}));
       const [park,sky]=await Promise.all([groundsPending,skies.get(name)]);
       if(request!==revision)return;
@@ -319,6 +406,12 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     sun.color.set(dusk?0xffe2c4:0xffffff);
     sun.intensity=1.35;
     sun.position.set(-3,6,3.5);
+    if(dusk&&model.diely){
+      // Close to a firm's own grave the sky is out of view, so the low golden sun itself has to tell the hour.
+      sun.color.set(0xffb06a);sun.intensity=2.1;sun.position.set(-5.2,3.3,3.6);
+      hemi.color.set(0xd5d6e6);hemi.groundColor.set(0x7d6a58);hemi.intensity=.78;fill.intensity=.34;rim.intensity=.5;
+      renderer.toneMappingExposure=1.02;
+    }
     const extent=studio?2:mobile?3.6:6.8;
     Object.assign(sun.shadow.camera,{left:-extent,right:extent,top:extent,bottom:-extent,far:studio?12:20});
     sun.shadow.camera.updateProjectionMatrix();
@@ -346,7 +439,7 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
       if(mesh.userData.face){const m=mesh.material[0];m.envMap=m.userData.mirrorsGarden&&!studio?probes.get(name).texture:studioEnv;m.envMapIntensity=1;}
     });
     if(first){camera.position.set(3,2.05,4.4);controls.target.copy(target);controls.update();view('angle',0);}
-    draw();
+    draw();rest();
     renderer.domElement.style.visibility='visible';
     reveal();
   }
@@ -366,9 +459,16 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     if(extras!==shadowExtras)renderer.shadowMap.needsUpdate=true;
     shadowExtras=extras;invalidate();
   }
+  // Compiled programs outlive the materials that used them: another model shares the same shaders,
+  // so holding one extra reference each makes switching immediate. The set is small and bounded.
+  const kept=new WeakSet();
+  let keptCount=0;
+  function keepPrograms(){
+    for(const program of renderer.info.programs)if(!kept.has(program)&&keptCount<160){kept.add(program);keptCount++;program.usedTimes++;}
+  }
   function change(next,newModel,newStone){
-    snapshot();
-    const typeChanged=selection.type!==next.type;
+    snapshot();keepPrograms();
+    const typeChanged=selection.type!==next.type,reshaped=newModel.diely!==model.diely||newModel.diely&&next.cover!==selection.cover;
     selection={...next};model=newModel;stone=newStone;
     odstran(decoration);decoration=null;
     const previous=monument;
@@ -399,7 +499,7 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     }
     contact.scale.set(next.type==='pamatna'?.76:model.sirka,next.type==='pamatna'?.09:model.dlzka/2,1);
     renderer.shadowMap.needsUpdate=true;
-    if(typeChanged)view('angle');
+    if(typeChanged)view(model.diely&&preset||'angle');else if(reshaped&&preset)view(preset);
     if(design)decorate(design);
     draw();reveal();invalidate();
   }
@@ -416,7 +516,7 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
       if(event.key==='ArrowUp') s.phi-=0.09;
       if(event.key==='ArrowDown') s.phi+=0.09;
       s.phi=T.MathUtils.clamp(s.phi,controls.minPolarAngle,controls.maxPolarAngle);
-      camera.position.setFromSpherical(s).add(controls.target);controls.update();onOrbit();
+      camera.position.setFromSpherical(s).add(controls.target);controls.update();preset=null;onOrbit();
     }else return;
     event.preventDefault();
   });
@@ -459,5 +559,6 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     renderer.shadowMap.needsUpdate=true;draw();
     await new Promise(done=>requestAnimationFrame(()=>done()));
   }
-  return {view,zoom,canvas,environment,change,decorate,frontImage,hasCoverField,warm};
+  // `jadro` lets the control renders place the camera exactly where a photograph was taken.
+  return {view,zoom,canvas,environment,change,decorate,frontImage,hasCoverField,warm,jadro:{scene,camera,renderer}};
 }

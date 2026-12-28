@@ -1,4 +1,11 @@
 @font-face {
+  font-family: 'Marcellus';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../fonts/Marcellus.woff2') format('woff2');
+}
+@font-face {
   font-family: 'Raleway';
   font-style: normal;
   font-weight: 400 800;
@@ -66,12 +73,25 @@
 }
 @font-face{font-family:Montserrat;src:url('../fonts/Montserrat.woff2') format('woff2');font-weight:400 800;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:Montserrat;src:url('../fonts/Montserrat-ext.woff2') format('woff2');font-weight:400 800;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Lexend;src:url('../fonts/Lexend.woff2') format('woff2');font-weight:400 700;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Lexend;src:url('../fonts/Lexend-ext.woff2') format('woff2');font-weight:400 700;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:OpenSans;src:url('../fonts/OpenSans.woff2') format('woff2');font-weight:400 800;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:OpenSans;src:url('../fonts/OpenSans-ext.woff2') format('woff2');font-weight:400 800;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
 
 /* Pieces of the second generation stay invisible in earlier previews. */
 #extras .extra-hint,#extras .extra-group,#step-hint{display:none}
 
+@font-face{font-family:Lora;src:url('../fonts/Lora-ext.woff2') format('woff2');font-weight:400 700;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Lora;src:url('../fonts/Lora.woff2') format('woff2');font-weight:400 700;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+/* Georgia is a system font that phones do not have: Gelasio has the same proportions. */
+@font-face{font-family:Georgia;src:local('Georgia'),url('../fonts/Gelasio-ext.woff2') format('woff2');font-weight:400 700;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Georgia;src:local('Georgia'),url('../fonts/Gelasio.woff2') format('woff2');font-weight:400 700;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Cardo;src:url('../fonts/Cardo-ext-400.woff2') format('woff2');font-weight:400;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Cardo;src:url('../fonts/Cardo-400.woff2') format('woff2');font-weight:400;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Cardo;src:url('../fonts/Cardo-ext-700.woff2') format('woff2');font-weight:700;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Cardo;src:url('../fonts/Cardo-700.woff2') format('woff2');font-weight:700;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:MerriweatherItalic;src:url('../fonts/MerriweatherItalic-ext.woff2') format('woff2');font-weight:300 900;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:MerriweatherItalic;src:url('../fonts/MerriweatherItalic.woff2') format('woff2');font-weight:300 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:Cormorant;src:url('../fonts/Cormorant.woff2') format('woff2');font-weight:300 700;font-display:swap}
 #step-kicker,#next-hint,.menu-toggle{display:none}
 
@@ -104,7 +124,7 @@ html.plus.client-preview .brand img{height:46px;width:auto;max-width:220px;paddi
 html.plus.client-preview.logo-dark .brand img{padding:5px 9px;border-radius:3px}
 html.plus .site-menu{display:flex;align-items:center;gap:32px;margin-left:auto;white-space:nowrap}
 html.plus .site-menu a{color:var(--ink);font:400 14px/20px var(--d-text);text-decoration:none}
-@media(hover:hover){html.plus .site-menu a:hover{color:var(--d-accent)}}
+@media(hover:hover){html.plus .site-menu a:hover{color:var(--d-accent-ink,var(--d-accent))}}
 
 /* Page: 3D on the left, the workshop sheet on the right. */
 html.plus .layout,html.plus .layout.show-result{grid-template-columns:minmax(0,1fr) clamp(400px,34vw,540px);grid-template-rows:minmax(0,1fr);padding:0;gap:0;border:0;align-items:stretch}
@@ -120,10 +140,10 @@ html.plus #step-track::before,html.plus #step-track::after{content:none}
 html.plus #step-track button{height:auto;min-height:0;display:block;padding:24px 0 14px;margin-bottom:-1px;border-bottom:2px solid transparent;
   color:var(--d-muted);font:400 14px/20px var(--d-text);letter-spacing:0;white-space:nowrap}
 html.plus #step-track button::before{content:counter(phase) "\00a0";font:inherit;color:inherit;letter-spacing:0}
-html.plus #step-track button[aria-current]{color:var(--d-accent);font-weight:600;border-bottom-color:var(--d-accent)}
-@media(hover:hover){html.plus #step-track button:hover{color:var(--d-accent)}}
+html.plus #step-track button[aria-current]{color:var(--d-accent-ink,var(--d-accent));font-weight:600;border-bottom-color:var(--d-accent)}
+@media(hover:hover){html.plus #step-track button:hover{color:var(--d-accent-ink,var(--d-accent))}}
 
-html.plus #step-kicker{display:block;margin:0 0 8px;color:var(--d-accent);font:600 11px/16px var(--d-text);letter-spacing:.14em;text-transform:uppercase}
+html.plus #step-kicker{display:block;margin:0 0 8px;color:var(--d-accent-ink,var(--d-accent));font:600 11px/16px var(--d-text);letter-spacing:.14em;text-transform:uppercase}
 html.plus #step-title,html.plus .layout:not(.show-result) h1,html.plus .show-result h1{margin:0;font:500 40px/44px var(--d-head);letter-spacing:0;color:var(--ink);max-width:none}
 html.plus #step-hint{display:block;margin:10px 0 28px;color:var(--d-muted);font:400 15px/24px var(--d-text)}
 
@@ -146,8 +166,8 @@ html.plus #samples button img{aspect-ratio:1.3}
 html.plus :is(#product,#profile,#cover) label :is(span,small),html.plus #samples button span{margin:0;padding:0;background:none;border-radius:0;text-align:left;align-self:stretch}
 html.plus :is(#product,#profile,#cover) label span,html.plus #samples button span{color:var(--ink);font:600 15px/20px var(--d-text)}
 html.plus #product label small{color:var(--d-muted);font:400 13px/20px var(--d-text)}
-html.plus :is(#product,#profile,#cover) label:has(:checked) span,html.plus #samples button[aria-pressed=true] span{color:var(--d-accent)}
-@media(hover:hover){html.plus :is(#product,#profile,#cover) label:hover span,html.plus #samples button:hover span{color:var(--d-accent)}}
+html.plus :is(#product,#profile,#cover) label:has(:checked) span,html.plus #samples button[aria-pressed=true] span{color:var(--d-accent-ink,var(--d-accent))}
+@media(hover:hover){html.plus :is(#product,#profile,#cover) label:hover span,html.plus #samples button:hover span{color:var(--d-accent-ink,var(--d-accent))}}
 html.plus .measure{margin-top:20px;color:var(--d-muted);font:400 13px/20px var(--d-text)}
 
 /* Segmented switch. */
@@ -163,11 +183,11 @@ html.plus input:not([type=radio],[type=checkbox],[type=file]),html.plus textarea
 html.plus :is(input:not([type=radio],[type=checkbox],[type=file]),textarea,select):focus{outline:2px solid var(--ink);outline-offset:0;border-color:var(--ink)}
 html.plus .letter-part{gap:16px}
 html.plus .letter-part label>span,html.plus #inquiry label>span,html.plus legend{color:var(--ink);font:600 13px/16px var(--d-text);margin-bottom:6px}
-html.plus:root .example{display:inline;min-height:0;padding:0;border:0;color:var(--d-accent);font:600 13px/20px var(--d-text);text-decoration:underline;text-underline-offset:3px;background:none}
+html.plus:root .example{display:inline;min-height:0;padding:0;border:0;color:var(--d-accent-ink,var(--d-accent));font:600 13px/20px var(--d-text);text-decoration:underline;text-underline-offset:3px;background:none}
 html.plus .fonts,html.plus .inks{gap:12px}
 html.plus .fonts label,html.plus .inks label{padding:12px 10px;border:1px solid var(--d-line);border-radius:var(--d-r);background:transparent}
 html.plus .fonts label:has(:checked),html.plus .inks label:has(:checked){border-color:var(--d-accent)}
-html.plus .fonts label:has(:checked) span,html.plus .inks label:has(:checked) span{color:var(--d-accent);font-weight:600}
+html.plus .fonts label:has(:checked) span,html.plus .inks label:has(:checked) span{color:var(--d-accent-ink,var(--d-accent));font-weight:600}
 html.plus .fonts i{font-size:22px;color:var(--ink)}
 html.plus .inks i{width:24px;height:24px;border:1px solid var(--d-line);border-radius:50%}
 
@@ -180,20 +200,20 @@ html.plus:root #extras label{display:flex;align-items:center;gap:14px;min-height
 html.plus #extras label>span{order:2;color:var(--ink);font:400 15px/20px var(--d-text)}
 html.plus #extras input[type=checkbox]{order:1;appearance:none;-webkit-appearance:none;flex:none;width:20px;height:20px;margin:0;border:1px solid var(--ink);border-radius:calc(var(--d-r) * .4);background:transparent;cursor:pointer}
 html.plus #extras input[type=checkbox]:checked{background:var(--d-accent);border-color:var(--d-accent);box-shadow:inset 0 0 0 3px var(--d-paper)}
-html.plus #extras label:has(:checked)>span{color:var(--d-accent);font-weight:600}
+html.plus #extras label:has(:checked)>span{color:var(--d-accent-ink,var(--d-accent));font-weight:600}
 html.plus #extras>div{margin-top:16px;padding:16px;border:1px solid var(--d-line);border-radius:var(--d-r)}
 
 /* Footer of the sheet: back as a word, the next step named beside the button. */
 html.plus .step-actions{flex:none;display:flex;flex-direction:row;align-items:center;gap:16px;padding:20px var(--d-pad) 24px;margin:0 var(--d-pad) 0;padding-inline:0;border-top:1px solid var(--d-line);background:transparent}
 html.plus:root #back{min-height:48px;padding:0;margin:0;border:0;background:none;box-shadow:none;color:var(--ink);font:600 14px/20px var(--d-text);text-decoration:none}
-@media(hover:hover){html.plus:root #back:hover{color:var(--d-accent)}}
+@media(hover:hover){html.plus:root #back:hover{color:var(--d-accent-ink,var(--d-accent))}}
 html.plus #next-hint{display:block;margin-left:auto;color:var(--d-muted);font:400 14px/20px var(--d-text)}
 html.plus:root :is(#next,#to-inquiry,#inquiry button[type=submit]){flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:48px;min-width:0;padding:0 28px;margin:0;border:0;border-radius:var(--d-br);
   background:var(--d-fill);color:var(--d-fill-ink);box-shadow:none;font:600 14px/20px var(--d-text);letter-spacing:0;text-transform:none}
 html.plus:root #next::after{content:none}
 @media(hover:hover){html.plus:root :is(#next,#to-inquiry,#inquiry button[type=submit]):not(:disabled):hover{background:color-mix(in srgb,var(--d-fill) 86%,#000)}}
 html.plus:root :is(#copy,#download){min-height:48px;padding:0 12px;white-space:nowrap;border:1px solid var(--ink);border-radius:var(--d-br);background:transparent;box-shadow:none;color:var(--ink);font:600 14px/20px var(--d-text);text-decoration:none;letter-spacing:0;text-transform:none}
-@media(hover:hover){html.plus:root :is(#copy,#download):hover{color:var(--d-accent);border-color:var(--d-accent)}}
+@media(hover:hover){html.plus:root :is(#copy,#download):hover{color:var(--d-accent-ink,var(--d-accent));border-color:var(--d-accent)}}
 
 /* 3D controls: words on paper with a hairline. */
 html.plus .camera{position:absolute;inset:0;z-index:2;display:block;padding:0;border:0;border-radius:0;background:none;box-shadow:none;pointer-events:none;-webkit-backdrop-filter:none;backdrop-filter:none}
@@ -205,8 +225,8 @@ html.plus #environments{top:auto;bottom:24px;right:24px;left:auto;color:var(--in
 html.plus #environments::before{content:none;display:flex;align-items:center;padding:0 14px;border-right:1px solid var(--d-line);color:var(--d-muted);font:600 11px/16px var(--d-text);letter-spacing:.14em;text-transform:uppercase}
 html.plus:root :is(.camera,#environments) button{display:flex;align-items:center;min-height:44px;padding:0 16px;margin:0;border:0;border-radius:0;background:transparent;box-shadow:inset 0 -2px 0 transparent;
   color:var(--ink);font:400 14px/16px var(--d-text);text-decoration:none;letter-spacing:0;text-transform:none;text-shadow:none}
-html.plus:root :is(.camera,#environments) button[aria-pressed=true]{color:var(--d-accent);font-weight:600;background:transparent;box-shadow:inset 0 -2px 0 var(--d-accent);text-decoration:none}
-@media(hover:hover){html.plus:root :is(.camera,#environments) button:hover{color:var(--d-accent)}}
+html.plus:root :is(.camera,#environments) button[aria-pressed=true]{color:var(--d-accent-ink,var(--d-accent));font-weight:600;background:transparent;box-shadow:inset 0 -2px 0 var(--d-accent);text-decoration:none}
+@media(hover:hover){html.plus:root :is(.camera,#environments) button:hover{color:var(--d-accent-ink,var(--d-accent))}}
 html.plus:root .zoom button{width:44px;justify-content:center;padding:0;font-size:18px}
 html.plus:root .zoom button+button{border-left:1px solid var(--d-line)}
 html.plus .show-result :is(.camera,#environments){display:none}
@@ -217,14 +237,14 @@ html.plus #summary div{display:grid;grid-template-columns:120px minmax(0,1fr) au
 html.plus #summary div:last-child{border-bottom:1px solid var(--d-line)}
 html.plus #summary dt{color:var(--d-muted);font:600 11px/16px var(--d-text);letter-spacing:.14em;text-transform:uppercase}
 html.plus #summary dd{color:var(--ink);font:400 15px/22px var(--d-text);-webkit-line-clamp:3}
-html.plus:root #summary button{min-height:0;padding:0;border:0;background:none;color:var(--d-accent);font:600 13px/20px var(--d-text);text-decoration:underline;text-underline-offset:3px}
+html.plus:root #summary button{min-height:0;padding:0;border:0;background:none;color:var(--d-accent-ink,var(--d-accent));font:600 13px/20px var(--d-text);text-decoration:underline;text-underline-offset:3px}
 html.plus .result-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:28px}
 html.plus:root #to-inquiry{grid-column:1/-1;width:100%}
 
 /* Inquiry sheet. */
 html.plus dialog{width:min(600px,100vw);padding:40px var(--d-pad);border:0;border-left:1px solid var(--d-line);border-radius:0;background:var(--d-paper);box-shadow:none}
 html.plus dialog h2{margin:0 0 24px;font:500 32px/36px var(--d-head)}
-html.plus:root #close-inquiry{float:right;min-height:0;padding:8px 0;border:0;background:none;color:var(--d-accent);font:600 13px/20px var(--d-text);text-decoration:underline;text-underline-offset:3px;text-transform:none;letter-spacing:0}
+html.plus:root #close-inquiry{float:right;min-height:0;padding:8px 0;border:0;background:none;color:var(--d-accent-ink,var(--d-accent));font:600 13px/20px var(--d-text);text-decoration:underline;text-underline-offset:3px;text-transform:none;letter-spacing:0}
 html.plus #simulation{margin:0 0 24px;color:var(--d-muted);font-size:13px}
 html.plus #inquiry{gap:16px 24px}
 html.plus #inquiry .consent input{width:20px;height:20px;border:1px solid var(--ink);border-radius:0}
@@ -358,7 +378,7 @@ html.plus #profile.cards label img{aspect-ratio:1.15!important;object-fit:cover;
 /* Link back to the firm's website, in place of its menu. */
 html.plus .site-link{margin-left:auto;padding:8px 14px;border:1px solid color-mix(in srgb,var(--ink) 22%,transparent);border-radius:var(--d-br);
   color:var(--ink);font:500 13px/1 var(--d-text);text-decoration:none;background:color-mix(in srgb,var(--d-paper) 70%,transparent)}
-@media(hover:hover){html.plus .site-link:hover{border-color:var(--d-accent);color:var(--d-accent)}}
+@media(hover:hover){html.plus .site-link:hover{border-color:var(--d-accent);color:var(--d-accent-ink,var(--d-accent))}}
 @media(max-width:760px){html.plus .site-link{padding:8px 10px;font-size:12px}}
 
 /* Type step: two large cards per row, wide pictures of the whole grave. */
@@ -421,7 +441,7 @@ html.plus body:has(#loader.leaving) :is(header,main){visibility:visible}
    Soft shadow on the paper background, a lift on hover, and for the selection a 2 px border in the
    firm's colour, a faint tint and a round check badge in the corner. */
 html.plus:root :is(#product,#profile,#cover).cards label,html.plus:root #samples button{
-  background:#fff;border:1px solid color-mix(in srgb,var(--ink) 9%,transparent);border-radius:max(var(--d-r),8px);
+  background:var(--d-card,#fff);border:1px solid color-mix(in srgb,var(--ink) 9%,transparent);border-radius:max(var(--d-r),8px);
   box-shadow:0 1px 2px rgb(0 0 0 / .05),0 4px 14px rgb(0 0 0 / .06);
   transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease,background-color .18s ease}
 @media(hover:hover){
@@ -429,7 +449,7 @@ html.plus:root :is(#product,#profile,#cover).cards label,html.plus:root #samples
     transform:translateY(-2px);box-shadow:0 2px 4px rgb(0 0 0 / .06),0 10px 24px rgb(0 0 0 / .10)}
 }
 html.plus:root :is(#product,#profile,#cover).cards label:has(:checked),html.plus:root #samples button[aria-pressed=true]{
-  border:2px solid var(--d-accent);background:color-mix(in srgb,var(--d-accent) 7%,#fff);
+  border:2px solid var(--d-accent);background:color-mix(in srgb,var(--d-accent) 7%,var(--d-card,#fff));
   box-shadow:0 0 0 3px color-mix(in srgb,var(--d-accent) 16%,transparent),0 8px 22px rgb(0 0 0 / .10)}
 html.plus:root :is(#product,#profile,#cover) img,html.plus:root #samples button img{border-radius:max(calc(var(--d-r) - 2px),6px)}
 html.plus:root :is(#product,#profile,#cover) label span,html.plus:root #samples button span{font-weight:600}
@@ -509,8 +529,326 @@ html.logo-dark #loader #load-name{color:#f1eee8}
   #loader :is(.intro-firm,.load-kicker,#private-intro){opacity:1}
   #loader .firm-rule{transform:none}
 }
+
+/* The firm's own collection opens directly in the model picker. */
+html.plus.collection body{display:flex;flex-direction:column;height:100dvh}
+html.plus.collection .layout{flex:1;min-height:0;height:auto}
+html.plus.collection .scene-header{position:relative;inset:auto;height:72px;background:var(--hlavicka);color:var(--hlavickaText);border:0}
+html.plus.collection .scene-header::before{content:none}
+html.plus.collection .brand{display:flex;gap:12px;align-items:center}
+html.plus.collection .brand #logo{height:40px;padding:0}
+html.plus.collection #brand.wordmark{display:block;color:inherit;font:600 16px/1.2 var(--d-text);letter-spacing:.04em;text-transform:uppercase}
+html.plus.collection #review{display:block;margin-left:auto;color:inherit;font:400 16px/1.3 Georgia,serif;padding:10px 0;border-bottom:2px solid var(--akcent);background:transparent}
+html.plus.collection .camera .tools{top:22px}
+@media(max-width:760px){
+  html.plus.collection .scene-header{height:58px;gap:8px}
+  html.plus.collection .brand{gap:8px}
+  html.plus.collection .brand #logo{height:32px}
+  html.plus.collection #brand.wordmark{font-size:12px;max-width:112px}
+  html.plus.collection #review{font-size:14px}
+  html.plus.collection .camera .tools{top:auto}
+}
+html.plus.collection #loader :is(.intro-host,.intro-night,.intro-flare){display:none}
+html.plus.collection #loader .intro-firm,html.plus.collection #loader #private-intro{opacity:1}
+html.plus.collection #loader .firm-rule{transform:scaleX(var(--loaded))}
+
+html.plus.collection #review{text-transform:none;letter-spacing:0;border-bottom-color:var(--menuLinka,var(--hlavickaLinka))}
+html.plus.collection aside:has([data-step="1"]:not([hidden]) #profile-field:not([hidden])){
+  --ink:var(--panelText,var(--hlavickaText));--d-paper:var(--panelPozadie,var(--hlavicka));--d-muted:color-mix(in srgb,var(--ink) 76%,var(--d-paper));
+  --d-line:color-mix(in srgb,var(--ink) 19%,var(--d-paper));--d-accent:var(--hlavickaLinka);
+  --d-fill:var(--panelVypln,var(--hlavickaText));--d-fill-ink:var(--panelVyplnText,var(--hlavicka));color:var(--ink);background:var(--d-paper)}
+html.plus.collection #profile.cards label{background:color-mix(in srgb,var(--panelText,var(--hlavickaText)) 9%,var(--panelPozadie,var(--hlavicka)));color:var(--panelText,var(--hlavickaText))}
+html.plus.collection #profile.cards label span{color:inherit}
+html.plus.collection #profile.cards label:has(:checked){background:var(--buttonFill);border-color:var(--hlavickaLinka)}
+html.plus.collection #profile.cards label img{object-fit:contain;background:var(--nahladPozadie)}
+html.plus.collection #step-title{font-family:Georgia,serif}
+@media(min-width:761px){
+  html.plus.collection #profile.cards{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  html.plus.collection #profile.cards label img{height:clamp(110px,17vh,208px);width:100%;aspect-ratio:auto!important}
+}
+@media(max-width:760px){
+  html.plus.collection:root .layout:not(.show-result) #profile.cards{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-flow:row;gap:8px;overflow:visible;margin:0;padding:2px 0}
+  html.plus.collection:root .layout:not(.show-result) #profile.cards label{
+    display:flex;flex-direction:row;align-items:center;gap:6px;min-width:0;padding:4px;min-height:70px}
+  html.plus.collection:root .layout:not(.show-result) #profile.cards label img{width:37%;height:auto;aspect-ratio:1.15!important;margin:0}
+  html.plus.collection:root .layout:not(.show-result) #profile.cards label span{font-size:12px;line-height:15px;overflow-wrap:anywhere}
+  html.plus.collection .layout:not(.show-result) .measure{margin-top:14px}
+}
+html.plus.collection .firm-nav{display:flex;gap:28px;margin-left:auto}
+html.plus.collection .firm-nav a{color:inherit;text-decoration:none;font:400 16px/1.3 Georgia,serif;padding-block:12px}
+html.plus.collection .firm-nav a:hover{text-decoration:underline;text-underline-offset:6px}
+@media(min-width:761px){html.plus.collection .firm-nav+#review{margin-left:0}}
+@media(max-width:760px){html.plus.collection .firm-nav{display:none}}
+html.plus.collection #result>#to-inquiry{margin:0 0 18px}
+@media(max-width:760px){
+  html.plus.collection #summary div{grid-template-columns:minmax(0,1fr) auto}
+}
+
+
+/* Compact six-model collection. Keep the radio names for assistive technology. */
+html.large-gallery .choosing-model :is(#step-kicker,#step-hint,#next-hint,.measure){display:none}
+html.large-gallery .choosing-model #profile.cards label span{
+  position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+html.large-gallery .choosing-model #step-title{
+  font-size:clamp(26px,2.25vw,36px);line-height:1.12;text-wrap:balance;margin:0 0 18px}
+html.large-gallery .choosing-model #step-scroll{padding-block:20px}
+html.large-gallery .choosing-model #profile.cards{gap:12px}
+html.large-gallery .choosing-model #profile.cards label{padding:5px;border-radius:var(--d-r);min-width:0}
+html.large-gallery .choosing-model #profile.cards label img{
+  width:100%;height:clamp(115px,calc((100dvh - 380px)/3),195px);margin:0;object-fit:contain}
+html.large-gallery .choosing-model #profile.cards label:has(:checked){
+  border-color:var(--d-fill);background:var(--d-fill);box-shadow:none}
+html.large-gallery .choosing-model #profile.cards label:has(:focus-visible){
+  outline:3px solid var(--d-accent);outline-offset:3px}
+html.large-gallery .choosing-model #next{width:100%;font-size:17px}
+@media(max-width:760px){
+  html.plus.large-gallery .layout.choosing-model{grid-template-rows:minmax(210px,45dvh) minmax(0,1fr)}
+  html.plus.large-gallery .layout.choosing-model #step-scroll{padding:10px 14px}
+  html.plus.large-gallery .layout.choosing-model #step-title{font-size:22px;line-height:25px;margin-bottom:10px}
+  html.plus.large-gallery:root .layout.choosing-model #profile.cards{
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px}
+  html.plus.large-gallery:root .layout.choosing-model #profile.cards label{min-height:0;padding:3px}
+  html.plus.large-gallery:root .layout.choosing-model #profile.cards label img{
+    width:100%;height:clamp(68px,calc(26dvh - 116px),130px);margin:0}
+  html.plus.large-gallery .layout.choosing-model #step-track{display:none}
+}
+
+
+html.large-gallery .choosing-type #product.cards label:has(img[hidden]) :is(span,small){grid-column:1/-1}
+/* Each size uses the selected monument's own render. */
+html.large-gallery .choosing-type :is(#step-kicker,#step-hint,#next-hint){display:none}
+html.large-gallery .choosing-type #step-title{margin-bottom:18px}
+html.large-gallery .choosing-type #product.cards label img{
+  content:normal;background:var(--nahladPozadie);object-fit:contain}
+html.large-gallery .choosing-type #product.cards label span{font-size:17px}
+html.large-gallery .choosing-type #product.cards label small{font-size:14px}
+html.large-gallery .choosing-model #profile.cards label:has(:checked)::before{
+  content:'';position:absolute;top:10px;right:10px;width:20px;height:20px;border-radius:50%;
+  box-shadow:0 0 0 2px #fff;background:var(--buttonFill) center/14px no-repeat
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M3 10l5 5 9-10' stroke='white' fill='none' stroke-width='2.5'/%3E%3C/svg%3E")}
+@media(max-width:760px){
+  html.plus.large-gallery:root .layout.choosing-type #product.cards{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-flow:row;gap:8px;
+    margin:0;padding:2px;overflow:visible}
+  html.plus.large-gallery:root .layout.choosing-type #product.cards label{
+    display:grid;grid-template-columns:40% minmax(0,1fr);grid-template-rows:1fr 1fr;
+    column-gap:6px;min-height:clamp(72px,11dvh,106px);padding:4px}
+  html.plus.large-gallery:root .layout.choosing-type #product.cards label img{
+    grid-row:1/3;align-self:stretch;height:100%;margin:0;aspect-ratio:auto!important}
+  html.plus.large-gallery:root .layout.choosing-type #product.cards label span{
+    font-size:clamp(13px,3.55vw,16px);line-height:1.2;align-self:end}
+  html.plus.large-gallery:root .layout.choosing-type #product.cards label small{
+    font-size:12px;line-height:1.3;align-self:start;margin-top:3px}
+  html.large-gallery .choosing-model #profile.cards label:has(:checked)::before{
+    top:6px;right:6px;width:16px;height:16px;background-size:12px}
+}
+
+
+html.large-gallery .layout.expanded-scene{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr)}
+html.large-gallery .layout.expanded-scene>aside{display:none}
+html.large-gallery .layout.expanded-scene .viewer{grid-area:1/1/-1/-1}
+html.large-gallery .zoom .expand-scene::before{
+  content:'';width:18px;height:18px;background:currentColor;
+  mask:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M2 8V2h6m4 0h6v6m0 4v6h-6m-4 0H2v-6' fill='none' stroke='black' stroke-width='2'/%3E%3C/svg%3E")}
+html.large-gallery .expanded-scene .zoom .expand-scene::before{
+  mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M3 3l14 14m0-14L3 17' stroke='black' stroke-width='2'/%3E%3C/svg%3E")}
+@media(max-width:760px){
+  html.plus.large-gallery .layout.expanded-scene:not(.show-result){grid-template-rows:minmax(0,1fr)}
+  html.plus.large-gallery:root .camera .zoom button{width:38px;min-height:40px}
+}
+
 /* A firm's encrypted theme may provide its own 3D views of the four grave types. */
 html.plus.client-preview #product input[value="jednohrob"] + img{content:var(--typ-jednohrob,normal)}
 html.plus.client-preview #product input[value="dvojhrob"] + img{content:var(--typ-dvojhrob,normal)}
 html.plus.client-preview #product input[value="urnovy"] + img{content:var(--typ-urnovy,normal)}
 html.plus.client-preview #product input[value="detsky"] + img{content:var(--typ-detsky,normal)}
+
+/* A firm whose website runs on one single-weight typeface keeps it through the whole configurator. */
+html.single-weight{font-synthesis:none}
+html.single-weight.plus.collection :is(#step-title,#review,.firm-nav a){font-family:var(--d-head)}
+/* Headings in a true italic: menu and titles follow the firm's website. */
+html.firm-italic.plus.collection :is(#step-title,#review,.firm-nav a){font-family:var(--d-head)}
+html.firm-italic.plus.collection :is(#review,.firm-nav a){font-size:15px}
+/* A firm with a serif for headings only: titles follow it, the interface text stays plain. */
+html.firm-head.plus.collection #step-title{font-family:var(--d-head);font-weight:400}
+html.firm-sans.plus.collection :is(#step-title,#review,.firm-nav a){font-family:var(--d-head)}
+html.firm-sans.plus.collection #step-title,html.firm-sans.own-models .scene-caption strong{font-weight:600;letter-spacing:-.01em}
+@media(min-width:761px){html.single-weight.plus.collection .layout #step-scroll{padding-inline:var(--d-pad)}}
+
+/* An upright tablet: a scene beside the panel would be a sliver, so the panel goes under it. */
+@media(min-width:761px) and (max-width:1100px) and (orientation:portrait){
+  html.plus:root .layout,html.plus:root .layout.show-result{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,54fr) minmax(0,46fr)}
+  html.plus:root .layout>aside,html.plus:root .layout.show-result>aside{border-left:0;border-top:1px solid var(--d-line)}
+  html.plus:root :is(#profile,#cover){grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  html.plus:root #samples{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+}
+
+/* Models measured from the firm's own graves: every card carries its name, one clear ring marks the choice and the
+   cards stand on the same edges as the steps above and the button below. */
+html.own-models.large-gallery .choosing-model #profile.cards label{
+  position:relative;display:flex;flex-direction:column;padding:0;overflow:hidden;border:1px solid var(--d-line);
+  background:var(--nahladPozadie);color:var(--ink);box-shadow:none}
+html.own-models.large-gallery .choosing-model #profile.cards label img{border-radius:0;object-fit:contain;background:var(--nahladPozadie)}
+html.own-models.large-gallery .choosing-model #profile.cards label span{
+  position:static;width:auto;height:auto;clip-path:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;align-self:stretch;
+  padding:8px 10px 9px;background:var(--panelPozadie,var(--hlavicka));color:var(--panelText,var(--hlavickaText));font:600 14px/18px var(--d-text);text-align:left}
+html.own-models.large-gallery .choosing-model #profile.cards label:has(:checked){
+  border-color:var(--buttonFill);background:var(--nahladPozadie);box-shadow:0 0 0 2px var(--buttonFill);outline:0}
+html.own-models.large-gallery .choosing-model #profile.cards label:has(:checked) span{background:var(--buttonFill);color:var(--buttonInk,#fff)}
+html.own-models.large-gallery .choosing-model #profile.cards label:has(:focus-visible){outline:3px solid var(--d-accent);outline-offset:4px}
+html.own-models.single-weight.large-gallery .choosing-model #profile.cards label span{font-weight:400}
+@media(min-width:761px){
+  html.own-models.plus.large-gallery .layout #step-scroll{padding-inline:var(--d-pad)}
+  html.own-models.large-gallery .choosing-model #profile.cards label img{height:clamp(104px,calc((100dvh - 480px)/3),210px)}
+}
+@media(max-width:760px){
+  html.own-models.plus.large-gallery:root .layout.choosing-model #profile.cards label{padding:0;display:flex!important;flex-direction:column!important;align-items:stretch}
+  html.own-models.plus.large-gallery:root .layout.choosing-model #profile.cards label img{width:100%!important;height:clamp(62px,calc(26dvh - 132px),120px);aspect-ratio:auto!important;object-fit:contain}
+  html.own-models.plus.large-gallery:root .layout.choosing-model #profile.cards label span{padding:5px 6px 6px;font-size:12px;line-height:15px;text-align:center}
+}
+/* Header and titles in the typeface of the firm's website (tema.hlavickaPismo), its logo at tema.logoVyska. */
+html.firm-type.plus.collection :is(#step-title,#review,.firm-nav a){font-family:var(--hlavickaPismo),system-ui,sans-serif}
+html.firm-type.plus.collection .brand #logo{height:var(--logoVyska,40px);max-width:none}
+html.firm-title.own-models .scene-caption strong{font-family:var(--hlavickaPismo),system-ui,sans-serif;font-weight:600;font-size:clamp(28px,2.6vw,46px);letter-spacing:-.01em}
+@media(min-width:1101px){html.firm-title.own-models.plus.collection:root #step-track{font-size:clamp(11.5px,.86vw,14px);letter-spacing:0}html.firm-title.own-models.plus.collection:root #step-track>*{font-size:inherit}}
+html.firm-title.plus.collection:root #letter-tools{flex-wrap:nowrap}html.firm-title.plus.collection:root #letter-tools button{flex:1 1 auto;padding:0 6px;font-size:12.5px;white-space:nowrap}
+@media(max-width:760px){html.firm-type.plus.collection .brand #logo{height:var(--logoVyskaMobil,32px)}}
+
+/* Own models, desktop: the grave gets the larger stage and carries its name; the controls step back into dark glass. */
+.scene-caption{display:none}
+@media(min-width:761px){
+  html.own-models.plus:root{--d-pad:34px}
+  html.own-models .viewer::after{content:'';position:absolute;inset:auto 0 0;height:210px;background:linear-gradient(rgba(12,15,11,0),rgba(12,15,11,.72));pointer-events:none;z-index:1}
+  html.own-models .scene-caption{display:block;position:absolute;left:26px;bottom:90px;z-index:2;color:#fff;pointer-events:none;text-shadow:0 1px 14px rgba(0,0,0,.5)}
+  html.own-models .scene-caption span{display:block;font-size:14px;line-height:20px;margin-bottom:2px}
+  html.own-models .scene-caption strong{display:block;font:400 clamp(32px,3.1vw,54px)/1.08 var(--d-head)}
+  html.own-models.plus:root .viewer :is(.zoom,#environments,.tools){background:rgba(16,20,14,.82);border-color:rgba(255,255,255,.16);z-index:3}
+  html.own-models.plus:root .viewer :is(.zoom,#environments,.tools) button{color:#fff!important;background:none;border-color:transparent}
+  html.own-models.plus:root .viewer .tools button:is([aria-pressed="true"],.active){box-shadow:inset 0 -2px #fff}
+  html.own-models.plus:root .viewer #environments button:is([aria-pressed="true"],.active){background:#fff!important;color:#151814!important}
+  html.own-models.plus:root .viewer :is(.zoom,#environments,.tools) button:focus-visible{outline:2px solid #fff;outline-offset:-4px}
+  html.own-models.large-gallery .layout.choosing-model #step-title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+}
+@media(min-width:1101px),(min-width:761px) and (orientation:landscape){
+  html.own-models.plus:root .layout:not(.expanded-scene),html.own-models.plus:root .layout.show-result:not(.expanded-scene){grid-template-columns:minmax(0,1fr) clamp(400px,30.5vw,560px)}
+}
+@media(min-width:761px) and (max-width:1100px) and (orientation:portrait){
+  html.own-models.large-gallery .choosing-model #profile.cards label img{height:clamp(84px,calc(20dvh - 118px),150px)}
+  html.own-models.plus.collection.large-gallery:root #profile.cards{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+/* A firm's coloured panel keeps its bright accent; on the pale tool strip over the scene the active view stays dark. */
+@media(max-width:760px){html.firm-panel.plus:root .viewer .tools button:is([aria-pressed="true"],[aria-current],.active){color:var(--hlavickaText)!important}}
+
+/* Own models: the step words keep clear gaps, the card photographs fill their cards, every step is counted. */
+@media(min-width:761px){
+  html.own-models.plus #step-track button::before{content:none}
+  html.own-models.plus aside>#step-track{gap:10px}
+  html.own-models.plus #step-track button{font-size:clamp(12px,.92vw,14px)}
+  html.own-models.large-gallery .choosing-model #profile.cards label img{height:auto;aspect-ratio:54/37!important}
+}
+@media(max-width:760px){html.own-models.large-gallery .choosing-type #step-kicker{display:block}}
+/* Own models: the filled name already marks the choice, so no badge covers the stele; step 2 is counted like the others. */
+html.own-models.large-gallery:root .layout.choosing-model #profile.cards label:has(:checked)::before{content:none}
+html.own-models.large-gallery .choosing-type #step-kicker{display:block}
+@media(max-width:760px){html.own-models.large-gallery:root .layout.choosing-model #profile.cards label span{white-space:normal;text-wrap:balance}html.own-models.plus.collection .brand #logo{height:38px;max-width:56vw;object-fit:contain;object-position:left}}
+@font-face{font-family:Lexend;src:url('../fonts/Lexend-latin-ext.woff2') format('woff2');font-weight:400 700;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+20A0-20AB,U+20AD-20C4,U+2113}
+@font-face{font-family:Lexend;src:url('../fonts/Lexend-latin.woff2') format('woff2');font-weight:400 700;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
+/* The narrowest phones: the summary keeps to the panel and the views to the picture. */
+@media(max-width:760px){html.plus .show-result #step-scroll{width:100%;box-sizing:border-box}}
+@media(max-width:389px){html.plus:root .viewer :is(.camera,#environments) .tools button{padding:0 11px;font-size:13px}html.plus .result-actions{grid-template-columns:minmax(0,1fr)}}
+@font-face{font-family:Carlito;src:url('../fonts/Carlito-ext-400.woff2') format('woff2');font-weight:400;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+20A0-20AB,U+20AD-20C4,U+2113}
+@font-face{font-family:Carlito;src:url('../fonts/Carlito-400.woff2') format('woff2');font-weight:400;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
+@font-face{font-family:Carlito;src:url('../fonts/Carlito-ext-700.woff2') format('woff2');font-weight:700;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+20A0-20AB,U+20AD-20C4,U+2113}
+@font-face{font-family:Carlito;src:url('../fonts/Carlito-700.woff2') format('woff2');font-weight:700;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
+
+/* Five inscription tabs (two people) stay on one row. */
+html.own-models.plus:root #letter-tools{flex-wrap:nowrap}
+html.own-models.plus:root #letter-tools button{flex:1 1 auto;min-width:0;padding:0 5px;white-space:nowrap}
+
+/* A firm whose own web is dark gets a dark sheet: only the surfaces change, the layout stays. */
+html.dark-paper{color-scheme:dark}
+html.dark-paper.plus{--d-card:color-mix(in srgb,var(--ink) 7%,var(--paper));--d-field:color-mix(in srgb,var(--ink) 5%,var(--paper))}
+
+/* Cormorant headings with the navigation in the firm's text face. */
+html.firm-cormorant.plus.collection :is(#step-title,.scene-caption b,.scene-caption strong){font-family:var(--d-head);font-weight:600}
+html.firm-cormorant.plus.collection :is(.firm-nav a,#review){font-family:var(--d-text);font-size:15px;letter-spacing:.02em;text-transform:uppercase}
+
+/* Thumbnails are shot on a pale studio ground: it carries on to the edges of the card on a dark sheet. */
+html.dark-paper.plus.large-gallery:root .layout :is(#product,#profile,#cover).cards label img{background:#f0eee8!important}
+html.dark-paper.plus{--d-field-line:color-mix(in srgb,var(--ink) 46%,var(--paper));--d-chosen:color-mix(in srgb,var(--d-accent) 78%,#fff)}
+html.dark-paper.plus:root ::placeholder{color:color-mix(in srgb,var(--ink) 66%,var(--paper));opacity:1}
+html.dark-paper.plus:root :is(#product,#cover) label:has(:checked) span,html.dark-paper.plus:root #samples button[aria-pressed=true] span{color:var(--d-chosen)}
+html.dark-paper dialog::backdrop{background:rgb(0 0 0 / .62)}
+/* Own models on phones: the four views fit a wide typeface, five ink names fit their cards, a seventh model fits the sheet. */
+html.own-models .inks label{display:grid;justify-items:center;text-align:center}
+@media(max-width:430px){
+  html.own-models.plus:root :is(.camera,#environments) .tools button{padding-inline:11px;font-size:13px}
+  html.own-models.plus:root .inks{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px}
+}
+@media(min-width:1101px) and (max-height:940px){
+  html.own-models.large-gallery.plus:root .choosing-model #profile.cards:has(label:nth-of-type(7)):not(:has(label:nth-of-type(9))) label img{height:clamp(62px,calc(25dvh - 122px),110px)!important;aspect-ratio:auto!important}
+}
+@media(max-width:760px){
+  html.own-models.plus.large-gallery:root .layout.choosing-model #profile.cards:has(label:nth-of-type(7)){grid-auto-rows:auto;align-content:start}
+  html.own-models.plus.large-gallery:root .layout.choosing-model #profile.cards:has(label:nth-of-type(7)) label img{height:clamp(50px,calc(19dvh - 110px),96px)!important}
+}
+
+/* Phone cards in the proportions of their photographs, so no empty bands show above and below them. */
+@media(max-width:760px){
+  html.firm-type.own-models.plus.large-gallery:root .layout.choosing-model #profile.cards{align-content:start;grid-auto-rows:auto}
+  html.firm-type.own-models.plus.large-gallery:root .layout.choosing-model #profile.cards label img{height:auto;aspect-ratio:54/37!important;object-fit:cover}
+  html.firm-type.own-models.plus.large-gallery:root .layout.choosing-model #profile.cards:has(label:nth-of-type(7)) label img{height:clamp(50px,calc(19dvh - 107px),84px)!important;aspect-ratio:auto!important;object-fit:contain!important;background:#f0eee8!important}
+}
+
+/* Own models: stone names of one long word (Hnedoružová) need a wider card than a quarter of the sheet. */
+@media(min-width:761px){html.own-models.plus:root .layout:not(.show-result) #samples{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media(max-width:760px){html.own-models.plus:root .layout:not(.show-result) #samples button span{font-size:12px;hyphens:auto;overflow-wrap:anywhere}}
+@media(min-width:761px) and (max-height:860px){html.own-models.plus:root .layout:not(.show-result) #samples button img{height:auto!important;aspect-ratio:2!important;object-fit:cover}}
+
+/* A deep firm colour (wine, navy) is unreadable as text on a dark sheet: the chosen step and view stay white over a line in that colour. */
+html.firm-type.dark-paper.plus:root :is(#step-track button[aria-current],.camera button[aria-pressed=true]){color:var(--ink)!important}
+/* The pale ground of the thumbnails also reaches the edge of the card on a dark panel. */
+html.firm-panel.own-models.large-gallery.plus:root .layout :is(#product,#profile,#cover).cards label img{background:#f0eee8!important}
+/* The view switch of a firm with a light page keeps dark letters on its light pill, also over a dark panel. */
+@media(max-width:760px){html.firm-panel.own-models.plus:root:not(.dark-paper) .viewer .camera .tools button[aria-pressed=true],html.firm-panel.own-models.plus:root:not(.dark-paper) .viewer .camera button[aria-pressed=true]{color:var(--ink)!important}}
+/* On the narrowest phones a two-line neighbour makes the row taller: the chosen card is filled to its foot. */
+@media(max-width:760px){html.firm-type.own-models.large-gallery.plus:root .choosing-model #profile.cards label:has(:checked){background:var(--buttonFill)!important}}
+/* `tema.skosene`: square corners and the slanted tags of the firm's own site. */
+html.slant-ui.plus:root :is(#product,#cover,#profile).cards label,html.slant-ui.plus:root #samples button,html.slant-ui.plus:root :is(#product,#cover,#profile) img,html.slant-ui.plus:root #samples button img{border-radius:0}
+@media(min-width:761px){
+  html.slant-ui.own-models .scene-caption strong{width:max-content;max-width:100%;margin-top:6px;padding:9px 40px 11px 34px;background:#000;clip-path:polygon(26px 0,100% 0,calc(100% - 26px) 100%,0 100%);font-size:clamp(24px,2.2vw,38px);text-transform:uppercase;letter-spacing:0}
+  html.slant-ui.own-models .scene-caption span{padding-left:26px}
+}
+html.slant-ui.plus:root #sample-order button{border-radius:0}
+html.slant-ui.plus:root .viewer .camera .tools,html.slant-ui.plus:root .viewer .camera .tools button{border-radius:0}
+@media(max-width:760px){html.slant-ui.own-models.large-gallery.plus:root .choosing-model #profile.cards label:has(:checked){background:var(--buttonFill)!important}
+  html.slant-ui.own-models.large-gallery.plus:root .choosing-model #profile.cards label:not(:has(:checked)),html.slant-ui.own-models.large-gallery.plus:root .choosing-model #profile.cards label:not(:has(:checked)) span{background:#fff!important}}
+/* The name on a chosen, filled card takes the letter colour of the firm's own buttons (black on orange). */
+html.firm-panel.firm-type.own-models.large-gallery.plus:root .layout :is(#product,#profile,#cover).cards label:has(:checked) span{color:var(--d-fill-ink)!important}
+/* Own models: every control in the scene, the sample link and the summary's edit links take a whole thumb. */
+@media(max-width:760px){
+  html.own-models.plus:root .viewer #environments button,html.own-models.plus:root .viewer .camera .zoom button{min-height:44px;min-width:44px}
+  html.own-models.plus:root .viewer .camera .tools button{min-height:44px}
+  html.own-models.plus:root .example{min-height:44px;padding:0;line-height:44px;margin:0}
+  html.own-models.plus:root #summary button{min-height:44px;min-width:56px;margin-block:-11px;text-align:right}
+}
+/* The inquiry's button speaks in the same voice as the others. */
+html.own-models.plus:root #sample-order button{min-height:48px;padding:0 26px;border-radius:var(--buttonRadius);font:600 16px/1.2 var(--d-text);letter-spacing:0;text-transform:none}
+html.own-models.plus:root #close-inquiry{min-height:44px;padding:0 14px}
+/* Seven or eight models: a short phone gives the cards a little of the scene's height, an upright tablet sets four abreast. */
+@media(max-width:760px) and (max-height:790px){
+  html.own-models.plus.large-gallery:root .layout.choosing-model:has(#profile label:nth-of-type(7)){grid-template-rows:minmax(200px,39dvh) minmax(0,1fr)}
+  html.own-models.plus.large-gallery:root .layout.choosing-model #profile.cards:has(label:nth-of-type(7)){gap:6px}
+}
+@media(min-width:761px) and (max-width:1100px) and (orientation:portrait){
+  html.own-models.plus.large-gallery:root .layout.choosing-model #profile.cards:has(label:nth-of-type(7)){grid-template-columns:repeat(4,minmax(0,1fr))!important}
+  html.own-models.plus.large-gallery:root .layout.choosing-model #profile.cards:has(label:nth-of-type(7)) label img{height:clamp(80px,9.5dvh,120px)!important}
+}
+
+small.ink-warning{color:var(--ink,inherit)!important;font-weight:600}
+/* Five colour names and the longest sample typeface must fit their cards at every panel width. */
+html.own-models.plus:root .inks{grid-template-columns:repeat(auto-fit,minmax(98px,1fr))!important;gap:8px}
+html.own-models.plus .inks label{padding:10px 4px}
+html.own-models.plus .fonts i{font-size:clamp(15px,4.4cqi,20px)}
+html.own-models.plus .fonts{container-type:inline-size}

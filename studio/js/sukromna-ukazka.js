@@ -7,6 +7,8 @@ export async function openConfig(envelope) {
   try {
     const key = await crypto.subtle.importKey('raw', decode(keyText), 'AES-GCM', false, ['decrypt']);
     const bytes = await crypto.subtle.decrypt({name:'AES-GCM', iv:decode(envelope.iv)}, key, decode(envelope.data));
+    // Measured solids are packed before they are encrypted; earlier envelopes carry plain text.
+    if (envelope.gz) return await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
     return JSON.parse(new TextDecoder().decode(bytes));
   } catch {
     throw new Error('private-preview');
