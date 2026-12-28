@@ -17,7 +17,7 @@ export const grade=`vec3 grade(vec3 c){
 export function dotiahni({renderer,scene,camera,samples=10}){
   const eye=new T.OrthographicCamera(-1,1,1,-1,0,1),quad=new T.Mesh(new T.PlaneGeometry(2,2)),stage=new T.Scene();
   quad.frustumCulled=false;stage.add(quad);
-  const place=`uniform sampler2D depth;uniform vec2 near_far,lens;
+  const place=`uniform highp sampler2D depth;uniform vec2 near_far,lens;
     float away(vec2 p){float z=texture2D(depth,p).r;return near_far.x*near_far.y/(near_far.y-z*(near_far.y-near_far.x));}`;
   const shade=new T.ShaderMaterial({...flat,uniforms:{depth:{value:null},near_far:{value:new T.Vector2()},lens:{value:new T.Vector2()},
     middle:{value:new T.Vector2()},texel:{value:new T.Vector2()}},
@@ -37,7 +37,7 @@ export function dotiahni({renderer,scene,camera,samples=10}){
         float reach=mod(float(i),2.)<.5?.75:.13;
         vec3 v=spot(at+vec2(cos(angle),sin(angle))*sqrt(k)*reach/(lens*2.*-here.z))-here;
         float far=length(v);
-        dark+=max(0.,(dot(v,n)-.0012*-here.z)/(far+.0005)-.08)*smoothstep(reach*1.6,reach*.5,far);
+        dark+=max(0.,(dot(v,n)-.0012*-here.z)/(far+.0005)-.08)*(1.-smoothstep(reach*.5,reach*1.6,far));
       }
       gl_FragColor=vec4(vec3(clamp(1.-dark*2.1/${samples}.,0.,1.)),1.);
     }`});
@@ -76,12 +76,15 @@ export function dotiahni({renderer,scene,camera,samples=10}){
   function paint(material,target){
     quad.material=material;renderer.setRenderTarget(target);renderer.render(stage,eye);
   }
-  // Draws the scene to the canvas, or to `target` when the photograph wants to start from this very picture.
-  function render(target=null){
+  function render(view=camera){
     targets();
-    renderer.setRenderTarget(shot);renderer.render(scene,camera);
-    const m=camera.projectionMatrix.elements;
-    shade.uniforms.near_far.value.set(camera.near,camera.far);shade.uniforms.lens.value.set(1/m[0],1/m[5]);shade.uniforms.middle.value.set(m[8],m[9]);
+    renderer.setRenderTarget(shot);renderer.render(scene,view);
+    compose(null,view);
+  }
+  // The last picture once more, into `target`: the photograph starts from exactly what is on the screen.
+  function compose(target,view=camera){
+    const m=view.projectionMatrix.elements;
+    shade.uniforms.near_far.value.set(view.near,view.far);shade.uniforms.lens.value.set(1/m[0],1/m[5]);shade.uniforms.middle.value.set(m[8],m[9]);
     shade.uniforms.depth.value=finish.uniforms.depth.value=shot.depthTexture;
     finish.uniforms.picture.value=shot.texture;finish.uniforms.shadeMap.value=dark.texture;
     const auto=renderer.autoClear,shadows=renderer.shadowMap.needsUpdate;
@@ -89,5 +92,5 @@ export function dotiahni({renderer,scene,camera,samples=10}){
     try{paint(shade,dark);paint(finish,target);}
     finally{renderer.setRenderTarget(null);renderer.autoClear=auto;renderer.shadowMap.needsUpdate=shadows;}
   }
-  return {render,finer(share){fine=share;}};
+  return {render,again(target){compose(target);},finer(share){fine=share;}};
 }

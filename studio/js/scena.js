@@ -34,7 +34,7 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
   if(model.diely)jemnyLesk(true);
   const gallery=document.documentElement.classList.contains('large-gallery');
   const mobile=matchMedia('(max-width:760px)').matches;
-  const renderer=new T.WebGLRenderer({antialias:true,powerPreference:mobile?'low-power':'high-performance'});
+  const renderer=new T.WebGLRenderer({antialias:!model.diely,powerPreference:mobile?'low-power':'high-performance'});
   // Sharpness first: phones render at up to twice their CSS size, so lettering and grain stay crisp.
   // Moving frames stay light (see motion()), so the higher resolution does not cost smoothness.
   renderer.setPixelRatio(Math.min(devicePixelRatio,2));
@@ -370,7 +370,7 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
       const from=performance.now();draw();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel);
       if(i)best=Math.min(best,performance.now()-from);
     }
-    level=best<5?0:best<30?1:2;pixels();
+    level=best<5?0:best<30?1:2;pixels();draw();
   }
   let slowFrames=0;
   let orbiting=false,turning=false,asked=0;
@@ -385,7 +385,7 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
   }
   // A firm's own measured grave is worked up into a photograph once the view rests (see fotografia.js).
   const finish=initialModel.diely?dotiahni({renderer,scene,camera,samples:mobile?8:12}):null;
-  const photo=initialModel.diely?fotografia({renderer,scene,camera,sun,mobile,live:finish.render,
+  const photo=initialModel.diely?fotografia({renderer,scene,camera,sun,mobile,live:finish.again,
     reuse:on=>monument.traverse(mesh=>{if(mesh.getRenderTarget)mesh.userData.reuse=on;}),forced:new URLSearchParams(location.search).has('foto')}):null;
   let restTimer;
   function rest(){
@@ -422,7 +422,8 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
       // The wait is counted from the request, so a finger held still is no delay.
       if(turning&&level<3&&forcedLevel===null){
         const wait=performance.now()-asked;
-        slowFrames=wait>(level===2?48:beat*1.7)?slowFrames+2:Math.max(0,slowFrames-1);
+        // Sixty pictures a second are fluid on any display; a single long wait is a shader or another tab, not weakness.
+        if(wait<250)slowFrames=wait>(level===2?48:Math.max(26,beat*1.7))?slowFrames+2:Math.max(0,slowFrames-1);
         if(slowFrames>20){level++;slowFrames=0;}
       }
       // While damping carries the camera on, keep drawing: update() reports a move through 'change' below.
@@ -444,7 +445,9 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
   // A photographed ornament arrives after the model is built; draw once more when it does.
   window.addEventListener('studio-redraw',()=>{renderer.shadowMap.needsUpdate=true;invalidate();});
   controls.addEventListener('start',()=>{orbiting=true;slowFrames=0;cancelAnimationFrame(flight);onOrbit();});
-  controls.addEventListener('end',()=>{orbiting=false;});
+  // A finger that rested before it let go: the photograph still has to follow.
+  controls.addEventListener('end',()=>{orbiting=false;rest();});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)photo?.stop();else if(active)invalidate();});
   function zoom(factor){
     preset=null;
     cancelAnimationFrame(flight);
@@ -465,12 +468,16 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
       offset.multiplyScalar(Math.min(previousAspect,1)/Math.min(aspect,1));
       camera.position.copy(controls.target).add(offset);controls.update();
     }
-    previousAspect=aspect;camera.aspect=aspect;
+    previousAspect=aspect;camera.aspect=aspect;finish?.finer(share());
     camera.updateProjectionMatrix();
     // Whole points of the display, shown one to one: a canvas stretched by a fraction of a pixel looks grainy.
     const box=host.getBoundingClientRect(),ratio=renderer.getPixelRatio(),wide=Math.round(host.clientWidth*ratio),high=Math.round(host.clientHeight*ratio);
-    renderer.setSize((wide+.01)/ratio,(high+.01)/ratio,false);
-    if(own&&Math.abs(ratio-devicePixelRatio)<.001&&Math.abs(box.width-host.clientWidth)<1)Object.assign(renderer.domElement.style,{width:wide/ratio+'px',height:high/ratio+'px'});
+    const glass=renderer.domElement,exact=own&&Math.abs(ratio-devicePixelRatio)<.001&&Math.abs(box.width-host.clientWidth)<1;
+    const changed=glass.width!==wide||glass.height!==high;
+    // Setting a size wipes the canvas, even the same one.
+    if(changed)renderer.setSize((wide+.01)/ratio,(high+.01)/ratio,false);
+    Object.assign(glass.style,{width:exact?wide/ratio+'px':'',height:exact?high/ratio+'px':''});
+    if(changed&&active&&own)draw();
     invalidate();
     if(model.diely&&preset)view(preset,0);
   }
@@ -500,7 +507,7 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
       if(request!==revision)return;
       if(!grounds){
         grounds=park;grounds.visible=false;scene.add(grounds);
-        softShadows([grounds.children[0].material,grounds.children[2].material]);
+        softShadows([grounds.children[0].material,...initialModel.diely?[]:[grounds.children[2].material]]);
         // Ground, paving and neighbours take less sky light, so the sun's shadows read with depth.
         grounds.traverse(mesh=>{for(const mat of [mesh.material??[]].flat())if(mat.isMeshStandardMaterial)mat.envMapIntensity=.55;});
       }
@@ -662,9 +669,10 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     shot.position.copy(center).addScaledVector(facing,distance);shot.updateProjectionMatrix();
     const size=renderer.getSize(new T.Vector2()),ratio=renderer.getPixelRatio();
     try{
-      renderer.setPixelRatio(1);renderer.setSize(Math.round(edge*Math.min(1,shot.aspect)),Math.round(edge*Math.min(1,1/shot.aspect)),false);renderer.render(scene,shot);
+      renderer.setPixelRatio(1);renderer.setSize(Math.round(edge*Math.min(1,shot.aspect)),Math.round(edge*Math.min(1,1/shot.aspect)),false);
+      if(finish){finish.finer(1);finish.render(shot);}else renderer.render(scene,shot);
       return canvas.toDataURL('image/jpeg',.92);
-    }finally{renderer.setPixelRatio(ratio);renderer.setSize(size.x,size.y,false);invalidate();}
+    }finally{renderer.setPixelRatio(ratio);renderer.setSize(size.x,size.y,false);finish?.finer(share());invalidate();}
   }
   function hasCoverField(){
     let found=false;monument.traverse(mesh=>{if(mesh.userData.coverField)found=true;});return found;

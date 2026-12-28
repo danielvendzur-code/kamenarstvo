@@ -120,7 +120,7 @@ export function vytvorZulu(stone,{satin=false,mirror=null,strength=1,pieces=fals
           vec4 sum=textureLod(reflectedScene,at,3.)*.2;
           sum+=textureLod(reflectedScene,at+vec2(.0088,.0034),3.)*.2;sum+=textureLod(reflectedScene,at-vec2(.0088,.0034),3.)*.2;
           sum+=textureLod(reflectedScene,at+vec2(-.0034,.0088),3.)*.2;sum+=textureLod(reflectedScene,at-vec2(-.0034,.0088),3.)*.2;
-          return min(sum,vec4(1.));
+          return min(sum,vec4(.62));
         }
 `:'')+
         shader.fragmentShader.replace('#include <envmap_physical_pars_fragment>',ibl);

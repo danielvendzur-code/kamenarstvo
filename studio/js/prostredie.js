@@ -103,11 +103,11 @@ function lawnMaterial(map,blades=false,natural=false){
       float dapple=smoothstep(-.6,.65,sin(p.x*2.43+p.y*.85)+cos(p.y*2.95+p.x*.5)*.58+sin(p.y*6.17-p.x*4.5)*.27);
       diffuseColor.rgb*=vec3(.67,.96,.46)*(turf*1.29+.026)*shade*mix(.84,1.20,dapple);
       ${natural?`
-      // The photographed turf keeps its own yellows and browns; only broad patches of dry and lush growth are added.
-      float lush=smoothstep(-1.1,1.3,sin(p.x*1.31+p.y*.63)+cos(p.y*1.77-p.x*.41)*.8);
+      // A tended lawn: calm, fresh green with only a breath of broad, slow variation, so the grave stays the subject.
+      float lush=.5+.5*sin(p.x*.37+p.y*.21)*cos(p.y*.29-p.x*.17);
       vec3 photo=mix(a,b,.27);
-      vec3 real=mix(vec3(turf),photo,1.15)*mix(vec3(.86,1.0,.62),vec3(.60,.92,.52),lush)*1.04;
-      diffuseColor.rgb=diffuseColor.rgb*.22+real*shade*mix(.70,1.06,dapple)*.78*.80;`:''}
+      vec3 real=mix(vec3(turf),photo,.45)*mix(vec3(.80,1.10,.50),vec3(.66,1.06,.48),lush)*1.30;
+      diffuseColor.rgb=diffuseColor.rgb*.10+real*mix(.95,1.02,dapple)*.72;`:''}
       diffuseColor.a*=1.0-smoothstep(11.0,25.0,length(p));
     `);
   };
@@ -254,18 +254,21 @@ function neighbours(random,stones=[],natural=false){
 
 export async function garden(mobile,stones=[],natural=false){
   const random=randomSource();
-  const [grass,gravel,cedar,crowns,limestone]=await Promise.all(['travnik','strk','tuja','koruny','mur'].map(texture));
-  for(const map of [grass,gravel,cedar]){
+  const [grass,cedar,crowns,gravel,limestone]=await Promise.all(['travnik','tuja','koruny',...natural?[]:['strk','mur']].map(texture));
+  for(const map of natural?[grass,cedar]:[grass,gravel,cedar]){
     map.wrapS=map.wrapT=T.RepeatWrapping;map.anisotropy=mobile?8:16;
   }
   const group=new T.Group();
+  // A firm's own grave stands alone in nature: a lawn, a hedge and trees, nothing that competes with it.
+  const alone=natural;
   const lawn=new T.Mesh(new T.PlaneGeometry(72,72),lawnMaterial(grass,false,natural));
-  lawn.renderOrder=-3;lawn.rotation.x=-Math.PI/2;lawn.receiveShadow=true;group.add(lawn,grassBlades(random,mobile,grass,natural));
+  lawn.renderOrder=-3;lawn.rotation.x=-Math.PI/2;lawn.receiveShadow=true;group.add(lawn);if(!alone)group.add(grassBlades(random,mobile,grass,natural));
   const path=new T.Mesh(new T.PlaneGeometry(45,1.12),new T.MeshStandardMaterial({
     map:gravel,bumpMap:gravel,bumpScale:.012,color:0xbdc3c5,roughness:.99
   }));
-  gravel.repeat.set(40,1.05);
+  gravel?.repeat.set(40,1.05);
   path.rotation.x=-Math.PI/2;path.position.set(0,.009,1.9);path.receiveShadow=true;
+  if(!alone){
   group.add(path);
   const blocks=[];
   for(const z of [1.31,2.49]){
@@ -319,16 +322,23 @@ export async function garden(mobile,stones=[],natural=false){
     const stones=instanced(rubble(random),limestoneMat,course);
     stones.castShadow=stones.receiveShadow=true;group.add(stones);
   }
+  }
   const hedgeMat=new T.MeshStandardMaterial({
     map:cedar,bumpMap:cedar,bumpScale:.016,roughness:1,vertexColors:true,side:T.DoubleSide
   });
-  const hedge=instanced(hedgeGeometry(8.7,random),hedgeMat,[
+  const hedge=instanced(hedgeGeometry(8.7,random),hedgeMat,alone?[
+    {position:[0,0,-5.2],scale:[1.7,1.15,1],angle:.02},
+    {position:[-8.2,0,-1.2],scale:[1.1,1.05,1],angle:1.25},
+    {position:[8.2,0,-1.2],scale:[1.1,1.05,1],angle:-1.25},
+    {position:[0,0,8.5],scale:[1.7,1.15,1],angle:-.03}
+  ]:[
     {position:[-.6,0,-4.6],scale:[1.3,1,1],angle:.045},
     {position:[-1.8,0,7],scale:[.68,1.25,1],angle:-.16},
     {position:[4.7,0,-5.8],scale:[.45,.88,.90],angle:-.64}
   ]);
+  if(alone)hedgeMat.color.setRGB(1.35,1.5,1.2);
   hedge.castShadow=hedge.receiveShadow=true;group.add(hedge);
-  group.add(neighbours(random,stones,natural));
+  if(!alone)group.add(neighbours(random,stones,natural));
   // Three photographic crown silhouettes at different depths. The hedge conceals
   // their lower edges; yaw stays fixed so reflected parallax matches the view.
   const trees=[
