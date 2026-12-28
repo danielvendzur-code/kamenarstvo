@@ -106,7 +106,11 @@ async function start(){
   let remaining=null;
   function loadRemaining(){
     return remaining??=(async()=>{
-      const measured=await openConfig(await json(base+ukazka.sieteDalsie));
+      const {'@spolocne':common,...measured}=await openConfig(await json(base+ukazka.sieteDalsie));
+      // Solids that several graves share are written once, and the pictures of carved reliefs come here, after the opening.
+      for(const part of Object.values(measured).flatMap(v=>[v.stela,...Object.values(v.zaklady??{})]).flatMap(p=>p?.diely??[]))
+        if(typeof part.siet==='string'&&part.siet[0]==='@')part.siet=common.siete[+part.siet.slice(1)];
+      for(const [id,relief] of Object.entries(common?.reliefy??{}))if(catalog.kamene[id])catalog.kamene[id].relief=relief;
       const granites=Object.values(measured).flatMap(v=>[v.stela,...Object.values(v.zaklady??{})]).flatMap(p=>p?.diely??[]).map(d=>catalog.kamene[d.kamen]).filter(Boolean);
       if(progressive)for(const stone of granites)holdStone(stone);
       else await Promise.all([...new Set(granites)].map(loadStone));
@@ -185,10 +189,15 @@ async function start(){
   }
   if(ukazka){
     document.title=firma.nazov+' · '+t.title;
-    el('private-intro').textContent=t.privateFor.replace('{firma}',firma.nazov);
+    // `hotove`: the configurator already serves the firm's own customers. They meet its mark and a word that it is loading,
+    // nothing about a private preview and nothing about who made it.
+    const finished=Boolean(ukazka.hotove);
+    document.documentElement.classList.toggle('for-visitors',finished);
+    el('private-intro').textContent=finished?t.preparing:t.privateFor.replace('{firma}',firma.nazov);
     el('private-intro').hidden=false;
+    if(finished)el('loader').querySelectorAll('.intro-night,.intro-flare,.intro-host,.cine-bar').forEach(node=>node.remove());
     const kicker=document.createElement('p');kicker.className='load-kicker';kicker.textContent=t.introKicker;
-    el('private-intro').before(kicker);
+    if(!finished)el('private-intro').before(kicker);
   }
   // In a firm's own collection the titles play while the scene is loading, so they never add to the wait.
   let titlesStart=0;
@@ -843,7 +852,10 @@ async function start(){
   function goV(v,move=true,direction=1){
     if(v===(direction>0?typeStep:2)&&(direction>0?oneType:noCover()))v+=direction;
     if(v===(direction>0?2:typeStep)&&(direction>0?noCover():oneType))v+=direction;
-    v=Math.max(0,Math.min(6,v));vstep=v;
+    v=Math.max(0,Math.min(6,v));
+    // The new step slides in from the side it lies on, and the mark under the step names glides to it.
+    layout.dataset.smer=v<vstep?'spat':'dalej';if(v!==vstep)slideStep();
+    vstep=v;
     const {p,part}=vsteps[v];
     if(largeGallery){
       layout.classList.toggle('choosing-model',part==='profile');
@@ -863,7 +875,7 @@ async function start(){
       j===v?tab.setAttribute('aria-current','step'):tab.removeAttribute('aria-current');
     });
     el('step-track').style.setProperty('--step',v);
-    countSteps();
+    countSteps();moveMark();
     let following=v+1;if(oneType&&following===typeStep)following++;if(following===2&&noCover())following++;
     nextHint.textContent=v<5?t.nextStep.replace('{krok}',labels[following]):v===5?t.nextStep.replace('{krok}',t.review):'';
     nextLabel.textContent=v===5?t.finish:t.next;
@@ -893,6 +905,28 @@ async function start(){
       if(g.id!=='product'&&n<=8&&cols<4&&cols<n)g.dataset.cols=cols+1;
     }
   }
+  // Only for firms' finished configurators: motion between the steps (css: .for-visitors).
+  const visitors=document.documentElement.classList.contains('for-visitors');
+  function slideStep(){
+    if(!visitors||!ready||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+    const from=layout.dataset.smer==='spat'?-26:26,ease='cubic-bezier(.22,.7,.25,1)';
+    [el('step-kicker'),el('step-title'),el('step-hint')].forEach((node,i)=>node?.animate([{opacity:0,transform:`translateX(${from*.6}px)`},{opacity:1,transform:'none'}],{duration:340,delay:i*35,easing:ease,fill:'backwards'}));
+    // Cards and choices follow one after another, only those that can be seen.
+    requestAnimationFrame(()=>{
+      const box=el('step-scroll'),end=box.getBoundingClientRect().bottom;
+      [...box.querySelectorAll('[data-step]:not([hidden]) :is(#product,#profile,#cover,#samples)>*,[data-step]:not([hidden])>.volba,[data-step]:not([hidden]) fieldset')]
+        .filter(node=>node.getClientRects().length&&node.getBoundingClientRect().top<end).slice(0,14)
+        .forEach((node,i)=>node.animate([{opacity:0,transform:`translateX(${from}px)`},{opacity:1,transform:'none'}],{duration:380,delay:60+i*32,easing:ease,fill:'backwards'}));
+    });
+  }
+  let trackMark=null;
+  function moveMark(){
+    if(!visitors)return;
+    if(!trackMark){trackMark=document.createElement('i');trackMark.id='step-mark';trackMark.setAttribute('aria-hidden','true');el('step-track').append(trackMark);}
+    const tab=tabs[vstep];if(!tab||tab.hidden||!tab.offsetWidth){trackMark.style.opacity=0;return;}
+    trackMark.style.opacity=1;trackMark.style.transform=`translateX(${tab.offsetLeft}px) scaleX(${tab.offsetWidth/100})`;
+  }
+  if(plus&&visitors)new ResizeObserver(moveMark).observe(el('step-track'));
   if(plus)new ResizeObserver(()=>{cancelAnimationFrame(cardsFrame);cardsFrame=requestAnimationFrame(fitCards);}).observe(el('step-scroll'));
   const nextLabel=document.createElement('span');
   if(plus){nextLabel.textContent=t.next;el('next').replaceChildren(nextLabel);}
@@ -958,7 +992,7 @@ async function start(){
     await new Promise(done=>setTimeout(done,1000));
   }
   if(collection&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
-    await new Promise(done=>setTimeout(done,Math.max(0,titlesStart+2300-performance.now())));
+    await new Promise(done=>setTimeout(done,Math.max(0,titlesStart+(ukazka.hotove?900:2300)-performance.now())));
     const rule=loader.querySelector('.firm-rule');
     rule.animate([{transform:getComputedStyle(rule).transform},{transform:'none'}],{duration:420,easing:'ease-out',fill:'forwards'});
     loader.classList.add('built');await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));

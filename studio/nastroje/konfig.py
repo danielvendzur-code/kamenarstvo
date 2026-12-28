@@ -51,7 +51,7 @@ KAMENE=json.load(open(f'{S}/{Q}/kamene.json'))
 chyba=[(m['siet'],m['kamen']) for m in MODELY if m['kamen'] not in KAMENE or m['kamen'] not in mat]
 if chyba:sys.exit(f'kamen modelu chyba v kamene.json alebo materialy: {chyba}')
 TEX=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','assets','kamene')
-chyba=sorted({v['textura'] for v in mat.values() if 'textura' in v and not os.path.exists(f"{TEX}/{v['textura']}.webp")})
+chyba=sorted({v['textura'] for v in mat.values() if 'textura' in v and 'relief' not in v and not os.path.exists(f"{TEX}/{v['textura']}.webp")})
 if chyba:sys.exit(f'textury este nie su v assets/kamene: {chyba}')
 KROK=.025
 def plochy(D,typ):
@@ -152,6 +152,15 @@ if __name__=='__main__':
     if len(d)>1:        # prvy model hned, siete ostatnych az po otvoreni (app.js: sieteDalsie)
         bez=lambda t:dict(t,diely=[{k:v for k,v in x.items() if k!='siet'} for x in t.get('diely',[])])
         lahke={i:v for i,v in d.items() if i!='atelierovy'};c['ukazka']['sieteDalsie']='modely-2.json'
+        # rovnaka siet vo viacerych modeloch sa ulozi raz (`@spolocne`), obrazky reliefov idu az za prvym modelom
+        import collections
+        casti=[x for v in lahke.values() for p in [v['stela'],*v['zaklady'].values()] for x in p.get('diely',[]) if x.get('siet')]
+        text=lambda x:json.dumps(x['siet'],sort_keys=True);pocet=collections.Counter(map(text,casti));siete={}
+        for x in casti:
+            if pocet[k:=text(x)]>1 and len(k)>1500:x['siet']='@'+str(siete.setdefault(k,len(siete)))
+        materialy=c['ukazka'].get('materialy',{});rel={k:v['relief'] for k,v in materialy.items() if isinstance(v.get('relief'),dict)}
+        for k in rel:materialy[k]=dict(materialy[k],relief=True)
+        if siete or rel:lahke['@spolocne']=dict(siete=[json.loads(k) for k in siete],reliefy=rel)
         zapis(FI['slug'],'modely-2.json',lahke,gz=True)
         d={i:v if i=='atelierovy' else dict(v,stela=bez(v['stela']),zaklady={t:bez(z) for t,z in v['zaklady'].items()}) for i,v in d.items()}
     zapis(FI['slug'],'config.json',c);zapis(FI['slug'],'modely.json',d,gz=True)
