@@ -375,6 +375,8 @@ html.plus:not(.client-preview) .brand img{width:42px;height:42px;padding:8px;bac
 /* The custom renders share the same framing and baseline as the catalogue cards. */
 html.plus #profile{grid-auto-rows:1fr}
 html.plus #profile.cards label{justify-content:flex-start}
+/* Beside a two-line name the shorter one fills its card too: no pale strip under a selected label. */
+html.plus.own-shapes #profile.cards label>span{flex:1 0 auto;display:grid;align-content:center}
 html.plus #profile.cards label img{aspect-ratio:1.15!important;object-fit:cover;flex:none}
 
 /* Link back to the firm's website, in place of its menu. */
