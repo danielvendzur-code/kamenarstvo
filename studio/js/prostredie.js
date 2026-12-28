@@ -103,11 +103,16 @@ function lawnMaterial(map,blades=false,natural=false){
       float dapple=smoothstep(-.6,.65,sin(p.x*2.43+p.y*.85)+cos(p.y*2.95+p.x*.5)*.58+sin(p.y*6.17-p.x*4.5)*.27);
       diffuseColor.rgb*=vec3(.67,.96,.46)*(turf*1.29+.026)*shade*mix(.84,1.20,dapple);
       ${natural?`
-      // The photographed turf keeps its own yellows and browns; only broad patches of dry and lush growth are added.
-      float lush=smoothstep(-1.1,1.3,sin(p.x*1.31+p.y*.63)+cos(p.y*1.77-p.x*.41)*.8);
+      // A tended lawn: calm, fresh green with only a breath of broad, slow variation, so the grave stays the subject.
+      float lush=.5+.5*sin(p.x*.37+p.y*.21)*cos(p.y*.29-p.x*.17);
       vec3 photo=mix(a,b,.27);
-      vec3 real=mix(vec3(turf),photo,1.15)*mix(vec3(.86,1.0,.62),vec3(.60,.92,.52),lush)*1.04;
-      diffuseColor.rgb=diffuseColor.rgb*.22+real*shade*mix(.70,1.06,dapple)*.78*.80;`:''}
+      vec3 real=mix(vec3(turf),photo,.45)*mix(vec3(.80,1.10,.50),vec3(.66,1.06,.48),lush)*1.30;
+      // Morning sun falls through the crowns: soft pools of light on the lawn, open sun around the grave itself.
+      vec2 q=p+vec2(sin(p.y*.9)*.35,cos(p.x*.8)*.35);
+      float crown=sin(q.x*1.15+q.y*.62)+sin(q.y*1.37-q.x*.48+1.7)+.55*sin(q.x*2.9-q.y*2.3)+.4*sin(q.y*4.1+q.x*3.3);
+      float under=smoothstep(2.1,4.6,length(p*vec2(1.,.82)))*smoothstep(.25,-.75,crown);
+      vec3 stripes=vec3(1.+.045*sign(sin(p.x*5.2)));
+      diffuseColor.rgb=diffuseColor.rgb*.10+real*stripes*mix(vec3(1.),vec3(.50,.60,.60),under)*.74;`:''}
       diffuseColor.a*=1.0-smoothstep(11.0,25.0,length(p));
     `);
   };
@@ -252,18 +257,56 @@ function neighbours(random,stones=[],natural=false){
   return group;
 }
 
+// Round clipped bushes and flowering ones in a mulched border along the hedge: colour in the distance, never beside the grave.
+function border(random,cedar){
+  const group=new T.Group();
+  const ball=new T.IcosahedronGeometry(1,3),at=ball.attributes.position,uv=[],tone=[];
+  for(let i=0;i<at.count;i++){
+    const x=at.getX(i),y=at.getY(i),z=at.getZ(i),r=1+.035*Math.sin(x*9+y*4)+.03*Math.sin(z*11-y*7)+.02*Math.sin(x*23+z*19);
+    at.setXYZ(i,x*r,y*r,z*r);
+    // Wrapped straight round, so the leaves keep one size.
+    const a=Math.atan2(z,x)/Math.PI;uv.push((Math.abs(a)*2.6),y*1.1);
+    const v=.50+.42*Math.max(0,y+.25);tone.push(v,v,v*.92);
+  }
+  ball.setAttribute('uv',new T.Float32BufferAttribute(uv,2));ball.setAttribute('color',new T.Float32BufferAttribute(tone,3));
+  const leaf=new T.MeshStandardMaterial({map:cedar,bumpMap:cedar,bumpScale:.02,roughness:1,vertexColors:true});leaf.color.setRGB(1.5,1.62,1.15);
+  const bushes=[],petals=[],white=new T.Color(0xf6f1ee),pinks=[0xe7a3b8,0xd97f9e,0xf3cdd6].map(c=>new T.Color(c)),violet=[0x8f7cc0,0xa995d3].map(c=>new T.Color(c));
+  const place=(x,z,r,flower)=>{
+    bushes.push({position:[x,r*.72,z],scale:[r,r*.9,r],angle:random()*6});
+    if(!flower)return;
+    for(let i=0;i<150;i++){
+      // Heads of blossom spread evenly over the upper half.
+      const up=1-(i+.5)/150*1.05+(random()-.5)*.06,turn=i*2.39996+random()*.5,flat=Math.sqrt(Math.max(0,1-up*up)),s=r*(.045+random()*.045);
+      petals.push({position:[x+Math.cos(turn)*flat*r*1.0,r*.72+up*r*.92,z+Math.sin(turn)*flat*r*1.0],scale:[s,s*.7,s],angle:random()*6,
+        color:flower==='white'?white.clone().multiplyScalar(.8+random()*.2):(flower==='violet'?violet:pinks)[Math.floor(random()*(flower==='violet'?2:3))]});
+    }
+  };
+  const back=x=>-4.15+.10*Math.sin(x*1.3);
+  for(const [x,r,flower] of [[-5.2,.46,'white'],[-4.2,.34],[-3.3,.44,'pink'],[-2.35,.30],[-1.5,.38,'white'],[1.35,.36,'pink'],[2.2,.30],[3.05,.46,'white'],[4.05,.34],[4.95,.46,'pink'],[5.9,.36],[-6.2,.40]])place(x,back(x),r,flower);
+  for(const [x,z,r,flower] of [[6.55,-3.0,.44,'violet'],[6.75,-2.0,.32],[6.85,-1.0,.44,'white'],[-6.7,-2.9,.40,'violet'],[-6.85,-1.8,.44,'pink']])place(x,z,r,flower);
+  const green=instanced(ball,leaf,bushes);green.castShadow=green.receiveShadow=true;
+  const head=new T.OctahedronGeometry(1,1);
+  const bloom=instanced(head,new T.MeshStandardMaterial({roughness:.9}),petals);bloom.receiveShadow=true;
+  const soil=new T.Mesh(new T.PlaneGeometry(13.4,1.05),new T.MeshStandardMaterial({color:0x2b211a,roughness:1}));
+  soil.rotation.x=-Math.PI/2;soil.position.set(0,.006,-4.32);soil.receiveShadow=true;
+  group.add(soil,green,bloom);return group;
+}
+
 export async function garden(mobile,stones=[],natural=false){
   const random=randomSource();
-  const [grass,gravel,cedar,crowns,limestone]=await Promise.all(['travnik','strk','tuja','koruny','mur'].map(texture));
-  for(const map of [grass,gravel,cedar]){
+  const [grass,cedar,crowns,gravel,limestone]=await Promise.all(['travnik','tuja','koruny',...natural?[]:['strk','mur']].map(texture));
+  for(const map of natural?[grass,cedar]:[grass,gravel,cedar]){
     map.wrapS=map.wrapT=T.RepeatWrapping;map.anisotropy=mobile?8:16;
   }
   const group=new T.Group();
+  // A firm's own grave stands alone in nature: a lawn, a hedge and trees, nothing that competes with it.
+  const alone=natural;
   const lawn=new T.Mesh(new T.PlaneGeometry(72,72),lawnMaterial(grass,false,natural));
-  lawn.renderOrder=-3;lawn.rotation.x=-Math.PI/2;lawn.receiveShadow=true;group.add(lawn,grassBlades(random,mobile,grass,natural));
-  const path=new T.Mesh(new T.PlaneGeometry(45,1.12),new T.MeshStandardMaterial({
+  lawn.renderOrder=-3;lawn.rotation.x=-Math.PI/2;lawn.receiveShadow=true;group.add(lawn);if(!alone)group.add(grassBlades(random,mobile,grass,natural));
+  const path=alone?null:new T.Mesh(new T.PlaneGeometry(45,1.12),new T.MeshStandardMaterial({
     map:gravel,bumpMap:gravel,bumpScale:.012,color:0xbdc3c5,roughness:.99
   }));
+  if(!alone){
   gravel.repeat.set(40,1.05);
   path.rotation.x=-Math.PI/2;path.position.set(0,.009,1.9);path.receiveShadow=true;
   group.add(path);
@@ -319,16 +362,23 @@ export async function garden(mobile,stones=[],natural=false){
     const stones=instanced(rubble(random),limestoneMat,course);
     stones.castShadow=stones.receiveShadow=true;group.add(stones);
   }
+  }
   const hedgeMat=new T.MeshStandardMaterial({
     map:cedar,bumpMap:cedar,bumpScale:.016,roughness:1,vertexColors:true,side:T.DoubleSide
   });
-  const hedge=instanced(hedgeGeometry(8.7,random),hedgeMat,[
+  const hedge=instanced(hedgeGeometry(8.7,random),hedgeMat,alone?[
+    {position:[0,0,-5.2],scale:[1.7,1.15,1],angle:.02},
+    {position:[-8.2,0,-1.2],scale:[1.1,1.05,1],angle:1.25},
+    {position:[8.2,0,-1.2],scale:[1.1,1.05,1],angle:-1.25},
+    {position:[0,0,8.5],scale:[1.7,1.15,1],angle:-.03}
+  ]:[
     {position:[-.6,0,-4.6],scale:[1.3,1,1],angle:.045},
     {position:[-1.8,0,7],scale:[.68,1.25,1],angle:-.16},
     {position:[4.7,0,-5.8],scale:[.45,.88,.90],angle:-.64}
   ]);
+  if(alone){hedgeMat.color.setRGB(1.35,1.5,1.2);group.add(border(random,cedar));}
   hedge.castShadow=hedge.receiveShadow=true;group.add(hedge);
-  group.add(neighbours(random,stones,natural));
+  if(!alone)group.add(neighbours(random,stones,natural));
   // Three photographic crown silhouettes at different depths. The hedge conceals
   // their lower edges; yaw stays fixed so reflected parallax matches the view.
   const trees=[
