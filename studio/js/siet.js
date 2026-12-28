@@ -46,6 +46,16 @@ export function solid(pack,crease=32,scale=1){
   const geometry=new T.BufferGeometry();
   geometry.setAttribute('position',new T.BufferAttribute(pos,3));
   geometry.setAttribute('normal',new T.BufferAttribute(nor,3));
+  // `slim`: 1 / width of a long narrow facet, such as the ground edge of a slab. Once it is thinner than a pixel its gleam
+  // would break into white dots that crawl while the view turns; the granite fades it out by this (kamen.js).
+  const slim=new Float32Array(index.length);let any=false;
+  for(let t=0;t<tri;t++){
+    let long=0;const at=t*9;
+    for(let e=0;e<3;e++){const u=at+e*3,v=at+(e+1)%3*3;long=Math.max(long,Math.hypot(pos[u]-pos[v],pos[u+1]-pos[v+1],pos[u+2]-pos[v+2]));}
+    const width=Math.hypot(normal[t*3],normal[t*3+1],normal[t*3+2])*scale*scale/(long||1);
+    if(width<.006&&long>width*10){slim.fill(1/Math.max(width,1e-4),t*3,t*3+3);any=true;}
+  }
+  if(any)geometry.setAttribute('slim',new T.BufferAttribute(slim,1));
   // `t`: how deep in a carved hollow each point lies (0–255), measured on the solid when it was exported.
   if(hollow){
     const depth=new Uint8Array(index.length);for(let k=0;k<index.length;k++)depth[k]=hollow[index[k]];
@@ -122,15 +132,14 @@ function grounded(base,{tien,kryt,smer,drsne,bok,siet,poz,rx,ry,zem},ledge,scale
           vec3 facing=inverseTransformDirection(normal,viewMatrix),ray=normalize(vPlace-cameraPosition),away=reflect(ray,facing),here=vStone+partAt;
           float side=groundShare*(1.-smoothstep(.12,.45,abs(facing.y)))*smoothstep(-.015,-.10,away.y);
           vec2 near=here.xz+away.xz*max(here.y-ledgeX.z,0.)/max(-away.y,.02),far=here.xz+away.xz*max(here.y,0.)/max(-away.y,.02);
-          // Soft borders: a hand-polished face never mirrors a hairline.
-          vec2 inX=smoothstep(vec2(-.006),vec2(.006),vec2(near.x-ledgeX.x,ledgeX.y-near.x)),inZ=smoothstep(vec2(-.006),vec2(.006),vec2(near.y-ledgeZ.x,ledgeZ.y-near.y));
+          // Only a soft change of light, never a picture: it is stone, not a mirror, so no paving joints and no edges show in it.
+          vec2 inX=smoothstep(vec2(-.05),vec2(.05),vec2(near.x-ledgeX.x,ledgeX.y-near.x)),inZ=smoothstep(vec2(-.05),vec2(.05),vec2(near.y-ledgeZ.x,ledgeZ.y-near.y));
           float ledge=inX.x*inX.y*inZ.x*inZ.y*step(-5.,-abs(ledgeX.z));
           float run=length(far-here.xz);
-          vec2 slabs=abs(fract(far/vec2(.5,.4))-.5);float joint=smoothstep(.488,.497,max(slabs.x,slabs.y));
-          vec3 land=mix(vec3(.60,.575,.53)*(1.-.35*joint),vec3(.30,.31,.20),smoothstep(.75,1.15,run))*smoothstep(-.05,.16,run);
+          vec3 land=mix(vec3(.60,.575,.53),vec3(.30,.31,.20),smoothstep(.5,1.4,run))*smoothstep(-.05,.3,run);
           vec3 seen=mix(land,diffuseColor.rgb*.5+vec3(.035,.04,.046),ledge);
           float fresnel=min(.055+.95*pow(1.-clamp(dot(-ray,facing),0.,1.),5.),.16);
-          reflectedLight.indirectSpecular=mix(reflectedLight.indirectSpecular,seen*fresnel*1.5,side);
+          reflectedLight.indirectSpecular=mix(reflectedLight.indirectSpecular,seen*fresnel*.42,side);
           clearcoatSpecularIndirect*=1.-side;
         }`);
     }

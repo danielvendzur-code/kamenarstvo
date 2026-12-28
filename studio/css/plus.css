@@ -332,6 +332,8 @@ html.plus:root #environments button[aria-pressed=true]{background:var(--d-fill);
     -webkit-backdrop-filter:blur(22px) saturate(.91);backdrop-filter:blur(22px) saturate(.91);
     background:color-mix(in srgb,var(--d-paper) 67%,transparent);
     -webkit-mask-image:linear-gradient(#000 40%,transparent 100%);mask-image:linear-gradient(#000 40%,transparent 100%)}
+  /* A blur over a turning scene is worked out anew in every picture; the firms' own models get a denser strip instead. */
+  html.plus.own-models .scene-header::before{-webkit-backdrop-filter:none;backdrop-filter:none;background:color-mix(in srgb,var(--d-paper) 90%,transparent)}
   html.plus .scene-header>:is(.brand,.site-menu){position:relative}
   html.plus .site-menu a{color:var(--ink);text-shadow:none}
   html.plus .camera .tools{top:86px}
@@ -715,14 +717,10 @@ html.firm-title.own-models .scene-caption strong{font-family:var(--hlavickaPismo
 html.firm-title.plus.collection:root #letter-tools{flex-wrap:nowrap}html.firm-title.plus.collection:root #letter-tools button{flex:1 1 auto;padding:0 6px;font-size:12.5px;white-space:nowrap}
 @media(max-width:760px){html.firm-type.plus.collection .brand #logo{height:var(--logoVyskaMobil,32px)}}
 
-/* Own models, desktop: the grave gets the larger stage and carries its name; the controls step back into dark glass. */
+/* Own models, desktop: the grave gets the larger stage, with no words over it; the controls step back into dark glass. */
 .scene-caption{display:none}
 @media(min-width:761px){
   html.own-models.plus:root{--d-pad:34px}
-  html.own-models .viewer::after{content:'';position:absolute;inset:auto 0 0;height:210px;background:linear-gradient(rgba(12,15,11,0),rgba(12,15,11,.72));pointer-events:none;z-index:1}
-  html.own-models .scene-caption{display:block;position:absolute;left:26px;bottom:90px;z-index:2;color:#fff;pointer-events:none;text-shadow:0 1px 14px rgba(0,0,0,.5)}
-  html.own-models .scene-caption span{display:block;font-size:14px;line-height:20px;margin-bottom:2px}
-  html.own-models .scene-caption strong{display:block;font:400 clamp(32px,3.1vw,54px)/1.08 var(--d-head)}
   html.own-models.plus:root .viewer :is(.zoom,#environments,.tools){background:rgba(16,20,14,.82);border-color:rgba(255,255,255,.16);z-index:3}
   html.own-models.plus:root .viewer :is(.zoom,#environments,.tools) button{color:#fff!important;background:none;border-color:transparent}
   html.own-models.plus:root .viewer .tools button:is([aria-pressed="true"],.active){box-shadow:inset 0 -2px #fff}

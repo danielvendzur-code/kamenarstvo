@@ -3,7 +3,7 @@ import * as T from 'three';
 import {garden,parkSky} from './prostredie.js';
 import {Reflector} from '../vendor/Reflector.js';
 import {OrbitControls} from '../vendor/OrbitControls.js';
-import {vytvorZulu} from './kamen.js';
+import {vytvorZulu,jemnyLesk} from './kamen.js';
 import {personalizuj,odstran} from './pismo.js';
 import {pomnik} from './tvary.js';
 
@@ -30,6 +30,7 @@ function studioReflection(outdoor=false){
 
 export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob',shape:'rovny',cover:'cela'},neighbourStones=[]){
   let selection={...initialSelection};const initialModel=model;
+  if(model.diely)jemnyLesk(true);
   const gallery=document.documentElement.classList.contains('large-gallery');
   const mobile=matchMedia('(max-width:760px)').matches;
   const renderer=new T.WebGLRenderer({antialias:true,powerPreference:mobile?'low-power':'high-performance'});
@@ -48,13 +49,18 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
   generator.dispose();
   scene.background=panorama;scene.backgroundBlurriness=0.17;
   scene.fog=new T.FogExp2(0xeee8dc,.12);
+  const mirrorSize=initialModel.diely?mobile?384:512:mobile?640:1024;
   let fastMotion=false;
+  // How weak the device is: 0 keeps everything while turning, 3 keeps only what a moving picture needs (see measure()).
+  const forcedLevel=new URLSearchParams(location.search).get('vykon');
+  let level=forcedLevel?Math.min(3,+forcedLevel||0):0,beat=16.7;
+  const quickShade={value:0};
   // Slabs lying in one plane see the very same reflection: it is captured once per picture and shared between them.
   const captures=[];let capturing=false,turn=0,levels=null;
   scene.onBeforeRender=()=>{if(!capturing){captures.length=0;turn++;}};
   // While the view moves, the widest open slab is reflected afresh in every frame; the narrow rims of the slabs
   // under or on it take turns, one a frame. A resting view always has every reflection exact.
-  function due(level){
+  function due(height){
     if(!levels){
       const found=[];
       monument.traverse(mesh=>{
@@ -66,29 +72,69 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
       for(const l of found)l.open=l.area-found.reduce((sum,o)=>sum+(o.y>l.y+.0005?o.area:0),0);
       levels=found.sort((a,b)=>b.open-a.open).map(l=>l.y);
     }
-    const i=levels.findIndex(y=>Math.abs(y-level)<.0005);
-    return i<1||turn%(levels.length-1)===i-1;
+    const i=levels.findIndex(y=>Math.abs(y-height)<.0005);
+    return i<1||level<2&&turn%((levels.length-1)*(level+1))===i-1;
+  }
+  // A firm's own grave: every level slab, the upper ones and the rims around them, shows one and the same soft reflection,
+  // taken above the widest open slab in every picture. Rims refreshed in turns used to jump beside the slab while turning.
+  let widest=null;
+  function mainFace(){
+    if(widest?.of===monument)return widest.face;
+    const level=[];
+    monument.traverse(mesh=>{
+      if(!mesh.getRenderTarget||mesh.getWorldDirection(new T.Vector3()).y<.999)return;
+      mesh.geometry.computeBoundingBox();const size=mesh.geometry.boundingBox.getSize(new T.Vector3());
+      level.push({mesh,area:size.x*size.y,y:mesh.matrixWorld.elements[13]});
+    });
+    // The topmost of the broad ones: nothing but the stele stands above it.
+    const most=Math.max(...level.map(l=>l.area)),face=level.filter(l=>l.area>most*.3).sort((a,b)=>b.y-a.y||b.area-a.area)[0]?.mesh??null;
+    widest={of:monument,face,level:level.map(l=>l.mesh)};return face;
   }
   function coverFace(geometry,strength=1,own=null,lift=0){
     // A photographed slab may be of its own stone (`own`) or a shade lighter or darker than it (`lift`).
     const granite=own||lift?{...(own??stone),zosvetlenie:((own??stone).zosvetlenie??0)+lift}:stone;
     // The cover's mirror renders the whole cemetery again; on the matte polish 1024 is as sharp as 2048 and four times cheaper.
-    const size=mobile?640:1024;
+    // A firm's own graves show a soft sheen instead (kamen.js), which needs far fewer points still.
+    const soft=!!initialModel.diely,size=mirrorSize;
     const face=new Reflector(geometry,{
       textureWidth:size,textureHeight:size,clipBias:0,multisample:0
     });
     const captureMaterial=face.material;
     face.material=vytvorZulu(granite,{mirror:captureMaterial.uniforms,strength});
     captureMaterial.dispose();
+    if(soft){const map=face.getRenderTarget().texture;map.generateMipmaps=true;map.minFilter=T.LinearMipmapLinearFilter;}
     const capture=face.onBeforeRender;
+    face.userData.capture=(renderer,scene,camera)=>{
+      const backgroundBlur=scene.backgroundBlurriness,frame=camera.projectionMatrix.elements,offset=frame[8];
+      scene.backgroundBlurriness=0;frame[8]=-offset;
+      const {tDiffuse,textureMatrix}=captureMaterial.uniforms;tDiffuse.value=face.getRenderTarget().texture;capturing=true;
+      // Seen from below the slabs show nothing, and none may draw from the very picture that is being taken.
+      const hidden=widest.level.filter(mesh=>mesh.visible);for(const mesh of hidden)mesh.visible=false;
+      try{capture(renderer,scene,camera);}
+      finally{for(const mesh of hidden)mesh.visible=true;frame[8]=offset;scene.backgroundBlurriness=backgroundBlur;capturing=false;}
+      return {texture:tDiffuse.value,matrix:textureMatrix.value.clone().multiply(face.matrixWorld.clone().invert())};
+    };
     face.onBeforeRender=(renderer,scene,camera)=>{
+      if(soft&&face.matrixWorld.elements[9]>.999){
+        if(capturing)return;
+        const main=mainFace();
+        let shot=captures.find(c=>c.main===main);
+        if(!shot){
+          if(face.userData.reuse&&main.userData.shot)shot=main.userData.shot;
+          else shot=main.userData.shot={main,plane:new T.Vector3(),height:NaN,...main.userData.capture(renderer,scene,camera)};
+          captures.push(shot);
+        }
+        captureMaterial.uniforms.tDiffuse.value=shot.texture;
+        captureMaterial.uniforms.textureMatrix.value.multiplyMatrices(shot.matrix,face.matrixWorld);
+        return;
+      }
       // The mirror is captured every frame, moving or not: a reused capture trailed behind the camera
       // and the reflected stele seemed to lag. The grass blades rest while moving (motionDetail).
       const {tDiffuse,textureMatrix}=captureMaterial.uniforms,plane=face.getWorldDirection(new T.Vector3());
-      const level=plane.dot(new T.Vector3().setFromMatrixPosition(face.matrixWorld));
-      const same=!capturing&&captures.find(c=>c.plane.dot(plane)>.999999&&Math.abs(c.level-level)<.0005);
+      const height=plane.dot(new T.Vector3().setFromMatrixPosition(face.matrixWorld));
+      const same=!capturing&&captures.find(c=>c.plane.dot(plane)>.999999&&Math.abs(c.height-height)<.0005);
       if(same){face.userData.captured=true;tDiffuse.value=same.texture;textureMatrix.value.multiplyMatrices(same.matrix,face.matrixWorld);return;}
-      if(fastMotion&&!capturing&&face.userData.captured&&!due(level))return;
+      if((fastMotion||face.userData.reuse)&&!capturing&&face.userData.captured&&(face.userData.reuse||!due(height)))return;
       face.userData.captured=true;
       const backgroundBlur=scene.backgroundBlurriness,outer=capturing;
       scene.backgroundBlurriness=0;
@@ -98,7 +144,7 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
       tDiffuse.value=face.getRenderTarget().texture;capturing=true;
       try{capture(renderer,scene,camera);}
       finally{frame[8]=offset;scene.backgroundBlurriness=backgroundBlur;capturing=outer;}
-      if(!outer)captures.push({plane,level,texture:tDiffuse.value,matrix:textureMatrix.value.clone().multiply(face.matrixWorld.clone().invert())});
+      if(!outer)captures.push({plane,height,texture:tDiffuse.value,matrix:textureMatrix.value.clone().multiply(face.matrixWorld.clone().invert())});
     };
     face.receiveShadow=true;
     return face;
@@ -133,7 +179,8 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
   // Near the contact line keep the built-in sub-texel PCFSoft filter.
   const shadowChunk=T.ShaderChunk.shadowmap_pars_fragment.replace(
     '#elif defined( SHADOWMAP_TYPE_VSM )',
-    `float blockerDepth=unpackRGBAToDepth(texture2D(shadowMap,shadowCoord.xy));
+    `if(quickShade<.5){
+     float blockerDepth=unpackRGBAToDepth(texture2D(shadowMap,shadowCoord.xy));
      float separation=max(0.0,shadowCoord.z-blockerDepth);
      // Look just inside the silhouette as well, so the penumbra extends outside.
      for(int i=0;i<6;i++){
@@ -152,6 +199,7 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
        }
        shadow=mix(shadow,visibility/16.0,smoothstep(texelSize.x,2.0*texelSize.x,radius));
      }
+     }
      #elif defined( SHADOWMAP_TYPE_VSM )`
   );
   function softShadows(materials){
@@ -160,7 +208,10 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
       const compile=mat.onBeforeCompile.bind(mat);
       mat.onBeforeCompile=(shader,renderer)=>{
         compile(shader,renderer);
-        shader.fragmentShader=shader.fragmentShader.replace('#include <shadowmap_pars_fragment>',shadowChunk);
+        // A part's own variant of a granite is cloned from one that already carries this.
+        if(shader.uniforms.quickShade)return;
+        shader.uniforms.quickShade=quickShade;
+        shader.fragmentShader='uniform float quickShade;\n'+shader.fragmentShader.replace('#include <shadowmap_pars_fragment>',shadowChunk);
       };
     }
   }
@@ -286,13 +337,35 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
   // A resting view of a firm's own grave on a phone uses the display's true pixels (up to three per CSS pixel),
   // so arrises and lettering are as sharp as the glass allows; turning keeps the lighter, fluid resolution.
   const restDpr=()=>photo&&mobile?Math.max(fullDpr,Math.min(devicePixelRatio,3,Math.sqrt(1.4e6/Math.max(1,host.clientWidth*host.clientHeight)))):fullDpr;
-  const turnDpr=()=>lightened?Math.max(1,Math.min(1.5,fullDpr*.75)):fullDpr;
-  function pixels(ratio){if(Math.abs(renderer.getPixelRatio()-ratio)>.01)renderer.setPixelRatio(ratio);}
-  let moving=false, lastMove=0, slowFrames=0;
+  const turnDpr=()=>Math.min(fullDpr,Math.max(.6,fullDpr*[1,.78,.62,.5][level]));
+  let mirrorShare=1;
+  function pixels(ratio,mirrors=1){
+    if(Math.abs(renderer.getPixelRatio()-ratio)>.01)renderer.setPixelRatio(ratio);
+    if(mirrors===mirrorShare)return;
+    mirrorShare=mirrors;
+    monument.traverse(mesh=>{
+      if(!mesh.getRenderTarget)return;
+      const size=Math.round(mirrorSize*mirrors);mesh.getRenderTarget().setSize(size,size);mesh.userData.captured=false;
+    });
+  }
+  function weaker(){if(level<3){level++;slowFrames=0;}}
+  // The time of a real moving frame, read back from the graphics card once the scene is ready: a weak device starts
+  // out light instead of stuttering through its first turn.
+  function measure(){
+    if(forcedLevel!==null||!active)return;
+    const gl=renderer.getContext(),pixel=new Uint8Array(4);let best=Infinity;
+    const low=fastMotion;motionDetail(true);
+    for(let i=0;i<4&&(i<2||best<80);i++){
+      const from=performance.now();draw();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel);
+      if(i)best=Math.min(best,performance.now()-from);
+    }
+    motionDetail(low);level=best>45?3:best>26?2:best>13?1:0;
+  }
+  let moving=false, slowFrames=0;
   let motionDpr=Math.min(.80,fullDpr);
-  let orbiting=false,lightened=false,turning=false;
+  let orbiting=false,turning=false,asked=0;
   function motionDetail(low){
-    fastMotion=low;
+    fastMotion=low;quickShade.value=low&&level>0?1:0;
     // Nothing is swapped out while moving any more: hiding the grass blades or reusing the mirror
     // made the picture pop when the view stopped. Smoothness comes from one fixed resolution instead.
   }
@@ -307,7 +380,8 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     settleTimer=setTimeout(()=>{motionDetail(false);invalidate();},180);
   }
   // A firm's own measured grave is worked up into a photograph once the view rests (see fotografia.js).
-  const photo=initialModel.diely?fotografia({renderer,scene,camera,sun,mobile,forced:new URLSearchParams(location.search).has('foto')}):null;
+  const photo=initialModel.diely?fotografia({renderer,scene,camera,sun,mobile,
+    reuse:on=>monument.traverse(mesh=>{if(mesh.getRenderTarget)mesh.userData.reuse=on;}),forced:new URLSearchParams(location.search).has('foto')}):null;
   let restTimer;
   function rest(){
     photo?.stop();clearTimeout(restTimer);
@@ -315,9 +389,9 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
       if(!active||orbiting)return;
       // Whatever the turning cost, a view at rest gets its full sharpness back.
       turning=false;motionDetail(false);
-      if(Math.abs(renderer.getPixelRatio()-restDpr())>.01){pixels(restDpr());draw();}
-      photo?.start();
-    },320);
+      if(Math.abs(renderer.getPixelRatio()-restDpr())>.01||mirrorShare!==1){pixels(restDpr());draw();}
+      photo?.start(level);
+    },level?480:320);
   }
   // Seen from behind, a firm's own grave must not be hidden by the row of neighbours at its back:
   // the graves the sight line crosses step aside while the camera is there.
@@ -338,20 +412,19 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
   }
   function invalidate(){
     rest();
+    if(!frame)asked=performance.now();
     if(!frame)frame=requestAnimationFrame(()=>{
       frame=0;
-      // A device that cannot keep up while the view turns (frames well over 1/30 s) drops once to a lighter
-      // resolution and stays there, so turning stays fluid; it never switches back and forth.
-      const now=performance.now();
-      if(orbiting&&!lightened){
-        const gap=now-lastMove;
-        if(gap>30&&gap<150)slowFrames++;else if(gap<22)slowFrames=Math.max(0,slowFrames-1);
-        if(slowFrames>12){lightened=true;}
+      // A device that cannot keep up while the view turns steps down to a lighter moving picture and stays there;
+      // it never switches back and forth. The wait is counted from the request, so a finger held still is no delay.
+      if(turning&&level<3&&forcedLevel===null){
+        const wait=performance.now()-asked;
+        slowFrames=wait>beat*3.5?slowFrames+5:wait>beat*1.5?slowFrames+2:Math.max(0,slowFrames-1);
+        if(slowFrames>15)weaker();
       }
-      lastMove=now;
       // While damping carries the camera on, keep drawing: update() reports a move through 'change' below.
       if(controls.enableDamping)controls.update();
-      if(turning)pixels(turnDpr());
+      if(turning)pixels(turnDpr(),level>1?.6:1);
       draw();
     });
   }
@@ -368,7 +441,7 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
   });
   // A photographed ornament arrives after the model is built; draw once more when it does.
   window.addEventListener('studio-redraw',()=>{renderer.shadowMap.needsUpdate=true;invalidate();});
-  controls.addEventListener('start',()=>{orbiting=true;lastMove=0;slowFrames=0;cancelAnimationFrame(flight);onOrbit();});
+  controls.addEventListener('start',()=>{orbiting=true;slowFrames=0;cancelAnimationFrame(flight);onOrbit();});
   controls.addEventListener('end',()=>{
     orbiting=false;
     if(!mobile&&moving){moving=false;motionDetail(false);invalidate();}
@@ -514,7 +587,7 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     const typeChanged=selection.type!==next.type,reshaped=newModel.diely!==model.diely||newModel.diely&&next.cover!==selection.cover;
     selection={...next};model=newModel;stone=newStone;
     odstran(decoration);decoration=null;
-    const previous=monument;levels=null;
+    const previous=monument;levels=null;mirrorShare=1;
     monument=pomnik(model,vytvorZulu(stone),vytvorZulu(stone,{satin:true}),coverFace,selection);
     scene.remove(previous);scene.add(monument);paving();
     const oldMaterials=new Set();
@@ -599,9 +672,14 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     // compileAsync in three 0.160 can fail on a material it has not seen yet; the synchronous compile is safe here.
     try{renderer.compile(scene,camera);}
     catch(error){console.warn(error);}
-    renderer.shadowMap.needsUpdate=true;draw();
-    await new Promise(done=>requestAnimationFrame(()=>done()));
+    renderer.shadowMap.needsUpdate=true;draw();measure();
+    // The display's own rhythm: a phone saving its battery shows 30 pictures a second whatever is drawn.
+    let last=await new Promise(done=>requestAnimationFrame(done)),least=Infinity;
+    for(let i=0;i<4;i++){const now=await new Promise(done=>requestAnimationFrame(done));least=Math.min(least,now-last);last=now;}
+    beat=T.MathUtils.clamp(least,8,34);
   }
   // `jadro` lets the control renders place the camera exactly where a photograph was taken.
-  return {view,zoom,canvas,environment,change,decorate,frontImage,hasCoverField,warm,jadro:{scene,camera,renderer}};
+  // A granite that waits on the graphics card already: the grave cut from it appears without a hitch.
+  function prepare(stone){for(const map of stone.maps??[])renderer.initTexture(map);}
+  return {view,zoom,canvas,environment,change,prepare,decorate,frontImage,hasCoverField,warm,jadro:{scene,camera,renderer}};
 }

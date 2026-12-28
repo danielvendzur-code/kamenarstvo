@@ -467,25 +467,6 @@ async function start(){
     });
     el('review').addEventListener('click',()=>toggle(false));
   }
-  // The model's name stands in the scene itself, as a caption under a photograph.
-  let plate,ownCaption=()=>{};
-  if(document.documentElement.classList.contains('own-models')){
-    const caption=document.createElement('div'),kicker=document.createElement('span');
-    caption.className='scene-caption';caption.setAttribute('aria-hidden','true');
-    // Only the grave as photographed is the firm's own work; under another cover it is a design after it.
-    // So it is on another footprint or in another granite.
-    const photographed=()=>{
-      const photoStone=ukazka?.kameneTvarov?.[profile.value];
-      return (!photoStone||stoneId===photoStone)&&product.value===(ukazka?.typyTvarov?.[profile.value]??'jednohrob');
-    };
-    ownCaption=()=>{
-      const own=realization(profile.value,product.value);
-      // A firm that numbers its works on its website finds the same number here.
-      const number=ukazka?.oznacenia?.[profile.value];
-      kicker.textContent=own&&(cover.value!=='realizacia'||!photographed())?t.afterOwnWork:t.ownWork+(number?' · '+number:'');
-    };
-    plate=document.createElement('strong');caption.append(kicker,plate);el('viewport').after(caption);
-  }
   const supported=['rano','podvecer','atelier'];
   const allowed=[...new Set(prostredia?.povolene??['atelier'])].filter(id=>supported.includes(id));
   if(!allowed.length)allowed.push('atelier');
@@ -552,9 +533,6 @@ async function start(){
       return;
     }
     layout.classList.remove('model-waits');
-    // The caption changes together with the grave, not while the new one is still on its way.
-    if(plate)plate.textContent=t[profile.value];
-    ownCaption();
     viewer.change(selection(),modelFor(),catalog.kamene[stoneId]);
     describe();persist();
   }
@@ -602,13 +580,28 @@ async function start(){
     const photoType=ukazka?.typyTvarov&&!manualType&&(ukazka.typyTvarov[profile.value]??'jednohrob');
     if(photoType&&types.includes(photoType)&&product.value!==photoType){product.select(photoType);syncEditor();}
     offerRealization();
+    const show=()=>{apply();syncEditor();syncEditor.recommend(recommendedInk());syncEditor.flush();};
     if(collection&&!manualStone){
       const recommended=ukazka.kameneTvarov?.[profile.value]??preset?.stone;
-      const select=stoneOptions.get(recommended);
-      if(select)pendingStone=select();
+      // The new grave appears at once in its own granite: it waits for the stone, never the other way round.
+      if(ukazka.siete&&stoneOptions.has(recommended)&&stoneId!==recommended){
+        const job=++materialRequest,wanted=profile.value;requestedStone=recommended;
+        pendingStone=(async()=>{
+          try{
+            await Promise.all([loadStone(catalog.kamene[recommended]),later.has(wanted)?loadRemaining():null]);
+            if(job!==materialRequest||profile.value!==wanted)return;
+            stoneId=recommended;
+          }catch(error){if(job!==materialRequest)return;requestedStone=stoneId;console.error(error);el('error').hidden=false;}
+          show();
+        })();
+        return;
+      }
+      // Back to the stone that is already on: a granite still on its way is no longer wanted.
+      if(ukazka.siete)materialRequest++;
+      else{const select=stoneOptions.get(recommended);if(select)pendingStone=select();}
     }
     // Choosing a shape keeps the visitor's granite: only the thumbnails show the stone of the firm's photograph.
-    apply();syncEditor();syncEditor.recommend(recommendedInk());syncEditor.flush();};
+    show();};
   el('letters').addEventListener('change',event=>{
     if(event.target.matches('[data-placement=nameAt]'))syncEditor.recommend(recommendedInk());
   });
@@ -848,13 +841,12 @@ async function start(){
   if(restored)await syncEditor.restore(restored);
   else if(preset)await syncEditor.preset(preset);
   if(document.documentElement.classList.contains('own-models'))showTypePreviews();
-  ready=true;ownCaption();describe();
+  ready=true;describe();
   if(restored){history.replaceState(null,'',designLink(state()));plus?goV(6):go(5);}
   window.addEventListener('hashchange',()=>location.reload());
   advance(4);await document.fonts.ready;
   // Every shader is compiled and the first frame drawn while the loading screen still shows,
   // so the scene is smooth from its first moment. Then the loading screen fades; the camera stays still.
-  if(plate)plate.textContent=t[profile.value];
   await viewer.warm();
   const loader=el('loader');
   if(!collection&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
@@ -869,7 +861,17 @@ async function start(){
     await new Promise(done=>setTimeout(done,1000));
   }
   el('loader').hidden=true;introDone();
-  if(later.size)loadRemaining().catch(error=>console.warn(error));
+  const rest=later.size?loadRemaining().catch(error=>console.warn(error)):null;
+  // The granites of the other graves arrive one by one in quiet moments, so another shape never waits for its colour.
+  if(ukazka?.siete&&ukazka.kameneTvarov)(async()=>{
+    await rest;
+    for(const id of new Set(Object.values(ukazka.kameneTvarov))){
+      const stone=catalog.kamene[id];if(!stone)continue;
+      try{await loadStone(stone);}catch{continue;}
+      await new Promise(done=>window.requestIdleCallback?requestIdleCallback(done,{timeout:3000}):setTimeout(done,200));
+      viewer.prepare(stone);
+    }
+  })();
   mark(restored?'front':'angle');
 }
 start().catch(error=>{console.error(error);el('error').hidden=false;});

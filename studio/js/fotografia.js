@@ -7,8 +7,8 @@ const quadShader={
   vertexShader:'varying vec2 at;void main(){at=uv;gl_Position=vec4(position.xy,1.,1.);}',
   depthTest:false,depthWrite:false,toneMapped:false,fog:false
 };
-export function fotografia({renderer,scene,camera,sun,mobile,forced=false,occlusion=1}){
-  const pictures=mobile?10:16,skies=mobile?20:36;
+export function fotografia({renderer,scene,camera,sun,mobile,forced=false,occlusion=1,reuse=()=>{}}){
+  let pictures=mobile?10:16,skies=mobile?20:36;
   const eye=new T.OrthographicCamera(-1,1,1,-1,0,1),quad=new T.Mesh(new T.PlaneGeometry(2,2)),stage=new T.Scene();
   quad.frustumCulled=false;stage.add(quad);
   const add=new T.ShaderMaterial({...quadShader,uniforms:{picture:{value:null},share:{value:1}},
@@ -75,8 +75,10 @@ export function fotografia({renderer,scene,camera,sun,mobile,forced=false,occlus
       turn.set(x-.5,0,y-.5).multiplyScalar(home.length()*.05);sun.position.add(turn);renderer.shadowMap.needsUpdate=true;
     }
     renderer.setRenderTarget(target);
+    // The reflections hardly differ between two shifted pictures: a fresh capture for every third one is enough.
+    reuse(i%3!==0);
     try{renderer.render(scene,camera);}
-    finally{renderer.setRenderTarget(null);if(i)camera.clearViewOffset();sun.position.copy(home);if(i)renderer.shadowMap.needsUpdate=true;}
+    finally{reuse(false);renderer.setRenderTarget(null);if(i)camera.clearViewOffset();sun.position.copy(home);if(i)renderer.shadowMap.needsUpdate=true;}
   }
   function direction(i){
     const [x,y]=spread(i),angle=x*Math.PI*2,up=.10+.88*y,flat=Math.sqrt(1-up*up);
@@ -109,9 +111,11 @@ export function fotografia({renderer,scene,camera,sun,mobile,forced=false,occlus
     paint(show,null,false);
   }
   function stop(){run++;cancelAnimationFrame(handle);done=false;delete renderer.domElement.dataset.foto;}
-  function start(){
+  // `level`: a weaker device averages fewer pictures, so it is done sooner and stays ready for the next touch.
+  function start(level=0){
     if(off||document.hidden)return;
     stop();targets();
+    if(!forced)[pictures,skies]=level>1?[6,12]:level?[9,18]:mobile?[10,20]:[16,36];
     const mine=run,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;let i=0,last=performance.now(),slow=0,shown=0;
     const next=()=>{if(mine===run)handle=requestAnimationFrame(step);};
     function step(now){
@@ -119,7 +123,7 @@ export function fotografia({renderer,scene,camera,sun,mobile,forced=false,occlus
       const gap=now-last;last=now;
       // A device that needs too long for one picture keeps the ordinary frame.
       // One very long picture is enough to tell; the first sky picture is excused, it compiles its shader.
-      if(!forced&&i>1&&i!==pictures+1&&(gap>420||gap>140&&++slow>3)){off=true;return;}
+      if(!forced&&i>1&&i!==pictures+1&&(gap>900||gap>300&&++slow>3)){off=true;return;}
       if(i<pictures){
         picture(i,shot);add.uniforms.picture.value=shot.texture;
         if(!i){add.uniforms.share.value=1;paint(add,before,true);}

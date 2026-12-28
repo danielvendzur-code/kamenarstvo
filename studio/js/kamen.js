@@ -17,6 +17,9 @@ export function loadStone(stone){
   }
   return maps.get(id).then(pair=>{stone.maps=pair;});
 }
+// Polish on stone, not glass: the graves of a firm take a satin sheen, so no picture of the garden stands in them.
+let soft=false;
+export function jemnyLesk(on){soft=on;}
 export function vytvorZulu(stone,{satin=false,mirror=null,strength=1,pieces=false}={}){
   // Dark granites polish to a near mirror (their beauty is the reflection); lighter ones keep a softer
   // polish so their grain and the lettering stay readable.
@@ -25,11 +28,11 @@ export function vytvorZulu(stone,{satin=false,mirror=null,strength=1,pieces=fals
   // `lesk` gives a lighter stone the same full polish on every face, plinth and sides included.
   const gloss=stone.lesk===true,dark=luma<.09||gloss;
   const material=new T.MeshPhysicalMaterial({
-    color:0xffffff,roughness:satin?.85:dark?.075:.19,ior:1.53,metalness:0,
-    clearcoat:satin?.02:dark?.42:.16,clearcoatRoughness:.05,fog:false
+    color:0xffffff,roughness:satin?.85:dark?soft?.24:.075:soft?.26:.19,ior:1.53,metalness:0,
+    clearcoat:satin?.02:dark?soft?.2:.42:soft?.1:.16,clearcoatRoughness:soft?.25:.05,fog:false
   });
   material.userData.mirrorsGarden=dark&&!satin;material.userData.luma=luma;material.userData.gloss=gloss;
-  material.customProgramCacheKey=()=>(mirror?'granite-planar':satin?'granite-satin':'granite-polished')+(gloss&&!satin?'-gloss':'')+(pieces?'-pieces':'');
+  material.customProgramCacheKey=()=>(mirror?'granite-planar':satin?'granite-satin':'granite-polished')+(gloss&&!satin?'-gloss':'')+(pieces?'-pieces':'')+(soft?'-soft':'');
   material.onBeforeCompile=shader=>{
     shader.uniforms.stoneLift={value:stone.zosvetlenie??0};
     shader.uniforms.stoneScale={value:stone.mierkaZrna??1};
@@ -70,6 +73,17 @@ export function vytvorZulu(stone,{satin=false,mirror=null,strength=1,pieces=fals
       diffuseColor.rgb+=${satin?'vec3(.027+.035*surfaceGrain)':'vec3(0.)'};`)
       .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
         roughnessFactor+= (surfaceGrain-.375)*${satin?'.65':'.25'};`);
+    if(soft){
+      // The gleam of a ground edge narrower than a pixel is averaged with its surroundings instead of breaking into dots.
+      shader.vertexShader='attribute float slim; varying float vSlim;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvSlim=slim;');
+      shader.fragmentShader='varying float vSlim;\n'+shader.fragmentShader.replace('#include <aomap_fragment>',`
+        if(vSlim>0.){
+          float across=vSlim*max(length(dFdx(vStone)),length(dFdy(vStone))),gleam=1.-smoothstep(.35,1.6,across);
+          reflectedLight.directSpecular*=gleam;reflectedLight.indirectSpecular*=gleam;clearcoatSpecularDirect*=gleam;clearcoatSpecularIndirect*=gleam;
+          reflectedLight.directDiffuse*=mix(.55,1.,gleam);
+        }
+        #include <aomap_fragment>`);
+    }
     if(satin)shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',`
       #include <normal_fragment_maps>
       vec3 dx=dFdx(-vViewPosition),dy=dFdy(-vViewPosition);
@@ -92,15 +106,25 @@ export function vytvorZulu(stone,{satin=false,mirror=null,strength=1,pieces=fals
       // The reflected scene replaces incident specular radiance. The physical
       // shader still applies its dielectric Fresnel, grain and clear coat once.
       shader.uniforms.reflectedScene=mirror.tDiffuse;
-      shader.uniforms.mirrorStrength={value:.40*strength};
+      // `soft`: polish on stone, not glass. The reflection is a quiet, blurred sheen, so a slab never looks see-through.
+      shader.uniforms.mirrorStrength={value:(soft?luma<.09?.17:.09:.40)*strength};
       shader.uniforms.mirrorMatrix=mirror.textureMatrix;
       shader.vertexShader='uniform mat4 mirrorMatrix; varying vec4 mirrorUV;\n'+
         shader.vertexShader.replace('#include <begin_vertex>',
           '#include <begin_vertex>\nmirrorUV=mirrorMatrix*vec4(position,1.0);');
       const ibl=T.ShaderChunk.envmap_physical_pars_fragment.replace(
         'vec4 envMapColor = textureCubeUV( envMap, reflectVec, roughness );',
-        `vec4 envMapColor = ${gloss?'min(texture2DProj(reflectedScene,mirrorUV),vec4(1.1))':'texture2DProj(reflectedScene,mirrorUV)'}*mirrorStrength;`);
-      shader.fragmentShader='uniform sampler2D reflectedScene; uniform float mirrorStrength; varying vec4 mirrorUV;\n'+
+        `vec4 envMapColor = ${soft?`softMirror(mirrorUV.xy/mirrorUV.w)`:gloss?'min(texture2DProj(reflectedScene,mirrorUV),vec4(1.1))':'texture2DProj(reflectedScene,mirrorUV)'}*mirrorStrength;`);
+      shader.fragmentShader='uniform sampler2D reflectedScene; uniform float mirrorStrength; varying vec4 mirrorUV;\n'+(soft?`
+        vec4 softMirror(vec2 at){
+          vec4 sum=textureLod(reflectedScene,at,2.5)*.2;
+          for(int i=0;i<8;i++){
+            float turn=float(i)*2.3999632,far=.0045+.0014*float(i);
+            sum+=textureLod(reflectedScene,at+vec2(cos(turn),sin(turn))*far,2.5)*.1;
+          }
+          return min(sum,vec4(1.));
+        }
+`:'')+
         shader.fragmentShader.replace('#include <envmap_physical_pars_fragment>',ibl);
     }
   };
