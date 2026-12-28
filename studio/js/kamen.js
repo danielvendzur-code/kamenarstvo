@@ -121,7 +121,7 @@ export function vytvorZulu(stone,{satin=false,mirror=null,strength=1,pieces=fals
          // toward the low angles, with a slow swell in it. No object shows, so it stays stone and not a mirror.
          vec3 toSky=inverseTransformDirection(reflectVec,viewMatrix);vec2 far=toSky.xz/(toSky.y+.3);float low=1.-clamp(toSky.y,0.,1.);
          float swell=sin(far.x*2.1+sin(far.y*1.7+1.3)*1.1)*sin(far.y*2.6+sin(far.x*1.4)*.9+.6)*.5+.5;
-         envMapColor.rgb+=skyLight*(1.-upright)*vec3(.64,.69,.76)*(.12+.42*low*low+.26*swell*low);`:''}`);
+         envMapColor.rgb+=skyLight*(1.-upright)*vec3(.68,.70,.725)*(.12+.42*low*low+.26*swell*low);`:''}`);
       if(sky)shader.uniforms.skyLight={value:sky};
       if(soft)shader.fragmentShader='uniform float skyOnTop'+(sky?',skyLight':'')+';\n'+shader.fragmentShader;
       shader.fragmentShader=shader.fragmentShader.replace('#include <envmap_physical_pars_fragment>',ibl);
