@@ -14,7 +14,11 @@ function randomSource(){
   return ()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
 }
 
-async function texture(name){
+// Pictures asked for ahead, while the grave itself is still on its way.
+const early=new Map();
+export function prednacitaj(names){for(const name of names){const pending=load(name);pending.catch(()=>{});early.set(name,pending);}}
+function texture(name){const ready=early.get(name);early.delete(name);return ready?ready.catch(()=>load(name)):load(name);}
+async function load(name){
   const map=await loader.loadAsync(new URL(name+'.webp',root).href);
   map.colorSpace=T.SRGBColorSpace;
   return map;
@@ -179,7 +183,7 @@ function grassBlades(random,mobile,grass,natural){
 // Neighbouring graves turn the garden into a cemetery row. They are built like the photographed graves:
 // a 30 cm body, a 4.5 cm cover oversailing the frame, a low base and a real stele outline from the catalogue,
 // in the real granites seen on Slovak cemeteries (black, grey Impala, pale grey), with lights and flowers.
-function neighbours(random,stones=[],natural=false){
+function neighbours(random,stones=[],natural=false,places=null){
   const group=new T.Group();
   const real=stones.map(stone=>{const p=vytvorZulu(stone),m=vytvorZulu(stone,{satin:true});p.envMapIntensity=.6;m.envMapIntensity=.6;return [p,m];});
   const fallback=[0x18191a,0x343537].map(color=>[
@@ -204,8 +208,8 @@ function neighbours(random,stones=[],natural=false){
     if(!s){s=new T.Shape();s.moveTo(-w/2,0);s.lineTo(w/2,0);s.lineTo(w/2,h);s.lineTo(-w/2,h);s.closePath();}
     return new T.ExtrudeGeometry(s,{depth:.09,bevelEnabled:true,bevelSize:.0045,bevelThickness:.0045,bevelSegments:1,curveSegments:28});
   }
-  function grave(x,z,width,parent){
-    const [polished,satin]=materials[Math.floor(random()*materials.length)];
+  function grave(x,z,width,parent,own=null){
+    const pick=Math.floor(random()*materials.length),[polished,satin]=materials[own??pick]??materials[pick];
     const g=new T.Group();g.position.set(x,0,z);g.rotation.y=(random()-.5)*.02;g.userData.grave=true;parent.add(g);
     const d=width>1.5?2:1.95+random()*.1,rail=.12,body=.205,foot=.035,cover=.045,lip=.02;
     // Each grave sits in its own paved surround of concrete tiles.
@@ -249,11 +253,35 @@ function neighbours(random,stones=[],natural=false){
     if(random()<.75){const lights=kahance();lights.position.set((random()-.5)*width*.4,level,.1+random()*.5);g.add(lights);}
     if(random()<.35){const bed=zardiniera([polished,satin]);bed.position.set(0,level,.4);g.add(bed);}
   }
+  // In the distance they stay a shade quieter than the grave being designed.
+  if(places){for(const m of joined.values())if(m.color)m.color.multiplyScalar(.80);for(const [x,z,width,own] of places)grave(x,z,width,group,own);}
+  else{
   // Front row beside the designed grave, a second row behind it.
   for(const x of [-4.7,-3.35,-2.15,2.15,3.35,4.7])grave(x,-.35,x===-4.7||x===4.7?1.6:.95+random()*.1,group);
   for(let x=-4.6;x<=4.6;x+=1.3+random()*.25)grave(x,-2.75,.9+random()*.25,group);
+  }
   const shared=new Map();
   for(const g of group.children)zluc(g,joined,shared);
+  return group;
+}
+
+// Plain garden paths of pale half-metre tiles: one across behind the lawn, one in front, one joining them.
+function paths(){
+  const group=new T.Group(),mat=betonove(new T.MeshStandardMaterial({color:0x99938a,roughness:.94}));
+  const tiles=mat.onBeforeCompile;
+  mat.customProgramCacheKey=()=>'beton-chodnik';
+  mat.onBeforeCompile=shader=>{
+    tiles(shader);
+    shader.fragmentShader=shader.fragmentShader.replace('floor(tileMiddle.xz*37.)','floor(tilePoint.xz/.5+.5)').replace('#include <roughnessmap_fragment>',`
+      vec2 joint=abs(fract(tilePoint.xz/.5+.5)-.5)*.5,wide=fwidth(tilePoint.xz);
+      joint=.25-joint;
+      vec2 line=(1.-smoothstep(vec2(.004),vec2(.004)+wide,joint))*min(vec2(1.),.008/max(wide,vec2(.0001)));
+      diffuseColor.rgb*=1.-.55*max(line.x,line.y);
+      #include <roughnessmap_fragment>`);
+  };
+  for(const [w,d,x,z] of [[14.6,1,0,-2.75],[14.6,1,0,2.75],[1,4.5,2.75,0]]){
+    const path=new T.Mesh(new T.BoxGeometry(w,.03,d),mat);path.position.set(x,.004,z);path.receiveShadow=true;group.add(path);
+  }
   return group;
 }
 
@@ -264,8 +292,10 @@ function border(random,cedar){
   for(let i=0;i<at.count;i++){
     const x=at.getX(i),y=at.getY(i),z=at.getZ(i),r=1+.035*Math.sin(x*9+y*4)+.03*Math.sin(z*11-y*7)+.02*Math.sin(x*23+z*19);
     at.setXYZ(i,x*r,y*r,z*r);
-    // Wrapped straight round, so the leaves keep one size.
-    const a=Math.atan2(z,x)/Math.PI;uv.push((Math.abs(a)*2.6),y*1.1);
+    // Wrapped straight round, so the leaves keep one size; a triangle over the seam stays whole.
+    let a=Math.atan2(z,x)/Math.PI;const begin=i%3?uv[(i-i%3)*2]/2.5:a;
+    if(a-begin>1)a-=2;else if(begin-a>1)a+=2;
+    uv.push(a*2.5,y*1.1);
     const v=.50+.42*Math.max(0,y+.25);tone.push(v,v,v*.92);
   }
   ball.setAttribute('uv',new T.Float32BufferAttribute(uv,2));ball.setAttribute('color',new T.Float32BufferAttribute(tone,3));
@@ -281,14 +311,14 @@ function border(random,cedar){
         color:flower==='white'?white.clone().multiplyScalar(.8+random()*.2):(flower==='violet'?violet:pinks)[Math.floor(random()*(flower==='violet'?2:3))]});
     }
   };
-  const back=x=>-4.15+.10*Math.sin(x*1.3);
-  for(const [x,r,flower] of [[-5.2,.46,'white'],[-4.2,.34],[-3.3,.44,'pink'],[-2.35,.30],[-1.5,.38,'white'],[1.35,.36,'pink'],[2.2,.30],[3.05,.46,'white'],[4.05,.34],[4.95,.46,'pink'],[5.9,.36],[-6.2,.40]])place(x,back(x),r,flower);
-  for(const [x,z,r,flower] of [[6.55,-3.0,.44,'violet'],[6.75,-2.0,.32],[6.85,-1.0,.44,'white'],[-6.7,-2.9,.40,'violet'],[-6.85,-1.8,.44,'pink']])place(x,z,r,flower);
+  const back=()=>-5.72;
+  for(const [x,r,flower] of [[-6.95,.36,'pink'],[-5.25,.34,'white'],[-3.55,.36,'pink'],[-1.6,.34],[-.8,.36],[0,.34],[.8,.36],[1.6,.34],[3.55,.36,'pink'],[5.25,.34,'white'],[6.95,.36,'pink']])place(x,back(x),r,flower);
+  for(const [x,z,r,flower] of [[6.75,-1.3,.40,'violet'],[6.8,0,.34],[6.75,1.3,.42,'white'],[-6.75,-1.3,.42,'pink'],[-6.8,0,.34],[-6.75,1.3,.40,'violet'],[-5,7.45,.40,'white'],[-1.7,7.5,.36],[1.7,7.45,.40,'pink'],[5,7.5,.36,'white']])place(x,z,r,flower);
   const green=instanced(ball,leaf,bushes);green.castShadow=green.receiveShadow=true;
   const head=new T.OctahedronGeometry(1,1);
   const bloom=instanced(head,new T.MeshStandardMaterial({roughness:.9}),petals);bloom.receiveShadow=true;
   const soil=new T.Mesh(new T.PlaneGeometry(13.4,1.05),new T.MeshStandardMaterial({color:0x2b211a,roughness:1}));
-  soil.rotation.x=-Math.PI/2;soil.position.set(0,.006,-4.32);soil.receiveShadow=true;
+  soil.rotation.x=-Math.PI/2;soil.position.set(0,.006,-5.85);soil.receiveShadow=true;
   group.add(soil,green,bloom);return group;
 }
 
@@ -367,16 +397,16 @@ export async function garden(mobile,stones=[],natural=false){
     map:cedar,bumpMap:cedar,bumpScale:.016,roughness:1,vertexColors:true,side:T.DoubleSide
   });
   const hedge=instanced(hedgeGeometry(8.7,random),hedgeMat,alone?[
-    {position:[0,0,-5.2],scale:[1.7,1.15,1],angle:.02},
-    {position:[-8.2,0,-1.2],scale:[1.1,1.05,1],angle:1.25},
-    {position:[8.2,0,-1.2],scale:[1.1,1.05,1],angle:-1.25},
-    {position:[0,0,8.5],scale:[1.7,1.15,1],angle:-.03}
+    {position:[0,0,-6.35],scale:[1.8,1.2,1],angle:.02},
+    {position:[-7.7,0,1],scale:[1.8,1.2,1],angle:Math.PI/2+.01},
+    {position:[7.7,0,1],scale:[1.8,1.2,1],angle:-Math.PI/2+.01},
+    {position:[0,0,8.4],scale:[1.9,1.2,1],angle:-.02}
   ]:[
     {position:[-.6,0,-4.6],scale:[1.3,1,1],angle:.045},
     {position:[-1.8,0,7],scale:[.68,1.25,1],angle:-.16},
     {position:[4.7,0,-5.8],scale:[.45,.88,.90],angle:-.64}
   ]);
-  if(alone){hedgeMat.color.setRGB(1.35,1.5,1.2);group.add(border(random,cedar));}
+  if(alone){hedgeMat.color.setRGB(1.35,1.5,1.2);group.add(border(random,cedar),paths(),neighbours(random,stones,natural,[[-6.1,-4.5,1,2],[-4.4,-4.5,1.05,0],[-2.7,-4.5,.95,1],[2.7,-4.5,1,1],[4.4,-4.5,1.05,2],[6.1,-4.5,.95,0]]));}
   hedge.castShadow=hedge.receiveShadow=true;group.add(hedge);
   if(!alone)group.add(neighbours(random,stones,natural));
   // Three photographic crown silhouettes at different depths. The hedge conceals
@@ -387,6 +417,8 @@ export async function garden(mobile,stones=[],natural=false){
     [8,2,5.9,4.5,-1.7,2]
   ];
   crowns.anisotropy=4;crowns.generateMipmaps=true;crowns.minFilter=T.LinearMipmapLinearFilter;
+  // Around the lone grave the crowns stand outside the closed hedge.
+  const far=alone?1.55:1;
   const treeMat=new T.MeshBasicMaterial({map:crowns,transparent:true,alphaTest:0,
     depthWrite:false,premultipliedAlpha:true,side:T.DoubleSide,fog:true});
   treeMat.forceSinglePass=true;
@@ -394,9 +426,35 @@ export async function garden(mobile,stones=[],natural=false){
     const geometry=new T.PlaneGeometry(w,h),uv=geometry.attributes.uv;
     for(let i=0;i<uv.count;i++)uv.setX(i,(tile+.002+.996*uv.getX(i))/3);
     const tree=new T.Mesh(geometry,treeMat);
-    tree.renderOrder=-2;tree.position.set(x,h/2-.22,z);tree.rotation.y=angle;group.add(tree);
+    tree.renderOrder=-2;tree.position.set(x*far,h/2-.22,z*far);tree.rotation.y=angle;group.add(tree);
   }
   return group;
+}
+
+// The light of the finished garden as seen from the stela, taken once in the workshop (256 x 128, RGBE):
+// it spares every phone six pictures of the garden and a whole set of shaders before the opening.
+export async function svetloZahrady(name){
+  const response=await fetch(new URL('svetlo-'+name+'.bin',root));
+  if(!response.ok)throw new Error('svetlo');
+  const bytes=new Uint8Array(await response.arrayBuffer()),w=256,h=128,W=512,H=256;
+  if(bytes.length!==w*h*4)throw new Error('svetlo');
+  const value=(x,y,c)=>{const i=(y*w+x)*4;return bytes[i+3]?bytes[i+c]*2**(bytes[i+3]-136):0;};
+  const plain=new Float32Array(w*h*3);
+  for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++)for(let c=0;c<3;c++)plain[i++]=value(x,y,c);
+  const data=new Uint16Array(W*H*4),one=T.DataUtils.toHalfFloat(1);
+  for(let y=0;y<H;y++){
+    const v=Math.max(0,Math.min(h-1,(y+.5)/2-.5)),y0=Math.floor(v),y1=Math.min(h-1,y0+1),fy=v-y0;
+    for(let x=0;x<W;x++){
+      const u=(x+.5)/2-.5+w,x0=Math.floor(u)%w,x1=(x0+1)%w,fx=u-Math.floor(u),o=(y*W+x)*4;
+      for(let c=0;c<3;c++){
+        const a=plain[(y0*w+x0)*3+c]*(1-fx)+plain[(y0*w+x1)*3+c]*fx,b=plain[(y1*w+x0)*3+c]*(1-fx)+plain[(y1*w+x1)*3+c]*fx;
+        data[o+c]=T.DataUtils.toHalfFloat(a*(1-fy)+b*fy);
+      }
+      data[o+3]=one;
+    }
+  }
+  const map=new T.DataTexture(data,W,H,T.RGBAFormat,T.HalfFloatType,T.EquirectangularReflectionMapping,T.RepeatWrapping,T.ClampToEdgeWrapping,T.LinearFilter,T.LinearFilter);
+  map.needsUpdate=true;return map;
 }
 
 export async function parkSky(name){

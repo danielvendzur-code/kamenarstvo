@@ -92,5 +92,7 @@ export function dotiahni({renderer,scene,camera,samples=10}){
     try{paint(shade,dark);paint(finish,target);}
     finally{renderer.setRenderTarget(null);renderer.autoClear=auto;renderer.shadowMap.needsUpdate=shadows;}
   }
-  return {render,again(target){compose(target);},finer(share){fine=share;}};
+  // Every shader of the scene is asked for at once, for exactly this target, so the driver prepares them side by side.
+  function compile(){targets();renderer.setRenderTarget(shot);try{renderer.compile(scene,camera);}finally{renderer.setRenderTarget(null);}}
+  return {render,compile,again(target){compose(target);},finer(share){fine=share;}};
 }
