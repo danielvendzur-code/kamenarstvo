@@ -4,6 +4,7 @@ import {garden,parkSky} from './prostredie.js';
 import {Reflector} from '../vendor/Reflector.js';
 import {OrbitControls} from '../vendor/OrbitControls.js';
 import {vytvorZulu,jemnyLesk} from './kamen.js';
+import {dotiahni} from './dotiahni.js';
 import {personalizuj,odstran} from './pismo.js';
 import {pomnik} from './tvary.js';
 
@@ -344,16 +345,22 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     step(start);
   }
   let frame=0,settleTimer;
-  const fullDpr=renderer.getPixelRatio();
-  // A resting view of a firm's own grave on a phone uses the display's true pixels (up to three per CSS pixel),
-  // so arrises and lettering are as sharp as the glass allows; turning keeps the lighter, fluid resolution.
-  const restDpr=()=>photo&&mobile?Math.max(fullDpr,Math.min(devicePixelRatio,3,Math.sqrt(1.4e6/Math.max(1,host.clientWidth*host.clientHeight)))):fullDpr;
-  // A device with power to spare draws more points than the glass has, moving or not: calm grain, clean arrises and
-  // lettering that stays readable on the move. Nobody goes below the usual ratio but a truly slow, fine-grained screen.
-  const richDpr=()=>Math.max(restDpr(),Math.min(2,fullDpr*1.5,Math.sqrt(4.5e6/Math.max(1,host.clientWidth*host.clientHeight))));
-  const turnDpr=()=>photo&&level===0?richDpr():level<3?fullDpr:Math.min(fullDpr,1.5);
-  const stillDpr=()=>photo&&level===0?richDpr():restDpr();
-  function pixels(ratio){if(Math.abs(renderer.getPixelRatio()-ratio)>.01)renderer.setPixelRatio(ratio);}
+  // The canvas holds the display's own points and keeps them, moving or not (a phone up to three per CSS pixel).
+  const own=!!initialModel.diely;
+  const fullDpr=own&&mobile?Math.max(renderer.getPixelRatio(),Math.min(devicePixelRatio,3,Math.sqrt(1.4e6/Math.max(1,host.clientWidth*host.clientHeight)))):renderer.getPixelRatio();
+  renderer.setPixelRatio(fullDpr);
+  // The scene itself is drawn finer than the glass and brought down with a filter, so no stair or crumb of a pixel is
+  // left on arrises and lettering. A weaker device draws fewer points; a coarse screen never fewer than it shows.
+  const share=()=>{
+    const points=Math.max(1,host.clientWidth*host.clientHeight)*fullDpr*fullDpr;
+    const wanted=mobile?[1.15,.85,.72,.6][level]:fullDpr<1.6?[2,1.25,1.1,1][level]:[1.4,1.1,1,.8][level];
+    return Math.min(wanted,Math.max(mobile?.6:1,Math.sqrt((level?4.2e6:6.5e6)/points)));
+  };
+  function pixels(){
+    if(finish)return finish.finer(share());
+    const ratio=level<3?fullDpr:Math.min(fullDpr,1.5);
+    if(Math.abs(renderer.getPixelRatio()-ratio)>.01)renderer.setPixelRatio(ratio);
+  }
   // The time of a real frame, read back from the graphics card once the scene is ready. Loading makes it look slower
   // than it is, so it may only find power to spare or shorten the photograph; the rest is learned from real turning.
   function measure(){
@@ -363,30 +370,30 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
       const from=performance.now();draw();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel);
       if(i)best=Math.min(best,performance.now()-from);
     }
-    level=best<5?0:best<30?1:2;pixels(stillDpr());
+    level=best<5?0:best<30?1:2;pixels();
   }
   let slowFrames=0;
-  let orbiting=false,turning=false,asked=0,movingDpr=fullDpr;
+  let orbiting=false,turning=false,asked=0;
   function motionDetail(low){fastMotion=low;}
   function motion(){
     if(!fastMotion)motionDetail(true);
     // One sharpness for the whole turn; what was learned meanwhile counts from the next one.
-    if(!turning)movingDpr=turnDpr();
+    if(!turning)pixels();
     turning=true;
     clearTimeout(settleTimer);
     settleTimer=setTimeout(()=>{motionDetail(false);invalidate();},180);
   }
   // A firm's own measured grave is worked up into a photograph once the view rests (see fotografia.js).
-  const photo=initialModel.diely?fotografia({renderer,scene,camera,sun,mobile,
+  const finish=initialModel.diely?dotiahni({renderer,scene,camera,samples:mobile?8:12}):null;
+  const photo=initialModel.diely?fotografia({renderer,scene,camera,sun,mobile,live:finish.render,
     reuse:on=>monument.traverse(mesh=>{if(mesh.getRenderTarget)mesh.userData.reuse=on;}),forced:new URLSearchParams(location.search).has('foto')}):null;
   let restTimer;
   function rest(){
     photo?.stop();clearTimeout(restTimer);
     restTimer=setTimeout(()=>{
       if(!active||orbiting)return;
-      // Whatever the turning cost, a view at rest gets its full sharpness back.
+      // The view rests: the photograph takes over.
       turning=false;motionDetail(false);
-      if(Math.abs(renderer.getPixelRatio()-stillDpr())>.01){pixels(stillDpr());draw();}
       photo?.start(level);
     },320);
   }
@@ -405,7 +412,7 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
   }
   function draw(){
     clearSight();
-    renderer.render(scene,camera);
+    if(finish)finish.render();else renderer.render(scene,camera);
   }
   function invalidate(){
     rest();
@@ -420,7 +427,6 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
       }
       // While damping carries the camera on, keep drawing: update() reports a move through 'change' below.
       if(controls.enableDamping)controls.update();
-      if(turning)pixels(movingDpr);
       draw();
     });
   }
@@ -461,7 +467,11 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     }
     previousAspect=aspect;camera.aspect=aspect;
     camera.updateProjectionMatrix();
-    renderer.setSize(host.clientWidth,host.clientHeight,false);invalidate();
+    // Whole points of the display, shown one to one: a canvas stretched by a fraction of a pixel looks grainy.
+    const box=host.getBoundingClientRect(),ratio=renderer.getPixelRatio(),wide=Math.round(host.clientWidth*ratio),high=Math.round(host.clientHeight*ratio);
+    renderer.setSize((wide+.01)/ratio,(high+.01)/ratio,false);
+    if(own&&Math.abs(ratio-devicePixelRatio)<.001&&Math.abs(box.width-host.clientWidth)<1)Object.assign(renderer.domElement.style,{width:wide/ratio+'px',height:high/ratio+'px'});
+    invalidate();
     if(model.diely&&preset)view(preset,0);
   }
   const studioEnv=scene.environment, studioFog=scene.fog;

@@ -1,4 +1,5 @@
 import * as T from '../vendor/three.module.min.js';
+import {grade} from './dotiahni.js';
 
 // The photograph of a resting view. While the view moves the scene is drawn once per frame as always; when it stops,
 // many slightly shifted pictures are averaged (clean edges, readable grain, soft sun) and the open sky seen by every
@@ -7,7 +8,7 @@ const quadShader={
   vertexShader:'varying vec2 at;void main(){at=uv;gl_Position=vec4(position.xy,1.,1.);}',
   depthTest:false,depthWrite:false,toneMapped:false,fog:false
 };
-export function fotografia({renderer,scene,camera,sun,mobile,forced=false,occlusion=1,reuse=()=>{}}){
+export function fotografia({renderer,scene,camera,sun,mobile,forced=false,occlusion=1,reuse=()=>{},live=null}){
   let pictures=mobile?10:16,skies=mobile?20:36;
   const eye=new T.OrthographicCamera(-1,1,1,-1,0,1),quad=new T.Mesh(new T.PlaneGeometry(2,2)),stage=new T.Scene();
   quad.frustumCulled=false;stage.add(quad);
@@ -16,7 +17,7 @@ export function fotografia({renderer,scene,camera,sun,mobile,forced=false,occlus
     blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneFactor,blendEquation:T.AddEquation,transparent:true});
   const show=new T.ShaderMaterial({...quadShader,
     uniforms:{before:{value:null},light:{value:null},sky:{value:null},t:{value:0},depth:{value:occlusion},texel:{value:new T.Vector2()}},
-    fragmentShader:`varying vec2 at;uniform sampler2D before,light,sky;uniform float t,depth;uniform vec2 texel;
+    fragmentShader:`${grade}varying vec2 at;uniform sampler2D before,light,sky;uniform float t,depth;uniform vec2 texel;
       vec3 open(vec3 c){return pow(c,vec3(2.2));}
       void main(){
         vec3 c=texture2D(light,at).rgb;
@@ -26,7 +27,7 @@ export function fotografia({renderer,scene,camera,sun,mobile,forced=false,occlus
         c=clamp(c+(c-around)*.35,0.,1.);
         vec2 s=texture2D(sky,at).rg;
         float seen=clamp(s.r/max(s.g,.001),0.,1.);
-        c=pow(open(c)*mix(1.,smoothstep(-.12,.92,seen),depth),vec3(1./2.2));
+        c=grade(pow(open(c)*mix(1.,smoothstep(-.12,.92,seen),depth),vec3(1./2.2)));
         gl_FragColor=vec4(mix(texture2D(before,at).rgb,c,t),1.);
       }`});
   // How much of one direction of the sky reaches the surface: red with the grave in the way, green without it.
@@ -126,7 +127,8 @@ export function fotografia({renderer,scene,camera,sun,mobile,forced=false,occlus
       if(!forced&&i>1&&i!==pictures+1&&(gap>900||gap>300&&++slow>3)){off=true;return;}
       if(i<pictures){
         picture(i,shot);add.uniforms.picture.value=shot.texture;
-        if(!i){add.uniforms.share.value=1;paint(add,before,true);}
+        if(!i&&live)live(before);
+        else if(!i){add.uniforms.share.value=1;paint(add,before,true);}
         add.uniforms.share.value=1/pictures;paint(add,light,i===0);
       }else if(i<pictures+skies){
         const k=i-pictures;direction(k);add.uniforms.picture.value=shot.texture;add.uniforms.share.value=1/skies;paint(add,sky,k===0);
