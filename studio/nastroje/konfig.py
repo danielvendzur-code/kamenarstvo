@@ -113,6 +113,7 @@ for k in KAMENE:
 def obr(p):
     f=f'{S}/{Q}/nahl/'+p
     return 'data:image/webp;base64,'+base64.b64encode(open(f,'rb').read()).decode() if os.path.exists(f) else None
+TYPY=FI.get('typy',['jednohrob','dvojhrob','urnovy'])
 REZ={'Cinzel':'cinzel','Manrope':'manrope','Playfair':'playfair','GreatVibes':'great-vibes','Fondamento':'fondamento','Montserrat':'montserrat'}
 def stav():
     prof={};diely={}
@@ -123,7 +124,7 @@ def stav():
         prof[m['id']]=dict(id=m['id'],nazov=m['nazov'],obrys=o,rozmery=dict(vyskaStely=round(h/1.05,4),hrubkaStely=D['stela']['hrubka']),zostava=dict(kamenStely=m['stela'],**({'tmavyPodstavec':True} if m.get('podstavecStely') else {})) if m.get('stela') else {})
     prvy=MODELY[0]['id'];ids=[m['id'] for m in MODELY]
     P=prof.pop(prvy);uk=dict(dizajn='plus',kolekcia=['atelierovy']+ids[1:],velkaGaleria=True,siete='modely.json',
-        profil=P,rozmery={},zostava=P['zostava'],dalsieProfily=[prof[i] for i in ids[1:]],dalsieVyhotovenia=['jednohrob','dvojhrob','urnovy'],
+        profil=P,rozmery={},zostava=P['zostava'],dalsieProfily=[prof[i] for i in ids[1:]],dalsieVyhotovenia=TYPY,
         navrh=dict(type=MODELY[0].get('fotoTyp','jednohrob'),shape='atelierovy',stone=MODELY[0]['kamen'],cover='realizacia'),
         lenRealizacia=[('atelierovy' if m['id']==prvy else m['id']) for m in MODELY if m.get('lenRealizacia')],okolie=dict(mierka=2.6,kontrast=.6),cistePismo=3,odrazZeme=2.2,verzalkyTvarov=[('atelierovy' if m['id']==prvy else m['id']) for m in MODELY if m.get('verzalky')],rezyTvarov={('atelierovy' if m['id']==prvy else m['id']):REZ[m.get('font','Cinzel')] for m in MODELY},kameneTvarov={('atelierovy' if m['id']==prvy else m['id']):m['kamen'] for m in MODELY},oznacenia={('atelierovy' if m['id']==prvy else m['id']):m['oznacenie'] for m in MODELY if m.get('oznacenie')},typyTvarov={('atelierovy' if m['id']==prvy else m['id']):m['fotoTyp'] for m in MODELY if m.get('fotoTyp')},pismoTvarov={('atelierovy' if m['id']==prvy else m['id']):m['pismo'] for m in MODELY},materialy={k:v for k,v in mat.items()},
         zdielane=[],menu=FI['menu'],nahladyProfilov={},nahladyTypov={},nahladyRealizacii={})
@@ -133,15 +134,18 @@ def stav():
         if a:uk['nahladyProfilov'][k]=a
         a=obr(m['siet']+'-d.webp')
         if a:uk['nahladyRealizacii'][k]=a
-        t={y:obr(f"{m['siet']}-{y}.webp") for y in('jednohrob','dvojhrob','urnovy')}
+        t={y:obr(f"{m['siet']}-{y}.webp") for y in TYPY}
         if all(t.values()):uk['nahladyTypov'][k]=t
     cfg=dict(firma=dict(FI['firma'],logo=logo()),
       tema=FI['tema'],
-      katalog=dict(zaklad='zaklad',pomniky=['jednohrob','dvojhrob','urnovy'],dosky=[],tvary=['atelierovy']+ids[1:],kamene=KAMENE,
+      katalog=dict(zaklad='zaklad',pomniky=TYPY,dosky=[],tvary=['atelierovy']+ids[1:],kamene=KAMENE,
         pisma=FI.get('pisma',['cinzel','playfair','great-vibes','manrope']),farbyPisma=['zlata','strieborna','biela','cierna','piesokovana'],
         doplnky=['vaza','lampas','fotokeramika','kahance','zardiniera','kamenny-lampas','kriz','ornament-ruza','holubica'],krycieDosky=['cela','delena'],
         vzorNapisu=dict(osoby=[dict(first='Anna',last='Šimková',birth='1932',death='2020'),dict(first='Jozef',last='Šimko',birth='1930',death='2014')],epitaf='S láskou spomíname')),
       ceny=None,dopyt=dict(emailjs=None,gdprUrl='#'),prostredia=dict(povolene=['rano','podvecer','atelier'],predvolene='rano'),ukazka=uk)
+    # firma.json: `ukazka` a `katalog` doplnia alebo prepisu spolocne nastavenia (volby casti, vlastne doplnky…)
+    if FI.get('volby'):uk['volby']=[dict(v,moznosti=[dict(m,**({'obrazok':obr(m['obrazok'])} if m.get('obrazok') else {})) for m in v['moznosti']]) for v in FI['volby']]
+    uk.update(FI.get('ukazka',{}));cfg['katalog'].update(FI.get('katalog',{}))
     return cfg,diely
 if __name__=='__main__':
     c,d=stav();lahke={}

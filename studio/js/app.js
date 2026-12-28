@@ -5,6 +5,7 @@ import {loadStone,holdStone,stoneReady,vzorka} from './kamen.js';
 import {prednacitaj} from './prostredie.js';
 import {readDesign,designLink,resultPanel} from './vysledok.js';
 import {editor} from './editor.js';
+import {moznosti} from './moznosti.js';
 import {scena} from './scena.js';
 import {decalsReady} from './tvary.js';
 import {cistePismo} from './pismo.js';
@@ -211,7 +212,7 @@ async function start(){
   }
   if(ukazka?.materialy)Object.assign(catalog.kamene,ukazka.materialy);
   // `realizacia` is the photographed assembly of the chosen model; the shared covers stay available beside it.
-  let chosenCover=()=>null;
+  let chosenCover=()=>null,settled=diely=>diely;
   const realization=(shape,type)=>hasFirmProfiles(type)?(shape==='atelierovy'?ukazka:variants?.[shape])?.diely?.zaklady?.[type]:null;
   function definition(id,shape='atelierovy'){
     const baseModel=catalog.pomniky[id]??catalog.dosky[id];
@@ -232,7 +233,7 @@ async function start(){
       // The firm's models are built in the stone chosen for the whole grave; a second stone only on request (accent).
       kamenStely:undefined,dvojfarebny:Boolean(assembly?.kamenStely??(assembly?.tmavyPodstavec?ukazka.zostava?.kamenStely:undefined)),
       detailStely:variant?.detailStely,
-      ...(variant?.diely?{diely:variant.diely,dielyKamene:catalog.kamene}:{}),...(measured?.rozmery??{})};
+      ...(variant?.diely?{diely:settled(variant.diely),dielyKamene:catalog.kamene}:{}),...(measured?.rozmery??{})};
   }
   const accented=[ukazka?.zostava,...Object.values(variants??{}).map(v=>v.zostava)];
   const gather=progressive?async stone=>holdStone(stone):loadStone;
@@ -293,6 +294,10 @@ async function start(){
   let stoneId=katalog.kamene.includes(start?.stone)?start.stone:katalog.kamene[0];
   // The accent stone: the second granite of two-stone models and the strip of the two-tone cover.
   let accentId=katalog.kamene.includes(start?.accent)&&catalog.kamene?.[start.accent]?start.accent:null;
+  // What the firm lets the customer change on its own graves: the stone of a part, the lanterns, the cross, the bowl.
+  const choices=moznosti(ukazka?.volby,{saved:restored?.choices,swatch:id=>vzorka(catalog.kamene[id??stoneId]),
+    change:()=>{syncEditor.recommend(recommendedInk());apply();}});
+  settled=choices.resolve;
   const accentShapes=['srdce-dvoch','kniha-podstavec','dvojkamen','kriz-kamenny','ramova'];
   function shapeHeading(){
     const isCover=el('profile-field').hidden;
@@ -369,7 +374,7 @@ async function start(){
     el('edge').parentElement.hidden=m.zrazenie==null||Boolean(ukazka?.siete&&cover.value==='realizacia');
     el('edge').textContent=Math.round((m.zrazenie??0)*1000)+' '+t.unitEdge;
     for(const b of el('samples').children)b.setAttribute('aria-pressed',String(b.value===stoneId));
-    el('accent-field').hidden=!usesAccent();
+    el('accent-field').hidden=!usesAccent();choices.sync();
     for(const b of el('accent').children)b.setAttribute('aria-pressed',String(b.value===(accentId??'')));
   }
   function usesAccent(){
@@ -404,8 +409,8 @@ async function start(){
   await Promise.all(neighbourStones.map(gather));
   // The granites seen on the grave as it is chosen now; the model never appears before they are here.
   function worn(){
-    const own=profile.value==='atelierovy'?ukazka:variants?.[profile.value],model=modelFor();
-    const parts=[own?.diely?.stela,cover.value==='realizacia'?own?.diely?.zaklady?.[product.value]:null].flatMap(p=>p?.diely??[]).map(d=>catalog.kamene[d.kamen]);
+    const own=settled((profile.value==='atelierovy'?ukazka:variants?.[profile.value])?.diely),model=modelFor();
+    const parts=[own?.stela,cover.value==='realizacia'?own?.zaklady?.[product.value]:null].flatMap(p=>p?.diely??[]).map(d=>catalog.kamene[d.kamen]);
     return [...new Set([catalog.kamene[stoneId],model.kamenStely,usesAccent()?companion():null,...parts].filter(Boolean))];
   }
   if(progressive&&!later.has(profile.value))await Promise.all(worn().map(loadStone));
@@ -569,6 +574,7 @@ async function start(){
     target.focus({preventScroll:true});
   },state=>{
     // Measured graves name every further granite that shows on them, such as a pale slab under a dark stele.
+    if(choices.active)return choices.words('kamen').join(' · ');
     if(ukazka?.siete&&(!state.cover||state.cover==='realizacia')){
       const parts=(state.shape==='atelierovy'?ukazka:variants?.[state.shape])?.diely;
       const names=[...new Set([...(parts?.stela?.diely??[]),...(parts?.zaklady?.[state.type]?.diely??[])]
@@ -581,12 +587,12 @@ async function start(){
     if(own){const stele=chosen||steleStone();if(!stele)return null;const name=stele.nazov;return name===catalog.kamene[state.stone].nazov?null:t.face+' '+name;}
     if(chosen&&(['dvojfarebna','oblukova-dvojfarebna'].includes(state.cover)||accentShapes.includes(state.shape)))return t.accent+' '+chosen.nazov;
     return null;
-  },()=>onlyRealization());
+  },()=>onlyRealization(),()=>choices.words('doplnky'));
   function state(){
     const inscription=syncEditor.state();
     if(product.value!=='dvojhrob')inscription.people=inscription.people.slice(0,1);
     return {v:1,type:product.value,shape:profile.value,cover:katalog.dosky?.includes(product.value)?null:cover.value,
-      stone:stoneId,accent:accentId,environment:environmentId,...inscription};
+      stone:stoneId,accent:accentId,environment:environmentId,choices:choices.state(),...inscription};
   }
   let saveTimer,address;
   function persist(){
@@ -794,6 +800,8 @@ async function start(){
     }
   }
   let vstep=0;
+  // A firm that offers one kind of grave has nothing to ask in that step.
+  const typeStep=vsteps.findIndex(item=>item.p===0),oneType=plus&&types.length===1&&typeStep>0;
   const tabs=(plus?labels:t.editTabs).map((label,i)=>{
     const button=document.createElement('button');button.type='button';
     button.textContent=label;
@@ -828,12 +836,13 @@ async function start(){
   // The cover step comes and goes with the chosen model and type.
   function countSteps(){
     if(!plus)return;
-    tabs[2].hidden=noCover();
+    tabs[2].hidden=noCover();if(oneType)tabs[typeStep].hidden=true;
     const skipped=onlyRealization();
-    stepKicker.textContent=vstep===6?t.design:t.stepOf.replace('{n}',vstep+(skipped&&vstep>2?0:1)).replace('6',skipped?'5':'6');
+    stepKicker.textContent=vstep===6?t.design:t.stepOf.replace('{n}',vstep+(skipped&&vstep>2?0:1)-(oneType&&vstep>typeStep?1:0)).replace('6',6-(skipped?1:0)-(oneType?1:0));
   }
   function goV(v,move=true,direction=1){
-    if(v===2&&noCover())v+=direction;
+    if(v===(direction>0?typeStep:2)&&(direction>0?oneType:noCover()))v+=direction;
+    if(v===(direction>0?2:typeStep)&&(direction>0?noCover():oneType))v+=direction;
     v=Math.max(0,Math.min(6,v));vstep=v;
     const {p,part}=vsteps[v];
     if(largeGallery){
@@ -855,7 +864,7 @@ async function start(){
     });
     el('step-track').style.setProperty('--step',v);
     countSteps();
-    const following=v===1&&noCover()?3:v+1;
+    let following=v+1;if(oneType&&following===typeStep)following++;if(following===2&&noCover())following++;
     nextHint.textContent=v<5?t.nextStep.replace('{krok}',labels[following]):v===5?t.nextStep.replace('{krok}',t.review):'';
     nextLabel.textContent=v===5?t.finish:t.next;
     requestAnimationFrame(fitCards);
