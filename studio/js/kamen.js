@@ -60,7 +60,12 @@ export function vytvorZulu(stone,{satin=false,mirror=null,strength=1,pieces=fals
       uniform sampler2D slab,grit; uniform float stoneLift,stoneContrast,stoneSat; uniform vec3 stoneMid;
       vec4 projectSlab(sampler2D tex,vec3 weights){
         mat2 turn=mat2(slabAxis.x,-slabAxis.y,slabAxis.y,slabAxis.x);
-        return texture2D(tex,turn*cutPos.zy)*weights.x+texture2D(tex,turn*cutPos.xz)*weights.y+texture2D(tex,turn*cutPos.xy)*weights.z;
+        ${soft?`// A flat face shows one cut of the stone: the other two are read only where an arris turns from one to the next.
+        vec2 a=turn*cutPos.zy,b=turn*cutPos.xz,c=turn*cutPos.xy,ax=dFdx(a),ay=dFdy(a),bx=dFdx(b),by=dFdy(b),cx=dFdx(c),cy=dFdy(c);vec4 sum=vec4(0.);
+        if(weights.x>.004)sum+=textureGrad(tex,a,ax,ay)*weights.x;
+        if(weights.y>.004)sum+=textureGrad(tex,b,bx,by)*weights.y;
+        if(weights.z>.004)sum+=textureGrad(tex,c,cx,cy)*weights.z;
+        return sum/dot(step(vec3(.004),weights)*weights,vec3(1.));`:'return texture2D(tex,turn*cutPos.zy)*weights.x+texture2D(tex,turn*cutPos.xz)*weights.y+texture2D(tex,turn*cutPos.xy)*weights.z;'}
       }
     `+shader.fragmentShader.replace('#include <color_fragment>',`
       #include <color_fragment>
@@ -112,12 +117,10 @@ export function vytvorZulu(stone,{satin=false,mirror=null,strength=1,pieces=fals
         `vec4 envMapColor = ${soft?`softMirror(mirrorUV.xy/mirrorUV.w)`:gloss?'min(texture2DProj(reflectedScene,mirrorUV),vec4(1.1))':'texture2DProj(reflectedScene,mirrorUV)'}*mirrorStrength;`);
       shader.fragmentShader='uniform sampler2D reflectedScene; uniform float mirrorStrength; varying vec4 mirrorUV;\n'+(soft?`
         vec4 softMirror(vec2 at){
-          vec4 sum=textureLod(reflectedScene,at,2.5)*.2;
-          for(int i=0;i<8;i++){
-            float turn=float(i)*2.3999632,far=.0045+.0014*float(i);
-            sum+=textureLod(reflectedScene,at+vec2(cos(turn),sin(turn))*far,2.5)*.1;
-          }
-          return min(sum,vec4(1.));
+          vec4 sum=textureLod(reflectedScene,at,3.)*.2;
+          sum+=textureLod(reflectedScene,at+vec2(.0088,.0034),3.)*.2;sum+=textureLod(reflectedScene,at-vec2(.0088,.0034),3.)*.2;
+          sum+=textureLod(reflectedScene,at+vec2(-.0034,.0088),3.)*.2;sum+=textureLod(reflectedScene,at-vec2(-.0034,.0088),3.)*.2;
+          return min(sum,vec4(.62));
         }
 `:'')+
         shader.fragmentShader.replace('#include <envmap_physical_pars_fragment>',ibl);
