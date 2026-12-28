@@ -913,3 +913,41 @@ html.own-models.plus.collection:not(.logo-dark) #loader .load-kicker{color:var(-
   .volba button{flex:none}
   .volba button.s-obrazkom{flex:none;width:92px}
 }
+
+/* ---------- A firm's finished configurator (`hotove`): its customers, not the firm, are the visitors ---------- */
+/* Loading: the mark on a small polished plate, one pass of light over it and a thin line that fills. */
+html.for-visitors.plus.collection #loader{background:radial-gradient(ellipse 90% 80% at 50% 42%,var(--d-card,#fff) 0,var(--pozadie) 60%,color-mix(in srgb,var(--pozadie) 90%,var(--text)) 130%)}
+html.for-visitors #loader .intro-firm{gap:22px}
+html.for-visitors #loader #load-logo{box-sizing:content-box;height:clamp(46px,8vw,64px);max-width:min(300px,62vw);padding:26px 34px;border-radius:16px;background:linear-gradient(150deg,color-mix(in srgb,var(--hlavicka) 84%,#fff),var(--hlavicka) 46%);
+  box-shadow:inset 0 1px 0 rgb(255 255 255 / .22),0 2px 4px rgb(40 26 8 / .16),0 22px 48px -14px rgb(40 26 8 / .42)}
+html.for-visitors.plus.collection #loader.ready .intro-firm{animation:visitor-in .7s cubic-bezier(.2,.65,.25,1) both}
+html.for-visitors #loader .firm-rule{height:3px;border-radius:3px;width:min(220px,56vw);background:var(--d-accent);transform-origin:left}
+html.for-visitors #loader #private-intro{font:500 14px/1.4 var(--d-text);letter-spacing:.02em}
+html.for-visitors.plus.collection #loader.ready #private-intro{animation:fade-in .5s .25s ease both}
+@keyframes visitor-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* The mark under the step names glides; the names themselves only change their colour. */
+html.for-visitors.plus #step-track{position:relative}
+html.for-visitors.plus #step-track button{transition:color .25s ease}
+html.for-visitors.plus #step-track button[aria-current]{border-bottom-color:transparent}
+#step-mark{position:absolute;left:0;bottom:-1px;width:100px;height:3px;border-radius:3px;background:var(--d-accent);transform-origin:left;transition:transform .42s cubic-bezier(.3,.75,.25,1),opacity .2s;pointer-events:none}
+@media(max-width:760px){#step-mark{display:none}}
+html.for-visitors [data-step]{animation:none}
+.volba.prichod{animation:visitor-in .36s cubic-bezier(.22,.7,.25,1)}
+html.for-visitors .volba button{background:var(--d-card,#fff);transition:transform .16s ease,box-shadow .2s ease,border-color .2s ease,background-color .2s ease}
+html.for-visitors .volba button[aria-pressed=true]{background:color-mix(in srgb,var(--d-accent) 9%,var(--d-card,#fff));box-shadow:inset 0 0 0 1px var(--d-accent),0 4px 12px rgb(60 40 10 / .10)}
+html.for-visitors .volba button:active,html.for-visitors .step-actions button:active{transform:scale(.97)}
+@media(hover:hover){html.for-visitors .volba button:not([aria-pressed=true]):hover{border-color:color-mix(in srgb,var(--d-accent) 55%,transparent);transform:translateY(-1px)}}
+/* The choices take a little less room, so a step needs less scrolling. */
+html.for-visitors .volba{margin-top:15px;padding-top:13px}
+html.for-visitors .volba h3{margin-bottom:8px}
+html.for-visitors .volba button.s-obrazkom{flex:1 1 76px;max-width:96px;padding:4px 4px 7px;gap:5px;font-size:12.5px;line-height:16px}
+.volba .ziadna{display:block;width:100%;aspect-ratio:1;border-radius:calc(var(--d-r,8px) * .7);background:linear-gradient(to top right,transparent calc(50% - 1px),var(--d-line,rgba(0,0,0,.2)) calc(50% - 1px),var(--d-line,rgba(0,0,0,.2)) calc(50% + 1px),transparent calc(50% + 1px)),color-mix(in srgb,var(--ink) 4%,transparent)}
+@media(max-width:760px){html.for-visitors .volba{margin-top:11px;padding-top:10px}html.for-visitors .volba button.s-obrazkom{flex:none;width:80px}}
+@media(prefers-reduced-motion:reduce){#step-mark,html.for-visitors .volba button{transition:none}.volba.prichod{animation:none}}
+/* On a computer the controls over the scene are light too. */
+@media(min-width:761px){
+  html.for-visitors.plus:root:not(.dark-paper) .viewer :is(.camera .tools,.camera .zoom,#environments){background:rgb(255 253 249 / .93);border-color:rgb(60 40 10 / .14);box-shadow:0 6px 20px -8px rgb(30 20 5 / .38)}
+  html.for-visitors.plus:root:not(.dark-paper) .viewer :is(.camera,#environments) button{color:var(--ink)!important}
+  html.for-visitors.plus:root:not(.dark-paper) .viewer :is(.camera .tools,#environments) button[aria-pressed=true]{color:var(--d-accent-ink)!important;background:color-mix(in srgb,var(--d-accent) 12%,#fff)!important}
+}

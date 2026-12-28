@@ -8,7 +8,8 @@ export function loadStone(stone,when){
   const entry=slab(stone),id=stone.textura;
   entry.pending??=Promise.all(['','-drsnost'].map(async (suffix,i)=>{
     const texture=suffix?(stone.drsnostTextura??id):id;
-    const image=await loader.loadAsync(new URL(texture+suffix+'.webp',root).href);
+    // `relief`: a carved field brings its own two pictures, its tone and the direction every point of it faces.
+    const image=await loader.loadAsync(stone.relief?stone.relief[i?'smer':'farba']:new URL(texture+suffix+'.webp',root).href);
     if(when?.still){await image.decode?.().catch(()=>{});while(!entry.wanted&&!when.still())await when.quiet();}
     // The plain tone gives way to the granite in the same texture, so whatever already wears it needs no change.
     entry.pair[i].dispose();entry.pair[i].image=image;entry.pair[i].needsUpdate=true;
@@ -19,11 +20,11 @@ export function loadStone(stone,when){
 }
 // Until its picture arrives, a granite is its own plain tone; `holdStone` lets a model be built with it at once.
 function slab(stone){
-  if(!maps.has(stone.textura))maps.set(stone.textura,{done:false,pending:null,pair:[stone.farba??'#808080','#808080'].map((tone,i)=>{
+  if(!maps.has(stone.textura))maps.set(stone.textura,{done:false,pending:null,pair:[stone.farba??'#808080',stone.relief?'#8080ff':'#808080'].map((tone,i)=>{
     const dot=document.createElement('canvas');dot.width=dot.height=1;
     const ctx=dot.getContext('2d');ctx.fillStyle=tone;ctx.fillRect(0,0,1,1);
     const map=new T.Texture(dot);
-    map.wrapS=map.wrapT=T.RepeatWrapping;map.anisotropy=8;map.minFilter=T.LinearMipmapLinearFilter;
+    map.wrapS=map.wrapT=stone.relief?T.ClampToEdgeWrapping:T.RepeatWrapping;map.anisotropy=8;map.minFilter=T.LinearMipmapLinearFilter;
     if(!i)map.colorSpace=T.SRGBColorSpace;
     map.needsUpdate=true;return map;
   })});
