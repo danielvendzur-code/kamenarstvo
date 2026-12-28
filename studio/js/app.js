@@ -973,6 +973,8 @@ async function start(){
       // A phone keeps them downloaded only: eight granites at once would fill its graphics memory.
       if(!matchMedia('(pointer:coarse)').matches){while(!viewer.still())await viewer.quiet();viewer.prepare(stone);}
     }
+    while(!viewer.still())await viewer.quiet();
+    viewer.weigh();
   })();
   mark(restored?'front':'angle');
 }
