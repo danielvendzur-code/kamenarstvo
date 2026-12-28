@@ -64,7 +64,21 @@ function engraving(mesh,lines,font,finish,anisotropy,resolution,field=mesh.userD
       const [a,b]=own?fitColumn(own,mid-half,mid+half,left+w*(center-span/2),left+w*(center+span/2)):[0,w*span];
       if(Math.max(0,b-a)*mask.width/w*.82/ctx.measureText(words).width<.62){
         const cut=[...words.matchAll(/ /g)].map(m=>m.index).sort((p,q)=>Math.abs(p-words.length/2)-Math.abs(q-words.length/2))[0];
-        return [[words.slice(0,cut),.79,size,center,span],[words.slice(cut+1),.876,size,center,span]];
+        const parts=[words.slice(0,cut),words.slice(cut+1)];
+        let second=.876;
+        if(bright&&own){
+          // On a field that narrows downwards the second line moves closer to the first, where both can be larger.
+          const fits=(text,y)=>{
+            const m=(1-top-y*band)*h,[p,q]=fitColumn(own,m-half,m+half,left+w*(center-span/2),left+w*(center+span/2));
+            return Math.min(1,Math.max(0,q-p)*mask.width/w*.82/ctx.measureText(text).width);
+          };
+          let best=Math.min(fits(parts[0],.79),fits(parts[1],second));
+          for(const y of [.87,.862,.854,.846,.838]){
+            const scale=Math.min(fits(parts[0],.79),fits(parts[1],y),(y-.79)/(size*1.14));
+            if(scale>best*1.04){best=scale;second=y;}
+          }
+        }
+        return [[parts[0],.79,size,center,span],[parts[1],second,size,center,span]];
       }
     }
     // A name so long that it would shrink below half its height breaks once, at the space or hyphen nearest its middle.
