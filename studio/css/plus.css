@@ -959,3 +959,5 @@ html.for-visitors .volba button.s-obrazkom{flex:1 1 76px;max-width:96px;padding:
 #cover-field .volba .volba-moznosti{flex-wrap:wrap;overflow:visible;margin:0;padding:2px 0 6px;gap:12px}
 #cover-field .volba button.s-obrazkom,html.for-visitors #cover-field .volba button.s-obrazkom{flex:1 1 140px;width:auto;max-width:none;padding:6px 6px 10px;font-size:14px;line-height:20px}
 #cover-field .volba button.s-obrazkom img{aspect-ratio:54/37}
+/* The chosen view on the dark glass is marked in the colour of its lettering: a dark accent would not be seen there. */
+@media(min-width:761px){html.own-models.plus:root .viewer .camera .tools button[aria-pressed=true]{box-shadow:inset 0 -2px 0 currentColor!important}}

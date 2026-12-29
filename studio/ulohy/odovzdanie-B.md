@@ -14,7 +14,7 @@ Súkromná časť (fotky, siete, kľúče, kontakty, texty mailov) v repozitári
 | ga | galanta | 8 | hotové, skontrolované |
 | za | zatkulak | 8 | hotové, skontrolované |
 | ks | kso | 6 | hotové, skontrolované |
-| vm | vmstone | 6 | ROZPRACOVANÉ, otvára sa bez chýb |
+| vm | vmstone | 6 | hotové, skontrolované |
 | ns | nosal | 6 | hotové, skontrolované |
 
 „Skontrolované“ = porovnanie s fotkou, všetky modely na mobile 390, všetky kroky po návrh, celá obrazovka, bez chýb v konzole.
@@ -22,11 +22,11 @@ Neskúšané na skutočnom telefóne ani v Safari. Obrysy sa po prevzatí znova 
 
 ## Čo treba dokončiť
 1. **ns nosal**: hotové 29. 12.
-2. **vm vmstone**: Plameň je naživo modrofialový (znížiť `sytost`), menu má „Galéria“, web má „Referencie“. Overiť holubice, žiaru,
-   korpus a bielu čiaru v škáre dosky. Prekresliť náhľady Plameňa.
-3. Pri oboch prejsť všetky kroky a dvojhrob/urnový hrob, `regres.cjs` musí dať rozdiel 0.
-4. Prílohy k mailom (obrázok ukážky) pre 9 firiem. Texty mailov sú v ZIP `odoslanie/emaily-dalsie.md`.
-5. Nasadenie, DNS a maily: iba so súhlasom majiteľa. Hostitelia 9 firiem ešte v DNS neboli.
+2. **vm vmstone**: hotové 29. 12. (kameň a náhľady Plameňa, menu „Referencie“, detaily, dvojhrob a urnový hrob).
+3. Všetkých 9 firiem prešlo 29. 12. celou cestou po návrh na počítači aj na šírke 390, bez chýb a bez vodorovného posunu.
+   Vzor sa líši iba odtieňom tlačidla pod myšou. Doladené farby: ks Srdce, rd Rozštiepený kríž.
+4. Prílohy a texty mailov dostal majiteľ súkromne.
+5. Nasadenie, DNS a maily: iba so súhlasom majiteľa. Domény a DNS 9 firiem fungujú; nahodiť treba novšie súbory z tejto vetvy.
 
 ## Známe drobnosti
 - za Stely s krížom: na jednohrobe a urnovom hrobe je na ľavej stele doplnená zlatá ruža, na fotke nie je. Rozhodne majiteľ.
