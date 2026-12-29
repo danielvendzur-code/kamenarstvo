@@ -30,7 +30,7 @@ export function designLink(state){
   return url.href;
 }
 
-export function resultPanel(t,settings,catalog,edit,tabletStone,coverFixed,fittings=()=>[]){
+export function resultPanel(t,settings,catalog,edit,tabletStone,coverFixed,fittings=()=>[],ownCover=null){
   const summary=byId('summary'),link=byId('design-link'),form=byId('inquiry');
   const confirmation=byId('confirmation'),copy=byId('copy'),policy=byId('policy');
   // Labels may sit in a span next to other content.
@@ -69,7 +69,7 @@ export function resultPanel(t,settings,catalog,edit,tabletStone,coverFixed,fitti
     const tablet=tabletStone(state);
     const materials=tablet ? stone+' · '+tablet : stone;
     const rows=[[t.product,t[state.type]],[t.profile,t[state.shape]]];
-    if(state.cover)rows.push([t.cover,t[state.cover]]);
+    if(state.cover)rows.push([t.cover,ownCover?.()??t[state.cover]]);
     rows.push([t.stone,materials],[t.font,t[state.font]],[t.letterFinish,t[state.finish]]);
     for(const p of people){
       const name=[p.first,p.last].filter(Boolean).join(' ');
@@ -87,7 +87,7 @@ export function resultPanel(t,settings,catalog,edit,tabletStone,coverFixed,fitti
     const names=people.map(p=>[p.first,p.last,[p.birth,p.death].filter(Boolean).join(' – ')].filter(Boolean).join(' ')).filter(Boolean);
     const inscription=[...names,state.epitaph].filter(Boolean).join(' · ')||(settings?.vzorNapisu&&own?t.sampleInscription:t.emptyInscription);
     const groups=[[t.product,t[state.type]+(size?' · '+size:''),0],[t.profile,t[state.shape],1,'profile']];
-    if(state.cover)groups.push([t.cover,t[state.cover],1,coverFixed?.()?'fixed':'cover']);
+    if(state.cover)groups.push([t.cover,ownCover?.()??t[state.cover],1,coverFixed?.()?'fixed':'cover']);
     groups.push([t.stone,materials,2],[t.person,inscription,3],[t.accessories,[...fittings(),...state.extras.map(id=>t[id])].join(', ')||t.none,4]);
     summary.replaceChildren(...groups.map(([key,value,index,part])=>{
       const row=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd'),button=document.createElement('button');

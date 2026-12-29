@@ -1,5 +1,5 @@
 // Choices a firm offers on its own graves: which granite a part is cut from, which lantern stands beside the stele, which cross is on it.
-// `ukazka.volby`: [{id,nazov,krok:'kamen'|'doplnky',vychodzia,ked?,moznosti:[{id,nazov,kamen?,farba?,obrazok?}]}].
+// `ukazka.volby`: [{id,nazov,krok:'doska'|'kamen'|'doplnky',vychodzia,ked?,moznosti:[{id,nazov,kamen?,farba?,obrazok?}]}].
 // A part of the measured grave names its choice instead of a stone (`kamen:'@obklady'`) and says when it is there (`ked:{misa:['okruhla']}`).
 // An option without `kamen` gives the part the stone chosen for the whole grave.
 export function moznosti(list=[],{saved,swatch,heading,change}){
@@ -38,8 +38,8 @@ export function moznosti(list=[],{saved,swatch,heading,change}){
     }
     box.append(title,row);box.onanimationend=()=>box.classList.remove('prichod');
     // The first group of each step stands apart from what the step already holds.
-    const panel=document.querySelector(`[data-step="${v.krok==='kamen'?2:4}"]`);
-    if(v.krok==='kamen')panel.append(box);else panel.insertBefore(box,panel.querySelector('#extra-panel'));
+    const panel=v.krok==='doska'?document.getElementById('cover-field'):document.querySelector(`[data-step="${v.krok==='kamen'?2:4}"]`);
+    if(v.krok!=='doplnky')panel.append(box);else panel.insertBefore(box,panel.querySelector('#extra-panel'));
     return {v,box,row};
   });
   let ready=false;
@@ -58,6 +58,7 @@ export function moznosti(list=[],{saved,swatch,heading,change}){
   sync();ready=true;
   return {resolve,sync,active:list.length>0,
     state:()=>list.length?{...chosen}:undefined,
+    names:step=>list.filter(v=>v.krok===step&&offered(v)).map(v=>option(v.id).nazov),
     // Words for the summary: every visible choice of a step.
     words:step=>list.filter(v=>v.krok===step&&offered(v)).map(v=>v.nazov+': '+option(v.id).nazov)};
 }

@@ -211,7 +211,7 @@ html.plus #next-hint{display:block;margin-left:auto;color:var(--d-muted);font:40
 html.plus:root :is(#next,#to-inquiry,#inquiry button[type=submit]){flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:48px;min-width:0;padding:0 28px;margin:0;border:0;border-radius:var(--d-br);
   background:var(--d-fill);color:var(--d-fill-ink);box-shadow:none;font:600 14px/20px var(--d-text);letter-spacing:0;text-transform:none}
 html.plus:root #next::after{content:none}
-@media(hover:hover){html.plus:root :is(#next,#to-inquiry,#inquiry button[type=submit]):not(:disabled):hover{background:color-mix(in srgb,var(--d-fill) 86%,#000)}}
+@media(hover:hover){html.plus:root :is(#next,#to-inquiry,#inquiry button[type=submit]):not(:disabled):hover{filter:brightness(.88)}}
 html.plus:root :is(#copy,#download){min-height:48px;padding:0 12px;white-space:nowrap;border:1px solid var(--ink);border-radius:var(--d-br);background:transparent;box-shadow:none;color:var(--ink);font:600 14px/20px var(--d-text);text-decoration:none;letter-spacing:0;text-transform:none}
 @media(hover:hover){html.plus:root :is(#copy,#download):hover{color:var(--d-accent-ink,var(--d-accent));border-color:var(--d-accent)}}
 
@@ -388,7 +388,7 @@ html.plus #product[data-cols] img{aspect-ratio:2.1!important}
 
 /* "Mám záujem": the header's one call to action, filled like the primary button. */
 html.plus .site-link.interest{border:0;background:var(--d-fill);color:var(--d-fill-ink);font-weight:600;cursor:pointer;min-height:40px}
-@media(hover:hover){html.plus .site-link.interest:hover{background:color-mix(in srgb,var(--d-fill) 86%,#000);color:var(--d-fill-ink)}}
+@media(hover:hover){html.plus .site-link.interest:hover{filter:brightness(.88);color:var(--d-fill-ink)}}
 html.plus .site-link.interest:focus-visible{outline:2px solid var(--d-accent);outline-offset:3px}
 
 /* The summary shows every value in full: materials and profiles must not end in an ellipsis. */
@@ -951,3 +951,9 @@ html.for-visitors .volba button.s-obrazkom{flex:1 1 76px;max-width:96px;padding:
   html.for-visitors.plus:root:not(.dark-paper) .viewer :is(.camera,#environments) button{color:var(--ink)!important}
   html.for-visitors.plus:root:not(.dark-paper) .viewer :is(.camera .tools,#environments) button[aria-pressed=true]{color:var(--d-accent-ink)!important;background:color-mix(in srgb,var(--d-accent) 12%,#fff)!important}
 }
+/* The firm's own covers are the whole step: large cards side by side, no heading that repeats the title. */
+#cover-field>.volba{margin-top:0;padding-top:0;border-top:0}
+#cover-field>.volba h3{display:none}
+#cover-field .volba .volba-moznosti{flex-wrap:wrap;overflow:visible;margin:0;padding:2px 0 6px;gap:12px}
+#cover-field .volba button.s-obrazkom,html.for-visitors #cover-field .volba button.s-obrazkom{flex:1 1 140px;width:auto;max-width:none;padding:6px 6px 10px;font-size:14px;line-height:20px}
+#cover-field .volba button.s-obrazkom img{aspect-ratio:54/37}
