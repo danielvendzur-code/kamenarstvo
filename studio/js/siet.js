@@ -57,7 +57,45 @@ export function solid(pack,crease=32,scale=1){
 
 // `ocel` is polished stainless steel and `cire` its clear glass; `sklo` and `plamen`: the milky pane of a stone lantern and the small flame behind it.
 const metals={cire:{color:0xb4c0c6,metalness:.4,roughness:.07},ocel:{color:0xc9ced2,metalness:.95,roughness:.17},sklo:{color:0x93897a,metalness:0,roughness:.14,emissive:0x3b352b,emissiveIntensity:.4},plamen:{color:0xffc27a,metalness:0,roughness:.6,emissive:0xff9d3c,emissiveIntensity:1.1},zlato:{color:0xc49a4a,metalness:.72,roughness:.34},striebro:{color:0xc4c8ca,metalness:.6,roughness:.36},
-  svetlozlato:{color:0xe6c56c,metalness:.32,roughness:.5},starozlato:{color:0x94713c,metalness:.66,roughness:.42},bronz:{color:0x6d5a37,metalness:.62,roughness:.46},biela:{color:0xf1efe8,metalness:0,roughness:.75},omietka:{color:0xa3a4a3,metalness:0,roughness:1},spara:{color:0x15120f,metalness:0,roughness:1}};
+  svetlozlato:{color:0xe6c56c,metalness:.32,roughness:.5},starozlato:{color:0x94713c,metalness:.66,roughness:.42},bronz:{color:0x6d5a37,metalness:.62,roughness:.46},biela:{color:0xf1efe8,metalness:0,roughness:.75},omietka:{color:0xa3a4a3,metalness:0,roughness:1},spara:{color:0x15120f,metalness:0,roughness:1},
+  // Bought fittings: mirror-polished steel, the same in gold and in black, smoked and clear lantern glass, the black liner of a vase or a bowl, a white candle.
+  chrom:{color:0xe3e5e7,metalness:1,roughness:.10},saten:{color:0xdfe2e5,metalness:.86,roughness:.36},satenzlato:{color:0xecc26c,metalness:.86,roughness:.36},zlatolesk:{color:0xf2c878,metalness:1,roughness:.16},ciernykov:{color:0x17181a,metalness:.55,roughness:.28},
+  dymove:{color:0x5a4b41,metalness:.1,roughness:.05,transparent:true,opacity:.34,depthWrite:false},sklocire:{color:0xdfe7ea,metalness:.1,roughness:.04,transparent:true,opacity:.20,depthWrite:false},
+  plast:{color:0x131415,metalness:0,roughness:.42},sviecka:{color:0xf0ebdf,metalness:0,roughness:.6}};
+
+// Polished steel gathers the whole garden into a few centimetres; taken literally it turns lawn-green. The eye reads metal by light and dark,
+// so its reflections keep the brightness of the surroundings and only a trace of their colour.
+function fitting(recipe){
+  const material=new T.MeshStandardMaterial(recipe);
+  if(recipe.metalness===1){
+    material.customProgramCacheKey=()=>'fitting';
+    material.onBeforeCompile=shader=>{shader.fragmentShader=shader.fragmentShader.replace('#include <lights_fragment_maps>',`#include <lights_fragment_maps>
+      {float seen=dot(radiance,vec3(.2126,.7152,.0722));radiance=mix(vec3(seen),radiance,.12)*mix(.55,1.5,smoothstep(.05,.75,seen));}`);};
+  }
+  return material;
+}
+
+// `rezy` [[x0,x1,y0,y1,n],…]: slabs of one part that were sawn separately. Each takes its own cut of the stone, so its pattern stops at the joint.
+function sawn(geometry,cuts,scale){
+  if(!cuts)return geometry;
+  const p=geometry.attributes.position,cut=new Float32Array(p.count);
+  for(let i=0;i<p.count;i+=3){
+    const x=(p.getX(i)+p.getX(i+1)+p.getX(i+2))/3/scale,y=(p.getY(i)+p.getY(i+1)+p.getY(i+2))/3/scale;
+    cut.fill(cuts.find(([x0,x1,y0,y1])=>x>=x0&&x<=x1&&y>=y0&&y<=y1)?.[4]??0,i,i+3);
+  }
+  geometry.setAttribute('slabCut',new T.BufferAttribute(cut,1));
+  return geometry;
+}
+
+// A carved relief (`relief` on its stone, `ram` [left,bottom,right,top] on the part): the solid gives the depth and the shadow,
+// the two pictures give the tone of the tooled stone and the finest turn of its surface.
+function carved(stone,part,geometry,scale){
+  const [x0,y0,x1,y1]=part.ram,p=geometry.attributes.position,uv=new Float32Array(p.count*2);
+  for(let i=0;i<p.count;i++){uv[i*2]=(p.getX(i)/scale-x0)/(x1-x0);uv[i*2+1]=(p.getY(i)/scale-y0)/(y1-y0);}
+  geometry.setAttribute('uv',new T.BufferAttribute(uv,2));
+  const [map,normalMap]=stone.maps;
+  return new T.MeshStandardMaterial({map,normalMap,normalMapType:T.ObjectSpaceNormalMap,color:stone.odtien??0xffffff,roughness:stone.drsnost??.78,metalness:0,envMapIntensity:.8});
+}
 
 // `tien` [[y,h,s],…] deepens the part where another one rests on it: from height y the light returns over h metres
 // (h below zero: downwards, as under an overhanging cover) and s is the share lost at the contact.
@@ -166,20 +204,28 @@ export function build(parts,{stones,coverFace,scale=1,ground=false}){
     // as a mason would do it. `naSvetlom` names the granite a strip takes then; true darkens a tooled field instead.
     const pale=(stones(part.naTele?'hlavny':'stela',false,0).userData.luma??0)>.45;
     const own=pale&&typeof part.naSvetlom==='string'?part.naSvetlom:part.kamen;
+    const relief=part.ram&&stones.recipe?.(own);
+    if(relief?.relief){
+      const geometry=solid(part.siet,70,scale);geometry.clearGroups();
+      const mesh=new T.Mesh(geometry,carved(relief,part,geometry,scale));
+      if(part.poz)mesh.position.fromArray(part.poz).multiplyScalar(scale);
+      // It keeps its own mesh: joining it to others (zluc.js) would lose the directions in its picture.
+      mesh.onBeforeRender=()=>{};mesh.castShadow=mesh.receiveShadow=true;mesh.userData.part='stone';group.add(mesh);continue;
+    }
     const metal=pale&&part.kamen==='biela'?{color:0x2b2a29,metalness:0,roughness:.7}:metals[own];
-    const material=metal?new T.MeshStandardMaterial(metal):grounded(stones(own,!part.lesk,pale&&part.naSvetlom!=null&&!part.lesk?-.48:part.svetlost??0),part,under?.(part),scale);
-    const mesh=new T.Mesh(solid(part.siet,part.zlom,scale),[material,material]);
+    const material=metal?fitting(metal):grounded(stones(own,!part.lesk,pale&&part.naSvetlom!=null&&!part.lesk?-.48:part.svetlost??0),part,under?.(part),scale);
+    const mesh=new T.Mesh(sawn(solid(part.siet,part.zlom,scale),part.rezy,scale),[material,material]);
     if(part.poz)mesh.position.fromArray(part.poz).multiplyScalar(scale);
     if(part.rx)mesh.rotation.x=part.rx;
     if(part.ry){mesh.rotation.order='YXZ';mesh.rotation.y=part.ry;}
-    mesh.castShadow=!metal;mesh.receiveShadow=true;if(!metal)mesh.userData.part=part.kryt?'cover':'stone';
+    mesh.castShadow=!metal||!!part.vrha;mesh.receiveShadow=true;if(!metal)mesh.userData.part=part.kryt?'cover':'stone';
     // The firm's own lantern or vase: the customer's choice of another one takes its place (pismo.js).
     if(part.nahradza)mesh.userData.nahradza=part.nahradza;
     group.add(mesh);
     if(part.hore){
       // The flat top is one plane: it mirrors the stele and the sky as a polished slab does.
       // `odraz` is how strongly, 1 being the usual polish.
-      const top=solid(part.hore,part.zlom,scale);top.clearGroups();
+      const top=sawn(solid(part.hore,part.zlom,scale),part.rezy,scale);top.clearGroups();
       const face=part.odraz?coverFace(top,part.odraz,stones.recipe?.(part.kamen),part.svetlost??0):new T.Mesh(top,material);
       face.position.copy(mesh.position);face.rotation.copy(mesh.rotation);face.receiveShadow=true;
       face.userData.part='cover';
