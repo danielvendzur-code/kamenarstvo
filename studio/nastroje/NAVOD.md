@@ -90,3 +90,6 @@ Popis „Naša realizácia“ sa ukáže iba pri kameni a type z fotky, inak „
 - Tmavé `tema.pozadie` zapne tmavý panel. Popis v štúdiu a tlačidlá potom over na 360, 390 a 1366 px.
 - S inou krycou doskou musí soklík zostať aspoň taký široký ako stela. Otvor každý model aj s „Celou“ doskou.
 - Fotografie s blokovaným webom nepoužívaj, vyber inú firmu.
+
+### Krátky odkaz
+`konfig.py` vytvorí okrem kľúča aj krátky kód `STUDIO_PRACA/kluce/<slug>.kod`. Odkaz pre firmu je `https://<slug>.mojchatbot.sk/#<kód>`, napríklad `#k7m2-x9qp-4trc`. Dlhý odkaz `#ukazka=<kľúč>` funguje ďalej. Staršej ukážke doplní krátky odkaz `python3 studio/nastroje/publikuj.py kod <slug>`, jej obsah ani kľúč sa nezmení. Kód je rovnako súkromný ako kľúč: do repozitára nepatrí.

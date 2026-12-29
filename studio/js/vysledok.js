@@ -1,3 +1,4 @@
+import {accessText} from './sukromna-ukazka.js';
 const byId=id=>document.getElementById(id);
 
 export function readDesign(){
@@ -25,8 +26,8 @@ export function designLink(state){
   for(const byte of bytes)binary+=String.fromCharCode(byte);
   const url=new URL(location.href);
   url.hash='navrh='+btoa(binary).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
-  const key=new URLSearchParams(location.hash.slice(1)).get('ukazka');
-  if(key && /^[\w-]{43}$/.test(key))url.hash+='&ukazka='+key;
+  const key=accessText();
+  if(key)url.hash+='&ukazka='+key;
   return url.href;
 }
 
