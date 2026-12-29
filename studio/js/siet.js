@@ -121,18 +121,19 @@ function ledges(parts,scale){
 }
 // `smer` (degrees) turns the grain of this one part, as when the stele was cut from another block than the cover.
 // `bok` (0–1) takes the sky's glare off upright polished sides: they face the ground and the neighbours, not the sky.
+// `nebo` (0–1) is a polished chamfer: tilted away from the face, it catches the sky and shows as a paler band.
 // `drsne` (0–1) is a tooled surface: the point of the chisel leaves pale bruises and darker pits a few millimetres wide.
-function grounded(base,{tien,kryt,smer,drsne,bok,siet,poz,rx,ry,zem},ledge,scale){
+function grounded(base,{tien,kryt,smer,drsne,bok,nebo,siet,poz,rx,ry,zem},ledge,scale){
   const mirror=!rx&&!ry&&base.userData.mirrorsGarden&&base.userData.luma<.095&&ledge?(zem??groundMirror):0;
   const hollow=!!siet?.t;
-  if(!tien&&!kryt&&!drsne&&!bok&&smer==null&&!hollow&&!mirror||!base.isMeshPhysicalMaterial)return base;
+  if(!tien&&!kryt&&!drsne&&!bok&&!nebo&&smer==null&&!hollow&&!mirror||!base.isMeshPhysicalMaterial)return base;
   const material=base.clone();material.userData={...base.userData};
   const key=base.customProgramCacheKey();
   // The values travel as uniforms, so every model shares one compiled program.
   const contacts=(tien??[]).slice(0,CONTACTS).map(([y,h,s])=>new T.Vector3(y,h,s));
   const code=contacts.length?`for(int i=0;i<${CONTACTS};i++)outgoingLight*=1.-contacts[i].z*pow(1.-clamp((vStone.y-contacts[i].x)/contacts[i].y,0.,1.),2.);`:'';
   while(code&&contacts.length<CONTACTS)contacts.push(new T.Vector3(0,1,0));
-  material.customProgramCacheKey=()=>key+(code?'t':'')+(kryt?'k':'')+(drsne?'d':'')+(bok?'b':'')+(hollow?'h':'')+(mirror?'z':'');
+  material.customProgramCacheKey=()=>key+(code?'t':'')+(kryt?'k':'')+(drsne?'d':'')+(bok?'b':'')+(nebo?'n':'')+(hollow?'h':'')+(mirror?'z':'');
   material.onBeforeCompile=(shader,renderer)=>{
     base.onBeforeCompile(shader,renderer);
     if(smer!=null)shader.uniforms.stoneTurn={value:smer*Math.PI/180};
@@ -150,6 +151,18 @@ function grounded(base,{tien,kryt,smer,drsne,bok,siet,poz,rx,ry,zem},ledge,scale
       shader.fragmentShader='uniform float shaded;\n'+shader.fragmentShader.replace('#include <aomap_fragment>',`#include <aomap_fragment>
         float upright=shaded*(1.-smoothstep(.25,.6,abs(inverseTransformDirection(normal,viewMatrix).y)));
         reflectedLight.indirectSpecular*=1.-upright;clearcoatSpecularIndirect*=1.-upright;`);
+    }
+    if(nebo){
+      shader.uniforms.skyBand={value:nebo};
+      shader.fragmentShader='uniform float skyBand;\n'+shader.fragmentShader.replace('#include <aomap_fragment>',`#include <aomap_fragment>
+        #if defined(USE_ENVMAP) && defined(ENVMAP_TYPE_CUBE_UV)
+        {
+          vec3 away=inverseTransformDirection(reflect(-normalize(vViewPosition),normal),viewMatrix);
+          // The band is a soft picture of the sky; below the horizon it shows only the garden's shade.
+          vec3 seen=min(textureCubeUV(envMap,away,.42).rgb*envMapIntensity,vec3(1.2));
+          reflectedLight.indirectSpecular+=skyBand*mix(vec3(dot(seen,vec3(.2126,.7152,.0722))),seen,.6)*vec3(.82,.98,1.24);
+        }
+        #endif`);
     }
     if(mirror){
       const {b,o}=ledge;

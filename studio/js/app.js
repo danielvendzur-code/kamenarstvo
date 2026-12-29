@@ -311,6 +311,9 @@ async function start(){
   }
   // A grave that is one composition (a lying cross, a heart on its own base) has no other cover to offer.
   const onlyRealization=()=>Boolean(ukazka?.lenRealizacia?.includes(profile.value)&&realization(profile.value,product.value));
+  // `krok:'doska'`: the covers are the firm's own choice (moznosti.js) and keep their step.
+  const ownCover=Boolean(ukazka?.volby?.some(v=>v.krok==='doska'));
+  if(ownCover)cover.container.hidden=true;
   const restored=readDesign();
   // A firm may open on its own typical build instead of the bare default.
   const preset=restored?null:ukazka?.navrh??config.navrh??null;
@@ -613,7 +616,7 @@ async function start(){
     if(own){const stele=chosen||steleStone();if(!stele)return null;const name=stele.nazov;return name===catalog.kamene[state.stone].nazov?null:t.face+' '+name;}
     if(chosen&&(['dvojfarebna','oblukova-dvojfarebna'].includes(state.cover)||accentShapes.includes(state.shape)))return t.accent+' '+chosen.nazov;
     return null;
-  },()=>onlyRealization(),()=>choices.words('doplnky'));
+  },()=>onlyRealization()&&!ownCover,()=>choices.words('doplnky'),ownCover?()=>choices.names('doska').join(' · '):null);
   function state(){
     const inscription=syncEditor.state();
     if(product.value!=='dvojhrob')inscription.people=inscription.people.slice(0,1);
@@ -804,7 +807,7 @@ async function start(){
   const labels=[...t.plusTabs];
   if(collection){
     [vsteps[0],vsteps[1]]=[vsteps[1],vsteps[0]];
-    [labels[0],labels[1]]=[t.models,labels[0]];
+    [labels[0],labels[1]]=[ownCover?labels[1]:t.models,labels[0]];
     el('review').textContent=t.designInquiry;
     el('result').prepend(el('to-inquiry'));
     if(!dopyt?.emailjs)el('to-inquiry').textContent=t.previewInquiry;
@@ -842,7 +845,7 @@ async function start(){
   }
   el('review').onclick=()=>plus?goV(6):go(5);
   el('next').onclick=()=>plus?goV(vstep+1):go(step+1);el('back').onclick=()=>plus?goV(vstep-1,true,-1):go(step-1);
-  const noCover=()=>Boolean(katalog.dosky?.includes(product.value))||onlyRealization();
+  const noCover=()=>Boolean(katalog.dosky?.includes(product.value))||onlyRealization()&&!ownCover;
   // The same profile, shown on each available grave footprint. Older links can
   // restore a shape outside the collection and must not inherit another preview.
   function showTypePreviews(){
@@ -863,7 +866,7 @@ async function start(){
   function countSteps(){
     if(!plus)return;
     tabs[2].hidden=noCover();if(oneType)tabs[typeStep].hidden=true;
-    const skipped=onlyRealization();
+    const skipped=onlyRealization()&&!ownCover;
     stepKicker.textContent=vstep===6?t.design:t.stepOf.replace('{n}',vstep+(skipped&&vstep>2?0:1)-(oneType&&vstep>typeStep?1:0)).replace('6',6-(skipped?1:0)-(oneType?1:0));
   }
   function goV(v,move=true,direction=1){
@@ -882,7 +885,9 @@ async function start(){
     go(p,move);
     el('back').hidden=v===0;
     if(collection)el('review').hidden=v===6;
-    if(part){showShapePart(part);stepHint.textContent=part==='cover'?t.coverHint:t.stepHints[1];}
+    // From the front every joint of the cover can be seen.
+    if(move&&part==='cover'&&ownCover){viewer.view('front');mark('front');}
+    if(part){showShapePart(part);stepHint.textContent=part==='cover'?ownCover?t.slabHint:t.coverHint:t.stepHints[1];}
     if(collection&&part==='profile'){
       el('step-title').textContent=largeGallery?t[profile.value]:t.collectionTitle;
       stepHint.textContent=t.collectionHint;
