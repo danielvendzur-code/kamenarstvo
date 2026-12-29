@@ -207,7 +207,7 @@ function engraving(mesh,lines,font,finish,anisotropy,resolution,field=mesh.userD
   }
   // On a mid-grey granite gilding needs a deeper cut and older gold to stand out.
   const ground=(Array.isArray(mesh.material)?mesh.material[0]:mesh.material).userData;
-  const deep=bright&&finish==='zlata'&&ground.luma>.55;  // a pale stone: dark bronze letters, only a hairline around them
+  const deep=bright&&finish==='zlata'&&(ground.luma>.55||ground.luma>.36&&mesh.userData.face?.bronze);  // a pale stone: dark bronze letters, only a hairline around them
   const greyish=cleanCut&&finish==='zlata'&&ground.luma>.3&&!deep;
   for(const {text,x,y} of layout){
     const px=rowSize.get(y);
