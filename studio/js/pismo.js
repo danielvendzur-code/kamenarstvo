@@ -58,7 +58,9 @@ function engraving(mesh,lines,font,finish,anisotropy,resolution,field=mesh.userD
       return [[birth,row[1]-.052,.068,row[3],row[4]],[death,row[1]+.038,.068,row[3],row[4]]];
     }
     // Where the stone is so narrow that a one-line verse would turn into a hairline, the verse takes two lines.
-    if(largerRows&&row[2]===.084&&row[1]===.78&&row[0]?.includes(' ')){
+    // A verse the customer already wrote on two lines keeps them.
+    const written=bright&&lines.some(l=>l!==row&&l[2]===.084&&l[1]>.78&&l[0]?.trim()&&l[3]===row[3]);
+    if(!written&&largerRows&&row[2]===.084&&row[1]===.78&&row[0]?.includes(' ')){
       ctx.font=row[2]*band*mask.height+'px '+font;
       const [words,y,size,center,span]=row,own=mesh.userData.face?.contour,mid=(1-top-y*band)*h,half=size*band*h*.7;
       const [a,b]=own?fitColumn(own,mid-half,mid+half,left+w*(center-span/2),left+w*(center+span/2)):[0,w*span];
