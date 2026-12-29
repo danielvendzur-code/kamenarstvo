@@ -49,7 +49,7 @@ function engraving(mesh,lines,font,finish,anisotropy,resolution,field=mesh.userD
     ctx.font=row[2]*band*mask.height+'px '+font;
     const [,y,size,center,span]=row,own=mesh.userData.face?.contour,mid=(1-top-y*band)*h,half=size*band*h*.7;
     const [a,b]=own?fitColumn(own,mid-half,mid+half,left+w*(center-span/2),left+w*(center+span/2)):[0,w*span];
-    return Math.max(0,b-a)*mask.width/w*.82/ctx.measureText(row[0]).width<.74;
+    return Math.max(0,b-a)*mask.width/w*.82/ctx.measureText(row[0]).width<(mesh.userData.face?.datesBelow?1.2:.74);
   });
   let broken=false;
   const rows=lines.flatMap(row=>{
@@ -58,13 +58,29 @@ function engraving(mesh,lines,font,finish,anisotropy,resolution,field=mesh.userD
       return [[birth,row[1]-.052,.068,row[3],row[4]],[death,row[1]+.038,.068,row[3],row[4]]];
     }
     // Where the stone is so narrow that a one-line verse would turn into a hairline, the verse takes two lines.
-    if(largerRows&&row[2]===.084&&row[1]===.78&&row[0]?.includes(' ')){
+    // A verse the customer already wrote on two lines keeps them.
+    const written=bright&&lines.some(l=>l!==row&&l[2]===.084&&l[1]>.78&&l[0]?.trim()&&l[3]===row[3]);
+    if(!written&&largerRows&&row[2]===.084&&row[1]===.78&&row[0]?.includes(' ')){
       ctx.font=row[2]*band*mask.height+'px '+font;
       const [words,y,size,center,span]=row,own=mesh.userData.face?.contour,mid=(1-top-y*band)*h,half=size*band*h*.7;
       const [a,b]=own?fitColumn(own,mid-half,mid+half,left+w*(center-span/2),left+w*(center+span/2)):[0,w*span];
       if(Math.max(0,b-a)*mask.width/w*.82/ctx.measureText(words).width<.62){
         const cut=[...words.matchAll(/ /g)].map(m=>m.index).sort((p,q)=>Math.abs(p-words.length/2)-Math.abs(q-words.length/2))[0];
-        return [[words.slice(0,cut),.79,size,center,span],[words.slice(cut+1),.876,size,center,span]];
+        const parts=[words.slice(0,cut),words.slice(cut+1)];
+        let second=.876;
+        if(bright&&own){
+          // On a field that narrows downwards the second line moves closer to the first, where both can be larger.
+          const fits=(text,y)=>{
+            const m=(1-top-y*band)*h,[p,q]=fitColumn(own,m-half,m+half,left+w*(center-span/2),left+w*(center+span/2));
+            return Math.min(1,Math.max(0,q-p)*mask.width/w*.82/ctx.measureText(text).width);
+          };
+          let best=Math.min(fits(parts[0],.79),fits(parts[1],second));
+          for(const y of [.87,.862,.854,.846,.838]){
+            const scale=Math.min(fits(parts[0],.79),fits(parts[1],y),(y-.79)/(size*1.14));
+            if(scale>best*1.04){best=scale;second=y;}
+          }
+        }
+        return [[parts[0],.79,size,center,span],[parts[1],second,size,center,span]];
       }
     }
     // A name so long that it would shrink below half its height breaks once, at the space or hyphen nearest its middle.
@@ -193,7 +209,7 @@ function engraving(mesh,lines,font,finish,anisotropy,resolution,field=mesh.userD
   }
   // On a mid-grey granite gilding needs a deeper cut and older gold to stand out.
   const ground=(Array.isArray(mesh.material)?mesh.material[0]:mesh.material).userData;
-  const deep=bright&&finish==='zlata'&&ground.luma>.55;  // a pale stone: dark bronze letters, only a hairline around them
+  const deep=bright&&finish==='zlata'&&(ground.luma>.55||ground.luma>.36&&mesh.userData.face?.bronze);  // a pale stone: dark bronze letters, only a hairline around them
   const greyish=cleanCut&&finish==='zlata'&&ground.luma>.3&&!deep;
   for(const {text,x,y} of layout){
     const px=rowSize.get(y);

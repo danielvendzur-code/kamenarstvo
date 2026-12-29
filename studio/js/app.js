@@ -66,6 +66,7 @@ async function start(){
     root.setProperty('--d-br',parseFloat(tema.buttonRadius)>=20?'999px':r+'px');
     root.setProperty('--d-serif',['Playfair','Cinzel','Marcellus','Georgia','Cardo','MerriweatherItalic'].includes(tema.pismoNadpis)?tema.pismoNadpis:'Cormorant');
     // A typeface with a single weight is never thickened by the browser; it also carries the collection's titles.
+    if(ukazka?.siete)document.documentElement.classList.add('own-shapes');
     if(tema.pismoNadpis==='Marcellus')document.documentElement.classList.add('single-weight');
     if(ukazka?.siete&&tema.pismoNadpis==='Cormorant')document.documentElement.classList.add('firm-cormorant');
     if(tema.pismoNadpis==='MerriweatherItalic')document.documentElement.classList.add('firm-italic');
@@ -91,6 +92,23 @@ async function start(){
     if(prostredia?.povolene?.includes('rano'))prednacitaj(['travnik','tuja','koruny','rano']);
     const opening=ukazka.materialy?.[ukazka.navrh?.stone];
     if(opening&&!location.hash.includes('navrh='))loadStone(opening).catch(()=>{});
+  }
+  const profileThumbs={};
+  // The small pictures of cards and stones (`obrazky`) are most of the firm's file and nothing on the opening screen, so they
+  // travel on their own once the scene has what it needs. Until then an empty point `…#o12` marks where each of them belongs.
+  if(ukazka?.obrazky&&/^[a-z0-9-]+\.json$/.test(ukazka.obrazky)){
+    const first=[catalogFile,measuredFile,ukazka.materialy?.[ukazka.navrh?.stone]&&!location.hash.includes('navrh=')?loadStone(ukazka.materialy[ukazka.navrh.stone]):null];
+    (async()=>{
+      await Promise.allSettled(first);
+      let pictures;
+      for(let i=0;!pictures;i++)try{pictures=await openConfig(await json(base+ukazka.obrazky));}catch(error){if(i>2){console.error(error);return;}await new Promise(done=>setTimeout(done,1500*(i+1)));}
+      const real=text=>{const at=/#o(\d+)/.exec(text);return at?pictures[+at[1]]:null;};
+      const fill=(o,deep=3)=>{for(const [key,value] of Object.entries(o??{})){if(typeof value==='string'){const p=real(value);if(p)o[key]=p;}else if(deep&&value&&typeof value==='object')fill(value,deep-1);}};
+      for(const part of [ukazka.nahladyProfilov,ukazka.nahladyTypov,ukazka.nahladyRealizacii,profileThumbs])fill(part);
+      for(const stone of [...Object.values(ukazka.materialy??{}),...Object.values(catalog.kamene)]){const p=stone.vzorka&&real(stone.vzorka);if(p)stone.vzorka=p;}
+      for(const img of document.querySelectorAll('img[src*="#o"]')){const p=real(img.getAttribute('src'));if(p)img.src=p;}
+      for(const node of document.querySelectorAll('[style*="#o"]')){const p=real(node.style.backgroundImage);if(p)node.style.backgroundImage=`url(${p})`;}
+    })();
   }
   // The firm's own graves open with one granite; all the others follow once the scene is on the screen.
   const progressive=Boolean(measuredFile);
@@ -273,7 +291,6 @@ async function start(){
       if(ukazka.zostava)initialCard.querySelector('span').textContent=ukazka.profil.nazov;
     }
   }
-  const profileThumbs={};
   const profile=choiceSet(el('profile'),[],t,'profiles');
   // At least five covers: the firm's own first, then the universal ones.
   const measuredCovers=Object.keys(custom).some(id=>realization(id,featuredType));

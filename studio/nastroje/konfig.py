@@ -5,7 +5,7 @@ S=os.environ['STUDIO_PRACA'].rstrip('/');Q=sys.argv[1];sys.path[:0]=[os.path.dir
 import numpy as np
 from PIL import Image,ImageFilter
 from shapely.geometry import Polygon;from shapely.ops import unary_union
-from publikuj import zapis,kluc
+from publikuj import zapis,kluc,rozdel
 FI=json.load(open(f'{S}/{Q}/firma.json'))
 def logo():
     # logo: subor v priecinku firmy (najlepsie SVG prevedene na PNG aspon 900 px, inak originalny PNG/WEBP)
@@ -163,4 +163,5 @@ if __name__=='__main__':
         if siete or rel:lahke['@spolocne']=dict(siete=[json.loads(k) for k in siete],reliefy=rel)
         zapis(FI['slug'],'modely-2.json',lahke,gz=True)
         d={i:v if i=='atelierovy' else dict(v,stela=bez(v['stela']),zaklady={t:bez(z) for t,z in v['zaklady'].items()}) for i,v in d.items()}
-    zapis(FI['slug'],'config.json',c);zapis(FI['slug'],'modely.json',d,gz=True)
+    if P:=rozdel(c):zapis(FI['slug'],'obrazky.json',P,gz=True)
+    zapis(FI['slug'],'config.json',c,gz=True);zapis(FI['slug'],'modely.json',d,gz=True)
