@@ -9,14 +9,14 @@ export function readDesign(){
     if(d?.v===1)return d;
     if(d?.v!==2)return null;
     return {type:d.t,shape:d.s,cover:d.c,stone:d.k,environment:d.e,font:d.f,
-      finish:d.i,customFinish:d.u===1,people:d.p,epitaph:d.n,extras:d.x,nameAt:d.a,verseAt:d.b,accent:d.m};
+      finish:d.i,customFinish:d.u===1,people:d.p,epitaph:d.n,extras:d.x,nameAt:d.a,verseAt:d.b,accent:d.m,choices:d.o};
   }catch{return null;}
 }
 
 export function designLink(state){
   const people=state.people.map(person=>Object.fromEntries(
     ['first','last','birth','death'].filter(key=>person[key]).map(key=>[key,person[key]])));
-  const payload={v:2,t:state.type,s:state.shape,c:state.cover||undefined,k:state.stone,m:state.accent||undefined,
+  const payload={v:2,t:state.type,s:state.shape,c:state.cover||undefined,k:state.stone,m:state.accent||undefined,o:state.choices,
     e:state.environment,f:state.font,i:state.finish,u:state.customFinish?1:undefined,
     p:people.some(person=>Object.keys(person).length)?people:undefined,
     a:state.nameAt,b:state.verseAt,n:state.epitaph||undefined,x:state.extras.length?state.extras:undefined};
@@ -30,7 +30,7 @@ export function designLink(state){
   return url.href;
 }
 
-export function resultPanel(t,settings,catalog,edit,tabletStone,coverFixed){
+export function resultPanel(t,settings,catalog,edit,tabletStone,coverFixed,fittings=()=>[]){
   const summary=byId('summary'),link=byId('design-link'),form=byId('inquiry');
   const confirmation=byId('confirmation'),copy=byId('copy'),policy=byId('policy');
   // Labels may sit in a span next to other content.
@@ -79,7 +79,7 @@ export function resultPanel(t,settings,catalog,edit,tabletStone,coverFixed){
     if(state.people.some(p=>Object.values(p).some(Boolean)))rows.push([t.locationName,t[state.nameAt]]);
     if(state.epitaph)rows.push([t.surface,t[state.verseAt]]);
     if(state.epitaph)rows.push([t.epitaph,state.epitaph]);
-    rows.push([t.accessories,state.extras.map(id=>t[id]).join(', ')||t.none],[t.prostredia,t[state.environment]]);
+    rows.push([t.accessories,[...fittings(),...state.extras.map(id=>t[id])].join(', ')||t.none],[t.prostredia,t[state.environment]]);
     // The firm's own graves go by their name, with the footprint beside the type.
     const own=document.documentElement.classList.contains('own-models');
     const size=own&&document.querySelector('#product input:checked')?.closest('label').querySelector('small')?.textContent;
@@ -88,7 +88,7 @@ export function resultPanel(t,settings,catalog,edit,tabletStone,coverFixed){
     const inscription=[...names,state.epitaph].filter(Boolean).join(' · ')||(settings?.vzorNapisu&&own?t.sampleInscription:t.emptyInscription);
     const groups=[[t.product,t[state.type]+(size?' · '+size:''),0],[t.profile,t[state.shape],1,'profile']];
     if(state.cover)groups.push([t.cover,t[state.cover],1,coverFixed?.()?'fixed':'cover']);
-    groups.push([t.stone,materials,2],[t.person,inscription,3],[t.accessories,state.extras.map(id=>t[id]).join(', ')||t.none,4]);
+    groups.push([t.stone,materials,2],[t.person,inscription,3],[t.accessories,[...fittings(),...state.extras.map(id=>t[id])].join(', ')||t.none,4]);
     summary.replaceChildren(...groups.map(([key,value,index,part])=>{
       const row=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd'),button=document.createElement('button');
       dt.textContent=key;dd.textContent=value;dd.title=value;button.textContent=t.edit;button.type='button';button.setAttribute('aria-label',t.edit+' · '+key);button.onclick=()=>edit(index,part);

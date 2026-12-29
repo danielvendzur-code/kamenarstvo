@@ -17,11 +17,12 @@ ks=f'{S}/{F}/{n}.kontrola.json';ks=ks if os.path.exists(ks) else f'{S}/{F}/{n}.s
 N=dict(osoby=[dict(first='Anna',last='Šimková',birth='1932',death='2020')],epitaf='S láskou spomíname',farba=m.get('pismo','zlata'),font=m.get('font','Cinzel'))
 if m.get('verzalky'):N.update(osoby=[{k:v.upper() for k,v in o.items()} for o in N['osoby']],epitaf=N['epitaf'].upper())
 if len(sys.argv)<4 or sys.argv[3]=='a':
-    uloha(n+'-ka',ks,[dict(J,vystup=O+'02-render-rovnaky-uhol.jpg',kamera=K,w=W,h=H)],m['kamen'],m.get('stela'),w=W,h=H,napis=N)
+    # bez vlastnej verzie z fotky sa kresli ten typ hrobu, ktory je na fotke
+    uloha(F+'-'+n+'-ka',ks,[dict(J,**({'typ':m['fotoTyp']} if m.get('fotoTyp') in D['zaklady'] and ks.endswith('.siet.json') else {}),vystup=O+'02-render-rovnaky-uhol.jpg',kamera=K,w=W,h=H)],m['kamen'],m.get('stela'),w=W,h=H,napis=N)
     b=cv2.imread(O+'02-render-rovnaky-uhol.jpg');cv2.imwrite(O+'03-prekryv-50.jpg',cv2.addWeighted(img,.5,b,.5,0),[1,92])
     g=lambda a:cv2.Canny(cv2.medianBlur(cv2.medianBlur(cv2.cvtColor(a,cv2.COLOR_BGR2GRAY),11),11),18,55);d=(img*.35).astype('uint8');d[g(img)>0]=(255,220,60);d[g(b)>0]=(60,60,255);cv2.imwrite(O+'04-rozdiel-hran.jpg',d,[1,92])
 if len(sys.argv)<4 or sys.argv[3]=='b':
     L=max(l,w);sady=[cely('05-celny.jpg',[0,.12,1]),cely('06-perspektiva.jpg',[1.9,1.25,3.0]),cely('08-zadny.jpg',[-1.5,.95,-3.2]),
       P('09-detail-fazety.jpg',[sx+.75,sy+h*1.05,sz+.85],[sx+.12,sy+h*.72,sz-.03],26),P('10-detail-ornamentov.jpg',[sx-.35,sy+h*.75,sz+1.35],[sx-.05,sy+h*.52,sz],26),P('11-detail-podstavca.jpg',[w/2+.75,sy+.45,sz+1.15],[w*.2,sy-.02,sz+.05],30),P('12-detail-krycej-dosky.jpg',[.55,z['povrch']['vrch']+1.0,l/2+.85],[0,z['povrch']['vrch']-.05,l*.18],34),cely('13-kompletna-zostava.jpg',[-1.9,1.45,2.9])]
-    uloha(n+'-kb',f'{S}/{F}/{n}.siet.json',sady,m['kamen'],m.get('stela'),napis=N)
-    uloha(n+'-kc',f'{S}/{F}/{n}.siet.json',[cely('07-bocny.jpg',[1,.08,0])],m['kamen'],m.get('stela'),napis=N,svetlo='atelier')
+    uloha(F+'-'+n+'-kb',f'{S}/{F}/{n}.siet.json',sady,m['kamen'],m.get('stela'),napis=N)
+    uloha(F+'-'+n+'-kc',f'{S}/{F}/{n}.siet.json',[cely('07-bocny.jpg',[1,.08,0])],m['kamen'],m.get('stela'),napis=N,svetlo='atelier')

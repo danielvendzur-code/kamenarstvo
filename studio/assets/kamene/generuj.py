@@ -173,8 +173,9 @@ STONES = {
     'modrocierna-mauve': None,
     'modrocervena-vrasnena': None,
     'modrosiva-ruzove-pasy': None,
+    'azul-noche': None,
 }
-SEEDS = {'orion-ihlicovy': 8001, 'aurora-vlny': 8002, 'himalaja-zily': 8003, 'himalaja-tepla': 8004, 'siva-vlnita': 3948, 'hneda-virova': 3944, 'zlata-zrnita': 3945, 'siva-vlnena': 3946, 'fialovosiva-vlnena': 3947, 'viscount-vlnity': 5120, 'orion-luna': 4140, 'zlatenie-luna': 4141, 'multicolor-luk': 4150, 'modra-hodvabna': 5203, 'paradiso-ruzove': 5230, 'multicolor-oka': 5301, 'paradiso-vlakna': 5311, 'paradiso-zrno': 5312, 'multicolor-temny': 5321, 'zelenosiva-tecuca': 6102, 'siva-teplohneda': 6103, 'lom-biely': 6104, 'zlato-tepane': 6105, 'modra-svrnita': 6101, 'orion-hnedy': 5331, 'vanga-jemna': 3933, 'vizag-modra': 3934, 'vlaknita-sivozelena': 3935, 'aurora-tmava': 3936, 'slonovina-hneda': 3937, 'viscont-kresba': 3938, 'impala-tmava': 3939, 'zelena-chumacova': 3940, 'viscont-zrnity': 3941, 'fialova-iskrena': 3942, 'juparana-vlnita': 3943, 'multicolor-oblaky': 6110, 'himalaya-prudy': 7201, 'lom-modrocierny': 7202, 'impala-portal': 7203, 'biela-zilkovana': 7001, 'olive-verde-zrno': 7101, 'galaxy-jemna': 7103, 'piesok-sivy': 7204, 'viscont-prudy': 7002, 'paradiso-viry': 5343, 'siva-jemna-sol': 5344, 'himalaya-zrnita': 7301, 'assoluto-zrnity': 7302, 'modra-zrnita': 5341, 'paradiso-pruhy': 5342, 'vanga-zrnita': 7501, 'bahama-strom': 7801, 'bahama-oblaky': 7803, 'klad-zrnity': 7804, 'modra-patina': 7805, 'kora-siva': 7802, 'striebrena-latka': 7402, 'bronzova-patina': 7403, 'bahama-stiepana': 7404, 'aurora-povrazy': 3949, 'zelena-mramor': 6120, 'multicolor-temnozily': 6121, 'paradiso-hnede': 6122, 'multicolor-hnedozily': 6123, 'siva-zilkovana': 6124, 'multicolor-ostrovy': 5345, 'viscont-stela': 7111, 'bahama-blue-zrno': 7110, 'cierna-jemna': 7601, 'pikovana-siva': 7602, 'biela-jemna': 7603, 'hneda-zivcova': 7604, 'cierna-iskriva': 7605, 'tryskana-hneda': 7606, 'africa-zrnita': 7701, 'piesok-svetly': 7702, 'himalaya-modrosiva': 7703, 'viscount-ramovy': 7705, 'himalaya-jemna': 7680, 'zelena-vlaknita': 7660, 'paradiso-ostrovy': 7661, 'svestkova-ruzova': 7640, 'himalaya-lamana': 7704, 'viscount-prudovy': 7620, 'viscount-tecuci': 7621, 'viscount-cesany': 7622, 'viscount-rezany': 7623, 'labrador-iskry': 3950, 'cervena-plamenna': 3951, 'modra-ihlicova': 3952, 'zelena-supinova': 3953, 'siva-nitkova': 3954, 'kashmir-kvapkova': 3955, 'tan-brown-zrnity': 7741, 'g603-jemna': 6031, 'tan-brown-cerveny': 7742, 'viscount-zrnity': 8161, 'halandia-pruhy': 8231, 'halandia-zrnita': 8232, 'verde-marina': 8331, 'impala-ostra': 8102, 'viscount-linky': 8101, 'aurora-plamenna': 8410, 'paradiso-klasicke': 9120, 'aurora-oblacna': 8423, 'paradiso-lomene': 9131, 'viscount-zvazky': 8103, 'multicolor-viry': 4417, 'otryskana-siva': 8503, 'vinova-vlocky': 4517, 'modrocierna-mauve': 8602, 'modrocervena-vrasnena': 8611, 'modrosiva-ruzove-pasy': 8612, 'vinova-zrnita': 8601, 'multicolor-opar': 3121, 'impala-nitkova': 4511, 'cervenohneda-tahana': 8501, 'zelenosiva-oblacna': 8502, 'zelenosiva-zilkovana': 8504}
+SEEDS = {'azul-noche': 9301, 'orion-ihlicovy': 8001, 'aurora-vlny': 8002, 'himalaja-zily': 8003, 'himalaja-tepla': 8004, 'siva-vlnita': 3948, 'hneda-virova': 3944, 'zlata-zrnita': 3945, 'siva-vlnena': 3946, 'fialovosiva-vlnena': 3947, 'viscount-vlnity': 5120, 'orion-luna': 4140, 'zlatenie-luna': 4141, 'multicolor-luk': 4150, 'modra-hodvabna': 5203, 'paradiso-ruzove': 5230, 'multicolor-oka': 5301, 'paradiso-vlakna': 5311, 'paradiso-zrno': 5312, 'multicolor-temny': 5321, 'zelenosiva-tecuca': 6102, 'siva-teplohneda': 6103, 'lom-biely': 6104, 'zlato-tepane': 6105, 'modra-svrnita': 6101, 'orion-hnedy': 5331, 'vanga-jemna': 3933, 'vizag-modra': 3934, 'vlaknita-sivozelena': 3935, 'aurora-tmava': 3936, 'slonovina-hneda': 3937, 'viscont-kresba': 3938, 'impala-tmava': 3939, 'zelena-chumacova': 3940, 'viscont-zrnity': 3941, 'fialova-iskrena': 3942, 'juparana-vlnita': 3943, 'multicolor-oblaky': 6110, 'himalaya-prudy': 7201, 'lom-modrocierny': 7202, 'impala-portal': 7203, 'biela-zilkovana': 7001, 'olive-verde-zrno': 7101, 'galaxy-jemna': 7103, 'piesok-sivy': 7204, 'viscont-prudy': 7002, 'paradiso-viry': 5343, 'siva-jemna-sol': 5344, 'himalaya-zrnita': 7301, 'assoluto-zrnity': 7302, 'modra-zrnita': 5341, 'paradiso-pruhy': 5342, 'vanga-zrnita': 7501, 'bahama-strom': 7801, 'bahama-oblaky': 7803, 'klad-zrnity': 7804, 'modra-patina': 7805, 'kora-siva': 7802, 'striebrena-latka': 7402, 'bronzova-patina': 7403, 'bahama-stiepana': 7404, 'aurora-povrazy': 3949, 'zelena-mramor': 6120, 'multicolor-temnozily': 6121, 'paradiso-hnede': 6122, 'multicolor-hnedozily': 6123, 'siva-zilkovana': 6124, 'multicolor-ostrovy': 5345, 'viscont-stela': 7111, 'bahama-blue-zrno': 7110, 'cierna-jemna': 7601, 'pikovana-siva': 7602, 'biela-jemna': 7603, 'hneda-zivcova': 7604, 'cierna-iskriva': 7605, 'tryskana-hneda': 7606, 'africa-zrnita': 7701, 'piesok-svetly': 7702, 'himalaya-modrosiva': 7703, 'viscount-ramovy': 7705, 'himalaya-jemna': 7680, 'zelena-vlaknita': 7660, 'paradiso-ostrovy': 7661, 'svestkova-ruzova': 7640, 'himalaya-lamana': 7704, 'viscount-prudovy': 7620, 'viscount-tecuci': 7621, 'viscount-cesany': 7622, 'viscount-rezany': 7623, 'labrador-iskry': 3950, 'cervena-plamenna': 3951, 'modra-ihlicova': 3952, 'zelena-supinova': 3953, 'siva-nitkova': 3954, 'kashmir-kvapkova': 3955, 'tan-brown-zrnity': 7741, 'g603-jemna': 6031, 'tan-brown-cerveny': 7742, 'viscount-zrnity': 8161, 'halandia-pruhy': 8231, 'halandia-zrnita': 8232, 'verde-marina': 8331, 'impala-ostra': 8102, 'viscount-linky': 8101, 'aurora-plamenna': 8410, 'paradiso-klasicke': 9120, 'aurora-oblacna': 8423, 'paradiso-lomene': 9131, 'viscount-zvazky': 8103, 'multicolor-viry': 4417, 'otryskana-siva': 8503, 'vinova-vlocky': 4517, 'modrocierna-mauve': 8602, 'modrocervena-vrasnena': 8611, 'modrosiva-ruzove-pasy': 8612, 'vinova-zrnita': 8601, 'multicolor-opar': 3121, 'impala-nitkova': 4511, 'cervenohneda-tahana': 8501, 'zelenosiva-oblacna': 8502, 'zelenosiva-zilkovana': 8504}
 FIRST = list(STONES)[:6]
 
 def noise(rng, rows, cols, y, x):
@@ -2493,6 +2494,40 @@ def zelenosiva_zilkovana(rng):
     g=crystals(rng,980,X,Y,.42);rgb*=(1+.26*(g-.5)+.10*(tone-.5))[...,None]
     return _hot(rgb,.5),88+14*(f-.5),86,(700,700)
 
+def azul_noche(rng):
+    # Azul Noche, read off a slab rectified to scale: an even near-black and grey pepper of 1-4 mm grains, and in it feldspar laths, straight-sided,
+    # 1-6 cm long and a third as wide, lying mostly along two directions, huddled in loose groups. Few are bright; most only just lift from the ground.
+    def soft(s):
+        n=gaussian_filter(rng.standard_normal((N,N)).astype('f'),s,mode='wrap');return n/n.std()
+    x,y=jittered(rng,.0006)
+    ids,_=cells(rng,430,(1.5,1));g1,g2,g3=per_cell(rng,ids,3)
+    ids2,_=cells(rng,700,(1.3,1));h1,h2=per_cell(rng,ids2,2);f=crystals(rng,980,X,Y,.42);d=soft(26);cloud=soft(70)
+    g1,g2,h1,h2=(at(q,x,y) for q in(g1,g2,h1,h2))
+    rgb=lerp([27,29,32],[78,81,85],.10+.60*h1+.45*(f-.5)+.05*d)
+    rgb=blend(rgb,np.clip((g1-.60+.05*d)*7,0,1)*(.35+.55*f),lerp([78,83,87],[126,131,134],g2))
+    rgb=blend(rgb,np.clip((h1-.80)*11,0,1)*(.40+.55*f)*.75,lerp([100,105,108],[156,161,162],h2))
+    # a fine two-scale warp frays the rims without bending the laths
+    wx=.0003*flow(rng,90,90,Y,X)+.0007*flow(rng,340,340,Y,X);wy=.0003*flow(rng,90,90,Y,X)+.0007*flow(rng,340,340,Y,X)
+    eye=np.zeros((N,N),'f');tone=np.zeros((N,N),'f');side=np.zeros((N,N),'f')
+    pts=[];tries=0
+    while len(pts)<4200 and tries<60000:
+        p=rng.random(2);tries+=1
+        # groups: a lath is likelier where the slow cloud is high
+        if rng.random()>np.clip(.50+.20*cloud[int(p[1]*N),int(p[0]*N)],.08,1):continue
+        pts.append(p)
+    for q in pts:
+        big=rng.random();L=.0032+.0140*big**3.4;S=max(.0015,L*(.24+.22*rng.random()));a=(rng.normal(.42,.20) if rng.random()<.55 else rng.normal(1.15,.24)) if rng.random()<.82 else rng.random()*np.pi
+        glow=(.18+.30*rng.random()) if rng.random()<.70 else .42+.36*rng.random()
+        c,s=np.cos(a),np.sin(a);r=int(N*(L*1.35+.008));ci,cj=int(q[1]*N),int(q[0]*N)
+        I=np.arange(ci-r,ci+r)%N;J=np.arange(cj-r,cj+r)%N;K=np.ix_(I,J);dy=(np.arange(-r,r)/N)[:,None]+wy[K];dx=(np.arange(-r,r)/N)[None]+wx[K]
+        u=np.abs(dx*c+dy*s)/L;v_=(dy*c-dx*s)/S;w=np.clip((1-u)*L/.0016,0,1)*np.clip((1-np.abs(v_))*S/.0013,0,1)*glow
+        m=w>eye[K];e_=eye[K];e_[m]=w[m];eye[K]=e_;t_=tone[K];t_[m]=rng.random();tone[K]=t_
+        # twinned feldspar: one half of the lath a shade brighter
+        z=side[K];z[m]=(np.broadcast_to(v_>0,m.shape)[m]*1.);side[K]=z
+    grit=np.clip(.52+.85*(g3-.5)+.62*(f-.5)+.45*(h2-.5),.10,1);hole=np.clip(1.15-2.6*np.clip(g1-.72,0,1)-1.3*np.clip(h1-.80,0,1),.15,1)
+    rgb=blend(rgb,np.clip(eye*(.25+1.15*grit)*hole,0,.86),lerp(lerp([128,136,140],[150,156,158],tone),[172,179,181],np.clip(grit+.12*(side-.5),0,1)))
+    rgb=np.stack([gaussian_filter(rgb[...,i],.42,mode='wrap') for i in range(3)],-1)
+    return rgb,88+12*(f-.5),88,(700,700)
 def impala_nitkova(rng):
     # Dark polished gabbro: an almost black ground crowded with tiny sharp feldspar flakes, 1 mm wide and 1-3 mm long, lying in all directions and huddling in loose clusters.
     H,W=X.shape
@@ -2608,6 +2643,7 @@ RECIPES = {
     'vinova-zrnita': vinova_zrnita,
     'vinova-vlocky': vinova_vlocky,
     'impala-nitkova': impala_nitkova,
+    'azul-noche': azul_noche,
     'zelenosiva-zilkovana': zelenosiva_zilkovana,
     'otryskana-siva': otryskana_siva,
     'zelenosiva-oblacna': zelenosiva_oblacna,
