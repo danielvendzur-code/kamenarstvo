@@ -49,7 +49,7 @@ function engraving(mesh,lines,font,finish,anisotropy,resolution,field=mesh.userD
     ctx.font=row[2]*band*mask.height+'px '+font;
     const [,y,size,center,span]=row,own=mesh.userData.face?.contour,mid=(1-top-y*band)*h,half=size*band*h*.7;
     const [a,b]=own?fitColumn(own,mid-half,mid+half,left+w*(center-span/2),left+w*(center+span/2)):[0,w*span];
-    return Math.max(0,b-a)*mask.width/w*.82/ctx.measureText(row[0]).width<.74;
+    return Math.max(0,b-a)*mask.width/w*.82/ctx.measureText(row[0]).width<(mesh.userData.face?.datesBelow?1.2:.74);
   });
   let broken=false;
   const rows=lines.flatMap(row=>{
