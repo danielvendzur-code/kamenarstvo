@@ -15,15 +15,13 @@ Súkromná časť (fotky, siete, kľúče, kontakty, texty mailov) v repozitári
 | za | zatkulak | 8 | hotové, skontrolované |
 | ks | kso | 6 | hotové, skontrolované |
 | vm | vmstone | 6 | ROZPRACOVANÉ, otvára sa bez chýb |
-| ns | nosal | 6 | ROZPRACOVANÉ, otvára sa bez chýb |
+| ns | nosal | 6 | hotové, skontrolované |
 
 „Skontrolované“ = porovnanie s fotkou, všetky modely na mobile 390, všetky kroky po návrh, celá obrazovka, bez chýb v konzole.
 Neskúšané na skutočnom telefóne ani v Safari. Obrysy sa po prevzatí znova nemerali (tvary sa takmer nemenili).
 
 ## Čo treba dokončiť
-1. **ns nosal**: náhľady na kartách sú STARÉ (staré kamene, zrkadlové dosky): `F=ns nahlady.py` po jednom modeli, potom `konfig.py ns`.
-   Porovnať kamene s fotkami (Vlna s vrstvami = Aurora, Oblúk so srdcom = Viscont, ten je naživo modrastý), zadná strana Srdca v ráme,
-   telefón v hlavičke.
+1. **ns nosal**: hotové 29. 12.
 2. **vm vmstone**: Plameň je naživo modrofialový (znížiť `sytost`), menu má „Galéria“, web má „Referencie“. Overiť holubice, žiaru,
    korpus a bielu čiaru v škáre dosky. Prekresliť náhľady Plameňa.
 3. Pri oboch prejsť všetky kroky a dvojhrob/urnový hrob, `regres.cjs` musí dať rozdiel 0.
