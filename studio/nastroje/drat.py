@@ -17,7 +17,7 @@ def raster(cam,mans,size,ss=1):
             Z[y0:y1+1,x0:x1+1][M]=z[M];I[y0:y1+1,x0:x1+1][M]=k;N[y0:y1+1,x0:x1+1][M]=nn[t]
     return Z,I,N
 def hrany(cam,mans,img,out,crop=None,s=1,uhol=.92,farba=(0,0,255)):
-    H,W=img.shape[:2];Z,I,N=raster(cam,mans,(W,H));E=np.zeros((H,W),bool)
+    H,W=img.shape[:2];Z,I,N=raster(cam,mans,(W,H));Z=np.where(np.isinf(Z),1e9,Z);E=np.zeros((H,W),bool)
     for ax in(0,1):
         a=np.roll(I,1,ax);n=np.roll(N,1,ax);z=np.roll(Z,1,ax);E|=(a!=I)|(((n*N).sum(2)<uhol)&(I>=0)&(a>=0))|((np.abs(z-Z)>.03)&(I>=0)&(a>=0))
     if crop:x0,y0,x1,y1=crop

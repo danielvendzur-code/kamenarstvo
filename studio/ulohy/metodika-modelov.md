@@ -1,5 +1,7 @@
 # Metodika: model pomníka presne podľa fotky firmy
 
+> **Nahradené.** Body 1 až 5 (homografia, `stupne`, `rytiny`, výrezy z fotky) sú starý postup. Nové modely sa robia ako skutočné telesá podľa `studio/nastroje/NAVOD.md`, `lekcia.py` a `tvary.py`. Platí ďalej iba bod 0: čo zadávateľ vracia.
+
 Takto vznikli modely, ktoré zadávateľ schválil (Komočská ruža, Komárňanský kríž, Úľanská mušľa). Postupuj
 rovnako pri **každom** modeli. Zadávateľ kontroluje každý detail. Model, pri ktorom niečo z fotky chýba, vráti.
 

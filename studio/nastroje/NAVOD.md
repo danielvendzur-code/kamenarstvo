@@ -93,3 +93,9 @@ Popis „Naša realizácia“ sa ukáže iba pri kameni a type z fotky, inak „
 
 ### Krátky odkaz
 `konfig.py` vytvorí okrem kľúča aj krátky kód `STUDIO_PRACA/kluce/<slug>.kod`. Odkaz pre firmu je `https://<slug>.mojchatbot.sk/#<kód>`, napríklad `#k7m2-x9qp-4trc`. Dlhý odkaz `#ukazka=<kľúč>` funguje ďalej. Staršej ukážke doplní krátky odkaz `python3 studio/nastroje/publikuj.py kod <slug>`, jej obsah ani kľúč sa nezmení. Kód je rovnako súkromný ako kľúč: do repozitára nepatrí.
+
+### Lekcia modelovania (spusti pred prvou firmou)
+`python3 studio/nastroje/vzor_model.py lekcia` vyrobí „fotku“ vymysleného hrobu a `python3 studio/nastroje/lekcia.py` z nej krok za krokom určí kameru, vyrovná čelo, zmeria hrúbku, doladí obrys a vypíše odchýlky v px. Skript je krátky a okomentovaný. Pre každý nový model si ho skopíruj a vymeň iba fotku, body a rozmery. Správny výsledok lekcie: silueta medián do 0,2 px, rozmery do 2 % (tenké hrany do 1 cm).
+
+### Recepty na detaily
+`python3 studio/nastroje/tvary.py` vykreslí šesť overených detailov: skosenie, ktoré sa pomaly stráca, vejár s hrebeňmi, dva kamene s čistou škárou, vypuklý kríž, rytú kresbu a otvorenú knihu. Funkcie sa dajú prevziať do modelu. `diely()` oddelí leštené plochy od rezaných: matný rez na tmavom kameni je svetlý, bez toho kresba zanikne.
