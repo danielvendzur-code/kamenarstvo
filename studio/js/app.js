@@ -64,13 +64,13 @@ async function start(){
     const root=document.documentElement.style,round=Number(tema.zaoblenie)||0,r=round<=4?0:Math.min(Math.round(round*.7),10);
     root.setProperty('--d-r',r+'px');
     root.setProperty('--d-br',parseFloat(tema.buttonRadius)>=20?'999px':r+'px');
-    root.setProperty('--d-serif',['Playfair','Cinzel','Marcellus','Georgia','Cardo','MerriweatherItalic'].includes(tema.pismoNadpis)?tema.pismoNadpis:'Cormorant');
+    root.setProperty('--d-serif',['Playfair','Cinzel','Marcellus','Georgia','Cardo','MerriweatherItalic','RobotoSerif','Merriweather'].includes(tema.pismoNadpis)?tema.pismoNadpis:'Cormorant');
     // A typeface with a single weight is never thickened by the browser; it also carries the collection's titles.
     if(ukazka?.siete)document.documentElement.classList.add('own-shapes');
     if(tema.pismoNadpis==='Marcellus')document.documentElement.classList.add('single-weight');
     if(ukazka?.siete&&tema.pismoNadpis==='Cormorant')document.documentElement.classList.add('firm-cormorant');
     if(tema.pismoNadpis==='MerriweatherItalic')document.documentElement.classList.add('firm-italic');
-    if(tema.pismoNadpis==='Georgia')document.documentElement.classList.add('firm-head');
+    if(['Georgia','RobotoSerif','Merriweather'].includes(tema.pismoNadpis))document.documentElement.classList.add('firm-head');
     // The header and titles may take the typeface of the firm's website, and its logo more room.
     if(tema.hlavickaPismo)document.documentElement.classList.add('firm-type');
     // A pale brand colour (lime, yellow) stays on fills and lines; words on white take a darker one.
@@ -78,7 +78,7 @@ async function start(){
     if(tema.panelPozadie)document.documentElement.classList.add('firm-panel');
     if(tema.nazovPismom)document.documentElement.classList.add('firm-title');
     // A firm whose own website is set in a sans-serif keeps it in the headings too (demos with measured models).
-    if(ukazka?.siete&&['OpenSans','PTSans','Yanone','DMSans','Aleo','SourceSans3','Montserrat','Poppins','Raleway','Inter','Manrope','Lexend'].includes(tema.pismoNadpis)){root.setProperty('--d-serif',tema.pismoNadpis);document.documentElement.classList.add('firm-sans');}
+    if(ukazka?.siete&&['OpenSans','PTSans','Yanone','DMSans','Aleo','SourceSans3','Montserrat','Poppins','Raleway','Inter','Manrope','Lexend','Figtree'].includes(tema.pismoNadpis)){root.setProperty('--d-serif',tema.pismoNadpis);document.documentElement.classList.add('firm-sans');}
     // On phones the header sits above the scene; on wider screens it floats over a blurred strip.
     if(collection||matchMedia('(max-width:760px)').matches)document.querySelector('.layout').before(document.querySelector('.scene-header'));
   }

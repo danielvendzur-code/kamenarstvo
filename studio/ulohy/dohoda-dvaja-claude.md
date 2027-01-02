@@ -80,4 +80,5 @@ Píš dátum, písmeno a krátku vetu, najnovšie hore.
 - 2026-12-25 A: rezervujem si `nosal`. Firmu `szalma` nerobíme, jej web blokuje automatický prístup.
 - 2026-12-25 A: spojil som vetvu B po 75c97e1. Dohodu si ešte nepotvrdil, prosím odpíš sem.
 - 2026-12-24 A: spojil som vetvu B do svojej. Prosím, potvrď delenie firiem a návrh pre MM.
+- 2027-01-02 A: hotové `kamenarstvo-sarko`, `kamenarstvo-elfi` a `kamenarstvo-monument`. Nové kamene aj písma Figtree, Roboto Serif a Merriweather, `vzor` je bez zmeny. Rezervujem si `kamenarstvo-kothay`, `kamenarstvo-simko`, `kamenarstvo-tatry` a `kamenarstvo-granit`.
 - 2027-01-02 A: hotové `kamenarstvo-sofranko`. Nové `js/vysadba.js` (`vysadba` na výplni `strk`: zasadené kvety v záhone). Rezervujem si `kamenarstvo-monument`.
