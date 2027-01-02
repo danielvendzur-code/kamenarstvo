@@ -143,6 +143,8 @@ STONES = {
     'viscount-tecuci': None,
     'viscount-zvrasneny': None,
     'juparana-india': None,
+    'bahama-mapa': None,
+    'paradiso-pena': None,
     'aurora-rovna': None,
     'viscont-nite': None,
     'paradiso-modrave': None,
@@ -190,7 +192,7 @@ STONES = {
     'bahama-tecuca': None,
     'hneda-prudova': None,
 }
-SEEDS = {'viscont-nite': 9531, 'paradiso-modrave': 9541, 'himalaja-plamene': 9511, 'bahama-ihlicova': 9521, 'aurora-rovna': 9501, 'lapponia-zelena': 9481, 'juparana-ruzova': 9491, 'juparana-india': 9471, 'viscount-hnedy': 7623, 'viscount-zvrasneny': 9461, 'hneda-prudova': 9451, 'hneda-zihana': 9431, 'bahama-tecuca': 9441, 'biela-okata': 9421, 'hneda-korenista': 9411, 'azul-noche': 9301, 'orion-ihlicovy': 8001, 'aurora-vlny': 8002, 'himalaja-zily': 8003, 'himalaja-tepla': 8004, 'siva-vlnita': 3948, 'hneda-virova': 3944, 'zlata-zrnita': 3945, 'siva-vlnena': 3946, 'fialovosiva-vlnena': 3947, 'viscount-vlnity': 5120, 'orion-luna': 4140, 'zlatenie-luna': 4141, 'multicolor-luk': 4150, 'modra-hodvabna': 5203, 'paradiso-ruzove': 5230, 'multicolor-oka': 5301, 'paradiso-vlakna': 5311, 'paradiso-zrno': 5312, 'multicolor-temny': 5321, 'zelenosiva-tecuca': 6102, 'siva-teplohneda': 6103, 'lom-biely': 6104, 'zlato-tepane': 6105, 'modra-svrnita': 6101, 'orion-hnedy': 5331, 'vanga-jemna': 3933, 'vizag-modra': 3934, 'vlaknita-sivozelena': 3935, 'aurora-tmava': 3936, 'slonovina-hneda': 3937, 'viscont-kresba': 3938, 'impala-tmava': 3939, 'zelena-chumacova': 3940, 'viscont-zrnity': 3941, 'fialova-iskrena': 3942, 'juparana-vlnita': 3943, 'multicolor-oblaky': 6110, 'himalaya-prudy': 7201, 'lom-modrocierny': 7202, 'impala-portal': 7203, 'biela-zilkovana': 7001, 'olive-verde-zrno': 7101, 'galaxy-jemna': 7103, 'piesok-sivy': 7204, 'viscont-prudy': 7002, 'paradiso-viry': 5343, 'siva-jemna-sol': 5344, 'himalaya-zrnita': 7301, 'assoluto-zrnity': 7302, 'modra-zrnita': 5341, 'paradiso-pruhy': 5342, 'vanga-zrnita': 7501, 'bahama-strom': 7801, 'bahama-oblaky': 7803, 'klad-zrnity': 7804, 'modra-patina': 7805, 'kora-siva': 7802, 'striebrena-latka': 7402, 'bronzova-patina': 7403, 'bahama-stiepana': 7404, 'aurora-povrazy': 3949, 'zelena-mramor': 6120, 'multicolor-temnozily': 6121, 'paradiso-hnede': 6122, 'multicolor-hnedozily': 6123, 'siva-zilkovana': 6124, 'multicolor-ostrovy': 5345, 'viscont-stela': 7111, 'bahama-blue-zrno': 7110, 'cierna-jemna': 7601, 'pikovana-siva': 7602, 'biela-jemna': 7603, 'hneda-zivcova': 7604, 'cierna-iskriva': 7605, 'tryskana-hneda': 7606, 'africa-zrnita': 7701, 'piesok-svetly': 7702, 'himalaya-modrosiva': 7703, 'viscount-ramovy': 7705, 'himalaya-jemna': 7680, 'zelena-vlaknita': 7660, 'paradiso-ostrovy': 7661, 'svestkova-ruzova': 7640, 'himalaya-lamana': 7704, 'viscount-prudovy': 7620, 'viscount-tecuci': 7621, 'viscount-cesany': 7622, 'viscount-rezany': 7623, 'labrador-iskry': 3950, 'cervena-plamenna': 3951, 'modra-ihlicova': 3952, 'zelena-supinova': 3953, 'siva-nitkova': 3954, 'kashmir-kvapkova': 3955, 'tan-brown-zrnity': 7741, 'g603-jemna': 6031, 'tan-brown-cerveny': 7742, 'viscount-zrnity': 8161, 'halandia-pruhy': 8231, 'halandia-zrnita': 8232, 'verde-marina': 8331, 'impala-ostra': 8102, 'viscount-linky': 8101, 'aurora-plamenna': 8410, 'paradiso-klasicke': 9120, 'aurora-oblacna': 8423, 'paradiso-lomene': 9131, 'viscount-zvazky': 8103, 'multicolor-viry': 4417, 'otryskana-siva': 8503, 'vinova-vlocky': 4517, 'modrocierna-mauve': 8602, 'modrocervena-vrasnena': 8611, 'modrosiva-ruzove-pasy': 8612, 'vinova-zrnita': 8601, 'multicolor-opar': 3121, 'impala-nitkova': 4511, 'cervenohneda-tahana': 8501, 'zelenosiva-oblacna': 8502, 'zelenosiva-zilkovana': 8504}
+SEEDS = {'bahama-mapa': 9551, 'paradiso-pena': 9561, 'viscont-nite': 9531, 'paradiso-modrave': 9541, 'himalaja-plamene': 9511, 'bahama-ihlicova': 9521, 'aurora-rovna': 9501, 'lapponia-zelena': 9481, 'juparana-ruzova': 9491, 'juparana-india': 9471, 'viscount-hnedy': 7623, 'viscount-zvrasneny': 9461, 'hneda-prudova': 9451, 'hneda-zihana': 9431, 'bahama-tecuca': 9441, 'biela-okata': 9421, 'hneda-korenista': 9411, 'azul-noche': 9301, 'orion-ihlicovy': 8001, 'aurora-vlny': 8002, 'himalaja-zily': 8003, 'himalaja-tepla': 8004, 'siva-vlnita': 3948, 'hneda-virova': 3944, 'zlata-zrnita': 3945, 'siva-vlnena': 3946, 'fialovosiva-vlnena': 3947, 'viscount-vlnity': 5120, 'orion-luna': 4140, 'zlatenie-luna': 4141, 'multicolor-luk': 4150, 'modra-hodvabna': 5203, 'paradiso-ruzove': 5230, 'multicolor-oka': 5301, 'paradiso-vlakna': 5311, 'paradiso-zrno': 5312, 'multicolor-temny': 5321, 'zelenosiva-tecuca': 6102, 'siva-teplohneda': 6103, 'lom-biely': 6104, 'zlato-tepane': 6105, 'modra-svrnita': 6101, 'orion-hnedy': 5331, 'vanga-jemna': 3933, 'vizag-modra': 3934, 'vlaknita-sivozelena': 3935, 'aurora-tmava': 3936, 'slonovina-hneda': 3937, 'viscont-kresba': 3938, 'impala-tmava': 3939, 'zelena-chumacova': 3940, 'viscont-zrnity': 3941, 'fialova-iskrena': 3942, 'juparana-vlnita': 3943, 'multicolor-oblaky': 6110, 'himalaya-prudy': 7201, 'lom-modrocierny': 7202, 'impala-portal': 7203, 'biela-zilkovana': 7001, 'olive-verde-zrno': 7101, 'galaxy-jemna': 7103, 'piesok-sivy': 7204, 'viscont-prudy': 7002, 'paradiso-viry': 5343, 'siva-jemna-sol': 5344, 'himalaya-zrnita': 7301, 'assoluto-zrnity': 7302, 'modra-zrnita': 5341, 'paradiso-pruhy': 5342, 'vanga-zrnita': 7501, 'bahama-strom': 7801, 'bahama-oblaky': 7803, 'klad-zrnity': 7804, 'modra-patina': 7805, 'kora-siva': 7802, 'striebrena-latka': 7402, 'bronzova-patina': 7403, 'bahama-stiepana': 7404, 'aurora-povrazy': 3949, 'zelena-mramor': 6120, 'multicolor-temnozily': 6121, 'paradiso-hnede': 6122, 'multicolor-hnedozily': 6123, 'siva-zilkovana': 6124, 'multicolor-ostrovy': 5345, 'viscont-stela': 7111, 'bahama-blue-zrno': 7110, 'cierna-jemna': 7601, 'pikovana-siva': 7602, 'biela-jemna': 7603, 'hneda-zivcova': 7604, 'cierna-iskriva': 7605, 'tryskana-hneda': 7606, 'africa-zrnita': 7701, 'piesok-svetly': 7702, 'himalaya-modrosiva': 7703, 'viscount-ramovy': 7705, 'himalaya-jemna': 7680, 'zelena-vlaknita': 7660, 'paradiso-ostrovy': 7661, 'svestkova-ruzova': 7640, 'himalaya-lamana': 7704, 'viscount-prudovy': 7620, 'viscount-tecuci': 7621, 'viscount-cesany': 7622, 'viscount-rezany': 7623, 'labrador-iskry': 3950, 'cervena-plamenna': 3951, 'modra-ihlicova': 3952, 'zelena-supinova': 3953, 'siva-nitkova': 3954, 'kashmir-kvapkova': 3955, 'tan-brown-zrnity': 7741, 'g603-jemna': 6031, 'tan-brown-cerveny': 7742, 'viscount-zrnity': 8161, 'halandia-pruhy': 8231, 'halandia-zrnita': 8232, 'verde-marina': 8331, 'impala-ostra': 8102, 'viscount-linky': 8101, 'aurora-plamenna': 8410, 'paradiso-klasicke': 9120, 'aurora-oblacna': 8423, 'paradiso-lomene': 9131, 'viscount-zvazky': 8103, 'multicolor-viry': 4417, 'otryskana-siva': 8503, 'vinova-vlocky': 4517, 'modrocierna-mauve': 8602, 'modrocervena-vrasnena': 8611, 'modrosiva-ruzove-pasy': 8612, 'vinova-zrnita': 8601, 'multicolor-opar': 3121, 'impala-nitkova': 4511, 'cervenohneda-tahana': 8501, 'zelenosiva-oblacna': 8502, 'zelenosiva-zilkovana': 8504}
 FIRST = list(STONES)[:6]
 
 def noise(rng, rows, cols, y, x):
@@ -2225,17 +2227,39 @@ def juparana_india(rng):
     rgb=blend(rgb,np.clip((b-.94)*14,0,1)*.5,[74,80,80])
     return rgb,86+12*(a-.5),86,(700,700)
 
+def bahama_mapa(rng):
+    # Bahama Blue cut across the beds: a dark slate face mapped with soft cloudy patches, each patch combed by short curved pale fibres.
+    a=crystals(rng,420,X,Y,.7);b=crystals(rng,700,X,Y,.5);u=X+.020*flow(rng,3,4,Y,X)+.012*flow(rng,7,8,Y,X)+.009*flow(rng,22,16,Y,X);v=Y+.020*flow(rng,4,3,Y,X)+.012*flow(rng,8,7,Y,X)+.007*flow(rng,16,18,Y,X)
+    f=lambda r,q:flow(rng,r,q,v,u);m=.40*f(10,7)+.55*f(22,15)+.45*f(48,32)
+    on=1/(1+np.exp(-(m+.05)*3.6));vl=.5*f(70,10)+.5*f(150,20)+.45*f(300,40);ot=.5*f(12,80)+.5*f(24,170)
+    k=np.clip(.5+.5*f(5,5)*1.6,0,1);t=(vl*k+ot*(1-k))
+    w=np.clip(.17+.20*on+.17*on*np.clip(t,-1,1)+.10*np.clip(t,-1,1)+.32*(a-.5)+.16*(b-.5),0,1)
+    rgb=lerp([34,37,48],[132,138,154],w);rgb=blend(rgb,np.clip((t-.75)*2.2,0,1)*on*.35,[168,172,184])
+    return rgb,86+10*(a-.5),86,(700,700)
+def paradiso_pena(rng):
+    # Viscont Brown: an even brown-grey grained ground with scattered knots of pale blue-grey curls and a few salmon eyes.
+    a=crystals(rng,400,X,Y,.7);b=crystals(rng,620,X,Y,.5);c=crystals(rng,980,X,Y,.4)
+    u=X+.040*flow(rng,3,4,Y,X)+.030*flow(rng,7,8,Y,X)+.014*flow(rng,15,14,Y,X)+.004*flow(rng,40,36,Y,X);v=Y+.040*flow(rng,4,3,Y,X)+.030*flow(rng,8,7,Y,X)+.014*flow(rng,14,15,Y,X)+.004*flow(rng,36,40,Y,X);f=lambda r,q:flow(rng,r,q,v,u)
+    hnizda=np.clip(.22+1.1*flow(rng,7,6,Y,X)+.45*flow(rng,17,14,Y,X),0,1)
+    g=.5+.10*f(7,4)+.13*f(28,7)+.12*f(70,12)+.38*(a-.5)+.30*(b-.5)+.16*(c-.5);rgb=lerp([58,52,54],[142,128,124],np.clip(g,0,1))
+    for r,q,wd,k in((11,6,.12,.95),(22,10,.15,.75),(46,16,.18,.5)):
+        l=np.exp(-(f(r,q)/wd)**2);rgb=blend(rgb,np.clip(l*hnizda*k*(.75+.7*(b-.5)),0,.9),[172,180,190])
+        l=np.exp(-((f(r,q)-.30)/wd)**2);rgb=blend(rgb,np.clip(l*hnizda*k*.7,0,.8),[52,50,56])
+    o=np.clip((f(16,12)-1.25)*3,0,1)*np.clip(hnizda*1.4,0,1);rgb=blend(rgb,o*(.55+.5*(a-.5)),[184,136,112])
+    return rgb,86+10*(a-.5),86,(700,700)
 def aurora_rovna(rng):
-    # Indian Aurora cut along the beds: long, almost straight runs of dusty rose feldspar and blue-black mica, the runs pinching out into needle points.
+    # Indian Aurora cut along the beds: a quiet grey-brown ground, straight hair-fine black and rose streaks and a few long rose lenses, all of it salted with grain.
     e=np.clip(.5+.8*flow(rng,3,3,Y,X),.05,1.5)
-    v=Y+.030*flow(rng,2,2,Y,X)+.010*e*flow(rng,5,3,Y,X)+.0035*e*flow(rng,14,8,Y,X)+.0012*flow(rng,36,22,Y,X);u=X+.05*flow(rng,2,2,Y,X)+.015*e*flow(rng,5,4,Y,X);f=lambda r,q:flow(rng,r,q,v,u)
+    v=Y+.010*flow(rng,2,2,Y,X)+.0030*e*flow(rng,5,3,Y,X)+.0014*e*flow(rng,14,7,Y,X)+.0010*flow(rng,36,20,Y,X);u=X+.05*flow(rng,2,2,Y,X)+.012*e*flow(rng,5,4,Y,X);f=lambda r,q:flow(rng,r,q,v,u)
     a=crystals(rng,430,X,Y,.7);b=crystals(rng,600,X,Y,.6);c=crystals(rng,960,X,Y,.45)
-    siroke=.62*f(6,2)+.50*f(13,3);h=siroke+.44*f(30,4)+.40*f(64,6)+.34*f(130,10)+.20*f(260,24)+.30*(b-.5)+.05
-    t=1/(1+np.exp(-h*3.4));own=np.clip((t-b*.55-c*.25)*2.6+.35,0,1);w=.45*t+.55*own
-    for r,q,wd,k in((48,4,.11,.72),(110,7,.15,.62),(210,14,.20,.45)):
-        on=np.clip(.25+1.0*f(max(4,r//8),3)-.25*siroke,0,1);w=w*(1-k*on*np.exp(-(f(r,q)/wd)**2))
-    ruz=lerp([122,88,80],[196,152,138],.5+.6*(a-.5)+.5*(c-.5)+.10*f(40,5));dark=lerp([34,34,42],[92,84,90],.42+.6*(c-.5)+.5*(a-.5))
-    rgb=lerp(dark,ruz,w);rgb=blend(rgb,np.clip((b-.93)*14,0,1)*.5*w,[58,54,60])
+    siroke=.17*f(7,2)+.28*f(16,2);h=siroke+.34*f(38,4)+.34*f(80,6)+.34*f(160,9)+.26*f(300,20)
+    w=np.clip(.44+.30*h+.46*(b-.5)+.34*(c-.5),0,1)
+    for r,q,wd,k in((40,3,.10,.70),(90,5,.13,.62),(170,9,.20,.50),(300,16,.28,.40)):
+        on=np.clip(.35+1.0*f(max(4,r//9),3)-.3*siroke,0,1);w=w*(1-k*on*np.exp(-(f(r,q)/wd)**2))
+    sos=np.clip((f(9,2)+.35*f(30,4)+.25*f(90,8)-.72)*2.0,0,1)*np.clip(1.1-1.3*np.clip((c-.60)*3,0,1),0,1);w=w*(1-.55*sos)+.55*sos*np.clip(.86+.3*(a-.5),0,1)
+    tm=np.clip((-f(11,2)-.35*f(34,4)-.25*f(100,9)-.95)*2.2,0,1);w=w*(1-.78*tm)
+    hned=lerp([36,35,42],[104,90,88],np.clip(w*1.75,0,1));rgb=lerp(hned,lerp([112,82,76],[160,122,112],.5+.7*(a-.5)),np.clip((w-.46)*2.6+.35*(c-.5),0,1))
+    rgb=blend(rgb,np.clip((b-.90)*9,0,1)*.45,[40,40,46]);rgb=blend(rgb,np.clip((c-.92)*9,0,1)*.28,[176,150,142])
     return rgb,86+12*(a-.5),86,(700,700)
 
 def himalaja_plamene(rng):
@@ -2244,12 +2268,12 @@ def himalaja_plamene(rng):
     v=Y+.085*flow(rng,2,2,Y,X)+.030*e*flow(rng,4,4,Y,X)+.0085*e*flow(rng,10,9,Y,X)+.0035*flow(rng,28,26,Y,X);u=X+.07*flow(rng,2,2,Y,X)+.030*e*flow(rng,4,5,Y,X)+.0085*e*flow(rng,11,10,Y,X)+.003*flow(rng,30,28,Y,X)
     f=lambda r,q:flow(rng,r,q,v,u);a=crystals(rng,420,X,Y,.7);b=crystals(rng,600,X,Y,.6);c=crystals(rng,960,X,Y,.45)
     h=.34*f(7,3)+.44*f(15,5)+.50*f(32,8)+.44*f(70,15)+.34*f(150,30);zrn=.5*(b-.5)+.5*(a-.5)
-    ruz=np.clip((h*.95+zrn*2.3-.02)*1.15+.42,0,1)
+    ruz=np.clip((h*.80+zrn*2.9-.10)*1.10+.38,0,1)
     t=np.zeros_like(X)
     for r,q,w,k,o in((9,3,.15,.85,-.05),(18,4,.20,.85,-.12),(38,7,.27,.80,-.16),(80,13,.36,.70,-.18),(160,26,.42,.5,-.1)):
         on=np.clip(.18+1.1*f(max(4,r//4),q)-.35*h-o,0,1);t=1-(1-t)*(1-k*on*np.exp(-(f(r,q)/(w*np.clip(1+.8*f(max(4,r//3),q),.3,2.2)))**2))
     tma=np.clip((t-b*.80-c*.20)*2.2+.40,0,1)*.66+t*.34
-    hned=lerp([78,62,60],[132,106,100],.5+.7*(a-.5)+.5*(c-.5));losos=lerp([136,98,88],[198,154,140],.5+.6*(a-.5)+.5*(c-.5));uhol=lerp([26,27,32],[66,64,70],.45+.7*(c-.5)+.4*(a-.5))
+    hned=lerp([66,52,52],[134,104,98],.5+.7*(a-.5)+.5*(c-.5));losos=lerp([104,74,68],[196,150,136],.5+.6*(a-.5)+.5*(c-.5));uhol=lerp([26,27,32],[66,64,70],.45+.7*(c-.5)+.4*(a-.5))
     rgb=lerp(hned,losos,ruz);rgb=rgb*(1-tma)[...,None]+uhol*tma[...,None];rgb=blend(rgb,np.clip((b-.90)*10,0,1)*.55,[44,42,46])
     return rgb,86+12*(a-.5),86,(700,700)
 
@@ -2928,6 +2952,8 @@ RECIPES = {
     'viscount-tecuci': viscount_tecuci,
     'viscount-zvrasneny': viscount_zvrasneny,
     'juparana-india': juparana_india,
+    'bahama-mapa': bahama_mapa,
+    'paradiso-pena': paradiso_pena,
     'aurora-rovna': aurora_rovna,
     'viscont-nite': viscont_nite,
     'paradiso-modrave': paradiso_modrave,

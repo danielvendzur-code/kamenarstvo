@@ -243,7 +243,7 @@ export function build(parts,{stones,coverFace,scale=1,ground=false}){
       // The flat top is one plane: it mirrors the stele and the sky as a polished slab does.
       // `odraz` is how strongly, 1 being the usual polish.
       const top=sawn(solid(part.hore,part.zlom,scale),part.rezy,scale);top.clearGroups();
-      const face=part.odraz?coverFace(top,part.odraz,stones.recipe?.(part.kamen),part.svetlost??0):new T.Mesh(top,material);
+      const face=part.odraz?coverFace(top,part.odraz,stones.recipe?.(part.kamen),part.svetlost??0,part.smerDosky):new T.Mesh(top,material);
       face.position.copy(mesh.position);face.rotation.copy(mesh.rotation);face.receiveShadow=true;
       face.userData.part='cover';
       if(part.pole)face.userData.coverField=Object.fromEntries(Object.entries(part.pole).map(([k,v])=>[k,v*scale]));
@@ -394,7 +394,7 @@ export function graniteSource(faces,tabletFaces,named={}){
     }
     return made.get(key);
   };
-  source.recipe=id=>named[id];
+  source.recipe=id=>named[id]??(id==='stela'?tabletFaces[0]?.zula:undefined);
   return source;
 }
 

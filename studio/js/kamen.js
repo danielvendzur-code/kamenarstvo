@@ -51,6 +51,7 @@ export function vytvorZulu(stone,{satin=false,mirror=null,strength=1,pieces=fals
     clearcoat:satin?.02:dark?soft?.32:.42:soft?.15:.16,clearcoatRoughness:soft?.16:.05,fog:false
   });
   material.userData.mirrorsGarden=dark&&!satin;material.userData.luma=luma;material.userData.gloss=gloss;
+  material.zula=stone; // the slab this was cut from: a strip of the stele's stone in the cover needs it (siet.js)
   material.customProgramCacheKey=()=>(mirror?'granite-planar':satin?'granite-satin':'granite-polished')+(gloss&&!satin?'-gloss':'')+(pieces?'-pieces':'')+(soft?sky?'-soft-sky':'-soft':'');
   material.onBeforeCompile=shader=>{
     shader.uniforms.stoneLift={value:stone.zosvetlenie??0};

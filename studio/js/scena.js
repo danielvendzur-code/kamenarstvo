@@ -100,9 +100,11 @@ export function scena(host,model,stone,onOrbit,initialSelection={type:'jednohrob
     const face=level.sort((a,b)=>b.open-a.open||b.area-a.area)[0]?.mesh??null;
     widest={of:monument,face,level:level.map(l=>l.mesh)};return face;
   }
-  function coverFace(geometry,strength=1,own=null,lift=0){
+  function coverFace(geometry,strength=1,own=null,lift=0,smer=null){
     // A photographed slab may be of its own stone (`own`) or a shade lighter or darker than it (`lift`).
-    const granite=own||lift?{...(own??stone),zosvetlenie:((own??stone).zosvetlenie??0)+lift}:stone;
+    const shaded=own||lift?{...(own??stone),zosvetlenie:((own??stone).zosvetlenie??0)+lift}:stone;
+    // `smerDosky` (degrees) turns the grain of this one polished slab.
+    const granite=smer==null?shaded:{...shaded,smer};
     // The cover's mirror renders the whole cemetery again; on the matte polish 1024 is as sharp as 2048 and four times cheaper.
     // A firm's own graves show a soft sheen instead (kamen.js), which needs far fewer points still.
     const soft=!!initialModel.diely,size=mirrorSize;
