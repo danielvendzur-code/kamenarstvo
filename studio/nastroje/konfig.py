@@ -34,10 +34,12 @@ def obrys(D):
     if os.path.exists(f):return json.load(open(f))
     r=obrys_zo_siete(D);os.makedirs(f'{S}/_obrys',exist_ok=True);json.dump(r,open(f,'w'));return r
 def obrys_zo_siete(D):
-    T=[]
-    for d in D['stela']['diely']:
-        if 'siet' not in d or d.get('poz'):continue
+    T=[];diely=D['stela']['diely']
+    # Ked su vsetky casti stely sikme (pult), obrys da cast s napisom vo vlastnej rovine.
+    zvisle=[d for d in diely if 'siet' in d and not d.get('poz')] or [d for d in diely if 'siet' in d and not d.get('rx')] or [d for d in diely if 'siet' in d and d.get('lice')]
+    for d in zvisle:
         v,i=body(d['siet'])
+        if d.get('poz') and not d.get('rx'):u=d.get('ry') or 0;v=np.c_[v[:,0]*np.cos(u)+v[:,2]*np.sin(u),v[:,1:]]+np.array(d['poz'])
         for t in v[i][:,:,:2]:
             q=Polygon(t)
             if q.area>1e-9:T.append(q.buffer(1e-4))

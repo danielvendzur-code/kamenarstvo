@@ -78,7 +78,7 @@ async function start(){
     if(tema.panelPozadie)document.documentElement.classList.add('firm-panel');
     if(tema.nazovPismom)document.documentElement.classList.add('firm-title');
     // A firm whose own website is set in a sans-serif keeps it in the headings too (demos with measured models).
-    if(ukazka?.siete&&['OpenSans','PTSans','Yanone','Montserrat','Poppins','Raleway','Inter','Manrope','Lexend'].includes(tema.pismoNadpis)){root.setProperty('--d-serif',tema.pismoNadpis);document.documentElement.classList.add('firm-sans');}
+    if(ukazka?.siete&&['OpenSans','PTSans','Yanone','DMSans','Aleo','SourceSans3','Montserrat','Poppins','Raleway','Inter','Manrope','Lexend'].includes(tema.pismoNadpis)){root.setProperty('--d-serif',tema.pismoNadpis);document.documentElement.classList.add('firm-sans');}
     // On phones the header sits above the scene; on wider screens it floats over a blurred strip.
     if(collection||matchMedia('(max-width:760px)').matches)document.querySelector('.layout').before(document.querySelector('.scene-header'));
   }
