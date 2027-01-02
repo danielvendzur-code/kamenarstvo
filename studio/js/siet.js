@@ -1,3 +1,4 @@
+import {vysad} from './vysadba.js';
 import * as T from 'three';
 import {vytvorZulu} from './kamen.js';
 
@@ -215,7 +216,7 @@ function grounded(base,{tien,tienZvislo,kryt,smer,drsne,bok,nebo,siet,poz,rx,ry,
 export function build(parts,{stones,coverFace,scale=1,ground=false}){
   const group=new T.Group(),under=ground&&groundMirror?ledges(parts,scale):null;
   for(const part of parts){
-    if(part.druh==='strk'){group.add(part.hlina?soil(part):gravel(part));continue;}
+    if(part.druh==='strk'){group.add(part.hlina?soil(part):gravel(part));if(part.vysadba)group.add(vysad(part));continue;}
     // A white inlay in a pale stone and a strip of the very same granite would vanish: both change to a dark stone colour,
     // as a mason would do it. `naSvetlom` names the granite a strip takes then; true darkens a tooled field instead.
     const pale=(stones(part.naTele?'hlavny':'stela',false,0).userData.luma??0)>.45;

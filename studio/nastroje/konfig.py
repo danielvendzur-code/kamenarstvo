@@ -81,7 +81,7 @@ def plochy(D,typ):
     for d in z['diely']:
         if d.get('druh')=='strk':
             for q in(d['obrys'] if isinstance(d['obrys'][0][0],list) else [d['obrys']]):
-                import shapely;g=shapely.contains_xy(Polygon(q),*np.meshgrid(X,Z));h=d['y']+d.get('zrno',.01)*.3;g&=h>H;H[g]=h;R[g]=not d.get('kora')
+                import shapely;g=shapely.contains_xy(Polygon(q),*np.meshgrid(X,Z));h=d['y']+d.get('zrno',.01)*.3;g&=h>H;H[g]=h;R[g]=not(d.get('kora') or d.get('vysadba'))
         else:cast(d,False)
     for d in D['stela']['diely']:cast(d,True)
     if lezi:   # napis na leziacej ploche ostava volny
