@@ -123,7 +123,8 @@ function ledges(parts,scale){
 // `bok` (0–1) takes the sky's glare off upright polished sides: they face the ground and the neighbours, not the sky.
 // `nebo` (0–1) is a polished chamfer: tilted away from the face, it catches the sky and shows as a paler band.
 // `drsne` (0–1) is a tooled surface: the point of the chisel leaves pale bruises and darker pits a few millimetres wide.
-function grounded(base,{tien,kryt,smer,drsne,bok,nebo,siet,poz,rx,ry,zem},ledge,scale){
+// `tienZvislo`: a tilted or level mirror part is stored lying down; its contacts are then read from its true height.
+function grounded(base,{tien,tienZvislo,kryt,smer,drsne,bok,nebo,siet,poz,rx,ry,zem},ledge,scale){
   const mirror=!rx&&!ry&&base.userData.mirrorsGarden&&base.userData.luma<.095&&ledge?(zem??groundMirror):0;
   const hollow=!!siet?.t;
   if(!tien&&!kryt&&!drsne&&!bok&&!nebo&&smer==null&&!hollow&&!mirror||!base.isMeshPhysicalMaterial)return base;
@@ -131,9 +132,10 @@ function grounded(base,{tien,kryt,smer,drsne,bok,nebo,siet,poz,rx,ry,zem},ledge,
   const key=base.customProgramCacheKey();
   // The values travel as uniforms, so every model shares one compiled program.
   const contacts=(tien??[]).slice(0,CONTACTS).map(([y,h,s])=>new T.Vector3(y,h,s));
-  const code=contacts.length?`for(int i=0;i<${CONTACTS};i++)outgoingLight*=1.-contacts[i].z*pow(1.-clamp((vStone.y-contacts[i].x)/contacts[i].y,0.,1.),2.);`:'';
+  const upright=tienZvislo&&rx,height=upright?'dot(vStone,standing.xyz)+standing.w':'vStone.y';
+  const code=contacts.length?`for(int i=0;i<${CONTACTS};i++)outgoingLight*=1.-contacts[i].z*pow(1.-clamp((${height}-contacts[i].x)/contacts[i].y,0.,1.),2.);`:'';
   while(code&&contacts.length<CONTACTS)contacts.push(new T.Vector3(0,1,0));
-  material.customProgramCacheKey=()=>key+(code?'t':'')+(kryt?'k':'')+(drsne?'d':'')+(bok?'b':'')+(nebo?'n':'')+(hollow?'h':'')+(mirror?'z':'');
+  material.customProgramCacheKey=()=>key+(code?upright?'tv':'t':'')+(kryt?'k':'')+(drsne?'d':'')+(bok?'b':'')+(nebo?'n':'')+(hollow?'h':'')+(mirror?'z':'');
   material.onBeforeCompile=(shader,renderer)=>{
     base.onBeforeCompile(shader,renderer);
     if(smer!=null)shader.uniforms.stoneTurn={value:smer*Math.PI/180};
@@ -201,7 +203,8 @@ function grounded(base,{tien,kryt,smer,drsne,bok,nebo,siet,poz,rx,ry,zem},ledge,
     }
     if(code){
       shader.uniforms.contacts={value:contacts};
-      shader.fragmentShader=`uniform vec3 contacts[${CONTACTS}];\n`+shader.fragmentShader.replace('#include <opaque_fragment>',code+'\n#include <opaque_fragment>');
+      if(upright)shader.uniforms.standing={value:new T.Vector4(0,Math.cos(rx),-Math.sin(rx),(poz?.[1]??0)*scale)};
+      shader.fragmentShader=`uniform vec3 contacts[${CONTACTS}];${upright?' uniform vec4 standing;':''}\n`+shader.fragmentShader.replace('#include <opaque_fragment>',code+'\n#include <opaque_fragment>');
     }
   };
   return material;

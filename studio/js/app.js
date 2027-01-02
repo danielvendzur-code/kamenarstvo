@@ -78,7 +78,7 @@ async function start(){
     if(tema.panelPozadie)document.documentElement.classList.add('firm-panel');
     if(tema.nazovPismom)document.documentElement.classList.add('firm-title');
     // A firm whose own website is set in a sans-serif keeps it in the headings too (demos with measured models).
-    if(ukazka?.siete&&['OpenSans','PTSans','Montserrat','Poppins','Raleway','Inter','Manrope','Lexend'].includes(tema.pismoNadpis)){root.setProperty('--d-serif',tema.pismoNadpis);document.documentElement.classList.add('firm-sans');}
+    if(ukazka?.siete&&['OpenSans','PTSans','Yanone','Montserrat','Poppins','Raleway','Inter','Manrope','Lexend'].includes(tema.pismoNadpis)){root.setProperty('--d-serif',tema.pismoNadpis);document.documentElement.classList.add('firm-sans');}
     // On phones the header sits above the scene; on wider screens it floats over a blurred strip.
     if(collection||matchMedia('(max-width:760px)').matches)document.querySelector('.layout').before(document.querySelector('.scene-header'));
   }
@@ -211,7 +211,7 @@ async function start(){
     // nothing about a private preview and nothing about who made it.
     const finished=Boolean(ukazka.hotove);
     document.documentElement.classList.toggle('for-visitors',finished);
-    el('private-intro').textContent=finished?t.preparing:t.privateFor.replace('{firma}',firma.nazov);
+    el('private-intro').textContent=finished?t.preparing:t.privateFor.replace('{firma}',firma.nazov).replace(/\.\.$/,'.');
     el('private-intro').hidden=false;
     if(finished)el('loader').querySelectorAll('.intro-night,.intro-flare,.intro-host,.cine-bar').forEach(node=>node.remove());
     const kicker=document.createElement('p');kicker.className='load-kicker';kicker.textContent=t.introKicker;
